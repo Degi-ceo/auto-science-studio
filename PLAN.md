@@ -12,7 +12,7 @@ bez zgadywania. Kod, nazwy plików i pól są po angielsku; opis po polsku.
 3. Nie zmieniaj kontraktów z sekcji 3 i 4 bez zapisania zmiany w sekcji 10.
 4. Jeśli ten sam błąd nie ustępuje po 2 próbach naprawy: zatrzymaj się, opisz w sekcji 10
    co próbowałeś, i zapytaj użytkownika. Nie obchodź problemu atrapą.
-5. Stare pliki `AGENTS.md`, `PROJECT_MAP.md`, `README.md`, `CHANNEL_BLUEPRINT_DOKTOR.md` są
+5. Stare pliki `AGENTS.md`, `PROJECT_MAP.md`, `docs/README_gemini_original.md`, `CHANNEL_BLUEPRINT_DOKTOR.md` są
    **nieaktualne** (opisują wersję Gemini). Nie traktuj ich jako specyfikacji. M7 je przepisuje.
 
 ---
@@ -319,6 +319,10 @@ Każdy kamień kończy się commitem. „Test akceptacji" to polecenia, które m
    `make_fallback_card`, eksport FCPXML (wróci, jeśli użytkownik poprosi).
 5. Przenieś `sample_projects/axolotl_short_60s/` → `episodes/axolotl/` (na razie stary format skryptu).
 6. `remotion/`: `npm install`, przypnij wersje, upewnij się, że `npx tsc --noEmit` przechodzi.
+7. Gdy instalacja działa: zaproponuj użytkownikowi skrypt startowy środowiska (narzędzie `update_environment`,
+   `setup_script`), który w nowej sesji tworzy `.venv`, instaluje `requirements.lock` i robi `npm ci` w `remotion/`.
+   Skrypt musi pomijać kroki, gdy katalogu `auto-science-studio` nie ma (środowisko służy też innym projektom).
+   Używaj tylko poleceń, które sam uruchomiłeś i które zadziałały.
 
 Test akceptacji: `python -c "import studio"`; `python build_video.py --help`; `pytest -q` (0 testów OK);
 `cd remotion && npx tsc --noEmit`.
@@ -354,7 +358,8 @@ i wypisuje listę ostrzeżeń TODO.
    polityce licencji i minimalnej szerokości 1200 px. To narzędzie dla piszącego skrypt — pipeline z niego nie korzysta.
 6. Zamień w skrypcie aksolotla wszystkie `target` na dokładne tytuły wybrane przez `find_assets`.
    Obejrzyj pobrane obrazy narzędziem Read: czy przedstawiają to, o czym mówi blok.
-7. Testy: parsowanie `extmetadata` (z zapisanych odpowiedzi JSON w `tests/fixtures/`), polityka licencji,
+7. Testy: parsowanie `extmetadata` (z zapisanych odpowiedzi JSON w `tests/fixtures/` — są tam już prawdziwe
+   odpowiedzi: `commons_search_ambystoma.json`, `europepmc_PMC12875611_fulltext.xml`, lista plików ZIP-a rycin), polityka licencji,
    czyszczenie HTML z pola autora. Testy nie mogą wymagać sieci.
 
 Test akceptacji: `python build_video.py --episode axolotl --stage assets --draft` pobiera wszystko,
@@ -365,6 +370,8 @@ a skutki klauzuli „na tych samych warunkach" dla filmu są dyskusyjne — pref
 `find_assets` ma sortować kandydatów w tej kolejności.
 
 ### M3 — Remotion od nowa
+
+Wygląd, rozmiary, fonty i czasy animacji bierz z `docs/design_spec.md`. Nie wymyślaj własnych.
 
 1. `types.ts` = kształt z 4.2. `theme.ts`: paleta (`#0B151E` tło, `#F59E0B` akcent, `#38BDF8` drugi akcent,
    `#F8FAFC` tekst), rozmiary fontów, strefy bezpieczne.
@@ -385,7 +392,7 @@ a skutki klauzuli „na tych samych warunkach" dla filmu są dyskusyjne — pref
 8. Tymczasowo `timeline.py` używa estymatora czasu (bez głosu), żeby było co renderować.
 
 Test akceptacji: `npx tsc --noEmit`; `--stills` dla początku, środka i końca każdego bloku — **obejrzyj każdą klatkę**
-i popraw układ; pełny niemy render `episodes/axolotl/output/final_short.mp4` odtwarza się (`ffprobe`: 1080×1920, 30 fps).
+według listy kontrolnej z `docs/design_spec.md` sekcja 7 i popraw układ; pełny niemy render `episodes/axolotl/output/final_short.mp4` odtwarza się (`ffprobe`: 1080×1920, 30 fps).
 Pokaż użytkownikowi 3–4 klatki i plik wideo (SendUserFile) i poproś o uwagi przed M4.
 
 ### M4 — Głos i synchronizacja
@@ -493,6 +500,9 @@ Poniższe pochodzi z lektury skryptu i z pamięci modelu; **każdy punkt zweryfi
 - 2026-12-09, przed M0: repo `Degi-ceo/auto-science-studio` podłączone; paczka Gemini + PLAN.md + CLAUDE.md + `.gitignore`
   są na gałęzi `claude/v2-plan`. Kroki 1–2 z M0 (git, zdalne repo) są zrobione — pomiń je. Kod Gemini jest niezmieniony.
   Pracuj dalej na tej gałęzi (albo na nowej od `main`, jeśli PR został scalony) i wypychaj po każdym kamieniu.
+- 2026-12-09, przed M0: dodano `docs/design_spec.md`, tymczasowy `README.md` (stary przeniesiony do
+  `docs/README_gemini_original.md`) i fixtures w `tests/fixtures/`. Osobnego CHANGELOG nie prowadzimy:
+  historię zmian daje git, a decyzje ta sekcja.
 
 ## 11. Kiedy wrócić do mocniejszego modelu
 
