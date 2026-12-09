@@ -1,0 +1,83 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "title": "AutoScienceScript",
+  "type": "array",
+  "minItems": 1,
+  "items": {
+    "type": "object",
+    "required": [
+      "block_id",
+      "chapter",
+      "narration",
+      "tone_note",
+      "visual_source",
+      "source_target",
+      "highlight_quote",
+      "on_screen_text",
+      "sfx_cue"
+    ],
+    "properties": {
+      "block_id": {
+        "type": "integer",
+        "minimum": 1
+      },
+      "chapter": {
+        "type": "string",
+        "minLength": 1
+      },
+      "narration": {
+        "type": "string",
+        "minLength": 3
+      },
+      "tone_note": {
+        "type": "string",
+        "enum": [
+          "deadpan",
+          "nerdy_excitement",
+          "conversational",
+          "skeptical",
+          "dramatic_pause"
+        ]
+      },
+      "visual_source": {
+        "type": "string",
+        "enum": [
+          "wikimedia_photo",
+          "pubmed_highlight",
+          "remotion_chart",
+          "stock_broll",
+          "cutout_png",
+          "nasa_svs",
+          "talking_head"
+        ]
+      },
+      "source_target": {
+        "type": "string"
+      },
+      "highlight_quote": {
+        "type": [
+          "string",
+          "null"
+        ]
+      },
+      "on_screen_text": {
+        "type": [
+          "string",
+          "null"
+        ]
+      },
+      "sfx_cue": {
+        "type": [
+          "string",
+          "null"
+        ],
+        "enum": [
+          "whoosh",
+          "pop",
+          "bass_hit",
+          null
+        ]
+      }
+    }
+  }
+}
