@@ -1,0 +1,112 @@
+[
+  {
+    "block_id": 1,
+    "chapter": "Cold Open",
+    "narration": "In 1968, scientists stitched the head of a young salamander onto the back of an older one\u2014and it didn't just survive. It grew, opened its mouth, and lived for 65 weeks.",
+    "tone_note": "deadpan",
+    "visual_source": "pubmed_highlight",
+    "source_target": "https://www.science.org/doi/10.1126/science.162.3852.460",
+    "highlight_quote": "head transplantation in the Mexican axolotl",
+    "on_screen_text": "1968 | 65 WEEKS SURVIVAL",
+    "sfx_cue": "bass_hit"
+  },
+  {
+    "block_id": 2,
+    "chapter": "Cold Open",
+    "narration": "Meet the Mexican axolotl. Most animals respond to losing a limb by panicking and slapping scar tissue over the stump.",
+    "tone_note": "conversational",
+    "visual_source": "wikimedia_photo",
+    "source_target": "wikimedia:Ambystoma mexicanum",
+    "highlight_quote": null,
+    "on_screen_text": "AMBYSTOMA MEXICANUM",
+    "sfx_cue": "whoosh"
+  },
+  {
+    "block_id": 3,
+    "chapter": "Cold Open",
+    "narration": "Axolotls basically treat amputation like a minor software reboot.",
+    "tone_note": "deadpan",
+    "visual_source": "cutout_png",
+    "source_target": "wikimedia:Axolotl ganz",
+    "highlight_quote": null,
+    "on_screen_text": null,
+    "sfx_cue": "pop"
+  },
+  {
+    "block_id": 4,
+    "chapter": "Neoteny",
+    "narration": "Because their thyroid barely produces metamorphosis hormones, they skip adulthood completely. They keep their feathery gills and stay aquatic teenagers forever.",
+    "tone_note": "nerdy_excitement",
+    "visual_source": "wikimedia_photo",
+    "source_target": "wikimedia:Axolotl gills",
+    "highlight_quote": null,
+    "on_screen_text": "NEOTENY: PERMANENT LARVA",
+    "sfx_cue": "whoosh"
+  },
+  {
+    "block_id": 5,
+    "chapter": "Cellular Amnesia",
+    "narration": "When an axolotl loses a leg, cells near the wound get cellular amnesia. Muscle and bone cells forget what they were, revert into stem-like cells, and rebuild the exact missing limb.",
+    "tone_note": "nerdy_excitement",
+    "visual_source": "pubmed_highlight",
+    "source_target": "https://www.nature.com/articles/nature08152",
+    "highlight_quote": "limb regeneration",
+    "on_screen_text": "CELLULAR AMNESIA",
+    "sfx_cue": "whoosh"
+  },
+  {
+    "block_id": 6,
+    "chapter": "Cellular Amnesia",
+    "narration": "Not just legs, either\u2014spinal cords, heart tissue, lungs, eyes, and chunks of their own brain. Zero scarring.",
+    "tone_note": "conversational",
+    "visual_source": "remotion_chart",
+    "source_target": "stat_callout:1,000X CANCER RESISTANCE",
+    "highlight_quote": null,
+    "on_screen_text": "ZERO SCAR TISSUE",
+    "sfx_cue": "pop"
+  },
+  {
+    "block_id": 7,
+    "chapter": "Giant Genome",
+    "narration": "When researchers sequenced their genome in 2018, they hit a massive surprise: 32 billion base pairs. That is ten times larger than human DNA.",
+    "tone_note": "nerdy_excitement",
+    "visual_source": "pubmed_highlight",
+    "source_target": "https://www.nature.com/articles/nature25458",
+    "highlight_quote": "32-gigabase-pair",
+    "on_screen_text": "32 BILLION BASE PAIRS",
+    "sfx_cue": "bass_hit"
+  },
+  {
+    "block_id": 8,
+    "chapter": "Giant Genome",
+    "narration": "And no, they don't have secret alien genes. They use the same vertebrate toolkit we do\u2014they just never threw away the embryonic instruction manual.",
+    "tone_note": "deadpan",
+    "visual_source": "remotion_chart",
+    "source_target": "bar_comparison:Human DNA (3.2B)=3.2,Axolotl DNA (32B)=32.0",
+    "highlight_quote": null,
+    "on_screen_text": "10X LARGER THAN HUMAN DNA",
+    "sfx_cue": "whoosh"
+  },
+  {
+    "block_id": 9,
+    "chapter": "Extinction",
+    "narration": "Here is the tragic twist. Thanks to Minecraft and that permanent goofy smile, axolotls are everywhere in pet shops\u2014while wild numbers in Mexico City crashed from 6,000 per square kilometer to under a thousand.",
+    "tone_note": "skeptical",
+    "visual_source": "remotion_chart",
+    "source_target": "line_chart:1998=6000,2008=100,2014=36,2026=50",
+    "highlight_quote": null,
+    "on_screen_text": "6,000/km\u00b2 \u2192 <1,000 LEFT",
+    "sfx_cue": "whoosh"
+  },
+  {
+    "block_id": 10,
+    "chapter": "Extinction",
+    "narration": "Turns out you can regrow a brain, but you still can't out-regenerate polluted water.",
+    "tone_note": "deadpan",
+    "visual_source": "wikimedia_photo",
+    "source_target": "wikimedia:Xochimilco canals",
+    "highlight_quote": null,
+    "on_screen_text": "SAVE XOCHIMILCO",
+    "sfx_cue": "bass_hit"
+  }
+]

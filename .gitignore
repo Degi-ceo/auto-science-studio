@@ -1,0 +1,13 @@
+.venv/
+node_modules/
+__pycache__/
+*.pyc
+.env
+episodes/*/assets/
+episodes/*/audio/
+episodes/*/output/
+assets/
+build/
+output/
+remotion/public/
+*.onnx
