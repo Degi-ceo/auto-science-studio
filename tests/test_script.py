@@ -90,3 +90,46 @@ def test_todo_quote_is_error_unless_draft(good_script):
     assert any("TODO" in e for e in errs(good_script))
     errors, warnings = check_script(good_script, draft=True)
     assert not any("TODO" in e for e in errors) and any("TODO" in w for w in warnings)
+
+
+# --- video and scene visuals -------------------------------------------------
+
+def _first_errors(data):
+    errors, _ = check_script(data, draft=True)
+    return errors
+
+
+def _pilot():
+    import json
+    from studio import config
+    return json.loads((config.ROOT_DIR / "episodes" / "axolotl" / "script.json").read_text())
+
+
+def test_pilot_with_video_and_scene_is_valid():
+    assert _first_errors(_pilot()) == []
+
+
+def test_video_needs_segments():
+    data = _pilot()
+    del data["blocks"][2]["visual"]["segments"]
+    assert any("needs visual.segments" in e for e in _first_errors(data))
+
+
+def test_later_segment_needs_anchor_in_narration():
+    data = _pilot()
+    data["blocks"][2]["visual"]["segments"][1]["anchor"] = "words that are not spoken"
+    assert any("segment anchor" in e for e in _first_errors(data))
+    del data["blocks"][2]["visual"]["segments"][1]["anchor"]
+    assert any("needs an anchor" in e for e in _first_errors(data))
+
+
+def test_unknown_scene_is_rejected():
+    data = _pilot()
+    data["blocks"][4]["visual"]["target"] = "does_not_exist"
+    assert any("is not registered" in e for e in _first_errors(data))
+
+
+def test_segments_on_a_photo_are_rejected():
+    data = _pilot()
+    data["blocks"][0]["visual"]["segments"] = [{"start": 0, "end": 2}]
+    assert any("only for video" in e for e in _first_errors(data))

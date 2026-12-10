@@ -204,6 +204,28 @@ Reguły walidacji poza JSON Schema (w `script.py`, każda z testem):
 8. Każda liczba w `on_screen_text` i w `chart.points` występuje w którymś `claims[].quote` lub `claims[].text` tego bloku.
 9. `commons_photo`/`cutout`: `target` zaczyna się od `File:`.
 
+#### 4.1a Wideo i sceny rysowane (dodane 2026-12-10)
+
+Zdjęcia same nie wystarczą. Każdy short powinien mieć co najmniej jeden blok z prawdziwym nagraniem
+i jeden ze sceną rysowaną, jeśli materiał istnieje.
+
+- `visual.type: "paper_video"`, `target: "PMC123/Plik.wmv"` — film z materiałów dodatkowych pracy
+  open access (ten sam ZIP Europe PMC co ryciny; licencja sprawdzana tak samo). `studio.find_assets
+  --figures PMCID` pokazuje pliki w archiwum.
+- `visual.type: "manual"` z plikiem wideo w `manual/` — własne nagranie użytkownika (`credit`, `license` wymagane).
+- Oba wymagają `visual.segments`: `[{"start": s, "end": s}, {"start": s, "end": s, "anchor": "słowa"}]`.
+  Pierwszy segment startuje z blokiem, każdy następny wchodzi na słowach `anchor`. Segment krótszy niż
+  czas na ekranie jest zwalniany, najwyżej do 0,4×; poniżej tego build kończy się błędem.
+- Adnotacje na wideo żyją ok. 1,3 s i znikają przy cięciu (obiekt się rusza). Pozycję ustaw na klatce
+  z chwili cue (`--stills`), nie zgadując.
+- `visual.type: "scene"`, `target: "<nazwa>"` — animacja rysowana w kodzie: komponent w
+  `remotion/src/scenes/`, zarejestrowany w `scenes/index.ts`. Dostaje `frames`, `steps` (klatki kolejnych
+  cue `reveal` bloku) i `caption` (cytowania claimów). Musi pokazywać napis „Schematic". Blok ze sceną
+  musi mieć claim. Walidator odrzuca nazwę spoza rejestru.
+- W `timeline.json`: wideo ma `type: "video"`, `segments: [{at_ms, from_ms, rate}]`, `label`, `figure`;
+  scena ma `type: "scene"`, `scene`, `caption`.
+- Nie używaj generowanego wideo (Higgsfield itp.) do pokazywania zwierząt, eksperymentów ani danych.
+
 ### 4.2 `timeline.json` (Python → Remotion)
 
 Wszystkie czasy w **milisekundach od początku filmu**. Remotion przelicza na klatki.
@@ -491,7 +513,7 @@ Poniższe pochodzi z lektury skryptu i z pamięci modelu; **każdy punkt zweryfi
 - [x] M1 Schema v2 i walidacja
 - [x] M2 Assety, licencje, credits
 - [x] M3 Remotion od nowa (niemy render gotowy; czeka na uwagi użytkownika do wyglądu)
-- [ ] M4 Głos i synchronizacja
+- [x] M4 Głos i synchronizacja (sprawdzone na syntetycznym głosie testowym: 96% słów; czeka na prawdziwe nagranie użytkownika)
 - [ ] M5 Weryfikacja treści
 - [ ] M6 Dopracowanie montażu
 - [ ] M7 Dokumentacja i prompty
@@ -508,6 +530,18 @@ Poniższe pochodzi z lektury skryptu i z pamięci modelu; **każdy punkt zweryfi
 - 2026-12-09, przed M0: dodano `docs/design_spec.md`, tymczasowy `README.md` (stary przeniesiony do
   `docs/README_gemini_original.md`) i fixtures w `tests/fixtures/`. Osobnego CHANGELOG nie prowadzimy:
   historię zmian daje git, a decyzje ta sekcja.
+
+- 2026-12-10, M3/M6: na prośbę użytkownika („same zdjęcia to za mało") dodano typy `paper_video` i `scene`
+  oraz wideo w `manual` — opis w 4.1a. Zmiana kontraktów 4.1 i 4.2. Pilot: blok 3 to nagranie z Lazcano 2023
+  (`Video_1.wmv`, przed i po przeobrażeniu), blok 5 to scena `lineage_memory`.
+  Uwaga do recenzji: praca nie opisuje tego filmu podpisem; to, że pokazuje tego samego typu zwierzę przed
+  i po przeobrażeniu, wynika z obejrzenia klatek i tematu pracy. Użytkownik powinien to potwierdzić w M5.
+- 2026-12-10, M4: do środowiska dodano host `cas-server.xethub.hf.co` (pobranie modelu Whisper).
+  `align.transcribe` dekoduje dźwięk przez ffmpeg, bo dekoder PyAV w faster-whisper nie działał z zainstalowaną wersją `av`.
+- 2026-12-10: dodano `studio/watch.py` (arkusze klatek ze znacznikami czasu, wykrywanie zastojów obrazu, poziom dźwięku)
+  i skill `.claude/skills/review-video`. Po każdym renderze uruchom ten przegląd, zanim pokażesz film użytkownikowi.
+- 2026-12-10: `episodes/axolotl/voiceover.wav` użyty w testach to głos syntetyczny (espeak-ng), tylko do sprawdzenia
+  synchronizacji. Nie jest w repo i nie nadaje się do publikacji.
 
 ## 11. Kiedy wrócić do mocniejszego modelu
 
@@ -528,4 +562,3 @@ oraz błędu, który nie ustąpił po 2 próbach i wpisie w sekcji 10.
   - Skrypt aksolotla napisany od nowa, tylko z twierdzeń mających dosłowny cytat w źródle. Wypadły: „65 tygodni",
     porównanie z genomem człowieka, liczby o populacji (brak otwartego źródła z cytatem) i zmyślone dane wykresu.
   - Lint i `verify.py` (M5, część deterministyczna) są już napisane; zostaje recenzja modelu i decyzja użytkownika.
-

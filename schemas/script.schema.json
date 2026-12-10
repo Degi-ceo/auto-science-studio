@@ -157,9 +157,11 @@
                   "commons_photo",
                   "cutout",
                   "paper_figure",
+                  "paper_video",
                   "quote_card",
                   "chart",
                   "title_card",
+                  "scene",
                   "manual"
                 ]
               },
@@ -296,6 +298,33 @@
                     "type": "number",
                     "minimum": 0,
                     "maximum": 1
+                  }
+                }
+              },
+              "segments": {
+                "type": "array",
+                "minItems": 1,
+                "maxItems": 4,
+                "items": {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "required": [
+                    "start",
+                    "end"
+                  ],
+                  "properties": {
+                    "start": {
+                      "type": "number",
+                      "minimum": 0
+                    },
+                    "end": {
+                      "type": "number",
+                      "exclusiveMinimum": 0
+                    },
+                    "anchor": {
+                      "type": "string",
+                      "minLength": 1
+                    }
                   }
                 }
               }

@@ -14,13 +14,17 @@ export interface ChartPoint {
 }
 
 export interface Visual {
-  type: 'commons_photo' | 'cutout' | 'paper_figure' | 'quote_card' | 'chart' | 'title_card' | 'manual';
+  type: 'commons_photo' | 'cutout' | 'paper_figure' | 'video' | 'scene' | 'quote_card' | 'chart' | 'title_card' | 'manual';
   src?: string;
   width?: number;
   height?: number;
   focus?: Focus;
   motion?: Motion;
   credit?: string;
+  label?: string | null;
+  segments?: {at_ms: number; from_ms: number; rate: number}[];
+  scene?: string;
+  caption?: string;
   figure?: {citation: string; license: string};
   quote?: {text: string; highlight?: string | null; citation: string};
   chart?: {

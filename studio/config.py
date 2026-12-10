@@ -19,7 +19,10 @@ SHORT_BLOCKS = (6, 12)
 MAX_SFX = 3
 MAX_ON_SCREEN_WORDS = 6
 MAX_QUOTE_CARD_CHARS = 220
-FIRST_BLOCK_TYPES = {"commons_photo", "cutout", "paper_figure", "manual"}
+FIRST_BLOCK_TYPES = {"commons_photo", "cutout", "paper_figure", "paper_video", "manual"}
+VIDEO_EXTENSIONS = (".mp4", ".mov", ".webm", ".m4v", ".wmv", ".avi", ".ogv")
+MIN_VIDEO_RATE = 0.4  # slowest playback allowed when a clip is shorter than its screen time
+SCENES_INDEX = ROOT_DIR / "remotion" / "src" / "scenes" / "index.ts"
 
 # Alignment
 WHISPER_MODEL = os.getenv("WHISPER_MODEL", "small")

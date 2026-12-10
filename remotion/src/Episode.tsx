@@ -10,6 +10,8 @@ import {PaperFigure} from './components/PaperFigure';
 import {Photo} from './components/Photo';
 import {QuoteCard} from './components/QuoteCard';
 import {TitleCard} from './components/TitleCard';
+import {Video} from './components/Video';
+import {scenes} from './scenes';
 import {useFonts} from './fonts';
 import {color, font, layout, msToFrame} from './theme';
 import {Block, Timeline} from './types';
@@ -27,6 +29,9 @@ const BlockView: React.FC<{block: Block; frames: number}> = ({block, frames}) =>
   const reveal = block.events.find((e) => e.action === 'reveal');
   const revealAt = reveal ? rel(reveal.at_ms) : Math.min(12, frames);
   const showText = block.events.find((e) => e.action === 'show_text');
+  const steps = block.events.filter((e) => e.action === 'reveal').map((e) => rel(e.at_ms));
+  const Scene = v.type === 'scene' ? scenes[v.scene ?? ''] : null;
+  if (v.type === 'scene' && !Scene) throw new Error(`Unknown scene: ${v.scene}`);
 
   return (
     <AbsoluteFill>
@@ -35,10 +40,12 @@ const BlockView: React.FC<{block: Block; frames: number}> = ({block, frames}) =>
       )}
       {v.type === 'cutout' && <Cutout visual={v} annotations={annotations} />}
       {v.type === 'paper_figure' && <PaperFigure visual={v} tilt={block.id % 2 ? -1.2 : 1.2} annotations={annotations} />}
+      {v.type === 'video' && <Video visual={v} blockStartMs={block.start_ms} frames={frames} annotations={annotations} />}
+      {Scene && <Scene frames={frames} steps={steps} caption={v.caption ?? ''} />}
       {v.type === 'quote_card' && <QuoteCard visual={v} revealAt={revealAt} />}
       {v.type === 'chart' && <Chart visual={v} revealAt={revealAt} frames={frames} />}
       {v.type === 'title_card' && <TitleCard text={block.on_screen_text ?? ''} />}
-      {v.credit && v.type !== 'paper_figure' && <CreditLine text={v.credit} />}
+      {v.credit && v.type !== 'paper_figure' && v.type !== 'video' && <CreditLine text={v.credit} />}
       {block.on_screen_text && v.type !== 'title_card' && showText && (
         <Sequence from={rel(showText.at_ms)} layout="none">
           <Headline text={block.on_screen_text} />

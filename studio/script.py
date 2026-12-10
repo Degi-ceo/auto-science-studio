@@ -40,6 +40,18 @@ def _fmt_number(v: float) -> str:
     return str(int(v)) if float(v).is_integer() else str(v).rstrip("0").rstrip(".")
 
 
+def is_video(target: str) -> bool:
+    return target.lower().endswith(config.VIDEO_EXTENSIONS)
+
+
+def scene_names() -> set[str]:
+    """Scenes registered in remotion/src/scenes/index.ts (keys of the `scenes` map)."""
+    if not config.SCENES_INDEX.exists():
+        return set()
+    body = config.SCENES_INDEX.read_text(encoding="utf-8").split("export const scenes", 1)[-1]
+    return set(re.findall(r"^\s*([a-z][a-z0-9_]*)\s*:", body, flags=re.M))
+
+
 def check_script(data: dict, draft: bool = False) -> tuple[list[str], list[str]]:
     errors: list[str] = []
     warnings: list[str] = []
@@ -126,6 +138,19 @@ def check_script(data: dict, draft: bool = False) -> tuple[list[str], list[str]]
                 errors.append(f"{tag}: paper_figure target must be 'PMC123/filename.jpg'")
             elif m.group(1) not in pmcids:
                 errors.append(f"{tag}: paper_figure {m.group(1)} has no matching entry in sources")
+        elif vt == "paper_video":
+            m = re.fullmatch(r"(PMC\d+)/([^/]+)", target)
+            if not m or not is_video(target):
+                errors.append(f"{tag}: paper_video target must be 'PMC123/filename' with a video extension")
+            elif m.group(1) not in pmcids:
+                errors.append(f"{tag}: paper_video {m.group(1)} has no matching entry in sources")
+        elif vt == "scene":
+            known = scene_names()
+            if target not in known:
+                errors.append(f"{tag}: scene '{target}' is not registered in remotion/src/scenes/index.ts "
+                              f"(known: {', '.join(sorted(known)) or 'none'})")
+            if not b["claims"]:
+                errors.append(f"{tag}: a scene is a drawn explanation and needs at least one claim")
         elif vt == "quote_card":
             if target not in source_ids:
                 errors.append(f"{tag}: quote_card target must be a source id")
@@ -150,6 +175,23 @@ def check_script(data: dict, draft: bool = False) -> tuple[list[str], list[str]]
         elif vt == "manual":
             if not target or not v.get("credit") or not v.get("license"):
                 errors.append(f"{tag}: manual visual needs target, credit and license")
+
+        # video segments
+        segs = v.get("segments")
+        video = vt == "paper_video" or (vt == "manual" and is_video(target))
+        if segs and not video:
+            errors.append(f"{tag}: segments are only for video visuals")
+        if video and not segs:
+            errors.append(f"{tag}: a video needs visual.segments (which seconds of the file to show)")
+        for i, seg in enumerate(segs or []):
+            if seg["end"] <= seg["start"]:
+                errors.append(f"{tag}: segment {i + 1} ends before it starts")
+            if i == 0 and "anchor" in seg:
+                errors.append(f"{tag}: the first segment starts with the block and takes no anchor")
+            if i > 0 and "anchor" not in seg:
+                errors.append(f"{tag}: segment {i + 1} needs an anchor (the words it cuts in on)")
+            if "anchor" in seg and seg["anchor"].lower() not in narration_l:
+                errors.append(f"{tag}: segment anchor '{seg['anchor']}' is not in the narration")
 
     # 7. sfx budget
     if sfx_total > config.MAX_SFX:

@@ -135,30 +135,48 @@
           "quote": "a paedomorphic salamander that retains its juvenile features and aquatic lifestyle into adulthood"
         },
         {
+          "text": "The external gills are reabsorbed only at metamorphosis, so an axolotl that never metamorphoses keeps them.",
+          "source_id": "lazcano2023",
+          "quote": "The onset of metamorphosis was determined when reabsorption of the external gills and dorsal fin was observed."
+        },
+        {
           "text": "Metamorphosis can be induced with thyroid hormone.",
           "source_id": "lazcano2023",
           "quote": "it can be artificially induced by exogenous administration of thyroxine (T4)"
         }
       ],
       "visual": {
-        "type": "paper_figure",
-        "target": "PMC10364608/fendo-14-1208182-g003.jpg",
-        "crop": {
-          "x": 0.0,
-          "y": 0.325,
-          "w": 1.0,
-          "h": 0.3
-        }
+        "type": "paper_video",
+        "target": "PMC10364608/Video_1.wmv",
+        "segments": [
+          {
+            "start": 1.0,
+            "end": 9.0
+          },
+          {
+            "start": 25.6,
+            "end": 26.9,
+            "anchor": "unless a lab"
+          }
+        ]
       },
       "on_screen_text": null,
       "cues": [
         {
+          "anchor": "keep their gills",
+          "action": "annotate",
+          "shape": "arrow",
+          "x": 0.72,
+          "y": 0.72,
+          "label": "gills"
+        },
+        {
           "anchor": "thyroid hormone",
           "action": "annotate",
-          "shape": "circle",
-          "x": 0.76,
-          "y": 0.55,
-          "label": "after hormone"
+          "shape": "arrow",
+          "x": 0.62,
+          "y": 0.76,
+          "label": "gills gone"
         }
       ]
     },
@@ -207,22 +225,22 @@
         }
       ],
       "visual": {
-        "type": "commons_photo",
-        "target": "File:Axolotl Ambystoma mexicanum Aquarium Liège 30012016 1.jpg"
+        "type": "scene",
+        "target": "lineage_memory"
       },
       "on_screen_text": "2009",
       "cues": [
+        {
+          "anchor": "wipe their identity",
+          "action": "reveal"
+        },
         {
           "anchor": "2009",
           "action": "show_text"
         },
         {
           "anchor": "glowing protein",
-          "action": "annotate",
-          "shape": "arrow",
-          "x": 0.34,
-          "y": 0.8,
-          "label": "tagged cells"
+          "action": "reveal"
         }
       ]
     },

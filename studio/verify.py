@@ -76,9 +76,29 @@ def verify_script(script: dict, offline: bool = False) -> tuple[list[dict], list
     return rows, problems
 
 
+def _cell(s: str) -> str:
+    return s.replace("|", "\\|").replace("\n", " ")
+
+
+def previous_verdicts(path: Path) -> dict[tuple, str]:
+    """Verdicts already written in review.md, keyed by the text they were given for.
+
+    A verdict survives a rebuild only while the narration, claim and quote are unchanged.
+    """
+    out: dict[tuple, str] = {}
+    if not path.exists():
+        return out
+    for line in path.read_text(encoding="utf-8").splitlines():
+        cells = [c.strip() for c in re.split(r"(?<!\\)\|", line)[1:-1]]
+        if len(cells) == 7 and cells[0].isdigit() and cells[6]:
+            out[(cells[0], cells[1], cells[2], cells[3])] = cells[6]
+    return out
+
+
 def write_review(rows: list[dict], lint: list[str], problems: list[str], ep_dir: Path) -> Path:
-    def cell(s: str) -> str:
-        return s.replace("|", "\\|").replace("\n", " ")
+    cell = _cell
+    out = ep_dir / "review.md"
+    kept = previous_verdicts(out)
 
     lines = ["# Review", "",
              "Verdict per row: `OK`, `OVERSTATED`, `CONTRADICTS` or `UNSUPPORTED` "
@@ -87,10 +107,10 @@ def write_review(rows: list[dict], lint: list[str], problems: list[str], ep_dir:
              "| Block | Narration | Claim | Quote | Source | Quote check | Verdict |",
              "|---|---|---|---|---|---|---|"]
     for r in rows:
-        lines.append(f"| {r['block']} | {cell(r['narration'])} | {cell(r['claim'])} | {cell(r['quote'])} "
-                     f"| {r['source']} | {r['status']} |  |")
+        key = (str(r["block"]), cell(r["narration"]), cell(r["claim"]), cell(r["quote"]))
+        lines.append(f"| {key[0]} | {key[1]} | {key[2]} | {key[3]} "
+                     f"| {r['source']} | {r['status']} | {kept.get(key, '')} |")
     lines += ["", "## Automatic problems", ""]
     lines += [f"- {p}" for p in lint + problems] or ["- none"]
-    out = ep_dir / "review.md"
     out.write_text("\n".join(lines) + "\n", encoding="utf-8")
     return out

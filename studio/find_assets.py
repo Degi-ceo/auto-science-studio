@@ -12,7 +12,7 @@ def main() -> None:
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("query", nargs="?", help="Wikimedia Commons search query")
     ap.add_argument("--n", type=int, default=8)
-    ap.add_argument("--figures", metavar="PMCID", help="list figure files of an open-access paper")
+    ap.add_argument("--figures", metavar="PMCID", help="list figure and video files of an open-access paper")
     args = ap.parse_args()
 
     if args.figures:
@@ -20,6 +20,8 @@ def main() -> None:
         print(f"{art.short_citation} — {art.license}\n{art.title}")
         for name in europepmc.list_figures(args.figures):
             print(f"  {args.figures}/{name}")
+        for name in europepmc.list_videos(args.figures):
+            print(f"  {args.figures}/{name}   (video: use type paper_video)")
         return
     if not args.query:
         ap.error("give a search query or --figures PMCID")

@@ -91,6 +91,11 @@ def list_figures(pmcid: str) -> list[str]:
         return sorted(n for n in z.namelist() if n.lower().endswith((".jpg", ".jpeg", ".png")))
 
 
+def list_videos(pmcid: str) -> list[str]:
+    with zipfile.ZipFile(_files_zip(pmcid)) as z:
+        return sorted(n for n in z.namelist() if n.lower().endswith(config.VIDEO_EXTENSIONS))
+
+
 def fetch_figure(pmcid: str, filename: str, dest: Path) -> None:
     with zipfile.ZipFile(_files_zip(pmcid)) as z:
         if filename not in z.namelist():

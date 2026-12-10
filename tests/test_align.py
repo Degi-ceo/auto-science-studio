@@ -77,3 +77,18 @@ def test_caption_pages_break_on_punctuation_and_stay_short():
     assert all(1 <= len(p["words"]) <= 4 for p in pages)
     assert pages[0]["words"][-1]["text"] == "1968,"
     assert all(a["end_ms"] <= b["start_ms"] for a, b in zip(pages, pages[1:]))
+
+
+def test_video_segments_fit_screen_time():
+    import pytest
+    from studio.align import Word
+    from studio.timeline import video_segments
+
+    words = [Word("stay", 1, 1000, 1200), Word("unless", 1, 5000, 5300), Word("dosed", 1, 5400, 5800)]
+    block = {"id": 1, "visual": {"segments": [{"start": 1, "end": 9}, {"start": 20, "end": 21, "anchor": "unless"}]}}
+    segs = video_segments(block, words, 0, 7000)
+    assert segs[0] == {"at_ms": 0, "from_ms": 1000, "rate": 1.0}
+    assert segs[1]["at_ms"] == 5000 and segs[1]["rate"] == 0.5  # 1 s of footage over 2 s
+    block["visual"]["segments"][1]["end"] = 20.2
+    with pytest.raises(ValueError, match="too short"):
+        video_segments(block, words, 0, 7000)

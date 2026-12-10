@@ -2,11 +2,13 @@
 import io
 import json
 import shutil
+import subprocess
 from dataclasses import asdict, dataclass
 from pathlib import Path
 
 from PIL import Image, ImageFilter
 
+from studio import config
 from studio.sources import europepmc, wikimedia
 from studio.sources.http import FetchError
 
@@ -34,7 +36,8 @@ class AssetRecord:
     license_url: str
     source_url: str
     credit: str        # short line shown on screen
-    citation: str = ""  # paper figures only
+    citation: str = ""  # paper figures and videos only
+    duration_ms: int = 0  # videos only
 
 
 def credit_line(author: str, license_name: str, limit: int = 60) -> str:
@@ -90,6 +93,49 @@ def make_cutout(src: Path, dest: Path) -> tuple[int, int]:
     return out.size
 
 
+def transcode_video(src: Path, dest: Path) -> tuple[int, int, int]:
+    """Re-encode to silent H.264 at the project frame rate. Returns (width, height, duration_ms)."""
+    run = subprocess.run(
+        ["ffmpeg", "-v", "error", "-y", "-i", str(src), "-an",
+         "-vf", f"fps={config.FPS},scale=trunc(iw/2)*2:trunc(ih/2)*2",
+         "-c:v", "libx264", "-crf", "17", "-preset", "medium", "-pix_fmt", "yuv420p",
+         "-movflags", "+faststart", str(dest)], capture_output=True, text=True)
+    if run.returncode != 0:
+        raise FetchError(f"{src.name}: ffmpeg could not read this video: {run.stderr.strip()[-200:]}")
+    probe = subprocess.run(
+        ["ffprobe", "-v", "error", "-select_streams", "v:0", "-show_entries",
+         "stream=width,height:format=duration", "-of", "json", str(dest)],
+        capture_output=True, text=True, check=True)
+    info = json.loads(probe.stdout)
+    st = info["streams"][0]
+    return st["width"], st["height"], int(float(info["format"]["duration"]) * 1000)
+
+
+def _check_segments(visual: dict, duration_ms: int) -> None:
+    for seg in visual.get("segments", []):
+        if seg["end"] * 1000 > duration_ms + 100:
+            raise FetchError(f"segment {seg['start']}-{seg['end']}s runs past the end of the video "
+                             f"({duration_ms / 1000:.1f}s)")
+
+
+def _fetch_paper_video(block_id: int, visual: dict, assets_dir: Path) -> AssetRecord:
+    target = visual["target"]
+    pmcid, filename = target.split("/", 1)
+    art = europepmc.get_article(pmcid)
+    dest = assets_dir / f"b{block_id:02d}.mp4"
+    tmp = assets_dir / f"b{block_id:02d}_raw{Path(filename).suffix}"
+    europepmc.fetch_figure(pmcid, filename, tmp)
+    try:
+        w, h, dur = transcode_video(tmp, dest)
+    finally:
+        tmp.unlink(missing_ok=True)
+    _check_segments(visual, dur)
+    url = f"https://europepmc.org/article/PMC/{pmcid}"
+    return AssetRecord(block_id, "paper_video", target, f"assets/{dest.name}", w, h, art.authors,
+                       art.license, "", url, credit_line(art.short_citation, art.license, 80),
+                       citation=art.short_citation, duration_ms=dur)
+
+
 def _fetch_commons(block_id: int, vtype: str, target: str, assets_dir: Path,
                    crop: dict | None = None) -> AssetRecord:
     f = wikimedia.lookup(target)
@@ -126,12 +172,18 @@ def _manual(block_id: int, visual: dict, ep_dir: Path, assets_dir: Path) -> Asse
     src = ep_dir / "manual" / visual["target"]
     if not src.is_file():
         raise FetchError(f"manual file not found: manual/{visual['target']}")
-    dest = assets_dir / f"b{block_id:02d}{src.suffix.lower()}"
-    shutil.copyfile(src, dest)
-    w, h = Image.open(dest).size
+    dur = 0
+    if src.suffix.lower() in config.VIDEO_EXTENSIONS:
+        dest = assets_dir / f"b{block_id:02d}.mp4"
+        w, h, dur = transcode_video(src, dest)
+        _check_segments(visual, dur)
+    else:
+        dest = assets_dir / f"b{block_id:02d}{src.suffix.lower()}"
+        shutil.copyfile(src, dest)
+        w, h = Image.open(dest).size
     return AssetRecord(block_id, "manual", visual["target"], f"assets/{dest.name}", w, h,
                        visual["credit"], visual["license"], "", "",
-                       credit_line(visual["credit"], visual["license"]))
+                       credit_line(visual["credit"], visual["license"]), duration_ms=dur)
 
 
 def fetch_all(script: dict, ep_dir: Path) -> dict[int, AssetRecord]:
@@ -146,10 +198,12 @@ def fetch_all(script: dict, ep_dir: Path) -> dict[int, AssetRecord]:
     for b in script["blocks"]:
         v = b["visual"]
         vt = v["type"]
-        if vt not in ("commons_photo", "cutout", "paper_figure", "manual"):
+        if vt not in ("commons_photo", "cutout", "paper_figure", "paper_video", "manual"):
             continue
         crop = v.get("crop")
         key = f"{b['id']}|{vt}|{v['target']}|{json.dumps(crop, sort_keys=True)}"
+        if "segments" in v:
+            key += "|" + json.dumps(v["segments"], sort_keys=True)
         hit = cache.get(key)
         if hit and (ep_dir / hit["path"]).exists():
             records[b["id"]] = AssetRecord(**hit)
@@ -160,6 +214,8 @@ def fetch_all(script: dict, ep_dir: Path) -> dict[int, AssetRecord]:
                 rec = _fetch_commons(b["id"], vt, v["target"], assets_dir, crop)
             elif vt == "paper_figure":
                 rec = _fetch_figure(b["id"], v["target"], assets_dir, crop)
+            elif vt == "paper_video":
+                rec = _fetch_paper_video(b["id"], v, assets_dir)
             else:
                 rec = _manual(b["id"], v, ep_dir, assets_dir)
         except FetchError as e:

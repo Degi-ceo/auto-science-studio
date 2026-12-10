@@ -18,7 +18,7 @@ def description_text(script: dict, records: dict[int, AssetRecord]) -> str:
         link = f"https://doi.org/{s['doi']}" if s.get("doi") else (s.get("url") or "")
         lines.append(f"- {s['citation']} {link}".rstrip())
     if records:
-        lines += ["", "Image credits"]
+        lines += ["", "Image and footage credits"]
         seen = set()
         for r in records.values():
             entry = f"- {r.author}, {r.license}"

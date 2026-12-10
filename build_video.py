@@ -100,7 +100,10 @@ def main() -> None:
         return
 
     # timeline ---------------------------------------------------------------
-    tl, tl_warnings = timeline.build(data, records, words, duration, bool(voice), args.draft, ep)
+    try:
+        tl, tl_warnings = timeline.build(data, records, words, duration, bool(voice), args.draft, ep)
+    except ValueError as e:
+        sys.exit(f"[timeline] {e}")
     warn(tl_warnings)
     tl_path = ep / "timeline.json"
     tl_path.write_text(json.dumps(tl, indent=2, ensure_ascii=False), encoding="utf-8")

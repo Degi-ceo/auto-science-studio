@@ -13,3 +13,4 @@ remotion/public/
 *.onnx
 .cache/
 *.onnx
+episodes/*/voiceover.*

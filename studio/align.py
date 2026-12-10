@@ -6,7 +6,10 @@ every script word. `transcribe` is the only part that needs the speech model.
 import re
 from dataclasses import dataclass
 from difflib import SequenceMatcher
+import subprocess
 from pathlib import Path
+
+import numpy as np
 
 from studio import config
 
@@ -127,7 +130,12 @@ def transcribe(wav: Path, language: str) -> list[dict]:
     from faster_whisper import WhisperModel
 
     model = WhisperModel(config.WHISPER_MODEL, device="cpu", compute_type="int8")
-    segments, _ = model.transcribe(str(wav), word_timestamps=True, language=language,
+    # Decode with ffmpeg ourselves: faster-whisper's PyAV decoder breaks across av versions.
+    raw = subprocess.run(
+        ["ffmpeg", "-v", "error", "-i", str(wav), "-f", "f32le", "-ac", "1", "-ar", "16000", "-"],
+        check=True, capture_output=True).stdout
+    samples = np.frombuffer(raw, dtype=np.float32)
+    segments, _ = model.transcribe(samples, word_timestamps=True, language=language,
                                    condition_on_previous_text=False)
     out = []
     for seg in segments:

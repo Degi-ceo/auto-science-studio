@@ -7,7 +7,7 @@ from studio.align import Word, norm
 from studio.assets import AssetRecord
 
 MOTIONS = ["push_in", "pan_right", "pull_out", "pan_left"]
-IMAGE_TYPES = ("commons_photo", "cutout", "paper_figure", "manual")
+IMAGE_TYPES = ("commons_photo", "cutout", "paper_figure", "paper_video", "manual")
 PAGE_MAX_WORDS = 4
 PAGE_MAX_CHARS = 24
 PAGE_GAP_MS = 250
@@ -87,11 +87,20 @@ def _visual(block: dict, rec: AssetRecord | None, sources: dict, motion: str) ->
         if rec is None:
             raise ValueError(f"block {block['id']}: no asset record")
         out.update(src=rec.path, width=rec.width, height=rec.height, credit=rec.credit)
-        if vt == "paper_figure":
+        if rec.duration_ms:
+            out["type"] = "video"
+            out["label"] = "Footage from the paper" if vt == "paper_video" else None
+            if rec.citation:
+                out["figure"] = {"citation": rec.citation, "license": rec.license}
+        elif vt == "paper_figure":
             out["figure"] = {"citation": rec.citation, "license": rec.license}
         else:
             focus = {"x": 0.5, "y": 0.5, "zoom": 1.12, **v.get("focus", {})}
             out.update(focus=focus, motion=v.get("motion", motion))
+    elif vt == "scene":
+        out["scene"] = v["target"]
+        out["caption"] = "; ".join(dict.fromkeys(
+            sources[c["source_id"]]["citation"] for c in block["claims"]))
     elif vt == "quote_card":
         out["quote"] = {"text": v["quote"], "highlight": v.get("highlight"),
                         "citation": sources[v["target"]]["citation"]}
@@ -99,6 +108,28 @@ def _visual(block: dict, rec: AssetRecord | None, sources: dict, motion: str) ->
         c = v["chart"]
         out["chart"] = {"kind": c["kind"], "title": c.get("title"), "unit": c.get("unit"),
                         "points": c["points"], "source": sources[c["source_id"]]["citation"]}
+    return out
+
+
+def video_segments(block: dict, block_words: list[Word], start: int, end: int) -> list[dict]:
+    """Place each segment of a video on the block's clock and fit its speed to its screen time."""
+    segs = block["visual"]["segments"]
+    cuts = [start]
+    for seg in segs[1:]:
+        at = anchor_time(seg["anchor"], block_words)
+        if at is None or at <= cuts[-1]:
+            raise ValueError(f"block {block['id']}: cannot place video segment at '{seg['anchor']}'")
+        cuts.append(at)
+    cuts.append(end)
+    out = []
+    for seg, a, b in zip(segs, cuts, cuts[1:]):
+        have = (seg["end"] - seg["start"]) * 1000
+        rate = min(1.0, have / (b - a))
+        if rate < config.MIN_VIDEO_RATE:
+            raise ValueError(
+                f"block {block['id']}: video segment {seg['start']}-{seg['end']}s is too short for "
+                f"{(b - a) / 1000:.1f}s on screen; give it at least {(b - a) * config.MIN_VIDEO_RATE / 1000:.1f}s")
+        out.append({"at_ms": a, "from_ms": round(seg["start"] * 1000), "rate": round(rate, 3)})
     return out
 
 
@@ -119,6 +150,10 @@ def build(script: dict, records: dict[int, AssetRecord], words: list[Word], dura
         start, end = times[b["id"]]
         motion = MOTIONS[motion_i % len(MOTIONS)]
         visual = _visual(b, records.get(b["id"]), sources, motion)
+        if visual["type"] == "video":
+            visual["segments"] = video_segments(b, by_block[b["id"]], start, end)
+            visual.pop("motion", None)
+            visual.pop("focus", None)
         if "motion" in visual:
             if blocks and blocks[-1]["visual"].get("motion") == visual["motion"]:
                 motion_i += 1
@@ -145,9 +180,10 @@ def build(script: dict, records: dict[int, AssetRecord], words: list[Word], dura
 
         blocks.append({"id": b["id"], "start_ms": start, "end_ms": end, "visual": visual,
                        "on_screen_text": b.get("on_screen_text"), "events": events})
+        moving = visual["type"] in ("video", "scene")
         marks = [start, *[e["at_ms"] for e in events], end]
         still = max(b2 - a2 for a2, b2 in zip(marks, marks[1:]))
-        if still > MAX_STILL_MS:
+        if still > MAX_STILL_MS and not moving:
             warnings.append(f"block {b['id']}: {still / 1000:.1f}s with nothing new on screen; add a cue")
 
     lengths = [b["end_ms"] - b["start_ms"] for b in blocks]

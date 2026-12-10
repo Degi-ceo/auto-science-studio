@@ -30,3 +30,12 @@ def test_gemini_script_is_flagged():
     problems = lint.lint_script({"blocks": blocks})
     assert any("block 1:" in p and "not just" in p for p in problems)
     assert any("block 6:" in p and "not just" in p for p in problems)
+
+
+def test_verdicts_survive_rebuild_until_text_changes(tmp_path):
+    row = {"block": 1, "narration": "A | B", "claim": "c", "quote": "q", "source": "s", "status": verify.OK_ABSTRACT}
+    path = verify.write_review([row], [], [], tmp_path)
+    path.write_text(path.read_text().replace("| QUOTE_IN_ABSTRACT |  |", "| QUOTE_IN_ABSTRACT | OK |"))
+    assert "| OK |" in verify.write_review([row], [], [], tmp_path).read_text()
+    changed = dict(row, narration="A | B and more")
+    assert "| OK |" not in verify.write_review([changed], [], [], tmp_path).read_text()
