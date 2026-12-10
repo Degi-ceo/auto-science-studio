@@ -9,23 +9,39 @@ export type ArmPose = 'down' | 'hold' | 'wave' | 'point' | 'chin';
 
 const SKIN = '#fbfaf7';
 const SKIN_SH = '#d9d6e6';
-const JUMPER = '#2e9aa8';
-const JUMPER_SH = '#1f6f86';
+const JUMPER = '#6f7f3c';
+const JUMPER_SH = '#4c5a27';
 const HAT = '#e2c48a';
 const HAT_SH = '#b8955a';
 const BAND = '#d4513f';
 
-const Eye: React.FC<{x: number; y: number; lx: number; ly: number; closed?: boolean; big?: boolean}> = ({x, y, lx, ly, closed, big}) => {
+const Eye: React.FC<{x: number; y: number; lx: number; ly: number; closed?: boolean; big?: boolean; lid: number; side: number}> = ({x, y, lx, ly, closed, big, lid, side}) => {
   if (closed) {
     return <path d={`M ${x - 26} ${y + 4} Q ${x} ${y - 22} ${x + 26} ${y + 4}`} fill="none" stroke={INK} strokeWidth={11} strokeLinecap="round" />;
   }
-  const rx = big ? 31 : 27;
-  const ry = big ? 42 : 37;
+  const rx = big ? 29 : 24;
+  const ry = big ? 39 : 32;
+  // upper lid covers the top `lid` fraction of the eye, slanted towards the outer corner
+  const top = y - ry - 8;
+  const ly0 = y - ry + 2 * ry * lid;
+  const tiltIn = side * 6;
+  const id = useUid('lid');
+  const below = `M ${x - rx - 20} ${ly0 - tiltIn} Q ${x} ${ly0 - 6} ${x + rx + 20} ${ly0 + tiltIn} L ${x + rx + 20} ${y + ry + 30} L ${x - rx - 20} ${y + ry + 30} Z`;
   return (
     <g>
-      <ellipse cx={x + lx} cy={y + ly} rx={rx} ry={ry} fill={INK} />
-      <circle cx={x + lx - 9} cy={y + ly - 15} r={big ? 12 : 10.5} fill="#fff" />
-      <circle cx={x + lx + 9} cy={y + ly + 14} r={5} fill="#fff" opacity={0.9} />
+      <defs>
+        <clipPath id={id}>
+          <path d={lid > 0 ? below : `M ${x - 200} ${top - 50} h 400 v 400 h -400 Z`} />
+        </clipPath>
+      </defs>
+      <g clipPath={`url(#${id})`}>
+        <ellipse cx={x + lx} cy={y + ly} rx={rx} ry={ry} fill={INK} />
+        <circle cx={x + lx - 8} cy={y + ly - 10 + ry * lid * 0.8} r={big ? 11 : 9} fill="#fff" />
+        <circle cx={x + lx + 8} cy={y + ly + 14} r={4.5} fill="#fff" opacity={0.9} />
+      </g>
+      {lid > 0 && (
+        <path d={`M ${x - rx - 4} ${ly0 - tiltIn} Q ${x} ${ly0 - 6} ${x + rx + 4} ${ly0 + tiltIn}`} fill="none" stroke={INK} strokeWidth={9} strokeLinecap="round" />
+      )}
     </g>
   );
 };
@@ -61,11 +77,12 @@ const Mouth: React.FC<{expr: Expr}> = ({expr}) => {
 };
 
 const Brows: React.FC<{expr: Expr}> = ({expr}) => {
-  const p = {fill: 'none', stroke: INK, strokeWidth: 10, strokeLinecap: 'round' as const};
-  if (expr === 'shock') return <g {...p}><path d="M -90 -342 Q -62 -362 -32 -348" /><path d="M 32 -348 Q 62 -362 90 -342" /></g>;
-  if (expr === 'think') return <g {...p}><path d="M -88 -326 L -34 -332" /><path d="M 34 -344 Q 64 -360 92 -346" /></g>;
-  if (expr === 'smug') return <g {...p}><path d="M -88 -322 L -36 -318" /><path d="M 36 -318 L 88 -322" /></g>;
-  return null;
+  const p = {fill: 'none', stroke: INK, strokeWidth: 15, strokeLinecap: 'round' as const};
+  if (expr === 'shock') return <g {...p}><path d="M -98 -346 Q -66 -372 -30 -352" /><path d="M 30 -352 Q 66 -372 98 -346" /></g>;
+  if (expr === 'think') return <g {...p}><path d="M -96 -318 L -32 -326" /><path d="M 30 -340 Q 66 -366 98 -344" /></g>;
+  if (expr === 'smug') return <g {...p}><path d="M -96 -330 Q -62 -334 -30 -318" /><path d="M 30 -346 Q 66 -364 98 -340" /></g>;
+  if (expr === 'laugh') return <g {...p}><path d="M -94 -336 Q -62 -350 -32 -338" /><path d="M 32 -338 Q 62 -350 94 -336" /></g>;
+  return <g {...p}><path d="M -96 -322 Q -62 -336 -30 -326" /><path d="M 30 -326 Q 62 -336 96 -322" /></g>;
 };
 
 // Arm as an inked tube from the shoulder to the hand, with a round hand.
@@ -103,10 +120,11 @@ export const Mascot: React.FC<{
   tilt?: number;
   squash?: number; // 1 = none, <1 squash, >1 stretch
   children?: React.ReactNode; // held prop, drawn between body and arms
-}> = ({x, y, s = 1, expr = 'happy', arms = 'down', look = [0, 0], rim = '#ffd59a', tilt = 0, squash = 1, children}) => {
+}> = ({x, y, s = 1, expr = 'smug', arms = 'down', look = [0, 0], rim = '#ffd59a', tilt = 0, squash = 1, children}) => {
   const hg = useUid('head');
   const a = ARMS[arms];
   const closed = expr === 'laugh';
+  const lid = expr === 'shock' ? 0 : expr === 'smug' ? 0.42 : expr === 'think' ? 0.32 : 0.22;
   return (
     <g transform={`translate(${x} ${y}) scale(${s / Math.sqrt(squash)} ${s * squash}) rotate(${tilt})`}>
       <defs>
@@ -123,7 +141,12 @@ export const Mascot: React.FC<{
       <Inked shape={(p) => <path d="M -92 -140 C -112 -70 -112 -20 -84 -14 L 84 -14 C 112 -20 112 -70 92 -140 Z" {...(p as any)} />} fill={JUMPER}>
         <ellipse cx={90} cy={-50} rx={70} ry={120} fill={JUMPER_SH} />
         <path d="M -98 -120 Q -108 -60 -90 -24" fill="none" stroke={rim} strokeWidth={10} opacity={0.7} />
-        <path d="M -60 -40 L 60 -40" stroke={JUMPER_SH} strokeWidth={6} opacity={0.6} />
+        <path d="M -30 -140 L 0 -100 L 30 -140" fill="#d9c08a" stroke={INK} strokeWidth={6} strokeLinejoin="round" />
+        <path d="M 0 -100 L 0 -14" stroke={JUMPER_SH} strokeWidth={6} />
+        <rect x={-74} y={-96} width={46} height={40} rx={6} fill="none" stroke={JUMPER_SH} strokeWidth={6} />
+        <rect x={28} y={-96} width={46} height={40} rx={6} fill="none" stroke={INK} strokeWidth={5} opacity={0.45} />
+        <path d="M -96 -136 L 96 -30" stroke={INK} strokeWidth={24} strokeLinecap="round" />
+        <path d="M -96 -136 L 96 -30" stroke="#8a5530" strokeWidth={12} strokeLinecap="round" />
       </Inked>
       {/* head */}
       <Inked shape={(p) => <ellipse cx={0} cy={-280} rx={178} ry={158} {...(p as any)} />} fill={`url(#${hg})`} lw={LW + 1}>
@@ -131,11 +154,9 @@ export const Mascot: React.FC<{
         <path d="M 178 -330 C 160 -170 60 -120 -120 -140 L 200 -100 Z" fill={SKIN_SH} />
         <path d="M -150 -380 Q -186 -300 -150 -200" fill="none" stroke={rim} strokeWidth={14} opacity={0.75} strokeLinecap="round" />
       </Inked>
-      <Soft cx={-112} cy={-222} rx={34} ry={18} fill="#ff8fa6" opacity={0.75} blur={6} />
-      <Soft cx={112} cy={-222} rx={34} ry={18} fill="#ff8fa6" opacity={0.75} blur={6} />
       <Brows expr={expr} />
-      <Eye x={-62} y={-278} lx={look[0]} ly={look[1]} closed={closed} big={expr === 'shock'} />
-      <Eye x={62} y={-278} lx={look[0]} ly={look[1]} closed={closed} big={expr === 'shock'} />
+      <Eye x={-62} y={-278} lx={look[0]} ly={look[1]} closed={closed} big={expr === 'shock'} lid={lid} side={1} />
+      <Eye x={62} y={-278} lx={look[0]} ly={look[1]} closed={closed} big={expr === 'shock'} lid={lid} side={-1} />
       <Mouth expr={expr} />
       {/* pith helmet */}
       <Inked shape={(p) => <ellipse cx={0} cy={-398} rx={214} ry={40} {...(p as any)} />} fill={HAT}>

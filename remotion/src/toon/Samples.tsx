@@ -1,7 +1,7 @@
 import React from 'react';
 import {AbsoluteFill, useCurrentFrame} from 'remotion';
-import {Graded, INK, Inked, Vignette} from './ink';
-import {Naturalist, NExpr} from './Naturalist';
+import {Glow, Inked, Vignette} from './ink';
+import {Mascot, Expr} from './Mascot';
 import {ToonAxolotl} from './ToonAxolotl';
 import {ParisDusk, StudyNight, Underwater} from './backgrounds';
 
@@ -24,50 +24,40 @@ const Jar: React.FC<{x: number; y: number; s: number}> = ({x, y, s}) => (
 
 const Sample0 = () => (
   <svg viewBox="0 0 1080 1920" width={1080} height={1920}>
-    <Graded>
-      <StudyNight />
-      <Naturalist x={500} y={1760} s={1.12} expr="skeptic" arms="hold" look={[6, 4]} rim="#ffc27a">
-        <Jar x={0} y={-370} s={0.62} />
-      </Naturalist>
-      <Vignette strength={0.65} />
-    </Graded>
+    <StudyNight />
+    <Mascot x={500} y={1640} s={1.45} expr="smug" arms="hold" look={[8, 4]} rim="#ffc27a">
+      <Jar x={0} y={10} s={0.5} />
+    </Mascot>
+    <Vignette strength={0.6} />
   </svg>
 );
 
 const Sample1 = () => (
   <svg viewBox="0 0 1080 1920" width={1080} height={1920}>
-    <Graded saturation={0.8}>
-      <Underwater />
-      <ToonAxolotl x={640} y={1000} s={1.35} tailWag={-6} />
-      <Vignette strength={0.55} />
-    </Graded>
+    <Underwater />
+    <ToonAxolotl x={640} y={1000} s={1.35} tailWag={-6} />
+    <Vignette strength={0.5} />
   </svg>
 );
 
 const Sample2 = () => (
   <svg viewBox="0 0 1080 1920" width={1080} height={1920}>
-    <Graded>
-      <ParisDusk />
-      <Naturalist x={430} y={1820} s={1.08} expr="grin" arms="point" look={[10, -6]} rim="#ffd27a" />
-      <Vignette strength={0.6} />
-    </Graded>
+    <ParisDusk />
+    <Mascot x={560} y={1700} s={1.3} expr="think" arms="point" look={[14, -8]} rim="#ffd27a" tilt={-2} />
+    <Vignette strength={0.55} />
   </svg>
 );
 
 const Sample3 = () => {
-  const ex: NExpr[] = ['neutral', 'skeptic', 'shock', 'think'];
+  const ex: Expr[] = ['happy', 'shock', 'think', 'smug'];
   return (
     <svg viewBox="0 0 1080 1920" width={1080} height={1920}>
-      <Graded>
-        <rect width={1080} height={1920} fill="#e6dccb" />
-        {ex.map((e, i) => (
-          <Naturalist key={e} x={290 + (i % 2) * 500} y={1560 + Math.floor(i / 2) * 640} s={1.25} expr={e} headOnly
-            look={e === 'think' ? [10, -8] : e === 'skeptic' ? [-6, 0] : [0, 0]} />
-        ))}
-        <text x={540} y={150} textAnchor="middle" fontFamily="sans-serif" fontWeight={900} fontSize={60} fill={INK}>expressions</text>
-        <ToonAxolotl x={700} y={1720} s={0.55} variant="leucistic" />
-        <text x={200} y={1730} textAnchor="middle" fontFamily="sans-serif" fontWeight={700} fontSize={36} fill={INK}>leucistic variant →</text>
-      </Graded>
+      <rect width={1080} height={1920} fill="#2a2440" />
+      <Glow cx={540} cy={900} r={900} color="#6a5a9a" opacity={0.6} />
+      {ex.map((e, i) => (
+        <Mascot key={e} x={290 + (i % 2) * 500} y={880 + Math.floor(i / 2) * 820} s={0.95} expr={e}
+          arms={e === 'think' ? 'chin' : e === 'smug' ? 'point' : 'down'} look={e === 'think' ? [12, -10] : [0, 0]} />
+      ))}
     </svg>
   );
 };

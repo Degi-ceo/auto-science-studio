@@ -6,7 +6,7 @@ import {INK, Inked, useUid} from './ink';
 
 // Wild type (dark olive, spotted) is what reached Paris in 1864; leucistic (pale) is the later lab strain.
 const PAL = {
-  wild: {body: '#6f6d49', hi: '#8f8c5f', sh: '#4b4a31', fin: '#807d56', gill: '#8c4258', gillB: '#a4566c', gillSh: '#5c2838', gillHi: '#c27a8e', spot: '#3c3b27'},
+  wild: {body: '#6e7d3a', hi: '#a3ad5c', sh: '#465224', fin: '#8b9650', gill: '#b23a5e', gillB: '#cf4f74', gillSh: '#7a2140', gillHi: '#f08aa6', spot: '#34401a'},
   leucistic: {body: '#f1c3cf', hi: '#fde0e7', sh: '#d495a6', fin: '#f6d3dc', gill: '#c9506f', gillB: '#d9688a', gillSh: '#97324e', gillHi: '#f09ab0', spot: ''},
 };
 type Pal = typeof PAL.wild;
@@ -102,11 +102,11 @@ export const ToonAxolotl: React.FC<{
         </g>
       ) : (
         <g stroke={INK} strokeWidth={6}>
-          <circle cx={64} cy={-14} r={expr === 'shock' ? 19 : 15} fill={variant === 'wild' ? '#c9a03a' : '#3a1f2a'} />
+          <circle cx={64} cy={-14} r={expr === 'shock' ? 21 : 18} fill={variant === 'wild' ? '#c9a03a' : '#3a1f2a'} />
           <circle cx={66} cy={-14} r={expr === 'shock' ? 7 : 9} fill={INK} stroke="none" />
-          <circle cx={140} cy={-16} r={expr === 'shock' ? 14 : 11} fill={variant === 'wild' ? '#c9a03a' : '#3a1f2a'} />
+          <circle cx={140} cy={-16} r={expr === 'shock' ? 15 : 13} fill={variant === 'wild' ? '#c9a03a' : '#3a1f2a'} />
           <circle cx={141} cy={-16} r={expr === 'shock' ? 5 : 6} fill={INK} stroke="none" />
-          <circle cx={58} cy={-21} r={4} fill="#fff" stroke="none" />
+          <circle cx={57} cy={-22} r={6} fill="#fff" stroke="none" />
           <circle cx={136} cy={-21} r={3} fill="#fff" stroke="none" />
         </g>
       )}
