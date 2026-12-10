@@ -1,14 +1,17 @@
 import React from 'react';
-import {AbsoluteFill, interpolate, useCurrentFrame} from 'remotion';
+import {AbsoluteFill, interpolate, spring, useCurrentFrame, useVideoConfig} from 'remotion';
 import {color, font, layout, size} from '../theme';
 import {Visual} from '../types';
 
 const SWEEP_FRAMES = 12;
 
-// A sentence quoted from the source. The highlighter sweeps over the key phrase at the cue.
+// A sentence quoted from the source, set like a page of the paper and filling the frame.
+// The highlighter sweeps over the key phrase at the cue.
 export const QuoteCard: React.FC<{visual: Visual; revealAt: number}> = ({visual, revealAt}) => {
   const frame = useCurrentFrame();
-  const inP = interpolate(frame, [0, 8], [0, 1], {extrapolateRight: 'clamp'});
+  const {fps} = useVideoConfig();
+  const inP = spring({frame, fps, config: {damping: 16, stiffness: 160}, durationInFrames: 12});
+  const drift = interpolate(frame, [0, 6 * fps], [1, 1.06]);
   const sweep = interpolate(frame - revealAt, [0, SWEEP_FRAMES], [0, 100], {
     extrapolateLeft: 'clamp',
     extrapolateRight: 'clamp',
@@ -19,26 +22,24 @@ export const QuoteCard: React.FC<{visual: Visual; revealAt: number}> = ({visual,
   const marked = at >= 0 ? text.slice(at, at + highlight!.length) : '';
   const after = at >= 0 ? text.slice(at + highlight!.length) : '';
   return (
-    <AbsoluteFill>
+    <AbsoluteFill style={{background: color.paper}}>
+      <AbsoluteFill style={{background: 'radial-gradient(ellipse at 50% 40%, rgba(0,0,0,0) 55%, rgba(60,45,20,0.28) 100%)'}} />
       <div style={{position: 'absolute', top: layout.cardBandTop, left: 0, width: layout.width, height: layout.cardBandHeight, display: 'flex', alignItems: 'center', justifyContent: 'center'}}>
       <div
         style={{
           width: layout.cardWidth,
-          background: color.paper,
-          borderRadius: 10,
-          padding: '56px 56px 44px',
+          padding: '0 12px',
           boxSizing: 'border-box',
-          boxShadow: '0 30px 70px rgba(0,0,0,0.6)',
-          transform: `translateY(${(1 - inP) * 60}px)`,
+          transform: `translateY(${(1 - inP) * 50}px) scale(${drift})`,
           opacity: inP,
         }}
       >
         <div
           style={{
             fontFamily: font.serif,
-            fontSize: 150,
+            fontSize: 220,
             lineHeight: 0.6,
-            height: 70,
+            height: 100,
             color: color.accent,
           }}
         >

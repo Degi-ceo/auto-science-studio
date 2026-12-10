@@ -352,7 +352,7 @@
   "captions": [
     {
       "start_ms": 0,
-      "end_ms": 740,
+      "end_ms": 520,
       "words": [
         {
           "text": "Can",
@@ -368,18 +368,18 @@
           "text": "baby",
           "start_ms": 280,
           "end_ms": 520
-        },
-        {
-          "text": "have",
-          "start_ms": 520,
-          "end_ms": 740
         }
       ]
     },
     {
-      "start_ms": 740,
+      "start_ms": 520,
       "end_ms": 1340,
       "words": [
+        {
+          "text": "have",
+          "start_ms": 520,
+          "end_ms": 740
+        },
         {
           "text": "babies?",
           "start_ms": 740,
@@ -389,7 +389,7 @@
     },
     {
       "start_ms": 1680,
-      "end_ms": 2960,
+      "end_ms": 2620,
       "words": [
         {
           "text": "I'm",
@@ -405,18 +405,18 @@
           "text": "because",
           "start_ms": 2300,
           "end_ms": 2620
-        },
-        {
-          "text": "in",
-          "start_ms": 2620,
-          "end_ms": 2960
         }
       ]
     },
     {
-      "start_ms": 2960,
+      "start_ms": 2620,
       "end_ms": 3600,
       "words": [
+        {
+          "text": "in",
+          "start_ms": 2620,
+          "end_ms": 2960
+        },
         {
           "text": "Paris,",
           "start_ms": 2960,
@@ -442,7 +442,7 @@
     },
     {
       "start_ms": 5280,
-      "end_ms": 6020,
+      "end_ms": 5900,
       "words": [
         {
           "text": "that's",
@@ -458,18 +458,18 @@
           "text": "much",
           "start_ms": 5700,
           "end_ms": 5900
-        },
-        {
-          "text": "what",
-          "start_ms": 5900,
-          "end_ms": 6020
         }
       ]
     },
     {
-      "start_ms": 6020,
+      "start_ms": 5900,
       "end_ms": 6640,
       "words": [
+        {
+          "text": "what",
+          "start_ms": 5900,
+          "end_ms": 6020
+        },
         {
           "text": "happened.",
           "start_ms": 6020,
@@ -500,7 +500,7 @@
     },
     {
       "start_ms": 8180,
-      "end_ms": 10020,
+      "end_ms": 9820,
       "words": [
         {
           "text": "34",
@@ -516,18 +516,18 @@
           "text": "axolotls",
           "start_ms": 8980,
           "end_ms": 9820
-        },
-        {
-          "text": "had",
-          "start_ms": 9820,
-          "end_ms": 10020
         }
       ]
     },
     {
-      "start_ms": 10020,
-      "end_ms": 10940,
+      "start_ms": 9820,
+      "end_ms": 10400,
       "words": [
+        {
+          "text": "had",
+          "start_ms": 9820,
+          "end_ms": 10020
+        },
         {
           "text": "come",
           "start_ms": 10020,
@@ -537,7 +537,13 @@
           "text": "over",
           "start_ms": 10180,
           "end_ms": 10400
-        },
+        }
+      ]
+    },
+    {
+      "start_ms": 10400,
+      "end_ms": 11620,
+      "words": [
         {
           "text": "from",
           "start_ms": 10400,
@@ -547,13 +553,7 @@
           "text": "Mexico",
           "start_ms": 10620,
           "end_ms": 10940
-        }
-      ]
-    },
-    {
-      "start_ms": 10940,
-      "end_ms": 11620,
-      "words": [
+        },
         {
           "text": "City.",
           "start_ms": 10940,
@@ -584,7 +584,7 @@
     },
     {
       "start_ms": 13140,
-      "end_ms": 14260,
+      "end_ms": 13740,
       "words": [
         {
           "text": "Nobody",
@@ -595,7 +595,13 @@
           "text": "was",
           "start_ms": 13520,
           "end_ms": 13740
-        },
+        }
+      ]
+    },
+    {
+      "start_ms": 13740,
+      "end_ms": 14260,
+      "words": [
         {
           "text": "planning",
           "start_ms": 13740,
@@ -621,7 +627,7 @@
     },
     {
       "start_ms": 15320,
-      "end_ms": 16400,
+      "end_ms": 15960,
       "words": [
         {
           "text": "Six",
@@ -637,18 +643,18 @@
           "text": "to",
           "start_ms": 15800,
           "end_ms": 15960
-        },
-        {
-          "text": "Auguste",
-          "start_ms": 15960,
-          "end_ms": 16400
         }
       ]
     },
     {
-      "start_ms": 16400,
+      "start_ms": 15960,
       "end_ms": 17080,
       "words": [
+        {
+          "text": "Auguste",
+          "start_ms": 15960,
+          "end_ms": 16400
+        },
         {
           "text": "Duméril,",
           "start_ms": 16400,
@@ -658,7 +664,7 @@
     },
     {
       "start_ms": 17160,
-      "end_ms": 18060,
+      "end_ms": 17620,
       "words": [
         {
           "text": "who",
@@ -674,23 +680,29 @@
           "text": "the",
           "start_ms": 17500,
           "end_ms": 17620
-        },
-        {
-          "text": "museum's",
-          "start_ms": 17620,
-          "end_ms": 18060
         }
       ]
     },
     {
-      "start_ms": 18060,
-      "end_ms": 18960,
+      "start_ms": 17620,
+      "end_ms": 18400,
       "words": [
+        {
+          "text": "museum's",
+          "start_ms": 17620,
+          "end_ms": 18060
+        },
         {
           "text": "reptile",
           "start_ms": 18060,
           "end_ms": 18400
-        },
+        }
+      ]
+    },
+    {
+      "start_ms": 18400,
+      "end_ms": 18960,
+      "words": [
         {
           "text": "house.",
           "start_ms": 18400,
@@ -732,7 +744,7 @@
     },
     {
       "start_ms": 21360,
-      "end_ms": 22000,
+      "end_ms": 21820,
       "words": [
         {
           "text": "He",
@@ -748,23 +760,29 @@
           "text": "at",
           "start_ms": 21680,
           "end_ms": 21820
-        },
-        {
-          "text": "those",
-          "start_ms": 21820,
-          "end_ms": 22000
         }
       ]
     },
     {
-      "start_ms": 22000,
-      "end_ms": 23140,
+      "start_ms": 21820,
+      "end_ms": 22440,
       "words": [
+        {
+          "text": "those",
+          "start_ms": 21820,
+          "end_ms": 22000
+        },
         {
           "text": "feathery",
           "start_ms": 22000,
           "end_ms": 22440
-        },
+        }
+      ]
+    },
+    {
+      "start_ms": 22440,
+      "end_ms": 23420,
+      "words": [
         {
           "text": "gills",
           "start_ms": 22440,
@@ -774,18 +792,18 @@
           "text": "and",
           "start_ms": 22740,
           "end_ms": 23140
-        }
-      ]
-    },
-    {
-      "start_ms": 23140,
-      "end_ms": 23740,
-      "words": [
+        },
         {
           "text": "agreed",
           "start_ms": 23140,
           "end_ms": 23420
-        },
+        }
+      ]
+    },
+    {
+      "start_ms": 23420,
+      "end_ms": 23740,
+      "words": [
         {
           "text": "with",
           "start_ms": 23420,
@@ -859,7 +877,7 @@
     },
     {
       "start_ms": 28040,
-      "end_ms": 29100,
+      "end_ms": 28820,
       "words": [
         {
           "text": "his",
@@ -875,7 +893,13 @@
           "text": "had",
           "start_ms": 28680,
           "end_ms": 28820
-        },
+        }
+      ]
+    },
+    {
+      "start_ms": 28820,
+      "end_ms": 29100,
+      "words": [
         {
           "text": "babies.",
           "start_ms": 28820,
@@ -885,7 +909,7 @@
     },
     {
       "start_ms": 29100,
-      "end_ms": 30540,
+      "end_ms": 30100,
       "words": [
         {
           "text": "You",
@@ -901,7 +925,13 @@
           "text": "the",
           "start_ms": 30000,
           "end_ms": 30100
-        },
+        }
+      ]
+    },
+    {
+      "start_ms": 30100,
+      "end_ms": 30540,
+      "words": [
         {
           "text": "problem,",
           "start_ms": 30100,
@@ -922,7 +952,7 @@
     },
     {
       "start_ms": 31000,
-      "end_ms": 32400,
+      "end_ms": 31840,
       "words": [
         {
           "text": "Tadpoles",
@@ -938,7 +968,13 @@
           "text": "lay",
           "start_ms": 31660,
           "end_ms": 31840
-        },
+        }
+      ]
+    },
+    {
+      "start_ms": 31840,
+      "end_ms": 32400,
+      "words": [
         {
           "text": "eggs.",
           "start_ms": 31840,
@@ -969,7 +1005,7 @@
     },
     {
       "start_ms": 33780,
-      "end_ms": 34900,
+      "end_ms": 34760,
       "words": [
         {
           "text": "So",
@@ -985,18 +1021,18 @@
           "text": "changed",
           "start_ms": 34460,
           "end_ms": 34760
-        },
-        {
-          "text": "his",
-          "start_ms": 34760,
-          "end_ms": 34900
         }
       ]
     },
     {
-      "start_ms": 34900,
+      "start_ms": 34760,
       "end_ms": 35440,
       "words": [
+        {
+          "text": "his",
+          "start_ms": 34760,
+          "end_ms": 34900
+        },
         {
           "text": "mind.",
           "start_ms": 34900,
@@ -1017,7 +1053,7 @@
     },
     {
       "start_ms": 36380,
-      "end_ms": 37320,
+      "end_ms": 36940,
       "words": [
         {
           "text": "they're",
@@ -1028,7 +1064,13 @@
           "text": "adults",
           "start_ms": 36520,
           "end_ms": 36940
-        },
+        }
+      ]
+    },
+    {
+      "start_ms": 36940,
+      "end_ms": 37500,
+      "words": [
         {
           "text": "that",
           "start_ms": 36940,
@@ -1038,18 +1080,18 @@
           "text": "look",
           "start_ms": 37180,
           "end_ms": 37320
-        }
-      ]
-    },
-    {
-      "start_ms": 37320,
-      "end_ms": 38660,
-      "words": [
+        },
         {
           "text": "like",
           "start_ms": 37320,
           "end_ms": 37500
-        },
+        }
+      ]
+    },
+    {
+      "start_ms": 37500,
+      "end_ms": 38660,
+      "words": [
         {
           "text": "babies",
           "start_ms": 37500,
@@ -1080,7 +1122,7 @@
     },
     {
       "start_ms": 39580,
-      "end_ms": 40720,
+      "end_ms": 40100,
       "words": [
         {
           "text": "I'd",
@@ -1096,7 +1138,13 @@
           "text": "stopped",
           "start_ms": 39820,
           "end_ms": 40100
-        },
+        }
+      ]
+    },
+    {
+      "start_ms": 40100,
+      "end_ms": 40720,
+      "words": [
         {
           "text": "there.",
           "start_ms": 40100,
@@ -1106,7 +1154,7 @@
     },
     {
       "start_ms": 40940,
-      "end_ms": 41540,
+      "end_ms": 41440,
       "words": [
         {
           "text": "And",
@@ -1122,18 +1170,18 @@
           "text": "some",
           "start_ms": 41220,
           "end_ms": 41440
-        },
-        {
-          "text": "of",
-          "start_ms": 41440,
-          "end_ms": 41540
         }
       ]
     },
     {
-      "start_ms": 41540,
-      "end_ms": 42200,
+      "start_ms": 41440,
+      "end_ms": 41780,
       "words": [
+        {
+          "text": "of",
+          "start_ms": 41440,
+          "end_ms": 41540
+        },
         {
           "text": "the",
           "start_ms": 41540,
@@ -1143,7 +1191,13 @@
           "text": "young",
           "start_ms": 41600,
           "end_ms": 41780
-        },
+        }
+      ]
+    },
+    {
+      "start_ms": 41780,
+      "end_ms": 42780,
+      "words": [
         {
           "text": "ones",
           "start_ms": 41780,
@@ -1153,13 +1207,7 @@
           "text": "did",
           "start_ms": 42000,
           "end_ms": 42200
-        }
-      ]
-    },
-    {
-      "start_ms": 42200,
-      "end_ms": 42780,
-      "words": [
+        },
         {
           "text": "this.",
           "start_ms": 42200,
@@ -1206,7 +1254,7 @@
     },
     {
       "start_ms": 45200,
-      "end_ms": 46020,
+      "end_ms": 45700,
       "words": [
         {
           "text": "and",
@@ -1222,18 +1270,18 @@
           "text": "animal",
           "start_ms": 45420,
           "end_ms": 45700
-        },
-        {
-          "text": "walks",
-          "start_ms": 45700,
-          "end_ms": 46020
         }
       ]
     },
     {
-      "start_ms": 46020,
-      "end_ms": 47080,
+      "start_ms": 45700,
+      "end_ms": 46560,
       "words": [
+        {
+          "text": "walks",
+          "start_ms": 45700,
+          "end_ms": 46020
+        },
         {
           "text": "out",
           "start_ms": 46020,
@@ -1243,7 +1291,13 @@
           "text": "onto",
           "start_ms": 46260,
           "end_ms": 46560
-        },
+        }
+      ]
+    },
+    {
+      "start_ms": 46560,
+      "end_ms": 47180,
+      "words": [
         {
           "text": "land",
           "start_ms": 46560,
@@ -1253,18 +1307,18 @@
           "text": "as",
           "start_ms": 46880,
           "end_ms": 47080
-        }
-      ]
-    },
-    {
-      "start_ms": 47080,
-      "end_ms": 48000,
-      "words": [
+        },
         {
           "text": "a",
           "start_ms": 47080,
           "end_ms": 47180
-        },
+        }
+      ]
+    },
+    {
+      "start_ms": 47180,
+      "end_ms": 48000,
+      "words": [
         {
           "text": "salamander.",
           "start_ms": 47180,
@@ -1274,7 +1328,7 @@
     },
     {
       "start_ms": 48100,
-      "end_ms": 48800,
+      "end_ms": 48680,
       "words": [
         {
           "text": "This",
@@ -1290,18 +1344,18 @@
           "text": "from",
           "start_ms": 48560,
           "end_ms": 48680
-        },
-        {
-          "text": "a",
-          "start_ms": 48680,
-          "end_ms": 48800
         }
       ]
     },
     {
-      "start_ms": 48800,
+      "start_ms": 48680,
       "end_ms": 49760,
       "words": [
+        {
+          "text": "a",
+          "start_ms": 48680,
+          "end_ms": 48800
+        },
         {
           "text": "modern",
           "start_ms": 48800,
@@ -1402,7 +1456,7 @@
     },
     {
       "start_ms": 56660,
-      "end_ms": 57240,
+      "end_ms": 57120,
       "words": [
         {
           "text": "So",
@@ -1418,18 +1472,18 @@
           "text": "cut",
           "start_ms": 57000,
           "end_ms": 57120
-        },
-        {
-          "text": "the",
-          "start_ms": 57120,
-          "end_ms": 57240
         }
       ]
     },
     {
-      "start_ms": 57240,
+      "start_ms": 57120,
       "end_ms": 57720,
       "words": [
+        {
+          "text": "the",
+          "start_ms": 57120,
+          "end_ms": 57240
+        },
         {
           "text": "gills",
           "start_ms": 57240,
@@ -1465,7 +1519,7 @@
     },
     {
       "start_ms": 59440,
-      "end_ms": 60240,
+      "end_ms": 59960,
       "words": [
         {
           "text": "What",
@@ -1481,18 +1535,18 @@
           "text": "saw",
           "start_ms": 59740,
           "end_ms": 59960
-        },
-        {
-          "text": "instead",
-          "start_ms": 59960,
-          "end_ms": 60240
         }
       ]
     },
     {
-      "start_ms": 60240,
-      "end_ms": 61040,
+      "start_ms": 59960,
+      "end_ms": 60600,
       "words": [
+        {
+          "text": "instead",
+          "start_ms": 59960,
+          "end_ms": 60240
+        },
         {
           "text": "was",
           "start_ms": 60240,
@@ -1502,7 +1556,13 @@
           "text": "how",
           "start_ms": 60440,
           "end_ms": 60600
-        },
+        }
+      ]
+    },
+    {
+      "start_ms": 60600,
+      "end_ms": 61040,
+      "words": [
         {
           "text": "well",
           "start_ms": 60600,
@@ -1528,7 +1588,7 @@
     },
     {
       "start_ms": 62280,
-      "end_ms": 63280,
+      "end_ms": 62800,
       "words": [
         {
           "text": "That",
@@ -1539,23 +1599,29 @@
           "text": "failed",
           "start_ms": 62520,
           "end_ms": 62800
-        },
-        {
-          "text": "experiment",
-          "start_ms": 62800,
-          "end_ms": 63280
         }
       ]
     },
     {
-      "start_ms": 63280,
-      "end_ms": 63920,
+      "start_ms": 62800,
+      "end_ms": 63540,
       "words": [
+        {
+          "text": "experiment",
+          "start_ms": 62800,
+          "end_ms": 63280
+        },
         {
           "text": "became",
           "start_ms": 63280,
           "end_ms": 63540
-        },
+        }
+      ]
+    },
+    {
+      "start_ms": 63540,
+      "end_ms": 63920,
+      "words": [
         {
           "text": "the",
           "start_ms": 63540,
@@ -1570,7 +1636,7 @@
     },
     {
       "start_ms": 63920,
-      "end_ms": 64900,
+      "end_ms": 64720,
       "words": [
         {
           "text": "scientific",
@@ -1581,23 +1647,29 @@
           "text": "paper",
           "start_ms": 64360,
           "end_ms": 64720
-        },
-        {
-          "text": "on",
-          "start_ms": 64720,
-          "end_ms": 64900
         }
       ]
     },
     {
-      "start_ms": 64900,
-      "end_ms": 66240,
+      "start_ms": 64720,
+      "end_ms": 65540,
       "words": [
+        {
+          "text": "on",
+          "start_ms": 64720,
+          "end_ms": 64900
+        },
         {
           "text": "axolotl",
           "start_ms": 64900,
           "end_ms": 65540
-        },
+        }
+      ]
+    },
+    {
+      "start_ms": 65540,
+      "end_ms": 66240,
+      "words": [
         {
           "text": "regeneration.",
           "start_ms": 65540,
@@ -1607,7 +1679,7 @@
     },
     {
       "start_ms": 66760,
-      "end_ms": 67560,
+      "end_ms": 67300,
       "words": [
         {
           "text": "The",
@@ -1623,18 +1695,18 @@
           "text": "they're",
           "start_ms": 67120,
           "end_ms": 67300
-        },
-        {
-          "text": "famous",
-          "start_ms": 67300,
-          "end_ms": 67560
         }
       ]
     },
     {
-      "start_ms": 67560,
+      "start_ms": 67300,
       "end_ms": 68180,
       "words": [
+        {
+          "text": "famous",
+          "start_ms": 67300,
+          "end_ms": 67560
+        },
         {
           "text": "for.",
           "start_ms": 67560,
@@ -1644,7 +1716,7 @@
     },
     {
       "start_ms": 68520,
-      "end_ms": 69280,
+      "end_ms": 69180,
       "words": [
         {
           "text": "The",
@@ -1660,18 +1732,18 @@
           "text": "he",
           "start_ms": 68960,
           "end_ms": 69180
-        },
-        {
-          "text": "was",
-          "start_ms": 69180,
-          "end_ms": 69280
         }
       ]
     },
     {
-      "start_ms": 69280,
-      "end_ms": 70400,
+      "start_ms": 69180,
+      "end_ms": 69760,
       "words": [
+        {
+          "text": "was",
+          "start_ms": 69180,
+          "end_ms": 69280
+        },
         {
           "text": "hunting",
           "start_ms": 69280,
@@ -1681,7 +1753,13 @@
           "text": "for",
           "start_ms": 69460,
           "end_ms": 69760
-        },
+        }
+      ]
+    },
+    {
+      "start_ms": 69760,
+      "end_ms": 70500,
+      "words": [
         {
           "text": "turned",
           "start_ms": 69760,
@@ -1691,18 +1769,18 @@
           "text": "out",
           "start_ms": 70220,
           "end_ms": 70400
-        }
-      ]
-    },
-    {
-      "start_ms": 70400,
-      "end_ms": 71920,
-      "words": [
+        },
         {
           "text": "to",
           "start_ms": 70400,
           "end_ms": 70500
-        },
+        }
+      ]
+    },
+    {
+      "start_ms": 70500,
+      "end_ms": 71040,
+      "words": [
         {
           "text": "be",
           "start_ms": 70500,
@@ -1712,7 +1790,13 @@
           "text": "thyroid",
           "start_ms": 70620,
           "end_ms": 71040
-        },
+        }
+      ]
+    },
+    {
+      "start_ms": 71040,
+      "end_ms": 71920,
+      "words": [
         {
           "text": "hormone.",
           "start_ms": 71040,
@@ -1722,7 +1806,7 @@
     },
     {
       "start_ms": 72220,
-      "end_ms": 72800,
+      "end_ms": 72700,
       "words": [
         {
           "text": "Put",
@@ -1738,18 +1822,18 @@
           "text": "in",
           "start_ms": 72600,
           "end_ms": 72700
-        },
-        {
-          "text": "the",
-          "start_ms": 72700,
-          "end_ms": 72800
         }
       ]
     },
     {
-      "start_ms": 72800,
+      "start_ms": 72700,
       "end_ms": 73360,
       "words": [
+        {
+          "text": "the",
+          "start_ms": 72700,
+          "end_ms": 72800
+        },
         {
           "text": "water",
           "start_ms": 72800,
@@ -1759,7 +1843,7 @@
     },
     {
       "start_ms": 73700,
-      "end_ms": 74940,
+      "end_ms": 74680,
       "words": [
         {
           "text": "and",
@@ -1775,18 +1859,18 @@
           "text": "axolotl",
           "start_ms": 74020,
           "end_ms": 74680
-        },
-        {
-          "text": "grows",
-          "start_ms": 74680,
-          "end_ms": 74940
         }
       ]
     },
     {
-      "start_ms": 74940,
+      "start_ms": 74680,
       "end_ms": 75540,
       "words": [
+        {
+          "text": "grows",
+          "start_ms": 74680,
+          "end_ms": 74940
+        },
         {
           "text": "up.",
           "start_ms": 74940,
@@ -1796,7 +1880,7 @@
     },
     {
       "start_ms": 75960,
-      "end_ms": 76520,
+      "end_ms": 76400,
       "words": [
         {
           "text": "Why",
@@ -1812,18 +1896,18 @@
           "text": "few",
           "start_ms": 76260,
           "end_ms": 76400
-        },
-        {
-          "text": "of",
-          "start_ms": 76400,
-          "end_ms": 76520
         }
       ]
     },
     {
-      "start_ms": 76520,
-      "end_ms": 77040,
+      "start_ms": 76400,
+      "end_ms": 76800,
       "words": [
+        {
+          "text": "of",
+          "start_ms": 76400,
+          "end_ms": 76520
+        },
         {
           "text": "his",
           "start_ms": 76520,
@@ -1833,7 +1917,13 @@
           "text": "did",
           "start_ms": 76620,
           "end_ms": 76800
-        },
+        }
+      ]
+    },
+    {
+      "start_ms": 76800,
+      "end_ms": 77200,
+      "words": [
         {
           "text": "it",
           "start_ms": 76800,
@@ -1843,18 +1933,18 @@
           "text": "on",
           "start_ms": 76940,
           "end_ms": 77040
-        }
-      ]
-    },
-    {
-      "start_ms": 77040,
-      "end_ms": 77540,
-      "words": [
+        },
         {
           "text": "their",
           "start_ms": 77040,
           "end_ms": 77200
-        },
+        }
+      ]
+    },
+    {
+      "start_ms": 77200,
+      "end_ms": 77540,
+      "words": [
         {
           "text": "own,",
           "start_ms": 77200,
@@ -1896,7 +1986,7 @@
     },
     {
       "start_ms": 78880,
-      "end_ms": 79900,
+      "end_ms": 79680,
       "words": [
         {
           "text": "can",
@@ -1912,18 +2002,18 @@
           "text": "baby",
           "start_ms": 79500,
           "end_ms": 79680
-        },
-        {
-          "text": "have",
-          "start_ms": 79680,
-          "end_ms": 79900
         }
       ]
     },
     {
-      "start_ms": 79900,
+      "start_ms": 79680,
       "end_ms": 80460,
       "words": [
+        {
+          "text": "have",
+          "start_ms": 79680,
+          "end_ms": 79900
+        },
         {
           "text": "babies?",
           "start_ms": 79900,
@@ -1954,7 +2044,7 @@
     },
     {
       "start_ms": 81400,
-      "end_ms": 82480,
+      "end_ms": 82380,
       "words": [
         {
           "text": "Growing",
@@ -1970,18 +2060,18 @@
           "text": "is",
           "start_ms": 82260,
           "end_ms": 82380
-        },
-        {
-          "text": "the",
-          "start_ms": 82380,
-          "end_ms": 82480
         }
       ]
     },
     {
-      "start_ms": 82480,
-      "end_ms": 83640,
+      "start_ms": 82380,
+      "end_ms": 82760,
       "words": [
+        {
+          "text": "the",
+          "start_ms": 82380,
+          "end_ms": 82480
+        },
         {
           "text": "part",
           "start_ms": 82480,
@@ -1991,7 +2081,13 @@
           "text": "it",
           "start_ms": 82640,
           "end_ms": 82760
-        },
+        }
+      ]
+    },
+    {
+      "start_ms": 82760,
+      "end_ms": 83640,
+      "words": [
         {
           "text": "skips.",
           "start_ms": 82760,

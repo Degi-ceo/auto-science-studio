@@ -9,8 +9,8 @@ from studio.script import block_shots
 
 MOTIONS = ["push_in", "pan_right", "pull_out", "pan_left"]
 IMAGE_TYPES = ("commons_photo", "cutout", "paper_figure", "paper_video", "manual")
-PAGE_MAX_WORDS = 4
-PAGE_MAX_CHARS = 24
+PAGE_MAX_WORDS = 3
+PAGE_MAX_CHARS = 18
 PAGE_GAP_MS = 250
 PAGE_TAIL_MS = 300
 

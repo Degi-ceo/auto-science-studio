@@ -5,6 +5,8 @@ import {Visual} from '../types';
 import {Annotations, AnnotationSpec} from './Annotation';
 
 const LABEL_H = 64;
+const VIDEO_TOP = 190;
+const VIDEO_H = 1010;
 const HOLD_FRAMES = 40; // the subject moves, so a mark on footage is only true for a moment
 
 // Real footage (from a paper or the author's own file), full width, with its source underneath.
@@ -18,8 +20,13 @@ export const Video: React.FC<{visual: Visual; blockStartMs: number; frames: numb
   const {fps} = useVideoConfig();
   const segments = visual.segments ?? [];
   const w = layout.width;
-  const h = Math.min(Math.round((visual.height! / visual.width!) * w), layout.cardBandHeight - LABEL_H - 80);
-  const top = layout.cardBandTop + (layout.cardBandHeight - h) / 2;
+  // Tall window: landscape footage is cropped at the sides so the subject fills most of the frame.
+  const h = Math.max(Math.round((visual.height! / visual.width!) * w), VIDEO_H);
+  const top = VIDEO_TOP;
+  // Box the source is drawn in (cover), so annotation x/y are fractions of the footage itself.
+  const cover = Math.max(w / visual.width!, h / visual.height!);
+  const bw = visual.width! * cover;
+  const bh = visual.height! * cover;
   const starts = segments.map((s) => Math.max(0, Math.round(((s.at_ms - blockStartMs) / 1000) * fps)));
   const current = starts.filter((s) => s <= frame).length - 1;
   const sinceCut = frame - (starts[current] ?? 0);
@@ -70,7 +77,9 @@ export const Video: React.FC<{visual: Visual; blockStartMs: number; frames: numb
           })}
         </div>
         <AbsoluteFill style={{background: '#fff', opacity: flash}} />
-        <Annotations items={annotations.filter((a) => a.at >= (starts[current] ?? 0) && frame < a.at + HOLD_FRAMES)} width={w} height={h} />
+        <div style={{position: 'absolute', left: (w - bw) / 2, top: (h - bh) / 2, width: bw, height: bh, transform: `scale(${drift})`}}>
+          <Annotations items={annotations.filter((a) => a.at >= (starts[current] ?? 0) && frame < a.at + HOLD_FRAMES)} width={bw} height={bh} />
+        </div>
       </div>
       {(visual.figure || visual.credit) && (
         <div

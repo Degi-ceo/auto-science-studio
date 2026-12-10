@@ -27,9 +27,6 @@ export const layout = {
   captionY: 1290,
   headlineY: 420,
   creditY: 1470,
-  // Window that photos are shown in; the rest of the frame is a blurred copy.
-  photoTop: 0,
-  photoHeight: 1470,
   cardWidth: 952,
   // Cards are centred in this band, between the top safe area and the captions.
   cardBandTop: 230,
@@ -37,11 +34,11 @@ export const layout = {
 };
 
 export const size = {
-  caption: 68,
+  caption: 88,
   headline: 96,
   headlineNumber: 150,
-  quote: 60,
-  citation: 28,
+  quote: 80,
+  citation: 32,
   credit: 22,
   hand: 64,
 };

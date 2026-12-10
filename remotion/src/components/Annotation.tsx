@@ -44,7 +44,7 @@ export const Annotations: React.FC<{items: AnnotationSpec[]; width: number; heig
         const cx = a.x * width;
         const cy = a.y * height;
         const small = Math.min(width, height) < 420;
-        const r = a.shape === 'circle' ? Math.min(width, height) * 0.17 : small ? 70 : 110;
+        const r = a.shape === 'circle' ? Math.min(Math.min(width, height) * 0.17, 200) : small ? 70 : 110;
         const side = a.x > 0.5 ? -1 : 1; // arrows and labels sit toward the roomier side
         const drawn = interpolate(frame - a.at, [0, DRAW_FRAMES], [0, 1], {extrapolateRight: 'clamp'});
         const labelIn = interpolate(frame - a.at, [DRAW_FRAMES - 2, DRAW_FRAMES + 4], [0, 1], {
