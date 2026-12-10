@@ -1,11 +1,13 @@
 """Turn a rendered video into something a model can review: timestamped contact sheets,
-a list of frozen stretches and a loudness curve.
+frozen stretches, cuts and shot lengths, a loudness curve and integrated loudness (EBU R128).
+Exits with code 1 when a gate in the report fails.
 
     python -m studio.watch episodes/<slug>/output/final_short_draft.mp4 [--fps 2]
 
 Writes <video dir>/watch/sheet_NN.jpg and report.md.
 """
 import argparse
+import re
 import subprocess
 import sys
 import tempfile
@@ -18,6 +20,11 @@ COLS, ROWS, THUMB_W = 6, 3, 300
 FROZEN_DIFF = 0.6     # mean pixel change (0-255) under which two samples count as identical
 FROZEN_MIN_S = 2.5
 QUIET_DB = -45.0
+CUT_SCENE = 0.30      # ffmpeg scene score above which a frame change counts as a cut
+MAX_SHOT_S = 6.0      # gate: no single shot (cut to cut) longer than this
+TARGET_LUFS = -14.0   # YouTube/TikTok playback target
+LUFS_TOLERANCE = 2.0
+MAX_TRUE_PEAK = -1.0
 
 
 def _frames(video: Path, fps: float, tmp: Path) -> list[Path]:
@@ -38,7 +45,39 @@ def _loudness(video: Path) -> list[float]:
     return out
 
 
-def watch(video: Path, fps: float = 2.0) -> Path:
+def _cuts(video: Path) -> list[float]:
+    """Times (s) where the picture changes hard enough to count as a cut."""
+    run = subprocess.run(["ffmpeg", "-hide_banner", "-i", str(video), "-vf",
+                          f"select='gt(scene,{CUT_SCENE})',showinfo", "-an", "-f", "null", "-"],
+                         capture_output=True, text=True)
+    return parse_cuts(run.stderr)
+
+
+def parse_cuts(log: str) -> list[float]:
+    return [float(m) for m in re.findall(r"showinfo.*?pts_time:\s*([0-9.]+)", log)]
+
+
+def shot_lengths(cuts: list[float], duration: float) -> list[tuple[float, float]]:
+    edges = [0.0, *sorted(c for c in cuts if 0 < c < duration), duration]
+    return [(a, b) for a, b in zip(edges, edges[1:]) if b > a]
+
+
+def _ebur128(video: Path) -> tuple[float | None, float | None]:
+    run = subprocess.run(["ffmpeg", "-hide_banner", "-nostats", "-i", str(video), "-af", "ebur128=peak=true",
+                          "-f", "null", "-"], capture_output=True, text=True)
+    return parse_ebur128(run.stderr)
+
+
+def parse_ebur128(log: str) -> tuple[float | None, float | None]:
+    """Integrated loudness (LUFS) and true peak (dBTP) from the ebur128 summary."""
+    summary = log[log.rfind("Summary:"):] if "Summary:" in log else ""
+    i = re.search(r"I:\s*(-?[0-9.]+|-inf) LUFS", summary)
+    tp = re.search(r"Peak:\s*(-?[0-9.]+|-inf) dBFS", summary)
+    val = lambda m: None if not m or m.group(1) == "-inf" else float(m.group(1))
+    return val(i), val(tp)
+
+
+def watch(video: Path, fps: float = 2.0) -> tuple[Path, list[str]]:
     out_dir = video.parent / "watch"
     out_dir.mkdir(exist_ok=True)
     for old in out_dir.glob("sheet_*.jpg"):
@@ -76,21 +115,41 @@ def watch(video: Path, fps: float = 2.0) -> Path:
             start = None
 
     loud = _loudness(video)
+    duration = len(thumbs) / fps
+    shots = shot_lengths(_cuts(video), duration)
+    lengths = [b - a for a, b in shots]
+    failures: list[str] = []
+    long_shots = [(a, b) for a, b in shots if b - a > MAX_SHOT_S]
+    failures += [f"shot {a:.1f}-{b:.1f} s lasts {b - a:.1f} s (limit {MAX_SHOT_S:g} s)" for a, b in long_shots]
+    failures += [f"picture frozen {a:.1f}-{b:.1f} s" for a, b in frozen]
+    lufs, peak = _ebur128(video) if loud else (None, None)
+    if lufs is not None and abs(lufs - TARGET_LUFS) > LUFS_TOLERANCE:
+        failures.append(f"integrated loudness {lufs:.1f} LUFS (target {TARGET_LUFS:g} ± {LUFS_TOLERANCE:g})")
+    if peak is not None and peak > MAX_TRUE_PEAK:
+        failures.append(f"true peak {peak:.1f} dBTP (limit {MAX_TRUE_PEAK:g})")
     lines = [f"# Watch report: {video.name}", "",
              f"{len(thumbs) / fps:.1f} s, sampled at {fps:g} frames per second.", "", "## Contact sheets", ""]
     lines += [f"- {p.name}: {a:.1f}-{b:.1f} s" for p, a, b in sheets]
     lines += ["", "## Stretches where the picture does not change", ""]
     lines += [f"- {a:.1f}-{b:.1f} s ({b - a:.1f} s)" for a, b in frozen] or ["- none"]
+    lines += ["", "## Cuts and shots", ""]
+    lines.append(f"- {len(shots)} shots, mean {np.mean(lengths):.1f} s, longest {max(lengths):.1f} s "
+                 f"(cuts detected at scene score > {CUT_SCENE:g}; punch-ins and overlays are not cuts)")
+    lines += [f"- {a:5.1f}-{b:5.1f} s  {b - a:4.1f} s" for a, b in shots]
     lines += ["", "## Audio", ""]
     if loud:
         quiet = [i for i, v in enumerate(loud) if v < QUIET_DB]
         lines.append(f"- mean level {np.mean(loud):.1f} dBFS, loudest second {max(loud):.1f} dBFS")
         lines.append("- silent seconds: " + (", ".join(map(str, quiet)) if quiet else "none"))
+        lines.append(f"- integrated {lufs:.1f} LUFS, true peak {peak:.1f} dBTP" if lufs is not None and peak is not None
+                     else "- integrated loudness not measured")
     else:
         lines.append("- no audio track")
+    lines += ["", "## Gate", ""]
+    lines += [f"- FAIL: {f}" for f in failures] or ["- pass"]
     report = out_dir / "report.md"
     report.write_text("\n".join(lines) + "\n", encoding="utf-8")
-    return report
+    return report, failures
 
 
 if __name__ == "__main__":
@@ -100,5 +159,6 @@ if __name__ == "__main__":
     args = ap.parse_args()
     if not args.video.is_file():
         sys.exit(f"no such file: {args.video}")
-    rep = watch(args.video, args.fps)
+    rep, failures = watch(args.video, args.fps)
     print(rep.read_text())
+    sys.exit(1 if failures else 0)

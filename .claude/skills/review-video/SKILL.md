@@ -19,6 +19,12 @@ time). For a moment that matters (a cut, an annotation, the first two seconds) r
 `--fps 6` on a trimmed copy, or render exact frames with `build_video.py --stills t1,t2`.
 Compare against `timeline.json`: block boundaries, cue times, caption pages.
 
+The report ends with a **Gate** section and the command exits with code 1 when it fails:
+a shot (cut to cut) over 6 s, a frozen stretch, integrated loudness outside -14 ± 2 LUFS or a
+true peak above -1 dBTP. A failed gate means the film is not shown to the owner; fix it first.
+The cut list measures hard cuts only, so a long shot with annotations or a punch-in can still be fine
+in the edit; say so explicitly in the review if you accept it.
+
 ## 2. What to check, in this order
 
 1. First 2 seconds: a real object or footage is on screen and something moves. No title card, no logo.
