@@ -18,7 +18,7 @@ bez zgadywania. Kod, nazwy plików i pól są po angielsku; opis po polsku.
 
 ## 1. Cel i zasady produktu
 
-Cel: z pliku `script.json` i nagrania głosu powstaje pionowy short (1080×1920, 30 fps, 45–70 s),
+Cel: z pliku `script.json` i nagrania głosu powstaje pionowy short (1080×1920, 30 fps, 40–85 s; 110–230 słów),
 który nie wygląda jak automat. Long-form jest poza zakresem tego planu.
 
 Zasady, których kod ma pilnować sam:
@@ -562,3 +562,15 @@ oraz błędu, który nie ustąpił po 2 próbach i wpisie w sekcji 10.
   - Skrypt aksolotla napisany od nowa, tylko z twierdzeń mających dosłowny cytat w źródle. Wypadły: „65 tygodni",
     porównanie z genomem człowieka, liczby o populacji (brak otwartego źródła z cytatem) i zmyślone dane wykresu.
   - Lint i `verify.py` (M5, część deterministyczna) są już napisane; zostaje recenzja modelu i decyzja użytkownika.
+- 2026-12-10 — głos skryptu (zmiana kontraktu `script.json`), po uwadze użytkownika „teksty jak z generatora":
+  - Zasady pisania są w `prompts/voice_profile.md` (dziesięć reguł z transkrypcji twórcy wzorcowego): jedna historia,
+    otwarcie pytaniem lub reakcją, nazwane osoby i miejsca, pytanie widza, reakcja w pierwszej osobie, przyznana niewiedza.
+  - `no_claim_reason` ma wartości: `transition, joke, question, reaction, opinion, analogy, owner_anecdote`.
+  - Limity shorta: 110–230 słów, 5–12 bloków (`studio/config.py`).
+  - Liczba wypowiedziana musi mieć twierdzenie gdziekolwiek w skrypcie; liczba pokazana na ekranie w tym samym bloku.
+  - `studio/lint.py` zgłasza też: brak pytania, brak „you", brak pierwszej osoby, bezimienny autorytet („a scientist"),
+    cytowanie czytane na głos, narrację przepisaną z cytatu (6 wspólnych słów z rzędu).
+  - Pierwsza osoba: zmyślone zdarzenia zakazane; reakcje i opinie dozwolone, podpisuje je użytkownik przez `meta.reviewed`.
+  - Pilot napisany od nowa jako jedna historia: Paryż 1864–1867, Auguste Duméril (źródła PMC9117742, PMC10364608).
+    Stary skrypt (lista faktów) został jako `tests/fixtures/script_sample.json`. Nowa scena rysowana `gill_cut`.
+  - Konto wzorcowe to `doktor_z_tiktoka` (w `docs/format_notes.md` było błędnie `doktorztiktoka`); jego filmy mają 28 s – ok. 3 min.

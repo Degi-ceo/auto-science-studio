@@ -55,7 +55,7 @@ def test_rule5_on_screen_text_length(good_script):
 
 
 def test_rule6_length_limits(good_script):
-    good_script["blocks"][0]["narration"] += " word" * 40
+    good_script["blocks"][0]["narration"] += " word" * 80
     assert any("words of narration" in e for e in errs(good_script))
 
 
@@ -102,7 +102,7 @@ def _first_errors(data):
 def _pilot():
     import json
     from studio import config
-    return json.loads((config.ROOT_DIR / "episodes" / "axolotl" / "script.json").read_text())
+    return json.loads((config.ROOT_DIR / "tests" / "fixtures" / "script_sample.json").read_text())
 
 
 def test_pilot_with_video_and_scene_is_valid():
@@ -133,3 +133,10 @@ def test_segments_on_a_photo_are_rejected():
     data = _pilot()
     data["blocks"][0]["visual"]["segments"] = [{"start": 0, "end": 2}]
     assert any("only for video" in e for e in _first_errors(data))
+
+
+def test_real_pilot_is_valid():
+    import json
+    from studio import config
+    data = json.loads((config.ROOT_DIR / "episodes" / "axolotl" / "script.json").read_text())
+    assert check_script(data, draft=True)[0] == []

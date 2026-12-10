@@ -1,14 +1,27 @@
 # Script prompt — fact sheet to script.json
 
 Read `prompts/voice_profile.md` and `schemas/script.schema.json` first.
-Write one short (110–170 words of narration, 6–12 blocks) from the fact sheet below.
+Read `episodes/<slug>/owner_notes.md` if it exists: the owner's reactions and doubts go in first.
+Write one short (110–230 words of narration, 5–12 blocks) from the fact sheet below.
+
+## Writing (do this before any JSON)
+1. Pick ONE story from the fact sheet: a question and its answer, with a person, a place and a date.
+   Leave every other fact out.
+2. Write the first line and the last line. The first is a reaction, a question to the viewer or a
+   wrong belief; the last pays the first off.
+3. Write the middle as you would tell it aloud, following all ten rules of the voice profile.
+4. Only then split it into blocks. A block is one picture, not one sentence: a reaction or a
+   question normally lives inside a fact block, next to the fact it reacts to.
 
 ## Hard rules (the build rejects the script otherwise)
 - Output a single JSON object matching `schemas/script.schema.json`. No Markdown fences, no commentary.
 - Every block that states a fact has `claims`, each with a `source_id` and an exact `quote`
   taken from the fact sheet. Do not write a claim the quote does not support.
-  A block without facts (a joke, a question, a transition) has `"claims": []` and a `no_claim_reason`.
-- Every number said or shown must appear in a claim of the same block.
+  Reactions, opinions, questions and comparisons need no claim. A block made only of those has
+  `"claims": []` and a `no_claim_reason` (`transition`, `joke`, `question`, `reaction`, `opinion`,
+  `analogy`, `owner_anecdote`). `owner_anecdote` is allowed only for events written in `owner_notes.md`.
+- Every number said must appear in a claim somewhere in the script; every number shown on screen
+  must appear in a claim of the same block.
 - `meta.reviewed` is always `false`. Only the channel owner sets it to `true`.
 - `commons_photo` and `cutout` targets are exact `File:` titles chosen from the output of
   `python -m studio.find_assets "<query>"`. `paper_figure` targets come from

@@ -39,10 +39,13 @@ def abstract_for_doi(doi: str) -> str | None:
     return europepmc.clean_text(f"{r.get('title', '')} {r.get('abstractText', '')}")
 
 
-def unsupported_numbers(block: dict) -> list[str]:
+def unsupported_numbers(block: dict, script: dict | None = None) -> list[str]:
+    """Numbers said in a block that no claim backs. A number claimed anywhere in the script may be
+    said again later (a callback); with no script given, only the block's own claims count."""
     backed = set()
-    for c in block["claims"]:
-        backed |= numbers(c["quote"]) | numbers(c["text"])
+    for b in (script["blocks"] if script else [block]):
+        for c in b["claims"]:
+            backed |= numbers(c["quote"]) | numbers(c["text"])
     return sorted(numbers(block["narration"]) - backed)
 
 
@@ -63,7 +66,7 @@ def verify_script(script: dict, offline: bool = False) -> tuple[list[dict], list
 
     rows, problems = [], []
     for b in script["blocks"]:
-        for n in unsupported_numbers(b):
+        for n in unsupported_numbers(b, script):
             problems.append(f"block {b['id']}: number '{n}' in the narration has no claim behind it")
         for c in b["claims"]:
             full, abstract = texts.get(c["source_id"], (None, None))

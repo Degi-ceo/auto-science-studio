@@ -1,4 +1,5 @@
 import React from 'react';
+import {GillCut} from './GillCut';
 import {LineageMemory} from './LineageMemory';
 
 // A scene is an explanation drawn in code for one episode or idea.
@@ -11,5 +12,6 @@ export interface SceneProps {
 
 // Keys are the names used in script.json (visual.type "scene", visual.target "<key>").
 export const scenes: Record<string, React.FC<SceneProps>> = {
+  gill_cut: GillCut,
   lineage_memory: LineageMemory,
 };

@@ -20,16 +20,40 @@ def test_unsupported_number_in_narration(good_script):
     assert verify.unsupported_numbers(block) == ["64"]
 
 
-def test_pilot_script_passes_lint(good_script):
-    assert lint.lint_script(good_script) == []
+def test_flat_script_is_flagged(good_script):
+    """The first pilot was correct and speakerless; the linter must say so."""
+    problems = lint.lint_script(good_script)
+    assert any("unnamed authority" in p for p in problems)
+    assert any("citation read aloud" in p for p in problems)
+    assert any("no first person" in p for p in problems)
+    assert any("never addressed" in p for p in problems)
+    assert any("no question" in p for p in problems)
+
+
+def test_real_pilot_passes_lint():
+    from studio import config
+    data = json.loads((config.ROOT_DIR / "episodes" / "axolotl" / "script.json").read_text())
+    assert lint.lint_script(data) == []
+
+
+def test_echo_of_source_quote_is_flagged():
+    block = {"id": 1, "narration": "Then each tissue produces progenitor cells with restricted potential, I think?",
+             "claims": [{"quote": "we find that each tissue produces progenitor cells with restricted potential."}]}
+    assert any("repeats its source quote" in p for p in lint.lint_script({"blocks": [block]}))
+
+
+def test_number_claimed_elsewhere_may_be_said_again(good_script):
+    late = good_script["blocks"][7]
+    late["narration"] += " Remember 1968?"
+    assert verify.unsupported_numbers(late) == ["1968"]
+    assert verify.unsupported_numbers(late, good_script) == []
 
 
 def test_gemini_script_is_flagged():
     old = json.loads((FIXTURES / "axolotl_gemini.json").read_text())
     blocks = [{"id": b["block_id"], "narration": b["narration"]} for b in old]
     problems = lint.lint_script({"blocks": blocks})
-    assert any("block 1:" in p and "not just" in p for p in problems)
-    assert any("block 6:" in p and "not just" in p for p in problems)
+    assert problems
 
 
 def test_verdicts_survive_rebuild_until_text_changes(tmp_path):

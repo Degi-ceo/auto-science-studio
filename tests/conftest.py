@@ -10,5 +10,5 @@ ROOT = Path(__file__).parent.parent
 
 @pytest.fixture
 def good_script() -> dict:
-    """The pilot episode: a script that passes every rule."""
-    return copy.deepcopy(json.loads((ROOT / "episodes" / "axolotl" / "script.json").read_text()))
+    """A frozen script that passes every structural rule (the first axolotl pilot)."""
+    return copy.deepcopy(json.loads((FIXTURES / "script_sample.json").read_text()))

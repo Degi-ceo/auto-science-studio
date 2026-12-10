@@ -1,42 +1,18 @@
 {
   "meta": {
     "slug": "axolotl",
-    "title": "The salamander that rebuilds itself",
+    "title": "The baby that had babies",
     "format": "short",
     "language": "en",
     "reviewed": false
   },
   "sources": [
     {
-      "id": "deboth1968",
-      "citation": "de Both, Science (1968)",
-      "doi": "10.1126/science.162.3852.460",
-      "url": "https://doi.org/10.1126/science.162.3852.460",
-      "pmcid": null,
-      "open_access": false
-    },
-    {
-      "id": "kragl2009",
-      "citation": "Kragl et al., Nature (2009)",
-      "doi": "10.1038/nature08152",
-      "url": "https://doi.org/10.1038/nature08152",
-      "pmcid": null,
-      "open_access": false
-    },
-    {
-      "id": "nowoshilow2018",
-      "citation": "Nowoshilow et al., Nature (2018)",
-      "doi": "10.1038/nature25458",
-      "url": "https://doi.org/10.1038/nature25458",
-      "pmcid": null,
-      "open_access": true
-    },
-    {
-      "id": "masselink2021",
-      "citation": "Masselink & Tanaka, Developmental Dynamics (2021)",
-      "doi": "10.1002/dvdy.282",
-      "url": "https://doi.org/10.1002/dvdy.282",
-      "pmcid": "PMC8247021",
+      "id": "reiss2022",
+      "citation": "Reiß, Frontiers in Cell and Developmental Biology (2022)",
+      "doi": "10.3389/fcell.2022.786533",
+      "url": "https://doi.org/10.3389/fcell.2022.786533",
+      "pmcid": "PMC9117742",
       "open_access": true
     },
     {
@@ -46,26 +22,18 @@
       "url": "https://doi.org/10.3389/fendo.2023.1208182",
       "pmcid": "PMC10364608",
       "open_access": true
-    },
-    {
-      "id": "ramos2025",
-      "citation": "Ramos et al., PLoS ONE (2025)",
-      "doi": "10.1371/journal.pone.0314257",
-      "url": "https://doi.org/10.1371/journal.pone.0314257",
-      "pmcid": "PMC12043180",
-      "open_access": true
     }
   ],
   "blocks": [
     {
       "id": 1,
-      "chapter": "Cold open",
-      "narration": "In 1968, a scientist grafted the head of one axolotl onto the back of another. The extra head grew. It reacted to things.",
+      "chapter": "Question",
+      "narration": "Can a baby have babies? I'm asking because in Paris, in 1865, that's pretty much what happened.",
       "claims": [
         {
-          "text": "In 1968 de Both reported transplanting axolotl heads onto the backs of other axolotls; the heads grew and reacted like normal heads.",
-          "source_id": "deboth1968",
-          "quote": "Heads transplanted to the backs of other axolotls grow rapidly and show many reactions characteristic of normal axolotl heads."
+          "text": "In 1865 the Paris axolotls, until then judged to be larvae, reproduced.",
+          "source_id": "reiss2022",
+          "quote": "The axolotls had reproduced."
         }
       ],
       "visual": {
@@ -73,76 +41,161 @@
         "target": "File:Ambystoma mexicanum at Vancouver Aquarium.jpg",
         "motion": "push_in"
       },
-      "on_screen_text": "1968",
+      "on_screen_text": "PARIS, 1865",
       "cues": [
         {
-          "anchor": "1968",
+          "anchor": "in Paris",
           "action": "show_text"
         },
         {
-          "anchor": "back of another",
-          "action": "annotate",
-          "shape": "arrow",
-          "x": 0.42,
-          "y": 0.66,
-          "label": "second head goes here"
-        },
-        {
-          "anchor": "extra head",
+          "anchor": "have babies",
           "action": "sfx",
-          "name": "hit"
+          "name": "pop"
         }
       ]
     },
     {
       "id": 2,
-      "chapter": "Cold open",
-      "narration": "That is from a paper in Science. The second head behaved on its own, whatever its host did.",
+      "chapter": "Paris",
+      "narration": "A year earlier, 34 live axolotls had come over from Mexico City. For the zoo. Nobody was planning any science.",
       "claims": [
         {
-          "text": "The transplanted heads behaved independently of the host animal.",
-          "source_id": "deboth1968",
-          "quote": "The behavior of the transplants is independent of that of the host animals."
+          "text": "In 1864, 34 living axolotls were brought from Mexico City to Paris.",
+          "source_id": "reiss2022",
+          "quote": "In 1864, the first 34 living Mexican axolotls were brought from Mexico City to Paris"
+        },
+        {
+          "text": "They were intended for the zoo, not for research.",
+          "source_id": "reiss2022",
+          "quote": "The axolotls were initially not meant for science but for the zoo."
         }
       ],
       "visual": {
-        "type": "quote_card",
-        "target": "deboth1968",
-        "quote": "The behavior of the transplants is independent of that of the host animals.",
-        "highlight": "independent of that of the host animals"
+        "type": "commons_photo",
+        "target": "File:PSM V20 D767 Siredon pisciforme or mexican axolotl.jpg"
       },
-      "on_screen_text": null,
+      "on_screen_text": "34",
       "cues": [
         {
-          "anchor": "on its own",
-          "action": "reveal"
+          "anchor": "34",
+          "action": "show_text"
         }
       ]
     },
     {
       "id": 3,
-      "chapter": "Never grows up",
-      "narration": "Axolotls are salamanders that never grow up. They keep their gills and stay underwater for life, unless a lab doses them with thyroid hormone.",
+      "chapter": "Paris",
+      "narration": "Six went to Auguste Duméril, who ran the museum's reptile house. Five males, one female. He looked at those feathery gills and agreed with the textbooks. Larvae. Think tadpoles.",
       "claims": [
         {
-          "text": "Axolotls do not metamorphose under natural conditions and keep juvenile features as adults.",
-          "source_id": "lazcano2023",
-          "quote": "have lost the ability to undergo metamorphosis under natural conditions"
+          "text": "Duméril worked with six of the animals.",
+          "source_id": "reiss2022",
+          "quote": "But Duméril would use his six animals to investigate a question that he had inherited from his father"
         },
         {
-          "text": "They keep juvenile features and an aquatic lifestyle into adulthood.",
-          "source_id": "ramos2025",
-          "quote": "a paedomorphic salamander that retains its juvenile features and aquatic lifestyle into adulthood"
+          "text": "He had five males and one female.",
+          "source_id": "reiss2022",
+          "quote": "Duméril had received living animals, five males and one female."
         },
         {
-          "text": "The external gills are reabsorbed only at metamorphosis, so an axolotl that never metamorphoses keeps them.",
+          "text": "Duméril was responsible for the reptile collection at the museum's zoo.",
+          "source_id": "reiss2022",
+          "quote": "Duméril was responsible for this marginal space"
+        },
+        {
+          "text": "In his first report he confirmed Cuvier's judgment that axolotls are larvae.",
+          "source_id": "reiss2022",
+          "quote": "Cuvier, whose judgment of the axolotls as larvae he confirmed"
+        }
+      ],
+      "visual": {
+        "type": "commons_photo",
+        "target": "File:Portrait d'Henri André Duméril (1812-1870), (savant, professeur de zoologie), PH49891 (1 of 2).jpg"
+      },
+      "on_screen_text": "AUGUSTE DUMÉRIL",
+      "cues": [
+        {
+          "anchor": "Auguste",
+          "action": "show_text"
+        }
+      ]
+    },
+    {
+      "id": 4,
+      "chapter": "The problem",
+      "narration": "Six months later, his larvae had babies. You see the problem, right? Tadpoles don't lay eggs. Only adults breed.",
+      "claims": [
+        {
+          "text": "About six months after the first report, the axolotls had reproduced.",
+          "source_id": "reiss2022",
+          "quote": "Six months later, things had already become more complicated."
+        },
+        {
+          "text": "Larvae do not reproduce; only adults do.",
+          "source_id": "reiss2022",
+          "quote": "But larvae do not reproduce, only adult animals do."
+        }
+      ],
+      "visual": {
+        "type": "quote_card",
+        "target": "reiss2022",
+        "quote": "But larvae do not reproduce, only adult animals do.",
+        "highlight": "only adult animals do"
+      },
+      "on_screen_text": null,
+      "cues": [
+        {
+          "anchor": "had babies",
+          "action": "sfx",
+          "name": "hit"
+        },
+        {
+          "anchor": "Only adults",
+          "action": "reveal"
+        }
+      ]
+    },
+    {
+      "id": 5,
+      "chapter": "The problem",
+      "narration": "So Duméril changed his mind. Fine, they're adults that look like babies for life. Honestly, I'd have stopped there.",
+      "claims": [
+        {
+          "text": "Having seen them breed in their larva-like state, Duméril concluded they were adults.",
+          "source_id": "reiss2022",
+          "quote": "He observed their reproduction in their aquatic, larvae-like state and concluded that they must be the adult form."
+        }
+      ],
+      "visual": {
+        "type": "commons_photo",
+        "target": "File:Axolot's gills (Ambystoma mexicanum).jpg"
+      },
+      "on_screen_text": null,
+      "cues": [
+        {
+          "anchor": "look like babies",
+          "action": "annotate",
+          "shape": "circle",
+          "x": 0.5,
+          "y": 0.45,
+          "label": "gills, for life"
+        }
+      ]
+    },
+    {
+      "id": 6,
+      "chapter": "The twist",
+      "narration": "And then some of the young ones did this. Watch the gills. They shrink, and the animal walks out onto land as a salamander. This one's from a modern lab.",
+      "claims": [
+        {
+          "text": "Several of the offspring transformed into land-living, lung-breathing animals.",
+          "source_id": "reiss2022",
+          "quote": "They turned into lung-breathing terrestrial amphibians; they went from water onto land."
+        },
+        {
+          "text": "In metamorphosis the external gills are reabsorbed.",
           "source_id": "lazcano2023",
           "quote": "The onset of metamorphosis was determined when reabsorption of the external gills and dorsal fin was observed."
-        },
-        {
-          "text": "Metamorphosis can be induced with thyroid hormone.",
-          "source_id": "lazcano2023",
-          "quote": "it can be artificially induced by exogenous administration of thyroxine (T4)"
         }
       ],
       "visual": {
@@ -156,14 +209,14 @@
           {
             "start": 25.6,
             "end": 26.9,
-            "anchor": "unless a lab"
+            "anchor": "walks out"
           }
         ]
       },
       "on_screen_text": null,
       "cues": [
         {
-          "anchor": "keep their gills",
+          "anchor": "Watch the gills",
           "action": "annotate",
           "shape": "arrow",
           "x": 0.72,
@@ -171,7 +224,7 @@
           "label": "gills"
         },
         {
-          "anchor": "thyroid hormone",
+          "anchor": "walks out",
           "action": "annotate",
           "shape": "arrow",
           "x": 0.62,
@@ -181,160 +234,121 @@
       ]
     },
     {
-      "id": 4,
-      "chapter": "Regeneration",
-      "narration": "And they rebuild themselves. Limbs, tail, spinal cord, heart. Even brain. For their whole lives.",
-      "claims": [
-        {
-          "text": "Axolotls regenerate limbs, brain, spinal cord, heart and tail throughout life.",
-          "source_id": "masselink2021",
-          "quote": "capable of life-long regeneration of a wide range of complex tissues and structures including its limbs, brain, spinal cord, heart, and tail"
-        }
-      ],
-      "visual": {
-        "type": "cutout",
-        "target": "File:Axolotl-2193331 1280.webp"
-      },
-      "on_screen_text": "LIFELONG REGENERATION",
-      "cues": [
-        {
-          "anchor": "Limbs",
-          "action": "sfx",
-          "name": "pop"
-        },
-        {
-          "anchor": "whole lives",
-          "action": "show_text"
-        }
-      ]
-    },
-    {
-      "id": 5,
+      "id": 7,
       "chapter": "The experiment",
-      "narration": "Biologists widely assumed the cells at a wound wipe their identity and start from zero. In 2009, a team tagged those cells with a glowing protein to check.",
+      "narration": "Some. Not all. Why? His idea: no gills, no choice. So he cut the gills off. It didn't work. What he saw instead was how well they regenerate.",
       "claims": [
         {
-          "text": "It was widely accepted that limb tissues dedifferentiate into pluripotent cells.",
-          "source_id": "kragl2009",
-          "quote": "Previous experiments have led to wide acceptance that limb tissues dedifferentiate to form pluripotent cells."
+          "text": "Only some animals transformed, and why was an open question.",
+          "source_id": "reiss2022",
+          "quote": "And why did only some animals transform?"
         },
         {
-          "text": "In 2009 Kragl and colleagues tracked limb tissues with a GFP transgene.",
-          "source_id": "kragl2009",
-          "quote": "using an integrated GFP transgene to track the major limb tissues during limb regeneration"
+          "text": "Duméril cut off the gills to try to induce the metamorphosis.",
+          "source_id": "reiss2022",
+          "quote": "cut off the gills of several individuals in an attempt to artificially induce the metamorphosis"
+        },
+        {
+          "text": "Cutting the gills had no effect, but showed him their regenerative abilities.",
+          "source_id": "reiss2022",
+          "quote": "this had no effect on the animals. But Duméril could conclude that axolotls have enormous regenerative abilities"
         }
       ],
       "visual": {
         "type": "scene",
-        "target": "lineage_memory"
-      },
-      "on_screen_text": "2009",
-      "cues": [
-        {
-          "anchor": "wipe their identity",
-          "action": "reveal"
-        },
-        {
-          "anchor": "2009",
-          "action": "show_text"
-        },
-        {
-          "anchor": "glowing protein",
-          "action": "reveal"
-        }
-      ]
-    },
-    {
-      "id": 6,
-      "chapter": "The experiment",
-      "narration": "They don't. Each tissue made a limited set of cell types. The cells keep a memory of where they came from.",
-      "claims": [
-        {
-          "text": "Each tissue produced progenitor cells with restricted potential.",
-          "source_id": "kragl2009",
-          "quote": "Surprisingly, we find that each tissue produces progenitor cells with restricted potential."
-        },
-        {
-          "text": "Cells keep a memory of their tissue of origin.",
-          "source_id": "kragl2009",
-          "quote": "Cells keep a memory of their tissue origin during axolotl limb regeneration"
-        }
-      ],
-      "visual": {
-        "type": "quote_card",
-        "target": "kragl2009",
-        "quote": "Surprisingly, we find that each tissue produces progenitor cells with restricted potential.",
-        "highlight": "restricted potential"
+        "target": "gill_cut"
       },
       "on_screen_text": null,
       "cues": [
         {
-          "anchor": "limited set",
-          "action": "reveal"
-        }
-      ]
-    },
-    {
-      "id": 7,
-      "chapter": "Genome",
-      "narration": "The genome is a monster too. 32 billion letters of DNA, read in 2018.",
-      "claims": [
-        {
-          "text": "The axolotl genome, 32 billion base pairs, was sequenced and assembled in 2018.",
-          "source_id": "nowoshilow2018",
-          "quote": "Here we report the sequencing and assembly of the 32-gigabase-pair axolotl genome"
-        }
-      ],
-      "visual": {
-        "type": "chart",
-        "chart": {
-          "kind": "stat",
-          "unit": "base pairs of DNA",
-          "source_id": "nowoshilow2018",
-          "points": [
-            {
-              "label": "axolotl genome",
-              "value": 32,
-              "display": "32 billion"
-            }
-          ]
-        }
-      },
-      "on_screen_text": null,
-      "cues": [
-        {
-          "anchor": "32 billion",
+          "anchor": "cut the gills",
           "action": "reveal"
         },
         {
-          "anchor": "32 billion",
+          "anchor": "didn't work",
+          "action": "reveal"
+        },
+        {
+          "anchor": "regenerate",
+          "action": "reveal"
+        },
+        {
+          "anchor": "cut the gills",
           "action": "sfx",
-          "name": "hit"
+          "name": "whoosh"
         }
       ]
     },
     {
       "id": 8,
-      "chapter": "The catch",
-      "narration": "The catch: in the wild it comes from one lake, Xochimilco, and it is critically endangered. An animal that regrows its heart can't regrow its lake.",
+      "chapter": "The experiment",
+      "narration": "That failed experiment became the first scientific paper on axolotl regeneration. The thing they're famous for.",
       "claims": [
         {
-          "text": "The axolotl is critically endangered and endemic to Lake Xochimilco.",
-          "source_id": "ramos2025",
-          "quote": "a critically endangered aquatic species endemic to Lake Xochimilco"
+          "text": "Duméril published the first scientific papers on regeneration in the axolotl.",
+          "source_id": "reiss2022",
+          "quote": "published the first scientific papers on regeneration in the Mexican axolotl"
+        },
+        {
+          "text": "Those experiments were not designed to study regeneration.",
+          "source_id": "reiss2022",
+          "quote": "These first experiments on regeneration in axolotls were not done for studying regeneration."
         }
       ],
       "visual": {
         "type": "commons_photo",
-        "target": "File:Paisaje del canal y chinampas en Xochimilco.JPG"
+        "target": "File:Erpétologie générale, ou, Histoire naturelle complète des reptiles (Ambystoma mexicanum).jpg"
       },
-      "on_screen_text": "CRITICALLY ENDANGERED",
+      "on_screen_text": "THE FIRST PAPER",
       "cues": [
         {
-          "anchor": "critically endangered",
+          "anchor": "first scientific paper",
           "action": "show_text"
         }
       ]
+    },
+    {
+      "id": 9,
+      "chapter": "Answer",
+      "narration": "The switch he was hunting for turned out to be thyroid hormone. Put it in the water and an axolotl grows up. Why a few of his did it on their own, I don't know.",
+      "claims": [
+        {
+          "text": "Axolotl metamorphosis can be induced with the thyroid hormone thyroxine.",
+          "source_id": "lazcano2023",
+          "quote": "it can be artificially induced by exogenous administration of thyroxine (T4)"
+        },
+        {
+          "text": "In the lab the animals are immersed in the hormone solution.",
+          "source_id": "lazcano2023",
+          "quote": "we immersed axolotls with a higher dose"
+        }
+      ],
+      "visual": {
+        "type": "quote_card",
+        "target": "lazcano2023",
+        "quote": "it can be artificially induced by exogenous administration of thyroxine (T4)",
+        "highlight": "thyroxine (T4)"
+      },
+      "on_screen_text": null,
+      "cues": [
+        {
+          "anchor": "thyroid hormone",
+          "action": "reveal"
+        }
+      ]
+    },
+    {
+      "id": 10,
+      "chapter": "Answer",
+      "narration": "So, can a baby have babies? This one can. Growing up is the part it skips.",
+      "claims": [],
+      "no_claim_reason": "analogy",
+      "visual": {
+        "type": "cutout",
+        "target": "File:Axolotl-2193331 1280.webp"
+      },
+      "on_screen_text": null,
+      "cues": []
     }
   ]
 }

@@ -14,8 +14,8 @@ FPS = 30
 FORMATS = {"short": {"width": 1080, "height": 1920}}
 
 # Short-form limits (PLAN.md 4.1)
-SHORT_WORDS = (110, 170)
-SHORT_BLOCKS = (6, 12)
+SHORT_WORDS = (110, 230)
+SHORT_BLOCKS = (5, 12)
 MAX_SFX = 3
 MAX_ON_SCREEN_WORDS = 6
 MAX_QUOTE_CARD_CHARS = 220
@@ -28,7 +28,7 @@ SCENES_INDEX = ROOT_DIR / "remotion" / "src" / "scenes" / "index.ts"
 WHISPER_MODEL = os.getenv("WHISPER_MODEL", "small")
 MIN_ALIGN_COVERAGE = 0.85
 BLOCK_LEAD_MS = 80
-EST_WPM = 150
+EST_WPM = 165
 EST_BLOCK_PAUSE_MS = 250
 
 # Network

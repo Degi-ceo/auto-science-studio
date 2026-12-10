@@ -142,7 +142,11 @@
             "enum": [
               "transition",
               "joke",
-              "question"
+              "question",
+              "reaction",
+              "opinion",
+              "analogy",
+              "owner_anecdote"
             ]
           },
           "visual": {

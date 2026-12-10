@@ -1,7 +1,7 @@
 > Notes on a visual format observed on one channel. Kept only as a reference for layout and pacing ideas.
 > Topics, structure and wording of episodes are our own; this file is not a specification.
 
-# Channel Blueprint: Deconstructing `@doktorztiktoka` for US/UK Automation
+# Channel Blueprint: Deconstructing `@doktor_z_tiktoka` for US/UK Automation
 
 ## 1. Core Positioning & Format Split
 - **Channel Niche:** Evidence-based popular science ("hard science told by a chill PhD friend over coffee").
