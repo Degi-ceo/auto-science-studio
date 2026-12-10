@@ -6,7 +6,8 @@ import subprocess
 from dataclasses import asdict, dataclass
 from pathlib import Path
 
-from PIL import Image, ImageFilter
+import numpy as np
+from PIL import Image
 
 from studio import config
 from studio.sources import europepmc, wikimedia
@@ -14,7 +15,6 @@ from studio.script import block_shots
 from studio.sources.http import FetchError
 
 MAX_SIDE = 2400
-OUTLINE_PX = 6
 MAX_HAZE = 0.25  # share of half-transparent pixels that marks a failed cutout
 
 
@@ -65,8 +65,20 @@ def _save_image(raw: bytes, dest: Path, crop: dict | None = None) -> tuple[int, 
     return img.size
 
 
+def largest_shape(alpha: "np.ndarray") -> "np.ndarray":
+    """Zero every opaque island except the biggest: scraps of tank or plant the model kept."""
+    from scipy import ndimage
+
+    labels, n = ndimage.label(alpha > 0)
+    if n <= 1:
+        return alpha
+    sizes = ndimage.sum(np.ones_like(alpha), labels, range(1, n + 1))
+    keep = 1 + int(np.argmax(sizes))
+    return np.where(labels == keep, alpha, 0).astype(alpha.dtype)
+
+
 def make_cutout(src: Path, dest: Path) -> tuple[int, int]:
-    """Remove the background and add a white sticker outline."""
+    """Remove the background; keep the subject only (largest solid shape), no outline."""
     from rembg import new_session, remove
 
     # u2net is Apache-2.0. Do not switch to rembg's default (BRIA RMBG), which is non-commercial.
@@ -83,14 +95,8 @@ def make_cutout(src: Path, dest: Path) -> tuple[int, int]:
                          "background); pick a photo with a clear subject")
     # Drop the faint halo the model leaves around the subject.
     fg.putalpha(fg.getchannel("A").point(lambda a: 0 if a < 96 else a))
-    fg = fg.crop(fg.getbbox())
-    pad = OUTLINE_PX * 3
-    canvas = Image.new("RGBA", (fg.width + pad * 2, fg.height + pad * 2), (0, 0, 0, 0))
-    canvas.paste(fg, (pad, pad))
-    grown = canvas.getchannel("A").filter(ImageFilter.MaxFilter(OUTLINE_PX * 2 + 1))
-    outline = Image.new("RGBA", canvas.size, (255, 255, 255, 255))
-    outline.putalpha(grown)
-    out = Image.alpha_composite(outline, canvas)
+    fg.putalpha(Image.fromarray(largest_shape(np.asarray(fg.getchannel("A")))))
+    out = fg.crop(fg.getbbox())
     out.save(dest, "PNG")
     return out.size
 

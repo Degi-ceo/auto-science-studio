@@ -98,13 +98,13 @@ export const GillCut: React.FC<SceneProps> = ({frames, steps, caption}) => {
           ))}
         </g>
       </svg>
-      <Hand x={CX} y={CY - 330} opacity={cut * (1 - fail)} tint={color.text}>
+      <Hand x={CX} y={CY - 330} opacity={cut * (1 - Math.min(1, fail * 2))} tint={color.text}>
         gills cut off
       </Hand>
-      <Hand x={CX} y={CY - 330} opacity={fail * (1 - grow)}>
+      <Hand x={CX} y={CY - 330} opacity={Math.max(0, fail * 2 - 1) * (1 - Math.min(1, grow * 2))}>
         still in the water
       </Hand>
-      <Hand x={CX} y={CY - 330} opacity={grow} tint={GILL}>
+      <Hand x={CX} y={CY - 330} opacity={Math.max(0, grow * 2 - 1)} tint={GILL}>
         growing back
       </Hand>
       <div
