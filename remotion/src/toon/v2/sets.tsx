@@ -36,14 +36,14 @@ export const Board: React.FC<{over?: React.ReactNode}> = ({over}) => {
   const cork = useUid('cork');
   return (
     <div style={{position: 'absolute', left: 0, top: 0, width: BOARD_W, height: 1920}}>
-      <svg width={BOARD_W} height={1920} style={{position: 'absolute'}}>
+      <svg width={BOARD_W} height={1920} style={{position: 'absolute', overflow: 'visible'}}>
         <filter id={cork} x="0" y="0" width="100%" height="100%">
           <feTurbulence type="fractalNoise" baseFrequency="0.5" numOctaves={3} seed={4} />
           <feColorMatrix values="0 0 0 0 0.30  0 0 0 0 0.18  0 0 0 0 0.08  0 0 0 -1.7 1.05" />
         </filter>
         <rect width={BOARD_W} height={1920} fill="#b88a55" />
         <rect width={BOARD_W} height={1920} filter={`url(#${cork})`} opacity={0.55} />
-        <rect width={BOARD_W} height={150} fill="#5a3b26" />
+        <rect y={-400} width={BOARD_W} height={550} fill="#5a3b26" />
         <path d={`M 0 150 L ${BOARD_W} 150`} stroke={INK} strokeWidth={LW.contour} />
         <path d={`M 0 60 L ${BOARD_W} 60`} stroke="#7a5236" strokeWidth={10} />
         {/* dressing: notes, a map scrap, string */}
@@ -64,13 +64,13 @@ export const Board: React.FC<{over?: React.ReactNode}> = ({over}) => {
       </svg>
       <Img src={staticFile('assets/b03.jpg')} style={{...printStyle(420, 250, 620, 900, -3), objectFit: 'cover', objectPosition: '50% 12%', filter: 'sepia(0.25) contrast(1.05)'}} />
       <Img src={staticFile('assets/b03s3.jpg')} style={{...printStyle(1250, 520, 820, 330, 2), objectFit: 'contain'}} />
-      <svg width={BOARD_W} height={1920} style={{position: 'absolute'}}>
+      <svg width={BOARD_W} height={1920} style={{position: 'absolute', overflow: 'visible'}}>
         <Tape x={470} y={262} rot={-38} />
         <Tape x={1050} y={236} rot={32} />
         <Tape x={1290} y={520} rot={-30} />
         <Tape x={2110} y={556} rot={36} />
-        <Tag x={480} y={1210} w={500} rot={-2} lines={['Auguste Duméril', 'zoologist · Paris']} size={56} />
-        <Tag x={1400} y={930} w={560} rot={1.5} lines={['“Erpétologie générale”', 'the reference book']} size={48} />
+        <Tag x={400} y={1080} w={500} rot={-2} lines={['Auguste Duméril', 'zoologist · Paris']} size={56} />
+        <Tag x={1560} y={905} w={540} rot={1.5} lines={['“Erpétologie générale”', 'the reference book']} size={48} />
         {over}
       </svg>
     </div>
@@ -161,9 +161,9 @@ export const Lab: React.FC<{tank?: React.ReactNode; dim?: number}> = ({tank, dim
         </g>
       ))}
       {/* floor */}
-      <rect x={-200} y={1600} width={1480} height={340} fill="#3a2a22" />
+      <rect x={-200} y={1600} width={1480} height={900} fill="#3a2a22" />
       <path d="M -200 1600 L 1280 1600" stroke={INK} strokeWidth={LW.contour} />
-      {[1680, 1780, 1880].map((fy) => <path key={fy} d={`M -200 ${fy} L 1280 ${fy}`} stroke="#2a1d17" strokeWidth={LW.inner} />)}
+      {[1680, 1780, 1880, 1980, 2080].map((fy) => <path key={fy} d={`M -200 ${fy} L 1280 ${fy}`} stroke="#2a1d17" strokeWidth={LW.inner} />)}
       {/* table */}
       <rect x={60} y={1400} width={50} height={300} fill="#4a2f1e" stroke={INK} strokeWidth={LW.inner} />
       <rect x={620} y={1400} width={50} height={300} fill="#3c2517" stroke={INK} strokeWidth={LW.inner} />
