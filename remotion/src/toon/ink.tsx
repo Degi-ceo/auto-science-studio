@@ -101,3 +101,27 @@ export const LinGrad: React.FC<{id: string; stops: [number, string][]; x2?: numb
     ))}
   </linearGradient>
 );
+
+// Muted documentary grade: lower saturation, warm paper tint and fine grain over the whole frame.
+export const Graded: React.FC<{saturation?: number; tint?: string; grain?: number; children: React.ReactNode}> = ({
+  saturation = 0.72, tint = '#d8b98a', grain = 0.16, children,
+}) => {
+  const sat = useUid('sat');
+  const gr = useUid('grain');
+  return (
+    <g>
+      <defs>
+        <filter id={sat}>
+          <feColorMatrix type="saturate" values={String(saturation)} />
+        </filter>
+        <filter id={gr} x="0" y="0" width="100%" height="100%">
+          <feTurbulence type="fractalNoise" baseFrequency="0.9" numOctaves={2} seed={7} />
+          <feColorMatrix type="matrix" values="0 0 0 0 0.5  0 0 0 0 0.45  0 0 0 0 0.4  0 0 0 1.2 -0.35" />
+        </filter>
+      </defs>
+      <g filter={`url(#${sat})`}>{children}</g>
+      <rect width={1080} height={1920} fill={tint} opacity={0.14} style={{mixBlendMode: 'multiply'}} />
+      <rect width={1080} height={1920} filter={`url(#${gr})`} opacity={grain} style={{mixBlendMode: 'overlay'}} />
+    </g>
+  );
+};
