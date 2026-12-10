@@ -10,8 +10,11 @@ Write one short (110–230 words of narration, 5–12 blocks) from the fact shee
 2. Write the first line and the last line. The first is a reaction, a question to the viewer or a
    wrong belief; the last pays the first off.
 3. Write the middle as you would tell it aloud, following all ten rules of the voice profile.
-4. Only then split it into blocks. A block is one picture, not one sentence: a reaction or a
+4. Only then split it into blocks. A block is one thought, not one sentence: a reaction or a
    question normally lives inside a fact block, next to the fact it reacts to.
+5. Give each block its pictures. `visual` is the first shot; every further picture goes in
+   `shots` as `{"anchor": "<word from the narration>", "type": ..., ...}` with the same fields
+   as `visual`. The new shot cuts in when the anchor word is spoken.
 
 ## Hard rules (the build rejects the script otherwise)
 - Output a single JSON object matching `schemas/script.schema.json`. No Markdown fences, no commentary.
@@ -29,12 +32,14 @@ Write one short (110–230 words of narration, 5–12 blocks) from the fact shee
 - Block 1 shows a real object (photo, cutout, figure), never a title card or a chart.
 - At most 3 `sfx` cues. `on_screen_text` is a number, a name or a date, at most 6 words.
 - Cue `anchor` is copied literally from that block's narration.
+- `shots[].anchor` is copied literally from the narration, and shots are listed in spoken order.
 
 ## Editing guidance
 - The picture shows exactly what the sentence is about. If nothing real can be shown, use a
   `quote_card` with the source's own sentence.
-- Put cues on the word where the thing should appear. Give long blocks (over 6 seconds) a cue
-  partway through: an `annotate`, a `reveal` or a `show_text`.
+- Something new appears on screen at least every 3.5 seconds (about 9 spoken words): a new shot,
+  an `annotate`, a `reveal` or a `show_text`. Prefer a new shot; the build warns otherwise.
+- Put cues on the word where the thing should appear.
 - Use at least one `annotate` cue with a short hand-written label.
 - Vary block length. Three-second blocks next to eight-second ones read as edited; equal
   blocks read as slides.
