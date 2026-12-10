@@ -574,3 +574,37 @@ oraz błędu, który nie ustąpił po 2 próbach i wpisie w sekcji 10.
   - Pilot napisany od nowa jako jedna historia: Paryż 1864–1867, Auguste Duméril (źródła PMC9117742, PMC10364608).
     Stary skrypt (lista faktów) został jako `tests/fixtures/script_sample.json`. Nowa scena rysowana `gill_cut`.
   - Konto wzorcowe to `doktor_z_tiktoka` (w `docs/format_notes.md` było błędnie `doktorztiktoka`); jego filmy mają 28 s – ok. 3 min.
+
+## 12. Plan v3 — po samoocenie rendera z 2026-12-10 (film roboczy NIE został pokazany użytkownikowi)
+
+Werdykt: wygląda jak pokaz slajdów zbudowany przez bota. Przyczyna leży w kontrakcie: jeden blok = jeden obraz,
+więc ujęcie trwa średnio 8,3 s (10 ujęć na 83,5 s).
+
+Zmierzone wady (arkusze `output/watch/`):
+- 0–7 s: jedno nieruchome zdjęcie, na którym nie widać pyska zwierzęcia. Haczyk jest tylko w tekście.
+- Rycina (7–15 s) i druga rycina (62–68 s) przycięte tak, że nie wiadomo, co pokazują. „34" wisi na środku obrazu.
+- Portret Dumérila: 12 s jednego kadru, podpis na klatce piersiowej.
+- Karty cytatów: mała kartka na pustym tle przez 6 s i 10 s. Jedna trzecia kadru u dołu to rozmyte wypełnienie.
+- Napisy za małe i za nisko; brak wyróżnienia słów kluczowych wielkością.
+- Zakreślenie „gills, for life" wskazuje rozmyte tło, a strzałki na nagraniu nie trafiają w skrzela.
+- Scena rysowana: płaski clip-art, 12 s; w 61,5 s dwa podpisy nakładają się na siebie.
+- Wycinanka na końcu: biała obwódka, mała, nieruchoma.
+- Brak muzyki, brak przejść, brak przybliżeń zsynchronizowanych ze słowami. Efekty dźwiękowe: 3 syntetyczne.
+- Skrypt: 229 słów i 83,5 s to za długo; środek (życiorys, pięć samców i samica) nie posuwa historii.
+- Recenzja: model ogląda klatki co 0,5 s i nie słyszy dźwięku. Nie oceni głosu, rytmu ani muzyki.
+
+Kolejność prac:
+1. **Wzorzec liczbowy.** 5–8 kanałów naukowych Shorts z wynikami: długość, słowa na minutę, średnia długość ujęcia,
+   wielkość i położenie napisów, udział muzyki. Wynik w `docs/benchmark.md`, progi w `studio/config.py`.
+2. **Kontrakt.** `visual` w bloku zastąpić listą `shots[]` zakotwiczonych na słowach (wpis w sekcji 10). Limit: ujęcie ≤ 3,5 s
+   bez zmiany obrazu lub ruchu kamery.
+3. **Render.** Pełny kadr 9:16 bez rozmytego pasa; napisy 1–3 słowa, min. 84 px; przejścia (`@remotion/transitions`);
+   przybliżenia na kotwicach; nagranie na pełną szerokość z kadrowaniem; warstwy wycinanek nad tłem; podkład muzyczny
+   z przyciszaniem pod głos; efekty dźwiękowe z plików zamiast syntezy.
+4. **Zasoby.** 15–25 na odcinek zamiast 7: wideo z Commons, mapa trasy Meksyk–Paryż, zdjęcia miejsca i epoki.
+5. **Skrypt pilota.** 130–160 słów, 45–60 s, obraz haczyka w pierwszych 1,5 s.
+6. **Bramka jakości.** `studio.watch` liczy długości ujęć, pustą powierzchnię kadru i wielkość napisów; przekroczenie progu
+   zatrzymuje build. Recenzja całego pliku wideo z dźwiękiem przez model, który przyjmuje wideo (Gemini) — wymaga klucza.
+
+Zainstalowane: oficjalne skille Remotion (`bash scripts/fetch_skills.sh`, katalog `.claude/skills/remotion-*`, poza repozytorium).
+Zablokowane hosty potrzebne do punktu 3: `remotion.media` (efekty dźwiękowe).
