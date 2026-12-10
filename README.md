@@ -34,7 +34,10 @@ Hosty sieciowe, których potrzebuje pipeline: `commons.wikimedia.org`, `thumb.wi
    .venv/bin/python -m studio.find_assets "Ambystoma mexicanum" --n 8
    .venv/bin/python -m studio.find_assets --figures PMC10364608
    ```
-3. **Skrypt.** `prompts/script_generator.md` → `episodes/<slug>/script.json` (format: `schemas/script.schema.json`).
+3. **Twoje notatki (5 minut).** Skopiuj `prompts/owner_notes_template.md` do `episodes/<slug>/owner_notes.md` i wpisz,
+   co cię zdziwiło, w co nie wierzysz, z czym ci się kojarzy. Skrypt bierze z nich reakcje; bez pliku pisze je model,
+   a ty je zatwierdzasz w recenzji.
+3a. **Skrypt.** `prompts/voice_profile.md` (zasady głosu) i `prompts/script_generator.md` → `episodes/<slug>/script.json` (format: `schemas/script.schema.json`).
 4. **Podgląd bez głosu.**
    ```bash
    .venv/bin/python build_video.py --episode <slug> --draft --stills 1,10,20   # klatki PNG

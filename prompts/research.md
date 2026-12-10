@@ -29,3 +29,19 @@ Limits of the studies, small samples, results that were later challenged.
 
 ## 5. Angle
 Two or three possible hooks, each one a concrete fact from section 2, not a slogan.
+
+## 6. People and setup
+For every experiment in section 2: who did it (full name), where, when, on how many animals or
+people, and what they expected to see before they saw it. Each row needs its quote like any claim.
+A script may not say "a scientist" or "a team", so a claim without a name here cannot be used.
+
+## 7. What people get wrong
+Beliefs a viewer is likely to hold about the topic, written the way the believer would say them,
+and the claim row that corrects each.
+
+## 8. Yardsticks
+Sizes, weights, times and counts from section 2 that could be compared with something in a
+kitchen, a street or a body. Give the number and its claim row; do not write the comparison.
+
+## 9. Owner's take
+Leave empty. The owner fills `episodes/<slug>/owner_notes.md` with his own reactions and doubts.
