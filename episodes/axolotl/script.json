@@ -38,26 +38,44 @@
       ],
       "visual": {
         "type": "commons_photo",
-        "target": "File:Ambystoma mexicanum at Vancouver Aquarium.jpg",
+        "target": "File:Аксолотль мексиканской амбистомы (Ambystoma mexicanum).jpg",
+        "focus": {
+          "x": 0.5,
+          "y": 0.45,
+          "zoom": 1.2
+        },
         "motion": "push_in"
       },
+      "shots": [
+        {
+          "anchor": "Paris",
+          "type": "commons_photo",
+          "target": "File:Jardin des Plantes. PH13713.jpg",
+          "crop": {
+            "x": 0.11,
+            "y": 0.13,
+            "w": 0.38,
+            "h": 0.74
+          },
+          "focus": {
+            "x": 0.5,
+            "y": 0.5
+          },
+          "motion": "pan_left"
+        }
+      ],
       "on_screen_text": "PARIS, 1865",
       "cues": [
         {
-          "anchor": "in Paris",
+          "anchor": "Paris",
           "action": "show_text"
-        },
-        {
-          "anchor": "have babies",
-          "action": "sfx",
-          "name": "pop"
         }
       ]
     },
     {
       "id": 2,
       "chapter": "Paris",
-      "narration": "A year earlier, 34 live axolotls had come over from Mexico City. For the zoo. Nobody was planning any science.",
+      "narration": "A year earlier, 34 live axolotls came over from Mexico City. For the zoo. Nobody was planning any science.",
       "claims": [
         {
           "text": "In 1864, 34 living axolotls were brought from Mexico City to Paris.",
@@ -72,8 +90,32 @@
       ],
       "visual": {
         "type": "commons_photo",
-        "target": "File:PSM V20 D767 Siredon pisciforme or mexican axolotl.jpg"
+        "target": "File:PSM V20 D767 Siredon pisciforme or mexican axolotl.jpg",
+        "motion": "push_in"
       },
+      "shots": [
+        {
+          "anchor": "Mexico City",
+          "type": "commons_photo",
+          "target": "File:En Xochimilco.jpg",
+          "focus": {
+            "x": 0.45,
+            "y": 0.5
+          },
+          "motion": "pan_right"
+        },
+        {
+          "anchor": "For the zoo",
+          "type": "commons_photo",
+          "target": "File:Cham - Charivari - V6d331-b.png",
+          "focus": {
+            "x": 0.42,
+            "y": 0.5,
+            "zoom": 1.12
+          },
+          "motion": "push_in"
+        }
+      ],
       "on_screen_text": "34",
       "cues": [
         {
@@ -85,22 +127,12 @@
     {
       "id": 3,
       "chapter": "Paris",
-      "narration": "Six went to Auguste Duméril, who ran the museum's reptile house. Five males, one female. He looked at those feathery gills and agreed with the textbooks. Larvae. Think tadpoles.",
+      "narration": "Six went to Auguste Duméril. He looked at those feathery gills and agreed with the textbooks. Larvae. Think tadpoles.",
       "claims": [
         {
           "text": "Duméril worked with six of the animals.",
           "source_id": "reiss2022",
           "quote": "But Duméril would use his six animals to investigate a question that he had inherited from his father"
-        },
-        {
-          "text": "He had five males and one female.",
-          "source_id": "reiss2022",
-          "quote": "Duméril had received living animals, five males and one female."
-        },
-        {
-          "text": "Duméril was responsible for the reptile collection at the museum's zoo.",
-          "source_id": "reiss2022",
-          "quote": "Duméril was responsible for this marginal space"
         },
         {
           "text": "In his first report he confirmed Cuvier's judgment that axolotls are larvae.",
@@ -110,20 +142,52 @@
       ],
       "visual": {
         "type": "commons_photo",
-        "target": "File:Portrait d'Henri André Duméril (1812-1870), (savant, professeur de zoologie), PH49891 (1 of 2).jpg"
+        "target": "File:Portrait d'Henri André Duméril (1812-1870), (savant, professeur de zoologie), PH49891 (1 of 2).jpg",
+        "focus": {
+          "x": 0.5,
+          "y": 0.3,
+          "zoom": 1.25
+        },
+        "motion": "push_in"
       },
+      "shots": [
+        {
+          "anchor": "feathery gills",
+          "type": "commons_photo",
+          "target": "File:Axolot's gills (Ambystoma mexicanum).jpg",
+          "focus": {
+            "x": 0.8,
+            "y": 0.5
+          },
+          "motion": "push_in"
+        },
+        {
+          "anchor": "Larvae",
+          "type": "commons_photo",
+          "target": "File:Erpétologie générale, ou, Histoire naturelle complète des reptiles (Ambystoma mexicanum).jpg",
+          "motion": "pull_out"
+        }
+      ],
       "on_screen_text": "AUGUSTE DUMÉRIL",
       "cues": [
         {
-          "anchor": "Auguste",
+          "anchor": "Duméril",
           "action": "show_text"
+        },
+        {
+          "anchor": "feathery gills",
+          "action": "annotate",
+          "shape": "circle",
+          "x": 0.8,
+          "y": 0.33,
+          "label": "gills"
         }
       ]
     },
     {
       "id": 4,
       "chapter": "The problem",
-      "narration": "Six months later, his larvae had babies. You see the problem, right? Tadpoles don't lay eggs. Only adults breed.",
+      "narration": "Six months later, his larvae had babies. You see the problem, right? Larvae don't breed. Only adults do.",
       "claims": [
         {
           "text": "About six months after the first report, the axolotls had reproduced.",
@@ -137,11 +201,29 @@
         }
       ],
       "visual": {
-        "type": "quote_card",
-        "target": "reiss2022",
-        "quote": "But larvae do not reproduce, only adult animals do.",
-        "highlight": "only adult animals do"
+        "type": "commons_photo",
+        "target": "File:The biology of the amphibia (1931) (20356016846).jpg",
+        "crop": {
+          "x": 0.0,
+          "y": 0.28,
+          "w": 1.0,
+          "h": 0.72
+        },
+        "focus": {
+          "x": 0.5,
+          "y": 0.5
+        },
+        "motion": "push_in"
       },
+      "shots": [
+        {
+          "anchor": "Larvae don't",
+          "type": "quote_card",
+          "target": "reiss2022",
+          "quote": "But larvae do not reproduce, only adult animals do.",
+          "highlight": "only adult animals"
+        }
+      ],
       "on_screen_text": null,
       "cues": [
         {
@@ -157,35 +239,8 @@
     },
     {
       "id": 5,
-      "chapter": "The problem",
-      "narration": "So Duméril changed his mind. Fine, they're adults that look like babies for life. Honestly, I'd have stopped there.",
-      "claims": [
-        {
-          "text": "Having seen them breed in their larva-like state, Duméril concluded they were adults.",
-          "source_id": "reiss2022",
-          "quote": "He observed their reproduction in their aquatic, larvae-like state and concluded that they must be the adult form."
-        }
-      ],
-      "visual": {
-        "type": "commons_photo",
-        "target": "File:Axolot's gills (Ambystoma mexicanum).jpg"
-      },
-      "on_screen_text": null,
-      "cues": [
-        {
-          "anchor": "look like babies",
-          "action": "annotate",
-          "shape": "circle",
-          "x": 0.5,
-          "y": 0.45,
-          "label": "gills, for life"
-        }
-      ]
-    },
-    {
-      "id": 6,
       "chapter": "The twist",
-      "narration": "And then some of the young ones did this. Watch the gills. They shrink, and the animal walks out onto land as a salamander. This one's from a modern lab.",
+      "narration": "Then some of the young ones did this. Watch the gills. They shrink, and it walks out onto land.",
       "claims": [
         {
           "text": "Several of the offspring transformed into land-living, lung-breathing animals.",
@@ -209,7 +264,7 @@
           {
             "start": 25.6,
             "end": 26.9,
-            "anchor": "as a salamander"
+            "anchor": "onto land"
           }
         ]
       },
@@ -222,21 +277,13 @@
           "x": 0.72,
           "y": 0.72,
           "label": "gills"
-        },
-        {
-          "anchor": "as a salamander",
-          "action": "annotate",
-          "shape": "arrow",
-          "x": 0.62,
-          "y": 0.76,
-          "label": "gills gone"
         }
       ]
     },
     {
-      "id": 7,
+      "id": 6,
       "chapter": "The experiment",
-      "narration": "Some. Not all. Why? His idea: no gills, no choice. So he cut the gills off. It didn't work. What he saw instead was how well they regenerate.",
+      "narration": "Why only some? Duméril's guess: no gills, no choice. So he cut them off. It didn't work. They grew back.",
       "claims": [
         {
           "text": "Only some animals transformed, and why was an open question.",
@@ -261,28 +308,28 @@
       "on_screen_text": null,
       "cues": [
         {
-          "anchor": "cut the gills",
+          "anchor": "cut them off",
           "action": "reveal"
+        },
+        {
+          "anchor": "cut them off",
+          "action": "sfx",
+          "name": "whoosh"
         },
         {
           "anchor": "didn't work",
           "action": "reveal"
         },
         {
-          "anchor": "regenerate",
+          "anchor": "grew back",
           "action": "reveal"
-        },
-        {
-          "anchor": "cut the gills",
-          "action": "sfx",
-          "name": "whoosh"
         }
       ]
     },
     {
-      "id": 8,
+      "id": 7,
       "chapter": "The experiment",
-      "narration": "That failed experiment became the first scientific paper on axolotl regeneration. The thing they're famous for.",
+      "narration": "That failed experiment became the first scientific paper on axolotl regeneration. Today, that's what they're famous for.",
       "claims": [
         {
           "text": "Duméril published the first scientific papers on regeneration in the axolotl.",
@@ -297,30 +344,52 @@
       ],
       "visual": {
         "type": "commons_photo",
-        "target": "File:Erpétologie générale, ou, Histoire naturelle complète des reptiles (Ambystoma mexicanum).jpg"
+        "target": "File:Aquatic life (1920) (19125987583).jpg",
+        "crop": {
+          "x": 0.45,
+          "y": 0.0,
+          "w": 0.5,
+          "h": 1.0
+        },
+        "focus": {
+          "x": 0.7,
+          "y": 0.6
+        },
+        "motion": "push_in"
       },
+      "shots": [
+        {
+          "anchor": "famous",
+          "type": "commons_photo",
+          "target": "File:Ambystoma mexicanum at Vancouver Aquarium.jpg",
+          "motion": "pull_out"
+        }
+      ],
       "on_screen_text": "THE FIRST PAPER",
       "cues": [
         {
           "anchor": "first scientific paper",
           "action": "show_text"
+        },
+        {
+          "anchor": "regeneration",
+          "action": "annotate",
+          "shape": "circle",
+          "x": 0.68,
+          "y": 0.56,
+          "label": "grows back"
         }
       ]
     },
     {
-      "id": 9,
+      "id": 8,
       "chapter": "Answer",
-      "narration": "The switch he was hunting for turned out to be thyroid hormone. Put it in the water and an axolotl grows up. Why a few of his did it on their own, I don't know.",
+      "narration": "The switch turned out to be thyroid hormone. Why some of his flipped on their own? I don't know. So, can a baby have babies? This one can.",
       "claims": [
         {
           "text": "Axolotl metamorphosis can be induced with the thyroid hormone thyroxine.",
           "source_id": "lazcano2023",
           "quote": "it can be artificially induced by exogenous administration of thyroxine (T4)"
-        },
-        {
-          "text": "In the lab the animals are immersed in the hormone solution.",
-          "source_id": "lazcano2023",
-          "quote": "we immersed axolotls with a higher dose"
         }
       ],
       "visual": {
@@ -329,6 +398,24 @@
         "quote": "it can be artificially induced by exogenous administration of thyroxine (T4)",
         "highlight": "thyroxine (T4)"
       },
+      "shots": [
+        {
+          "anchor": "on their own",
+          "type": "commons_photo",
+          "target": "File:Аксолотль мексиканской амбистомы (Ambystoma mexicanum).jpg",
+          "focus": {
+            "x": 0.5,
+            "y": 0.4,
+            "zoom": 1.3
+          },
+          "motion": "pull_out"
+        },
+        {
+          "anchor": "can a baby",
+          "type": "cutout",
+          "target": "File:Axolotl-2193331 1280.webp"
+        }
+      ],
       "on_screen_text": null,
       "cues": [
         {
@@ -336,19 +423,6 @@
           "action": "reveal"
         }
       ]
-    },
-    {
-      "id": 10,
-      "chapter": "Answer",
-      "narration": "So, can a baby have babies? This one can. Growing up is the part it skips.",
-      "claims": [],
-      "no_claim_reason": "analogy",
-      "visual": {
-        "type": "cutout",
-        "target": "File:Axolotl-2193331 1280.webp"
-      },
-      "on_screen_text": null,
-      "cues": []
     }
   ]
 }

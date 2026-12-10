@@ -59,6 +59,9 @@ const BlockView: React.FC<{block: Block}> = ({block}) => {
   const rel = (ms: number) => Math.max(0, msToFrame(ms - block.start_ms, fps));
   const showText = block.events.find((e) => e.action === 'show_text');
   const hasTitleCard = block.shots.some((s) => s.visual.type === 'title_card');
+  // A headline belongs to the shot it appears in and leaves with it.
+  const headShot = showText && block.shots.find((s) => showText.at_ms >= s.start_ms && showText.at_ms < s.end_ms);
+  const headlineFrames = Math.max(1, rel(headShot ? headShot.end_ms : block.end_ms) - rel(showText ? showText.at_ms : block.start_ms));
 
   return (
     <AbsoluteFill>
@@ -72,7 +75,7 @@ const BlockView: React.FC<{block: Block}> = ({block}) => {
         );
       })}
       {block.on_screen_text && !hasTitleCard && showText && (
-        <Sequence from={rel(showText.at_ms)} layout="none">
+        <Sequence from={rel(showText.at_ms)} durationInFrames={headlineFrames} layout="none">
           <Headline text={block.on_screen_text} />
         </Sequence>
       )}

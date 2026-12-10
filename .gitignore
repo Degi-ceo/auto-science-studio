@@ -16,3 +16,5 @@ remotion/public/
 episodes/*/voiceover.*
 episodes/*/voiceover_raw.*
 .claude/skills/remotion-*/
+episodes/*/voiceover*.wav
+episodes/*/voiceover*.mp3

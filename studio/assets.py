@@ -243,4 +243,15 @@ def fetch_all(script: dict, ep_dir: Path) -> dict[tuple[int, int], AssetRecord]:
 
     if problems:
         raise AssetError(problems)
+    remove_stale(assets_dir, {Path(r.path).name for r in records.values()})
     return records
+
+
+def remove_stale(assets_dir: Path, keep: set[str]) -> list[str]:
+    """Delete asset files no block uses any more (left over after a script edit)."""
+    gone = []
+    for f in assets_dir.iterdir():
+        if f.is_file() and f.name[:1] == "b" and f.name not in keep and "_raw" not in f.name:
+            f.unlink()
+            gone.append(f.name)
+    return sorted(gone)
