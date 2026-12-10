@@ -6,7 +6,7 @@ from dataclasses import dataclass
 from pathlib import Path
 
 from studio import config
-from studio.sources.http import FetchError, get
+from studio.sources.http import FetchError, get, get_json
 
 REST = "https://www.ebi.ac.uk/europepmc/webservices/rest"
 ALLOWED = {"cc by": "CC BY", "cc0": "CC0"}
@@ -53,9 +53,9 @@ def clean_text(value: str) -> str:
 
 
 def get_article(pmcid: str) -> Article:
-    data = get(f"{REST}/search", params={
+    data = get_json(f"{REST}/search", params={
         "query": f"PMCID:{pmcid}", "format": "json", "resultType": "core", "pageSize": 1,
-    }).json()
+    })
     results = data.get("resultList", {}).get("result", [])
     if not results:
         raise FetchError(f"{pmcid}: not found in Europe PMC")

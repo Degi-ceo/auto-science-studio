@@ -4,7 +4,7 @@ from pathlib import Path
 
 from studio.script import numbers
 from studio.sources import europepmc
-from studio.sources.http import FetchError, get
+from studio.sources.http import FetchError, get, get_json
 
 OK_FULLTEXT = "QUOTE_IN_FULLTEXT"
 OK_ABSTRACT = "QUOTE_IN_ABSTRACT"
@@ -30,8 +30,8 @@ def quote_status(quote: str, fulltext: str | None, abstract: str | None) -> str:
 
 def abstract_for_doi(doi: str) -> str | None:
     """Title and abstract of a paper that has no open full text."""
-    data = get(f"{europepmc.REST}/search", params={
-        "query": f'DOI:"{doi}"', "format": "json", "resultType": "core", "pageSize": 1}).json()
+    data = get_json(f"{europepmc.REST}/search", params={
+        "query": f'DOI:"{doi}"', "format": "json", "resultType": "core", "pageSize": 1})
     results = data.get("resultList", {}).get("result", [])
     if not results:
         return None

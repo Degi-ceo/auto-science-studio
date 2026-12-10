@@ -4,11 +4,20 @@
     python -m studio.find_assets --figures PMC12875611
 """
 import argparse
+import sys
 
 from studio.sources import europepmc, wikimedia
+from studio.sources.http import FetchError
 
 
 def main() -> None:
+    try:
+        _run()
+    except FetchError as e:
+        sys.exit(f"[ERROR] {e}")
+
+
+def _run() -> None:
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("query", nargs="?", help="Wikimedia Commons search query")
     ap.add_argument("--n", type=int, default=8)

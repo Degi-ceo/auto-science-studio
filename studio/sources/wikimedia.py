@@ -5,7 +5,7 @@ from dataclasses import dataclass
 from pathlib import Path
 
 from studio import config
-from studio.sources.http import FetchError, get
+from studio.sources.http import FetchError, get, get_json
 
 API = "https://commons.wikimedia.org/w/api.php"
 _META = "LicenseShortName|LicenseUrl|Artist|Credit|AttributionRequired"
@@ -75,7 +75,7 @@ def _query(extra: dict, width: int | None = None) -> list[dict]:
         "iiprop": "url|size|extmetadata", "iiurlwidth": width or config.THUMB_WIDTH,
         "iiextmetadatafilter": _META, **extra,
     }
-    data = get(API, params=params).json()
+    data = get_json(API, params=params)
     return list(data.get("query", {}).get("pages", {}).values())
 
 
