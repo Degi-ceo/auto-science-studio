@@ -8,6 +8,7 @@ import {HybridTest, HYBRID_FRAMES} from './toon/HybridTest';
 import {HostSheet} from './toon/v2/HostSheet';
 import {HostMotion, HOST_MOTION_FRAMES} from './toon/v2/HostMotion';
 import {Test2, TEST2_FRAMES} from './toon/v2/Test2';
+import {HybridTest3, HYBRID3_FRAMES} from './toon/HybridTest3';
 
 const empty: Timeline = {
   version: 2,
@@ -41,6 +42,7 @@ export const RemotionRoot: React.FC = () => (
     <Composition id="EpisodeAnimated" component={EpisodeAnimated} durationInFrames={90} fps={30} width={1080} height={1920}
       defaultProps={{timeline: empty}} calculateMetadata={metadata} />
     <Composition id="HostMotion" component={HostMotion} durationInFrames={HOST_MOTION_FRAMES} fps={30} width={1080} height={1920} />
+    <Composition id="HybridTest3" component={HybridTest3} durationInFrames={HYBRID3_FRAMES} fps={30} width={1080} height={1920} />
     <Composition id="Test2" component={Test2} durationInFrames={TEST2_FRAMES} fps={30} width={1080} height={1920} />
     <Composition id="HostSheet" component={HostSheet} durationInFrames={4} fps={30} width={1080} height={1920} />
     <Composition id="HybridTest" component={HybridTest} durationInFrames={HYBRID_FRAMES} fps={30} width={1080} height={1920} />

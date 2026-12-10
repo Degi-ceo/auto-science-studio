@@ -25,7 +25,11 @@ export const Dumeril: React.FC<{
   rim?: string;
   flip?: boolean;
   handTo?: [number, number]; // right hand target (holds a magnifier)
-}> = ({x, y, s = 1, look = [0, 0], expr = 'focus', rim = '#ffe2a8', flip = false, handTo = [230, -640]}) => {
+  stride?: number; // -1..1 walking pose
+}> = ({x, y, s = 1, look = [0, 0], expr = 'focus', rim = '#ffe2a8', flip = false, handTo = [230, -640], stride = 0}) => {
+  const sl = stride * 62;
+  const liftL = Math.max(0, stride) * -22;
+  const liftR = Math.max(0, -stride) * -22;
   const lg = useUid('lens');
   const eyeRy = expr === 'shock' ? 17 : 12;
   const brow = expr === 'shock' ? -16 : expr === 'doubt' ? -6 : 0;
@@ -49,12 +53,16 @@ export const Dumeril: React.FC<{
       </defs>
       <Soft cx={0} cy={4} rx={200} ry={26} fill="#000" opacity={0.45} blur={12} />
       {/* legs */}
-      <Inked shape={(p) => <path d="M -90 -470 L -96 -40 L -16 -40 L -6 -430 Z" {...(p as any)} />} fill={TROUS} />
-      <Inked shape={(p) => <path d="M 6 -430 L 16 -40 L 96 -40 L 90 -470 Z" {...(p as any)} />} fill={TROUS}>
-        <path d="M 56 -470 L 64 -40 L 96 -40 L 90 -470 Z" fill="#55555c" />
+      <Inked shape={(p) => <path d={`M -90 -470 L ${-96 + sl} ${-40 + liftL} L ${-16 + sl} ${-40 + liftL} L -6 -430 Z`} {...(p as any)} />} fill={TROUS} />
+      <Inked shape={(p) => <path d={`M 6 -430 L ${16 - sl} ${-40 + liftR} L ${96 - sl} ${-40 + liftR} L 90 -470 Z`} {...(p as any)} />} fill={TROUS}>
+        <path d={`M 56 -470 L ${64 - sl} ${-40 + liftR} L ${96 - sl} ${-40 + liftR} L 90 -470 Z`} fill="#55555c" />
       </Inked>
-      <Inked shape={(p) => <path d="M -104 -46 L -10 -46 L -6 0 L -146 0 C -150 -24 -130 -42 -104 -46 Z" {...(p as any)} />} fill="#141218" />
-      <Inked shape={(p) => <path d="M 10 -46 L 104 -46 C 130 -42 150 -24 146 0 L 6 0 Z" {...(p as any)} />} fill="#141218" />
+      <g transform={`translate(${sl} ${liftL})`}>
+        <Inked shape={(p) => <path d="M -104 -46 L -10 -46 L -6 0 L -146 0 C -150 -24 -130 -42 -104 -46 Z" {...(p as any)} />} fill="#141218" />
+      </g>
+      <g transform={`translate(${-sl} ${liftR})`}>
+        <Inked shape={(p) => <path d="M 10 -46 L 104 -46 C 130 -42 150 -24 146 0 L 6 0 Z" {...(p as any)} />} fill="#141218" />
+      </g>
       {/* frock coat with tails */}
       <Inked shape={(p) => <path d="M -150 -820 C -180 -700 -170 -500 -150 -330 L -60 -340 L 0 -470 L 60 -340 L 150 -330 C 170 -500 180 -700 150 -820 C 80 -850 -80 -850 -150 -820 Z" {...(p as any)} />} fill={COAT}>
         <path d="M 70 -850 C 170 -760 180 -560 150 -330 L 90 -335 C 120 -520 120 -700 70 -850 Z" fill={COAT_SH} />
