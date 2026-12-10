@@ -575,36 +575,122 @@ oraz błędu, który nie ustąpił po 2 próbach i wpisie w sekcji 10.
     Stary skrypt (lista faktów) został jako `tests/fixtures/script_sample.json`. Nowa scena rysowana `gill_cut`.
   - Konto wzorcowe to `doktor_z_tiktoka` (w `docs/format_notes.md` było błędnie `doktorztiktoka`); jego filmy mają 28 s – ok. 3 min.
 
-## 12. Plan v3 — po samoocenie rendera z 2026-12-10 (film roboczy NIE został pokazany użytkownikowi)
+## 12. Plan v3 — audyt z 2026-12-10 (zatwierdzony przez użytkownika)
 
-Werdykt: wygląda jak pokaz slajdów zbudowany przez bota. Przyczyna leży w kontrakcie: jeden blok = jeden obraz,
-więc ujęcie trwa średnio 8,3 s (10 ujęć na 83,5 s).
+### Kontekst
+Render pilota (Paryż 1864, 83,5 s) to pokaz slajdów: 10 ujęć, średnio 8,3 s, statyczne zdjęcia, karty cytatów
+na pustym tle, rozmyty dolny pas, małe napisy, brak muzyki i przejść. Nie został pokazany. Cel: system, który
+robi Shorts na poziomie kanałów z wyświetleniami, z oceną filmu przez Gemini (subskrypcja) i z pełnym obiegiem
+z 6 promptów Kamila (pomysł → tytuł/miniatura → wzorce → skrypt → notatki montażowe → pakiet uploadu).
 
-Zmierzone wady (arkusze `output/watch/`):
-- 0–7 s: jedno nieruchome zdjęcie, na którym nie widać pyska zwierzęcia. Haczyk jest tylko w tekście.
-- Rycina (7–15 s) i druga rycina (62–68 s) przycięte tak, że nie wiadomo, co pokazują. „34" wisi na środku obrazu.
-- Portret Dumérila: 12 s jednego kadru, podpis na klatce piersiowej.
-- Karty cytatów: mała kartka na pustym tle przez 6 s i 10 s. Jedna trzecia kadru u dołu to rozmyte wypełnienie.
-- Napisy za małe i za nisko; brak wyróżnienia słów kluczowych wielkością.
-- Zakreślenie „gills, for life" wskazuje rozmyte tło, a strzałki na nagraniu nie trafiają w skrzela.
-- Scena rysowana: płaski clip-art, 12 s; w 61,5 s dwa podpisy nakładają się na siebie.
-- Wycinanka na końcu: biała obwódka, mała, nieruchoma.
-- Brak muzyki, brak przejść, brak przybliżeń zsynchronizowanych ze słowami. Efekty dźwiękowe: 3 syntetyczne.
-- Skrypt: 229 słów i 83,5 s to za długo; środek (życiorys, pięć samców i samica) nie posuwa historii.
-- Recenzja: model ogląda klatki co 0,5 s i nie słyszy dźwięku. Nie oceni głosu, rytmu ani muzyki.
+### Audyt — najważniejsze ustalenia (z plikami)
+**Montaż (przyczyna główna):** „jeden blok = jeden obraz” jest zaszyte w schemacie (`schemas/script.schema.json`
+`visual`), walidacji (`studio/script.py:80-211`), nazwach plików `bNN.*` (`studio/assets.py:125-231`),
+`timeline.py:82-192` i `remotion/src/types.ts:49`, `Episode.tsx:22-79`. Bloki to twarde cięcia `<Sequence>`.
+`Photo.tsx` pokazuje zdjęcie w oknie 1080×1470, pod nim rozmyta kopia. Napisy 68 px, bez animacji wejścia.
+Ken Burns jeden, liniowy, na cały blok.
+**Dźwięk:** 3 syntetyczne efekty (`studio/audio.py:65-84`), muzyka tylko z ręcznego pliku, stała głośność 0,1,
+bez przyciszania pod głos (PLAN M6.4 tego wymagał). Brak pomiaru LUFS po miksie.
+**Zasoby:** wideo z Commons nieobsługiwane (`sources/wikimedia.py:100,122`). `sources/http.py`: brak ponowień
+przy timeoucie, `Retry-After` jako data rzuca wyjątek, `.json()` poza try (stąd awaria `find_assets`).
+**Kontrola jakości:** `studio/watch.py` nie mierzy długości ujęć, pustej powierzchni, wielkości napisów, LUFS.
+Bramka w `build_video.py:63-67` ignoruje werdykty z `review.md`.
+**Remotion:** zainstalowane, nieużywane: `@remotion/effects`, `@remotion/media`, `@remotion/captions`
+(dwa pierwsze brak w `package.json`). Brak `@remotion/transitions`, `rough-notation`, `motion-blur`.
+**Treść:** brak benchmarku konkurencji, wyboru pomysłu, tytułu, miniatury, opisu z rozdziałami, tagów.
+Skrypt 229 słów to za dużo (research: najlepsze Shorts 50–60 s). Reakcje w 1. osobie pisze model,
+`owner_notes.md` nie istnieje. Sprzeczności w PLAN.md (limity słów, ścieżka Chromium, kolejność sekcji).
+**Polityka YouTube (lipiec 2025):** powtarzalne treści z jednego szablonu tracą monetyzację → wzorce + zmienność.
 
-Kolejność prac:
-1. **Wzorzec liczbowy.** 5–8 kanałów naukowych Shorts z wynikami: długość, słowa na minutę, średnia długość ujęcia,
-   wielkość i położenie napisów, udział muzyki. Wynik w `docs/benchmark.md`, progi w `studio/config.py`.
-2. **Kontrakt.** `visual` w bloku zastąpić listą `shots[]` zakotwiczonych na słowach (wpis w sekcji 10). Limit: ujęcie ≤ 3,5 s
-   bez zmiany obrazu lub ruchu kamery.
-3. **Render.** Pełny kadr 9:16 bez rozmytego pasa; napisy 1–3 słowa, min. 84 px; przejścia (`@remotion/transitions`);
-   przybliżenia na kotwicach; nagranie na pełną szerokość z kadrowaniem; warstwy wycinanek nad tłem; podkład muzyczny
-   z przyciszaniem pod głos; efekty dźwiękowe z plików zamiast syntezy.
-4. **Zasoby.** 15–25 na odcinek zamiast 7: wideo z Commons, mapa trasy Meksyk–Paryż, zdjęcia miejsca i epoki.
-5. **Skrypt pilota.** 130–160 słów, 45–60 s, obraz haczyka w pierwszych 1,5 s.
-6. **Bramka jakości.** `studio.watch` liczy długości ujęć, pustą powierzchnię kadru i wielkość napisów; przekroczenie progu
-   zatrzymuje build. Recenzja całego pliku wideo z dźwiękiem przez model, który przyjmuje wideo (Gemini) — wymaga klucza.
+### Decyzje
+- Subskrypcja Gemini działa na komputerze Kamila. Kontener w chmurze odpada: logowanie `agy` wymaga
+  wklejenia jednorazowego kodu z przeglądarki, który trafiłby do czatu, a stan logowania znika z kontenerem
+  przy każdej nowej sesji. Zmiana środowiska tego nie rozwiązuje (sieć da się otworzyć, logowania nie).
+- Badanie konkurencji robi Gemini (`agy`, linki YouTube + wyszukiwarka Google), nie Apify.
+- Struktura: wzorce z wielu hitów, każdy odcinek inny wariant (nie kopia jednego filmu).
+- Higgsfield nie jest używany w tym projekcie. Muzyka i efekty: ElevenLabs (Music i Sound Effects przez
+  `api.elevenlabs.io`, klucz już zapisany w środowisku), każde wywołanie za zgodą z podaną ceną;
+  albo pliki wgrane przez Kamila do `episodes/<slug>/manual/`. Poziomy przyciszania biorę z `fruit-drama-episode`.
+- Z opisu od Gemini biorę: podział ról (Claude = reżyser i kontrola, `agy -p` = research, analiza linków YouTube,
+  szkice w JSON przez `--output-format json` / `--json-schema`), subagenta i wspólny `AGENTS.md`.
+  Nie biorę: (a) analizy lokalnego mp4 przez wycięte klatki — to gubi dźwięk, czyli całą przewagę Gemini;
+  najpierw test, czy `agy` przyjmuje mp4 z dźwiękiem; (b) obrazów i wideo z Nano Banana/Veo do treści
+  faktograficznej (zakaz w CLAUDE.md); dozwolone najwyżej do miniatury/okładki bez faktów.
+  Nazw modeli „Gemini 4 Hydrogen/Neon/Carbon/Argon” i limitów planów nie zweryfikowałem — sprawdzę `agy --help` po podłączeniu.
+- Metody do ponownego użycia z własnego skilla Kamila `pov-history-episode`: `multiplier.py`
+  (wyświetlenia / mediana 14 sąsiednich filmów), `frame_metrics.py`, plik „Pattern Set” z liczebnością prób.
 
-Zainstalowane: oficjalne skille Remotion (`bash scripts/fetch_skills.sh`, katalog `.claude/skills/remotion-*`, poza repozytorium).
-Zablokowane hosty potrzebne do punktu 3: `remotion.media` (efekty dźwiękowe).
+### Etap 0 — dostęp i narzędzia (Kamil + ja)
+1. Kamil: Remote Control na komputerze (Claude desktop → Settings → Claude Code → Remote Control), folder
+   roboczy dodany do listy; instalacja `agy` (Mac/Linux natywnie, Windows przez WSL2) i jedno logowanie.
+2. Ja: `list_computer_folders` → `request_computer_folder`; test `agy -p` (tekst, link YouTube, plik mp4).
+   Wynik testu zapisany w PLAN §5: co `agy` faktycznie przyjmuje (wideo z dźwiękiem czy tylko obraz).
+3. Subagent w repo `.claude/agents/gemini.md` (model haiku): woła `agy -p` na komputerze Kamila (`_host`),
+   zapisuje wynik do pliku w repo, zwraca ≤10 linii streszczenia. `AGENTS.md` w repo: wspólne zasady dla Claude i `agy`
+   (kopia twardych reguł z CLAUDE.md: źródła, licencje, brak generowanego wideo do faktów, format 9:16, limity).
+   Skill `gemini-review` z gotowymi promptami (recenzja filmu, research, rozbiór konkurencji).
+4. Skille Remotion: `scripts/fetch_skills.sh` (już jest). Pluginy do włączenia przez Kamila na claude.ai:
+   Remotion, YouTube Transcriber (karta wysłana).
+
+### Etap 1 — wzorce konkurencji (Gemini)
+- Prompt 1 Kamila jako skill `scout`: Gemini szuka kanałów naukowych Shorts/TikTok, zwraca listę filmów
+  z wyświetleniami; `multiplier.py` liczy hity (≥2×) i słabe (<0,6×).
+- Prompt 3 jako rozbiór: dla 10 hitów i 10 słabych Gemini zwraca tabelę ujęć (czas, kadr, ruch, audio,
+  mechanizm retencji) w JSON według schematu.
+- Wynik: `docs/pattern_set.md` (wersjonowany, z liczebnością) i progi w `studio/config.py`
+  (długość ujęcia, słowa/s, długość filmu, wielkość napisów, udział muzyki). Różnica z <5 filmów = trop, nie reguła.
+
+### Etap 2 — kontrakt ujęć (wpis w PLAN §10)
+- `script.json`: blok dostaje `shots: [{anchor?, visual}]` zamiast jednego `visual` (pierwsze ujęcie bez kotwicy).
+  Pliki: `schemas/script.schema.json`, `studio/script.py`, `studio/assets.py` (klucz `bNNsM`),
+  `studio/credits.py`, `studio/timeline.py` (wzorzec: istniejące `video_segments`, `anchor_time`),
+  `remotion/src/types.ts`, testy + fixture.
+- Walidacja po wyrównaniu: ujęcie ≤ próg z Pattern Set (start 3,5 s), zmiana ruchu między ujęciami.
+
+### Etap 3 — render (skille `remotion-markup`, `remotion-captions`; API sprawdzone w Context7)
+- Pełny kadr 9:16 bez rozmytego pasa; zdjęcie wypełnia kadr z kadrowaniem wokół `focus`.
+- Przejścia: `TransitionSeries` + nakładki (`TransitionSeries.Overlay`, `lightLeak`) z wyrównaniem czasu do głosu.
+- Przybliżenia na kotwicach słów (`interpolate` z `perceptual-scale`, `@remotion/motion-blur` przy szybkich ruchach).
+- Wygląd archiwalny dla rycin i dagerotypów: `@remotion/effects` (`paper`, `noise`, `vignette`, `duotone`);
+  `Config.setChromiumOpenGlRenderer('angle')`.
+- Napisy: 1–3 słowa, ≥ 84 px, wejście sprężyną, wyróżnienie słowa kluczowego wielkością/kolorem.
+- Karty cytatów: duże, na tle źródła; podkreślenie `@remotion/rough-notation`.
+- Oznaczenia (strzałka, kółko) tylko z kotwicą w punktach sprawdzonych na klatce.
+- Wszystkie nowe pakiety w wersji 4.0.549 (`npx remotion add`).
+
+### Etap 4 — dźwięk
+- Podkład według emocji fragmentu (pole `music` na rozdział), crossfade 0,5–1 s, cisza przed kluczowym faktem.
+- Przyciszanie pod głosem z czasów słów (`<Audio>` z `@remotion/media`, `volume` z interpolate):
+  podkład ok. −22 LUFS, ok. 11–12 dB pod głosem. Efekty 1–3 na film, z ElevenLabs Sound Effects lub plików Kamila zamiast syntezy.
+- Po renderze: `ebur128` (−14 LUFS, TP ≤ −1) i Whisper na miksie (≥ 95% słów).
+
+### Etap 5 — zasoby
+- Wideo z Commons (.webm → H.264), 15–25 zasobów na odcinek, mapa trasy Meksyk–Paryż (`remotion-maps`, static).
+- Naprawa `sources/http.py` (ponowienia, `Retry-After` jako data, JSON w try) + testy.
+
+### Etap 6 — treść i pakiet (prompty 2, 4, 5, 6)
+- Pilot od nowa: 45–60 s, 120–160 słów, obraz haczyka w 1,5 s, jedna historia.
+- `prompts/titles.md`: 5 tytułów + 5 tekstów okładki (≤ 4 słowa) według wzorców z Etapu 1.
+- Notatki montażowe generowane z `timeline.json` (`output/editor_notes.md`): ujęcia, tekst, muzyka.
+- Pakiet: `output/upload.md` — tytuł, opis z rozdziałami i źródłami, tagi, przypięty komentarz,
+  informacja o treści syntetycznej gdy trzeba.
+- `owner_notes.md` dla pilota (Kamil, 5 minut) albo jawne oznaczenie reakcji jako napisanych przez model.
+
+### Etap 7 — bramka jakości i recenzja
+- `studio/watch.py`: cięcia i długość ujęć, pusta powierzchnia, LUFS, muzyka w przerwach mowy; próg = stop.
+- Recenzja przez Gemini całego mp4 (Etap 0); lista uwag z czasami → poprawki → ponowny render.
+- `build_video.py` wymaga werdyktów OK w `review.md` dla wersji nie-roboczej.
+
+### Etap 8 — porządki
+- PLAN.md: limity, ścieżka Chromium, kolejność §10/§11, §9; `docs/format_notes.md`; nagłówek `review.md`.
+
+### Weryfikacja
+- Po każdym etapie: `.venv/bin/python -m pytest -q` i `cd remotion && npx tsc --noEmit`.
+- Klatki kontrolne (`--stills`) obejrzane po każdej zmianie wizualnej.
+- Pełny render → `python -m studio.watch` (nowe metryki w progach) → recenzja Gemini z dźwiękiem →
+  dopiero potem wysyłka Kamilowi.
+
+### Koszty (każde wywołanie za zgodą)
+- ElevenLabs: nowy lektor pilota ok. 900 znaków (zostało ok. 58 600).
+- ElevenLabs muzyka/efekty: koszt podam przed wywołaniem (cennik sprawdzę w API); alternatywa — pliki od Kamila.
+- Gemini: z subskrypcji. Apify: 0 (odrzucone).
