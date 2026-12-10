@@ -11,6 +11,7 @@ export const HOSTC = {
   shirt: '#7d8c46',
   shirtSh: '#57662f',
   cuff: '#96a55a',
+  cuffSh: '#7d8c46',
   trousers: '#8d6d4a',
   trousersSh: '#6a5131',
   boot: '#402d27',
@@ -25,4 +26,18 @@ export const HOSTC = {
   satchelSh: '#7a4f28',
   mouth: '#5a1f2b',
   tongue: '#e77b88',
+};
+
+// A second character on the same skeleton only needs a different Look (see Host.tsx).
+export const DUMERILC = {
+  skin: '#f0cfb2',
+  skinSh: '#d0a086',
+  shirt: '#2f3446',
+  shirtSh: '#1e2230',
+  cuff: '#f3efe6',
+  cuffSh: '#cfc8ba',
+  trousers: '#74747c',
+  trousersSh: '#55555c',
+  boot: '#1c1a20',
+  sole: '#0c0b0e',
 };

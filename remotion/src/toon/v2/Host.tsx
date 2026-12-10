@@ -1,9 +1,27 @@
 import React from 'react';
-import {HOSTC as C, INK, LW} from './style';
+import {HOSTC, INK, LW} from './style';
 import {add, ang, autoBlink, Boil, ell, evalKeys, ik, Key, lerp, mul, onTwos, Piece, Pieces, rot, seg, sub, len, useUid, V} from './rig';
 
 // The host: a small field naturalist. Origin = ground between the boots, about 830 units tall.
 // Everything is driven by two plain data objects (Pose, Face), so poses and expressions blend.
+
+// Palette of the character being drawn. Set at the top of each Host render; the part builders
+// below (hand, arm, boot) are plain functions called during that same render, so they see it.
+let C: typeof HOSTC = HOSTC;
+
+// A Look re-dresses the same skeleton as another character.
+export type Look = {
+  c: Partial<typeof HOSTC>;
+  head: 'helmet' | 'sideHair';
+  neck: 'kerchief' | 'bow';
+  satchel: boolean;
+  tails: boolean; // frock-coat tails behind the legs
+  nose: boolean;
+  brow: string;
+  hair?: string;
+  hairSh?: string;
+  torsoInner?: React.ReactNode;
+};
 
 export type HandShape = 'relaxed' | 'open' | 'point' | 'fist';
 
@@ -138,7 +156,7 @@ const arm = (S: V, T: V, bend: number, fore: number, grip: HandShape, handRot: n
   const t = `translate(${W[0].toFixed(1)} ${W[1].toFixed(1)}) rotate(${a.toFixed(1)}) scale(1.18)`;
   return [
     {d: `${seg(S, E)} L ${W[0].toFixed(1)} ${W[1].toFixed(1)}`, w: 44, fill: C.shirt, shade: C.shirtSh},
-    {d: seg(sub(W, mul(v, 16)), sub(W, mul(v, 4))), w: 50, fill: C.cuff, shade: C.shirt},
+    {d: seg(sub(W, mul(v, 16)), sub(W, mul(v, 4))), w: 50, fill: C.cuff, shade: C.cuffSh},
     ...hand(grip, f).map((p) => ({...p, t})),
   ];
 };
@@ -226,9 +244,13 @@ export const Host: React.FC<{
   swing?: number; // degrees: scarf and satchel trail behind the body
   blink?: boolean;
   held?: React.ReactNode; // prop drawn in the neck frame, under the arms
+  propL?: React.ReactNode; // props held in a hand: drawn in the hand frame (x along the forearm)
+  propR?: React.ReactNode;
   boil?: boolean;
   shadow?: boolean;
-}> = ({x, y, s = 1, pose = STAND, face = NEUTRAL, frame = 0, swing = 0, blink, held, boil = true, shadow = true}) => {
+  look?: Look;
+}> = ({x, y, s = 1, pose = STAND, face = NEUTRAL, frame = 0, swing = 0, blink, held, propL, propR, boil = true, shadow = true, look}) => {
+  C = {...HOSTC, ...look?.c};
   const p = pose;
   const breath = Math.sin(frame / 14);
   const isBlink = blink ?? autoBlink(frame);
@@ -259,10 +281,7 @@ export const Host: React.FC<{
   const armL = arm(sh(-1), tgt(p.handL), p.bendL, p.foreL, p.gripL, p.handRotL, -1);
   const armR = arm(sh(1), tgt(p.handR), p.bendR, p.foreR, p.gripR, p.handRotR, 1);
 
-  const torso: Piece = {
-    d: 'M -66 -172 C -102 -152 -108 -70 -101 -16 L 101 -16 C 108 -70 102 -152 66 -172 C 30 -184 -30 -184 -66 -172 Z',
-    fill: C.shirt,
-    inner: (
+  const defaultTorsoInner = (
       <>
         <path d="M 52 -190 C 96 -150 104 -70 96 0 L 140 0 L 140 -190 Z" fill={C.shirtSh} />
         <ellipse cx={0} cy={-172} rx={104} ry={30} fill={C.shirtSh} opacity={0.85} />
@@ -279,7 +298,11 @@ export const Host: React.FC<{
         <rect x={-16} y={-44} width={32} height={26} rx={4} fill="#d9b25a" stroke={INK} strokeWidth={LW.detail} />
         <path d="M -120 -46 L 120 -46" stroke={INK} strokeWidth={LW.detail} />
       </>
-    ),
+    );
+  const torso: Piece = {
+    d: 'M -66 -172 C -102 -152 -108 -70 -101 -16 L 101 -16 C 108 -70 102 -152 66 -172 C 30 -184 -30 -184 -66 -172 Z',
+    fill: C.shirt,
+    inner: look?.torsoInner ?? defaultTorsoInner,
   };
 
   const sw = Math.max(-28, Math.min(28, swing));
@@ -308,20 +331,29 @@ export const Host: React.FC<{
   const hx = p.turn * 16;
   const brow = (side: number, by: number, ba: number) => (
     <g transform={`translate(${fx + side * spread} ${-44 + fy + by}) rotate(${-side * ba})`}>
-      <path d={`M ${-30 * far(side)} 3 Q 0 -9 ${30 * far(side)} 3`} fill="none" stroke={INK} strokeWidth={14} strokeLinecap="round" />
+      <path d={`M ${-30 * far(side)} 3 Q 0 -9 ${30 * far(side)} 3`} fill="none" stroke={look?.brow ?? INK} strokeWidth={14} strokeLinecap="round" />
     </g>
   );
 
   const body = (
     <g transform={`translate(${x} ${y}) scale(${s / Math.sqrt(p.squash)} ${s * p.squash})`}>
       {shadow && <ellipse cx={p.hipX * 0.5} cy={30} rx={170} ry={20} fill={INK} opacity={0.2} />}
+      {look?.tails && (
+        <g transform={`translate(${hip[0]} ${hip[1]}) rotate(${p.lean * 0.6 + sw * 0.3})`}>
+          <Pieces items={[{
+            d: 'M -106 -24 C -124 60 -116 130 -90 176 L -34 156 L 0 70 L 34 156 L 90 176 C 116 130 124 60 106 -24 Z',
+            fill: C.shirt,
+            inner: <path d="M 0 70 L 34 156 L 90 176 C 116 130 124 60 106 -24 L 40 -24 Z" fill={C.shirtSh} />,
+          }]} />
+        </g>
+      )}
       <Pieces items={[...legPieces, pelvis]} />
       <Pieces items={boots} />
       <g transform={`translate(${hip[0]} ${hip[1]}) rotate(${p.lean}) scale(1 ${1 + breath * 0.008})`}>
         <Pieces items={[torso]} />
         {/* satchel strap and bag */}
-        <Pieces lw={LW.inner} items={[{d: seg([-58, -164], [92, -40]), w: 14, fill: C.strap}]} />
-        <g transform={`translate(92 -44) rotate(${sw * 0.8})`}>
+        {(look?.satchel ?? true) && <Pieces lw={LW.inner} items={[{d: seg([-58, -164], [92, -40]), w: 14, fill: C.strap}]} />}
+        <g transform={`translate(92 -44) rotate(${sw * 0.8})`} display={(look?.satchel ?? true) ? undefined : 'none'}>
           <Pieces lw={LW.inner} items={[{
             d: 'M -30 0 L 30 0 C 38 0 42 6 42 14 L 40 56 C 40 64 34 68 26 68 L -26 68 C -34 68 -40 64 -40 56 L -42 14 C -42 6 -38 0 -30 0 Z',
             fill: C.satchel,
@@ -334,7 +366,16 @@ export const Host: React.FC<{
             ),
           }]} />
         </g>
-        <Pieces lw={LW.inner} items={scarf} />
+        {look?.neck === 'bow' ? (
+          <Pieces lw={LW.inner} items={[
+            {d: 'M -46 -188 L -24 -160 L 0 -176 L 24 -160 L 46 -188 L 30 -196 L -30 -196 Z', fill: '#f6f2ea'},
+            {d: 'M 0 -150 L -40 -168 L -40 -132 Z', fill: '#1b1820'},
+            {d: 'M 0 -150 L 40 -168 L 40 -132 Z', fill: '#1b1820'},
+            {d: ell(0, -150, 10, 10), fill: '#2c2832'},
+          ]} />
+        ) : (
+          <Pieces lw={LW.inner} items={scarf} />
+        )}
         {held && <g transform={`translate(${NECK[0]} ${NECK[1]})`}>{held}</g>}
         {/* head */}
         <g transform={`translate(${NECK[0]} ${NECK[1]}) rotate(${p.headTilt}) translate(${p.turn * 10} ${-124 + p.nod * 6})`}>
@@ -344,7 +385,7 @@ export const Host: React.FC<{
             inner: (
               <>
                 <path d="M 152 -40 C 150 66 96 134 0 134 C -30 134 -58 128 -84 114 C 10 120 110 70 134 -40 Z" fill={C.skinSh} />
-                <ellipse cx={hx + 10} cy={-96 + p.nod * 10} rx={176} ry={34} fill={C.skinSh} opacity={0.7} />
+                {(!look || look.head === 'helmet') && <ellipse cx={hx + 10} cy={-96 + p.nod * 10} rx={176} ry={34} fill={C.skinSh} opacity={0.7} />}
                 <path d="M -128 -30 Q -138 30 -108 74" fill="none" stroke="#fff" strokeWidth={10} strokeLinecap="round" opacity={0.9} />
               </>
             ),
@@ -354,8 +395,22 @@ export const Host: React.FC<{
           <Eye x={fx - spread} y={6 + fy} sx={far(-1)} e={face.eye} lid={face.lidL} squint={face.squint} gaze={face.gaze} blink={isBlink} side={1} />
           <Eye x={fx + spread} y={6 + fy} sx={far(1)} e={face.eye} lid={face.lidR} squint={face.squint} gaze={face.gaze} blink={isBlink} side={-1} />
           <Mouth x={fx * 1.05 + face.mouthX} y={78 + fy} f={face} />
+          {look?.nose && (
+            <path d={`M ${fx + 2} ${20 + fy} C ${fx + 12} ${38 + fy} ${fx + 26} ${44 + fy} ${fx + 18} ${54 + fy} C ${fx + 10} ${58 + fy} ${fx - 2} ${56 + fy} ${fx - 6} ${50 + fy}`}
+              fill={C.skin} stroke={INK} strokeWidth={LW.inner} strokeLinecap="round" strokeLinejoin="round" />
+          )}
+          {look?.head === 'sideHair' && (
+            <>
+              <Pieces lw={LW.inner} items={[
+                {d: 'M -146 -56 C -170 -40 -170 34 -148 66 C -138 40 -134 0 -132 -40 Z', fill: look.hair ?? '#d2ccc0'},
+                {d: 'M 146 -56 C 170 -40 170 34 148 66 C 138 40 134 0 132 -40 Z', fill: look.hairSh ?? '#a7a195'},
+              ]} />
+              <path d={`M ${-60 + hx} -128 Q ${hx} -146 ${56 + hx} -130`} fill="none" stroke="#fff8ee" strokeWidth={10} strokeLinecap="round" opacity={0.8} />
+              <path d={`M ${-84 + hx} -118 Q ${-40 + hx} -150 ${10 + hx} -148 M ${-30 + hx} -140 Q ${30 + hx} -156 ${84 + hx} -124`} fill="none" stroke={look.hair ?? '#d2ccc0'} strokeWidth={LW.inner} strokeLinecap="round" />
+            </>
+          )}
           {/* pith helmet */}
-          <g transform={`translate(0 ${Math.min(0, (face.browLy + face.browRy) / 2) * 0.9}) rotate(${p.hatTilt} 0 -90)`}>
+          <g display={look && look.head !== 'helmet' ? 'none' : undefined} transform={`translate(0 ${Math.min(0, (face.browLy + face.browRy) / 2) * 0.9}) rotate(${p.hatTilt} 0 -90)`}>
             <Pieces items={[{
               d: ell(hx, -92, 206, 34 + p.nod * 12),
               fill: C.hat,
@@ -380,12 +435,33 @@ export const Host: React.FC<{
           </g>
         </g>
         {/* arms on top, so a hand can cross the body or the face */}
+        {propL && <g transform={armL[armL.length - 1].t}>{propL}</g>}
         <Pieces items={armL} />
+        {propR && <g transform={armR[armR.length - 1].t}>{propR}</g>}
         <Pieces items={armR} />
       </g>
     </g>
   );
   return boil ? <Boil frame={frame}>{body}</Boil> : body;
+};
+
+// Walk cycle as a pose, phase 0..1, dir = +1 walks to screen right.
+export const walkPose = (phase: number, dir: number, stride = 46): Partial<Pose> => {
+  const foot = (ph: number): V => {
+    const q = ((ph % 1) + 1) % 1;
+    if (q < 0.5) return [dir * lerp(stride, -stride, q / 0.5), 0];
+    const u = (q - 0.5) / 0.5;
+    return [dir * lerp(-stride, stride, u), -Math.sin(u * Math.PI) * 46];
+  };
+  const c = Math.cos(phase * 2 * Math.PI);
+  const bounce = Math.sin(phase * 2 * Math.PI) ** 2;
+  return {
+    footR: foot(phase), footL: foot(phase + 0.5), footDirL: dir, footDirR: dir, kneeL: -dir, kneeR: -dir,
+    hipY: 12 - 20 * bounce, lean: dir * 5, turn: dir * 0.7,
+    handR: [104 - dir * c * 52, 196 - Math.abs(c) * 10], handL: [-104 + dir * c * 52, 196 - Math.abs(c) * 10],
+    bendR: -dir, bendL: -dir,
+    hatTilt: -dir * (2 + bounce * 2),
+  };
 };
 
 // ---------- acting: keys in, moving host out ----------
@@ -412,8 +488,20 @@ export const HostActor: React.FC<{
   faceKeys?: Key<Face>[];
   talk?: Talk;
   held?: React.ReactNode;
-}> = ({x, y, s, frame, fps, basePose, baseFace, poseKeys = [], faceKeys = [], talk, held}) => {
+  propL?: React.ReactNode;
+  propR?: React.ReactNode;
+  look?: Look;
+  walk?: {until: number; dir: number; fromX: number; cycle?: number};
+}> = ({x, y, s, frame, fps, basePose, baseFace, poseKeys = [], faceKeys = [], talk, held, propL, propR, look, walk}) => {
   const f = onTwos(frame);
+  if (walk && f < walk.until) {
+    // walk in: the body travels exactly as far as the feet step, so they do not slide
+    const cyc = walk.cycle ?? 20;
+    const ph = f / cyc;
+    const wx = x - walk.dir * 184 * (walk.until / cyc - ph);
+    const wf: Face = {...NEUTRAL, ...baseFace};
+    return <Host x={wx} y={y} s={s} pose={{...STAND, ...walkPose(ph, walk.dir)}} face={wf} frame={f} swing={-walk.dir * 12} propL={propL} propR={propR} look={look} />;
+  }
   const b: Pose = {...STAND, ...basePose};
   const pose = evalKeys(b, poseKeys, f, fps);
   const prev = evalKeys(b, poseKeys, f - 4, fps);
@@ -423,24 +511,6 @@ export const HostActor: React.FC<{
   // idle life: tiny weight shift and head drift
   const idle: Pose = {...pose, hipX: pose.hipX + Math.sin(f / 23) * 3, headTilt: pose.headTilt + Math.sin(f / 17) * 1.2};
   const swing = (pose.hipX - prev.hipX) * 1.6 + (pose.lean - prev.lean) * 3 + (pose.hipY - prev.hipY) * 0.8;
-  return <Host x={x} y={y} s={s} pose={idle} face={mouth} frame={f} swing={-swing} held={held} />;
+  return <Host x={x} y={y} s={s} pose={idle} face={mouth} frame={f} swing={-swing} held={held} propL={propL} propR={propR} look={look} />;
 };
 
-// Walk cycle as a pose, phase 0..1, dir = +1 walks to screen right.
-export const walkPose = (phase: number, dir: number, stride = 46): Partial<Pose> => {
-  const foot = (ph: number): V => {
-    const q = ((ph % 1) + 1) % 1;
-    if (q < 0.5) return [dir * lerp(stride, -stride, q / 0.5), 0];
-    const u = (q - 0.5) / 0.5;
-    return [dir * lerp(-stride, stride, u), -Math.sin(u * Math.PI) * 46];
-  };
-  const c = Math.cos(phase * 2 * Math.PI);
-  const bounce = Math.sin(phase * 2 * Math.PI) ** 2;
-  return {
-    footR: foot(phase), footL: foot(phase + 0.5), footDirL: dir, footDirR: dir, kneeL: -dir, kneeR: -dir,
-    hipY: 12 - 20 * bounce, lean: dir * 5, turn: dir * 0.7,
-    handR: [104 - dir * c * 52, 196 - Math.abs(c) * 10], handL: [-104 + dir * c * 52, 196 - Math.abs(c) * 10],
-    bendR: -dir, bendL: -dir,
-    hatTilt: -dir * (2 + bounce * 2),
-  };
-};

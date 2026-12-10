@@ -40,7 +40,7 @@ export const RemotionRoot: React.FC = () => (
     <Composition id="EpisodeAnimated" component={EpisodeAnimated} durationInFrames={90} fps={30} width={1080} height={1920}
       defaultProps={{timeline: empty}} calculateMetadata={metadata} />
     <Composition id="HostMotion" component={HostMotion} durationInFrames={HOST_MOTION_FRAMES} fps={30} width={1080} height={1920} />
-    <Composition id="HostSheet" component={HostSheet} durationInFrames={2} fps={30} width={1080} height={1920} />
+    <Composition id="HostSheet" component={HostSheet} durationInFrames={4} fps={30} width={1080} height={1920} />
     <Composition id="HybridTest" component={HybridTest} durationInFrames={HYBRID_FRAMES} fps={30} width={1080} height={1920} />
     <Composition id="ToonSamples" component={ToonSamples} durationInFrames={TOON_SAMPLE_COUNT} fps={30} width={1080} height={1920} />
   </>
