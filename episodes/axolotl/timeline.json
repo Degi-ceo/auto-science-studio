@@ -343,8 +343,8 @@
           "visual": {
             "type": "cutout",
             "src": "assets/b10.png",
-            "width": 518,
-            "height": 513,
+            "width": 482,
+            "height": 450,
             "credit": "LaDameBucolique / CC0",
             "focus": {
               "x": 0.5,
