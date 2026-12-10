@@ -3,6 +3,7 @@ import {Composition} from 'remotion';
 import {Episode} from './Episode';
 import {EpisodeAnimated} from './animated/EpisodeAnimated';
 import {Timeline} from './types';
+import {ToonSamples, TOON_SAMPLE_COUNT} from './toon/Samples';
 
 const empty: Timeline = {
   version: 2,
@@ -35,5 +36,6 @@ export const RemotionRoot: React.FC = () => (
       defaultProps={{timeline: empty}} calculateMetadata={metadata} />
     <Composition id="EpisodeAnimated" component={EpisodeAnimated} durationInFrames={90} fps={30} width={1080} height={1920}
       defaultProps={{timeline: empty}} calculateMetadata={metadata} />
+    <Composition id="ToonSamples" component={ToonSamples} durationInFrames={TOON_SAMPLE_COUNT} fps={30} width={1080} height={1920} />
   </>
 );
