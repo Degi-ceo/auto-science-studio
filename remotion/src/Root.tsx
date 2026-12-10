@@ -1,6 +1,7 @@
 import React from 'react';
 import {Composition} from 'remotion';
 import {Episode} from './Episode';
+import {EpisodeAnimated} from './animated/EpisodeAnimated';
 import {Timeline} from './types';
 
 const empty: Timeline = {
@@ -16,23 +17,23 @@ const empty: Timeline = {
   captions: [],
 };
 
+const metadata = ({props}: {props: {timeline: Timeline}}) => {
+  const t = props.timeline;
+  return {
+    fps: t.fps,
+    width: t.width,
+    height: t.height,
+    durationInFrames: Math.max(1, Math.round((t.duration_ms / 1000) * t.fps)),
+  };
+};
+
+// "Episode" is the main style (archive pictures). "EpisodeAnimated" is an experimental 2D drawn
+// version built from the same timeline.json (build_video.py --style animated).
 export const RemotionRoot: React.FC = () => (
-  <Composition
-    id="Episode"
-    component={Episode}
-    durationInFrames={90}
-    fps={30}
-    width={1080}
-    height={1920}
-    defaultProps={{timeline: empty}}
-    calculateMetadata={({props}) => {
-      const t = props.timeline;
-      return {
-        fps: t.fps,
-        width: t.width,
-        height: t.height,
-        durationInFrames: Math.max(1, Math.round((t.duration_ms / 1000) * t.fps)),
-      };
-    }}
-  />
+  <>
+    <Composition id="Episode" component={Episode} durationInFrames={90} fps={30} width={1080} height={1920}
+      defaultProps={{timeline: empty}} calculateMetadata={metadata} />
+    <Composition id="EpisodeAnimated" component={EpisodeAnimated} durationInFrames={90} fps={30} width={1080} height={1920}
+      defaultProps={{timeline: empty}} calculateMetadata={metadata} />
+  </>
 );

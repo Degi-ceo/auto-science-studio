@@ -39,6 +39,8 @@ def main() -> None:
     ap.add_argument("--draft", action="store_true", help="skip the review gate; output is watermarked")
     ap.add_argument("--stage", choices=STAGES, default="render", help="stop after this stage")
     ap.add_argument("--stills", help="comma-separated times in seconds; render PNG frames instead of video")
+    ap.add_argument("--style", choices=["archive", "animated"], default="archive",
+                    help="archive: photos and papers (default); animated: 2D drawn story version (experiment)")
     ap.add_argument("--offline", action="store_true", help="do not contact sources when verifying quotes")
     args = ap.parse_args()
 
@@ -115,18 +117,20 @@ def main() -> None:
 
     # render -----------------------------------------------------------------
     common = [f"--props={props}", f"--public-dir={ep}"]
+    comp = "EpisodeAnimated" if args.style == "animated" else "Episode"
+    suffix = "_animated" if args.style == "animated" else ""
     if args.stills:
-        stills = ep / "output" / "stills"
+        stills = ep / "output" / f"stills{suffix}"
         stills.mkdir(exist_ok=True)
         last = round(duration / 1000 * config.FPS) - 1
         for t in [float(x) for x in args.stills.split(",")]:
             frame = min(max(round(t * config.FPS), 0), last)
             out = stills / f"t{t:06.2f}.png"
-            remotion(["still", "src/index.ts", "Episode", str(out), f"--frame={frame}", *common])
+            remotion(["still", "src/index.ts", comp, str(out), f"--frame={frame}", *common])
             print(f"[still] {out.relative_to(config.ROOT_DIR)}")
         return
-    out = ep / "output" / f"final_{tl['format']}{'_draft' if args.draft else ''}.mp4"
-    remotion(["render", "src/index.ts", "Episode", str(out), *common])
+    out = ep / "output" / f"final_{tl['format']}{'_draft' if args.draft else ''}{suffix}.mp4"
+    remotion(["render", "src/index.ts", comp, str(out), *common])
     print(f"[render] {out.relative_to(config.ROOT_DIR)}")
 
 
