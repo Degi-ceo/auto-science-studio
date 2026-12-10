@@ -518,6 +518,18 @@ Poniższe pochodzi z lektury skryptu i z pamięci modelu; **każdy punkt zweryfi
 - [ ] M6 Dopracowanie montażu
 - [ ] M7 Dokumentacja i prompty
 
+Stan planu v3 (§12) na 2026-12-10:
+- [~] Etap 0 Gemini/`agy` — wstrzymany na prośbę użytkownika.
+- [ ] Etap 1 wzorce konkurencji — wymagał Gemini; zastępczo: transkrypcje doktor_z_tiktoka i research w `research_notes/`.
+- [x] Etap 2 kontrakt ujęć (`shots`, timeline v3).
+- [~] Etap 3 render — zrobione: pełny kadr, punch-in, napisy 88 px, cytat jako strona, ziarno, błysk rozdziału,
+      sceny w stylu tablicy przyrodniczej. Zostało: mapa trasy Meksyk–Paryż, wykres i title card w nowym stylu.
+- [ ] Etap 4 dźwięk (muzyka z przyciszaniem, efekty, LUFS).
+- [~] Etap 5 zasoby — `http.py` naprawiony; brak wideo z Commons i 15–25 zasobów na odcinek.
+- [ ] Etap 6 nowy pilot 45–60 s + tytuły, notatki montażowe, pakiet uploadu.
+- [~] Etap 7 bramka — `watch.py` mierzy ujęcia i LUFS; brak wymogu werdyktów OK w `review.md`.
+- [ ] Etap 8 porządki w dokumentach.
+
 ## 10. Dziennik odstępstw i decyzji
 
 (dopisuj tutaj: data, kamień, co zmieniono względem planu i dlaczego)
