@@ -12,8 +12,7 @@ bez zgadywania. Kod, nazwy plików i pól są po angielsku; opis po polsku.
 3. Nie zmieniaj kontraktów z sekcji 3 i 4 bez zapisania zmiany w sekcji 10.
 4. Jeśli ten sam błąd nie ustępuje po 2 próbach naprawy: zatrzymaj się, opisz w sekcji 10
    co próbowałeś, i zapytaj użytkownika. Nie obchodź problemu atrapą.
-5. Stare pliki `AGENTS.md`, `PROJECT_MAP.md`, `docs/README_gemini_original.md`, `CHANNEL_BLUEPRINT_DOKTOR.md` są
-   **nieaktualne** (opisują wersję Gemini). Nie traktuj ich jako specyfikacji. M7 je przepisuje.
+5. Dokumenty z paczki Gemini zostały usunięte lub przeniesione do `docs/`; nie są specyfikacją.
 
 ---
 
@@ -187,8 +186,11 @@ Typy `visual.type` i znaczenie `target`:
 
 `visual.chart`: `{"kind": "bar"|"line"|"stat", "unit": "per km²", "points": [{"label": "1998", "value": 6000}], "source_id": "..."}`.
 `visual.motion`: `push_in | pull_out | pan_left | pan_right | static` (domyślnie wybiera `timeline.py`, patrz M6).
-`cues[].action`: `show_text | sfx | annotate | cut`. Dla `annotate`: `{"shape": "arrow"|"circle"|"underline", "x": 0-1, "y": 0-1, "label": "gills"}`.
+`cues[].action`: `show_text | sfx | annotate | reveal` (`reveal` uruchamia główną animację kadru: zakreślacz
+na karcie cytatu, rysowanie wykresu, licznik). Dla `annotate`: `{"shape": "arrow"|"circle"|"underline", "x": 0-1, "y": 0-1, "label": "gills"}`.
 `sfx.name`: `hit | pop | whoosh`.
+Dodatkowe pola `visual`: `crop` `{x,y,w,h}` w ułamkach obrazu (wycięcie panelu z ryciny), a dla `quote_card`:
+`quote` (tekst na karcie, musi być częścią cytatu z `claims` tego bloku) i `highlight` (fraza do zakreślenia).
 
 Reguły walidacji poza JSON Schema (w `script.py`, każda z testem):
 
@@ -233,14 +235,17 @@ Wszystkie czasy w **milisekundach od początku filmu**. Remotion przelicza na kl
     }
   ],
   "captions": [
-    {"text": "In", "start_ms": 120, "end_ms": 240},
-    {"text": "1968,", "start_ms": 240, "end_ms": 900}
+    {"start_ms": 120, "end_ms": 900, "words": [
+      {"text": "In", "start_ms": 120, "end_ms": 240},
+      {"text": "1968,", "start_ms": 240, "end_ms": 900}
+    ]}
   ]
 }
 ```
 
 - Ścieżki `src` są względne wobec katalogu odcinka; render dostaje ten katalog jako public dir.
-- `captions[].text` to słowa **ze skryptu** (poprawna pisownia i interpunkcja), z czasami z nagrania.
+- `captions` to gotowe strony napisów (1–4 słowa, podział po pauzach i interpunkcji), liczone w `timeline.py`.
+- `captions[].words[].text` to słowa **ze skryptu** (poprawna pisownia i interpunkcja), z czasami z nagrania.
 - Bloki stykają się: `blocks[i].end_ms == blocks[i+1].start_ms`. Ostatni kończy się na `duration_ms`.
 - `types.ts` w Remotion ma odwzorowywać ten kształt 1:1. Zmiana tu = zmiana tam w tym samym commicie.
 
@@ -271,7 +276,7 @@ na ręcznie zbudowanych danych (pominięte słowo, liczba słownie, powtórzone 
 |---|---|---|
 | Wikimedia API (`commons.wikimedia.org/w/api.php`) | działa | parametry przekazuj przez `params=` w `requests` (znak `\|` musi być zakodowany) |
 | Licencja z Wikimedia | działa | `prop=imageinfo&iiprop=url\|size\|extmetadata`; pola `LicenseShortName`, `LicenseUrl`, `Artist`, `Credit`, `AttributionRequired`. `Artist` i `Credit` zawierają HTML → usuń tagi |
-| Pobieranie pliku z Wikimedia | **niepotwierdzone** | oryginał z `upload.wikimedia.org` zwrócił HTTP 429 z komunikatem „use thumbnail images in sizes listed on https://w.wiki/GHai". Używaj `thumburl` z API (`iiurlwidth=1920`; host `thumb.wikimedia.org` został dodany do dozwolonych, ale pobranie nie zostało przetestowane). Max 1 żądanie/s, opisowy `User-Agent`, przy 429 odczekaj i ponów raz, potem błąd |
+| Pobieranie pliku z Wikimedia | działa przez miniatury | oryginały z `upload.wikimedia.org` są dla adresu tej chmury stale blokowane (HTTP 429, `Retry-After: 600`). Miniatury z `thumb.wikimedia.org` działają. `wikimedia.lookup` zawsze prosi o standardową szerokość mniejszą od oryginału (lista w `STANDARD_WIDTHS`). Samo API też bywa chwilowo limitowane (429, czekanie 15–30 s): `http.get` czeka do 60 s i ponawia raz |
 | Europe PMC wyszukiwanie | działa | `https://www.ebi.ac.uk/europepmc/webservices/rest/search?query=...%20AND%20OPEN_ACCESS:y%20AND%20LICENSE:cc-by&format=json&resultType=core`; pola `pmcid`, `license`, `isOpenAccess`, `doi` |
 | Europe PMC pełny tekst | działa | `.../rest/{PMCID}/fullTextXML` (JATS XML; ryciny w `<graphic xlink:href="...">`, podpisy w `<fig><caption>`) |
 | Europe PMC pliki rycin | działa | `.../rest/{PMCID}/supplementaryFiles?includeInlineImage=true` zwraca ZIP z plikami `.jpg` rycin (ok. 3 MB, odpowiedź trwa do ~60 s → `timeout=180`) |
@@ -482,10 +487,10 @@ Poniższe pochodzi z lektury skryptu i z pamięci modelu; **każdy punkt zweryfi
 
 ## 9. Postęp
 
-- [ ] M0 Porządek i uruchamialność
-- [ ] M1 Schema v2 i walidacja
-- [ ] M2 Assety, licencje, credits
-- [ ] M3 Remotion od nowa
+- [x] M0 Porządek i uruchamialność (bez kroku 7: skrypt startowy środowiska — do zaproponowania użytkownikowi)
+- [x] M1 Schema v2 i walidacja
+- [x] M2 Assety, licencje, credits
+- [x] M3 Remotion od nowa (niemy render gotowy; czeka na uwagi użytkownika do wyglądu)
 - [ ] M4 Głos i synchronizacja
 - [ ] M5 Weryfikacja treści
 - [ ] M6 Dopracowanie montażu
@@ -509,3 +514,18 @@ Poniższe pochodzi z lektury skryptu i z pamięci modelu; **każdy punkt zweryfi
 Sonnet powinien wystarczyć do M0–M7. Przełączenie ma sens tylko dla:
 pisania i redakcji samych skryptów (jakość tekstu), oceny wizualnej po M3/M6, gdy efekt „jest poprawny, ale nijaki",
 oraz błędu, który nie ustąpił po 2 próbach i wpisie w sekcji 10.
+- 2026-12-10, M0–M3 wykonane w jednej sesji. Odstępstwa od planu:
+  - Napisy: strony liczy `timeline.py` (pauzy + interpunkcja + maks. 4 słowa / 24 znaki), a Remotion tylko je rysuje.
+    Pakiet `@remotion/captions` jest zainstalowany, ale nieużywany (grupuje wyłącznie po odstępie czasu).
+  - Akcja cue `cut` zastąpiona przez `reveal`; doszły pola `visual.crop`, `visual.quote`, `visual.highlight`.
+  - Zdjęcia: okno 1080×1470 od góry kadru (kadrowanie `cover` wokół `focus`), pod nim rozmyta kopia.
+    Karty (cytat, rycina) są centrowane w paśmie y 230–1190.
+  - `rembg` domyślnie pobiera model BRIA RMBG (1 GB, licencja niekomercyjna). Wymuszony `u2net` (Apache-2.0).
+  - Wycinanie tła ma kontrolę jakości: gdy obiekt nie oddziela się od tła, build staje (próg `MAX_HAZE`).
+  - Weryfikacja cytatów: źródła z `pmcid` sprawdzane w pełnym tekście; pozostałe z DOI w tytule + abstrakcie z Europe PMC.
+    Statusy: `QUOTE_IN_FULLTEXT`, `QUOTE_IN_ABSTRACT`, `UNVERIFIED_QUOTE`, `QUOTE_NOT_IN_SOURCE` (ten blokuje build).
+  - Europe PMC nie ma archiwum rycin dla każdej pracy OA (np. Wiley PMC8247021 zwraca pusty XML) — wtedy czytelny błąd.
+  - Skrypt aksolotla napisany od nowa, tylko z twierdzeń mających dosłowny cytat w źródle. Wypadły: „65 tygodni",
+    porównanie z genomem człowieka, liczby o populacji (brak otwartego źródła z cytatem) i zmyślone dane wykresu.
+  - Lint i `verify.py` (M5, część deterministyczna) są już napisane; zostaje recenzja modelu i decyzja użytkownika.
+

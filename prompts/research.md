@@ -1,0 +1,31 @@
+# Research prompt — fact sheet for one episode
+
+Topic: [TOPIC]
+
+Build a fact sheet for an original short science video. Work from primary sources
+(peer-reviewed papers, agency reports). Use at least three independent sources.
+Do not summarise, restructure or borrow jokes from anyone else's video.
+
+Output a Markdown file with these sections.
+
+## 1. Sources
+One row per source: `id | full citation | DOI | PMCID (if any) | open access? | licence`.
+Prefer open-access papers under CC BY or CC0: their full text can be checked automatically
+and their figures can be shown on screen.
+
+## 2. Claims
+One row per claim: `claim in plain English | source id | exact quote`.
+- The quote must be copied character for character from the paper's title, abstract or body.
+- One claim per row. A number, a date or a name always needs its own quoted support.
+- If you cannot find a quote, leave the claim out. Do not paraphrase into the quote column.
+
+## 3. What is uncertain or contested
+Limits of the studies, small samples, results that were later challenged.
+
+## 4. Visual leads
+- Wikimedia Commons search terms for the organism, place or object.
+- Figures in the open-access papers that show the result (figure number and what it shows).
+- Numbers that would make a clear chart, each with its claim row.
+
+## 5. Angle
+Two or three possible hooks, each one a concrete fact from section 2, not a slogan.

@@ -1,57 +1,38 @@
 import React from 'react';
-import { Composition, staticFile } from 'remotion';
-import { MainComposition } from './MainComposition';
-import { TimelineData } from './types';
+import {Composition} from 'remotion';
+import {Episode} from './Episode';
+import {Timeline} from './types';
 
-const fallbackTimeline: TimelineData = {
+const empty: Timeline = {
+  version: 2,
   format: 'short',
-  has_voiceover: false,
-  total_duration_ms: 15000,
+  fps: 30,
+  width: 1080,
+  height: 1920,
+  duration_ms: 3000,
+  draft: true,
+  audio: {voice: null, music: null},
   blocks: [],
-  words: [],
+  captions: [],
 };
 
-export const RemotionRoot: React.FC = () => {
-  return (
-    <>
-      <Composition
-        id="ScienceShort"
-        component={MainComposition}
-        durationInFrames={1800}
-        fps={30}
-        width={1080}
-        height={1920}
-        defaultProps={{ timelineUrl: 'build/timeline.json', fallback: fallbackTimeline }}
-        calculateMetadata={async () => {
-          try {
-            const res = await fetch(staticFile('build/timeline.json'));
-            const data: TimelineData = await res.json();
-            const frames = Math.max(90, Math.ceil((data.total_duration_ms / 1000) * 30));
-            return { durationInFrames: frames, props: { timeline: data } };
-          } catch {
-            return { durationInFrames: 300, props: { timeline: fallbackTimeline } };
-          }
-        }}
-      />
-      <Composition
-        id="ScienceLong"
-        component={MainComposition}
-        durationInFrames={3600}
-        fps={30}
-        width={1920}
-        height={1080}
-        defaultProps={{ timelineUrl: 'build/timeline.json', fallback: fallbackTimeline }}
-        calculateMetadata={async () => {
-          try {
-            const res = await fetch(staticFile('build/timeline.json'));
-            const data: TimelineData = await res.json();
-            const frames = Math.max(90, Math.ceil((data.total_duration_ms / 1000) * 30));
-            return { durationInFrames: frames, props: { timeline: data } };
-          } catch {
-            return { durationInFrames: 300, props: { timeline: fallbackTimeline } };
-          }
-        }}
-      />
-    </>
-  );
-};
+export const RemotionRoot: React.FC = () => (
+  <Composition
+    id="Episode"
+    component={Episode}
+    durationInFrames={90}
+    fps={30}
+    width={1080}
+    height={1920}
+    defaultProps={{timeline: empty}}
+    calculateMetadata={({props}) => {
+      const t = props.timeline;
+      return {
+        fps: t.fps,
+        width: t.width,
+        height: t.height,
+        durationInFrames: Math.max(1, Math.round((t.duration_ms / 1000) * t.fps)),
+      };
+    }}
+  />
+);

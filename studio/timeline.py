@@ -1,0 +1,177 @@
+"""Build timeline.json, the only thing Remotion reads (PLAN.md 4.2)."""
+import shutil
+from pathlib import Path
+
+from studio import config
+from studio.align import Word, norm
+from studio.assets import AssetRecord
+
+MOTIONS = ["push_in", "pan_right", "pull_out", "pan_left"]
+IMAGE_TYPES = ("commons_photo", "cutout", "paper_figure", "manual")
+PAGE_MAX_WORDS = 4
+PAGE_MAX_CHARS = 24
+PAGE_GAP_MS = 250
+PAGE_TAIL_MS = 300
+MAX_STILL_MS = 7000
+
+
+def block_times(script: dict, words: list[Word], duration_ms: int) -> dict[int, tuple[int, int]]:
+    starts: dict[int, int] = {}
+    prev_end = 0
+    for w in words:
+        if w.block_id not in starts:
+            starts[w.block_id] = 0 if not starts else max(prev_end, w.start_ms - config.BLOCK_LEAD_MS)
+        prev_end = w.end_ms
+    ids = [b["id"] for b in script["blocks"]]
+    out = {}
+    for i, bid in enumerate(ids):
+        end = starts[ids[i + 1]] if i + 1 < len(ids) else duration_ms
+        out[bid] = (starts[bid], max(end, starts[bid] + 1))
+    return out
+
+
+def anchor_time(anchor: str, block_words: list[Word]) -> int | None:
+    """Start time of the first word of `anchor` inside a block."""
+    want = [norm(t) for t in anchor.replace("—", " ").split() if norm(t)]
+    have = [norm(w.text) for w in block_words]
+    if not want:
+        return None
+    for i in range(len(have) - len(want) + 1):
+        window = have[i:i + len(want)]
+        if window[:-1] == want[:-1] and window[-1].startswith(want[-1]) and (
+                len(want) > 1 or window[0] == want[0] or window[0].startswith(want[0])):
+            return block_words[i].start_ms
+    for i, h in enumerate(have):  # anchor is part of one hyphenated word
+        if "".join(want) in h:
+            return block_words[i].start_ms
+    return None
+
+
+def caption_pages(words: list[Word]) -> list[dict]:
+    pages: list[list[Word]] = []
+    cur: list[Word] = []
+    for i, w in enumerate(words):
+        cur.append(w)
+        nxt = words[i + 1] if i + 1 < len(words) else None
+        chars = sum(len(x.text) for x in cur) + len(cur) - 1
+        close = (
+            nxt is None
+            or nxt.block_id != w.block_id
+            or w.text.rstrip("\"'”)")[-1:] in ".,?!;:—"
+            or nxt.start_ms - w.end_ms > PAGE_GAP_MS
+            or len(cur) >= PAGE_MAX_WORDS
+            or chars + 1 + len(nxt.text) > PAGE_MAX_CHARS
+        )
+        if close:
+            pages.append(cur)
+            cur = []
+    out = []
+    for i, page in enumerate(pages):
+        end = page[-1].end_ms + PAGE_TAIL_MS
+        if i + 1 < len(pages):
+            end = min(end, pages[i + 1][0].start_ms)
+        out.append({
+            "start_ms": page[0].start_ms,
+            "end_ms": max(end, page[-1].end_ms),
+            "words": [{"text": w.text.replace(" —", "—"), "start_ms": w.start_ms, "end_ms": w.end_ms}
+                      for w in page],
+        })
+    return out
+
+
+def _visual(block: dict, rec: AssetRecord | None, sources: dict, motion: str) -> dict:
+    v = block["visual"]
+    vt = v["type"]
+    out: dict = {"type": vt}
+    if vt in IMAGE_TYPES:
+        if rec is None:
+            raise ValueError(f"block {block['id']}: no asset record")
+        out.update(src=rec.path, width=rec.width, height=rec.height, credit=rec.credit)
+        if vt == "paper_figure":
+            out["figure"] = {"citation": rec.citation, "license": rec.license}
+        else:
+            focus = {"x": 0.5, "y": 0.5, "zoom": 1.12, **v.get("focus", {})}
+            out.update(focus=focus, motion=v.get("motion", motion))
+    elif vt == "quote_card":
+        out["quote"] = {"text": v["quote"], "highlight": v.get("highlight"),
+                        "citation": sources[v["target"]]["citation"]}
+    elif vt == "chart":
+        c = v["chart"]
+        out["chart"] = {"kind": c["kind"], "title": c.get("title"), "unit": c.get("unit"),
+                        "points": c["points"], "source": sources[c["source_id"]]["citation"]}
+    return out
+
+
+def build(script: dict, records: dict[int, AssetRecord], words: list[Word], duration_ms: int,
+          has_voice: bool, draft: bool, ep_dir: Path) -> tuple[dict, list[str]]:
+    warnings: list[str] = []
+    fmt = config.FORMATS[script["meta"]["format"]]
+    sources = {s["id"]: s for s in script["sources"]}
+    times = block_times(script, words, duration_ms)
+    by_block: dict[int, list[Word]] = {}
+    for w in words:
+        by_block.setdefault(w.block_id, []).append(w)
+
+    sfx_used: set[str] = set()
+    blocks = []
+    motion_i = 0
+    for b in script["blocks"]:
+        start, end = times[b["id"]]
+        motion = MOTIONS[motion_i % len(MOTIONS)]
+        visual = _visual(b, records.get(b["id"]), sources, motion)
+        if "motion" in visual:
+            if blocks and blocks[-1]["visual"].get("motion") == visual["motion"]:
+                motion_i += 1
+                visual["motion"] = b["visual"].get("motion") or MOTIONS[motion_i % len(MOTIONS)]
+            motion_i += 1
+
+        events = []
+        cues = b.get("cues", [])
+        for cue in cues:
+            at = anchor_time(cue["anchor"], by_block[b["id"]])
+            if at is None:
+                warnings.append(f"block {b['id']}: could not place cue '{cue['anchor']}', using block start")
+                at = start
+            ev = {"at_ms": max(at, start), "action": cue["action"]}
+            if cue["action"] == "sfx":
+                ev["src"] = f"audio/sfx/{cue['name']}.wav"
+                sfx_used.add(cue["name"])
+            elif cue["action"] == "annotate":
+                ev.update(shape=cue["shape"], x=cue["x"], y=cue["y"], label=cue.get("label"))
+            events.append(ev)
+        if b.get("on_screen_text") and not any(c["action"] == "show_text" for c in cues):
+            events.append({"at_ms": start, "action": "show_text"})
+        events.sort(key=lambda e: e["at_ms"])
+
+        blocks.append({"id": b["id"], "start_ms": start, "end_ms": end, "visual": visual,
+                       "on_screen_text": b.get("on_screen_text"), "events": events})
+        marks = [start, *[e["at_ms"] for e in events], end]
+        still = max(b2 - a2 for a2, b2 in zip(marks, marks[1:]))
+        if still > MAX_STILL_MS:
+            warnings.append(f"block {b['id']}: {still / 1000:.1f}s with nothing new on screen; add a cue")
+
+    lengths = [b["end_ms"] - b["start_ms"] for b in blocks]
+    mean = sum(lengths) / len(lengths)
+    if len(lengths) > 3 and all(abs(x - mean) <= 0.2 * mean for x in lengths):
+        warnings.append("all blocks have nearly the same length; the edit will feel like a slideshow")
+
+    sfx_dir = ep_dir / "audio" / "sfx"
+    sfx_dir.mkdir(parents=True, exist_ok=True)
+    for name in sfx_used:
+        shutil.copyfile(config.SFX_DIR / f"{name}.wav", sfx_dir / f"{name}.wav")
+    music = ep_dir / "manual" / "music.mp3"
+    if music.exists():
+        shutil.copyfile(music, ep_dir / "audio" / "music.mp3")
+
+    timeline = {
+        "version": 2,
+        "format": script["meta"]["format"],
+        "fps": config.FPS, "width": fmt["width"], "height": fmt["height"],
+        "duration_ms": duration_ms,
+        "draft": draft,
+        "audio": {"voice": "audio/voice.wav" if has_voice else None,
+                  "music": "audio/music.mp3" if music.exists() else None},
+        "blocks": blocks,
+        "captions": caption_pages(words),
+    }
+    return timeline, warnings

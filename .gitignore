@@ -11,3 +11,5 @@ build/
 output/
 remotion/public/
 *.onnx
+.cache/
+*.onnx

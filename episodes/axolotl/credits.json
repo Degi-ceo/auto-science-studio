@@ -1,0 +1,72 @@
+[
+  {
+    "block_id": 1,
+    "type": "commons_photo",
+    "target": "File:Ambystoma mexicanum at Vancouver Aquarium.jpg",
+    "path": "assets/b01.jpg",
+    "width": 1920,
+    "height": 1314,
+    "author": "ZeWrestler",
+    "license": "CC BY 3.0",
+    "license_url": "https://creativecommons.org/licenses/by/3.0",
+    "source_url": "https://commons.wikimedia.org/wiki/File:Ambystoma_mexicanum_at_Vancouver_Aquarium.jpg",
+    "credit": "ZeWrestler / CC BY 3.0",
+    "citation": ""
+  },
+  {
+    "block_id": 3,
+    "type": "paper_figure",
+    "target": "PMC10364608/fendo-14-1208182-g003.jpg",
+    "path": "assets/b03.jpg",
+    "width": 679,
+    "height": 217,
+    "author": "Lazcano I, Olvera A, Pech-Pool SM, Sachs L, Buisine N, Orozco A",
+    "license": "CC BY",
+    "license_url": "",
+    "source_url": "https://europepmc.org/article/PMC/PMC10364608",
+    "credit": "Lazcano I et al., Frontiers in endocrinology (2023) / CC BY",
+    "citation": "Lazcano I et al., Frontiers in endocrinology (2023)"
+  },
+  {
+    "block_id": 4,
+    "type": "cutout",
+    "target": "File:Axolotl-2193331 1280.webp",
+    "path": "assets/b04.png",
+    "width": 518,
+    "height": 513,
+    "author": "LaDameBucolique",
+    "license": "CC0",
+    "license_url": "http://creativecommons.org/publicdomain/zero/1.0/deed.en",
+    "source_url": "https://commons.wikimedia.org/wiki/File:Axolotl-2193331_1280.webp",
+    "credit": "LaDameBucolique / CC0",
+    "citation": ""
+  },
+  {
+    "block_id": 5,
+    "type": "commons_photo",
+    "target": "File:Axolotl Ambystoma mexicanum Aquarium Liège 30012016 1.jpg",
+    "path": "assets/b05.jpg",
+    "width": 1280,
+    "height": 1087,
+    "author": "Vassil",
+    "license": "CC0",
+    "license_url": "http://creativecommons.org/publicdomain/zero/1.0/deed.en",
+    "source_url": "https://commons.wikimedia.org/wiki/File:Axolotl_Ambystoma_mexicanum_Aquarium_Li%C3%A8ge_30012016_1.jpg",
+    "credit": "Vassil / CC0",
+    "citation": ""
+  },
+  {
+    "block_id": 8,
+    "type": "commons_photo",
+    "target": "File:Paisaje del canal y chinampas en Xochimilco.JPG",
+    "path": "assets/b08.jpg",
+    "width": 1280,
+    "height": 853,
+    "author": "Emmanuel Eslava",
+    "license": "CC BY-SA 4.0",
+    "license_url": "https://creativecommons.org/licenses/by-sa/4.0",
+    "source_url": "https://commons.wikimedia.org/wiki/File:Paisaje_del_canal_y_chinampas_en_Xochimilco.JPG",
+    "credit": "Emmanuel Eslava / CC BY-SA 4.0",
+    "citation": ""
+  }
+]

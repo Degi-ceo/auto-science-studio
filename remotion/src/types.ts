@@ -1,35 +1,77 @@
-export interface ScriptBlock {
-  block_id: number;
-  chapter: string;
-  narration: string;
-  tone_note: string;
-  visual_source:
-    | 'wikimedia_photo'
-    | 'pubmed_highlight'
-    | 'remotion_chart'
-    | 'stock_broll'
-    | 'cutout_png'
-    | 'nasa_svs'
-    | 'talking_head';
-  source_target: string;
-  highlight_quote: string | null;
+// Mirrors timeline.json (PLAN.md 4.2). Change both together.
+export type Motion = 'push_in' | 'pull_out' | 'pan_left' | 'pan_right' | 'static';
+
+export interface Focus {
+  x: number;
+  y: number;
+  zoom?: number;
+}
+
+export interface ChartPoint {
+  label: string;
+  value: number;
+  display?: string;
+}
+
+export interface Visual {
+  type: 'commons_photo' | 'cutout' | 'paper_figure' | 'quote_card' | 'chart' | 'title_card' | 'manual';
+  src?: string;
+  width?: number;
+  height?: number;
+  focus?: Focus;
+  motion?: Motion;
+  credit?: string;
+  figure?: {citation: string; license: string};
+  quote?: {text: string; highlight?: string | null; citation: string};
+  chart?: {
+    kind: 'bar' | 'line' | 'stat';
+    title?: string | null;
+    unit?: string | null;
+    points: ChartPoint[];
+    source: string;
+  };
+}
+
+export interface TimelineEvent {
+  at_ms: number;
+  action: 'show_text' | 'sfx' | 'annotate' | 'reveal';
+  src?: string;
+  shape?: 'arrow' | 'circle' | 'underline';
+  x?: number;
+  y?: number;
+  label?: string | null;
+}
+
+export interface Block {
+  id: number;
+  start_ms: number;
+  end_ms: number;
+  visual: Visual;
   on_screen_text: string | null;
-  sfx_cue: 'whoosh' | 'pop' | 'bass_hit' | null;
-  asset_path: string;
+  events: TimelineEvent[];
+}
+
+export interface CaptionWord {
+  text: string;
   start_ms: number;
   end_ms: number;
 }
 
-export interface WordTiming {
-  word: string;
+export interface CaptionPage {
   start_ms: number;
   end_ms: number;
+  words: CaptionWord[];
 }
 
-export interface TimelineData {
-  format: 'short' | 'long';
-  has_voiceover: boolean;
-  total_duration_ms: number;
-  blocks: ScriptBlock[];
-  words: WordTiming[];
+export interface Timeline {
+  version: number;
+  format: 'short';
+  fps: number;
+  width: number;
+  height: number;
+  duration_ms: number;
+  draft: boolean;
+  audio: {voice: string | null; music: string | null};
+  blocks: Block[];
+  captions: CaptionPage[];
 }
