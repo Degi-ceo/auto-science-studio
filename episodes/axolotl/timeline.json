@@ -13,6 +13,7 @@
   "blocks": [
     {
       "id": 1,
+      "chapter": "Question",
       "start_ms": 0,
       "end_ms": 6940,
       "shots": [
@@ -49,6 +50,7 @@
     },
     {
       "id": 2,
+      "chapter": "Paris",
       "start_ms": 6940,
       "end_ms": 15240,
       "shots": [
@@ -60,7 +62,7 @@
             "src": "assets/b02.jpg",
             "width": 960,
             "height": 804,
-            "credit": "Unknown author Unknown author / Public domain",
+            "credit": "Unknown author / Public domain",
             "focus": {
               "x": 0.5,
               "y": 0.5,
@@ -80,6 +82,7 @@
     },
     {
       "id": 3,
+      "chapter": "Paris",
       "start_ms": 15240,
       "end_ms": 27180,
       "shots": [
@@ -111,6 +114,7 @@
     },
     {
       "id": 4,
+      "chapter": "The problem",
       "start_ms": 27180,
       "end_ms": 33700,
       "shots": [
@@ -142,6 +146,7 @@
     },
     {
       "id": 5,
+      "chapter": "The problem",
       "start_ms": 33700,
       "end_ms": 40860,
       "shots": [
@@ -177,6 +182,7 @@
     },
     {
       "id": 6,
+      "chapter": "The twist",
       "start_ms": 40860,
       "end_ms": 50040,
       "shots": [
@@ -231,6 +237,7 @@
     },
     {
       "id": 7,
+      "chapter": "The experiment",
       "start_ms": 50040,
       "end_ms": 62200,
       "shots": [
@@ -267,6 +274,7 @@
     },
     {
       "id": 8,
+      "chapter": "The experiment",
       "start_ms": 62200,
       "end_ms": 68440,
       "shots": [
@@ -298,6 +306,7 @@
     },
     {
       "id": 9,
+      "chapter": "Answer",
       "start_ms": 68440,
       "end_ms": 78500,
       "shots": [
@@ -324,6 +333,7 @@
     },
     {
       "id": 10,
+      "chapter": "Answer",
       "start_ms": 78500,
       "end_ms": 83640,
       "shots": [

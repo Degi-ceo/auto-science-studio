@@ -54,6 +54,7 @@ export interface Shot {
 
 export interface Block {
   id: number;
+  chapter: string | null;
   start_ms: number;
   end_ms: number;
   shots: Shot[];

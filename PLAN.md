@@ -551,6 +551,16 @@ Poniższe pochodzi z lektury skryptu i z pamięci modelu; **każdy punkt zweryfi
     na poziomie bloku; adnotacje i kroki `reveal` trafiają do ujęcia, w którego czasie wypadają.
   - Ostrzeżenie, gdy na ekranie przez ponad `MAX_SHOT_MS` = 3,5 s nic się nie zmienia (było 7 s na blok).
 
+- 2026-12-10 — render, etap 3 (PLAN §12):
+  - `timeline.json`: blok dostaje pole `chapter` (z `script.json`), potrzebne do błysku światła na zmianie rozdziału.
+  - Oznaczenia (`annotate`) na zdjęciach i nagraniach: `x`, `y` to teraz ułamki samego obrazu, nie okna na ekranie,
+    i przesuwają się razem z przybliżeniem. Zdjęcie wypełnia cały kadr 1080×1920, bez rozmytego pasa.
+  - `@remotion/effects` (noise, vignette, lightLeak) daje w tym kontenerze pusty obraz: z `--gl=angle` i z
+    `--gl=swangle` (Chromium przechodzi na programowy WebGL, a efekt i tak nie rysuje). Po dwóch próbach
+    zrezygnowałem. Ziarno, winieta i błysk światła są zrobione w CSS/SVG (`Grain.tsx`, `LightLeak.tsx`).
+    Do sprawdzenia na komputerze z GPU, jeśli kiedyś będzie potrzebny efekt, którego CSS nie zrobi.
+  - Napisy: strona 1–3 słowa, ≤ 18 znaków, 88 px, wejście sprężyną. Cytat: pełna strona papieru, 80 px.
+
 ## 11. Kiedy wrócić do mocniejszego modelu
 
 Sonnet powinien wystarczyć do M0–M7. Przełączenie ma sens tylko dla:

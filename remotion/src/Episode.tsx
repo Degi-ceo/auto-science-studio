@@ -6,6 +6,7 @@ import {Chart} from './components/Chart';
 import {CreditLine} from './components/CreditLine';
 import {Cutout} from './components/Cutout';
 import {Headline} from './components/Headline';
+import {LightLeak} from './components/LightLeak';
 import {PaperFigure} from './components/PaperFigure';
 import {Photo} from './components/Photo';
 import {QuoteCard} from './components/QuoteCard';
@@ -18,6 +19,7 @@ import {Block, Shot, Timeline} from './types';
 
 const SFX_VOLUME = 0.13; // about -18 dB under the voice
 const MUSIC_VOLUME = 0.1;
+const LEAK_FRAMES = 18; // centred on the cut between two chapters
 
 // One shot of a block: its picture, annotations and reveal steps. Times are relative to the shot.
 const ShotView: React.FC<{block: Block; shot: Shot; frames: number}> = ({block, shot, frames}) => {
@@ -97,6 +99,16 @@ export const Episode: React.FC<{timeline: Timeline}> = ({timeline}) => {
         return (
           <Sequence key={block.id} from={from} durationInFrames={frames}>
             <BlockView block={block} />
+          </Sequence>
+        );
+      })}
+      {timeline.blocks.map((block, i) => {
+        const prev = timeline.blocks[i - 1];
+        if (!prev || !block.chapter || block.chapter === prev.chapter) return null;
+        const cut = msToFrame(block.start_ms, fps);
+        return (
+          <Sequence key={`leak${block.id}`} from={Math.max(0, cut - LEAK_FRAMES / 2)} durationInFrames={LEAK_FRAMES}>
+            <LightLeak frames={LEAK_FRAMES} seed={block.id} />
           </Sequence>
         );
       })}

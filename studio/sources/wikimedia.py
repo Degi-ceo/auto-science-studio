@@ -24,6 +24,12 @@ class CommonsFile:
     license_rank: int | None
 
 
+
+def dedupe(text: str) -> str:
+    """Commons templates often render the author twice ("Unknown author Unknown author")."""
+    m = re.fullmatch(r"(.+?)\s+\1", text.strip())
+    return m.group(1) if m else text
+
 def clean_html(value: str | None) -> str:
     """Commons metadata fields contain HTML; return plain single-line text."""
     text = re.sub(r"<[^>]+>", " ", value or "")
@@ -38,7 +44,7 @@ def parse_page(page: dict) -> CommonsFile:
         raise FetchError(f"{title}: file not found on Wikimedia Commons")
     info = infos[0]
     meta = {k: v.get("value", "") for k, v in info.get("extmetadata", {}).items()}
-    author = clean_html(meta.get("Artist")) or clean_html(meta.get("Credit"))
+    author = dedupe(clean_html(meta.get("Artist")) or clean_html(meta.get("Credit")))
     license_name = clean_html(meta.get("LicenseShortName"))
     return CommonsFile(
         title=title,

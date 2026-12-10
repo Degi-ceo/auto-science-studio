@@ -197,7 +197,7 @@ def build(script: dict, records: dict[tuple[int, int], AssetRecord], words: list
             events.append({"at_ms": start, "action": "show_text"})
         events.sort(key=lambda e: e["at_ms"])
 
-        blocks.append({"id": b["id"], "start_ms": start, "end_ms": end, "shots": shots,
+        blocks.append({"id": b["id"], "chapter": b.get("chapter"), "start_ms": start, "end_ms": end, "shots": shots,
                        "on_screen_text": b.get("on_screen_text"), "events": events})
         for n, shot in enumerate(shots, start=1):
             moving = shot["visual"]["type"] in ("video", "scene")

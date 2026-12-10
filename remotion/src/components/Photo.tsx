@@ -3,6 +3,7 @@ import {AbsoluteFill, Easing, Img, interpolate, spring, staticFile, useCurrentFr
 import {color, layout} from '../theme';
 import {Visual} from '../types';
 import {Annotations, AnnotationSpec} from './Annotation';
+import {Grain} from './Grain';
 
 // Full-frame photo. The image is laid out at its "cover" size around `focus`, and the annotations
 // sit inside the same box, so their x/y are fractions of the image and move with the zoom.
@@ -62,9 +63,13 @@ export const Photo: React.FC<{visual: Visual; frames: number; annotations: Annot
           transformOrigin: `${ox - left}px ${oy - top}px`,
         }}
       >
-        <Img src={staticFile(visual.src!)} style={{width: '100%', height: '100%', display: 'block'}} />
+        <Img
+          src={staticFile(visual.src!)}
+          style={{width: '100%', height: '100%', display: 'block'}}
+        />
         <Annotations items={annotations} width={dw} height={dh} />
       </div>
+      <Grain />
       {/* Darken top and the caption area only, so the picture keeps the whole frame. */}
       <AbsoluteFill
         style={{
