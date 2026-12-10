@@ -1,5 +1,5 @@
 {
-  "version": 2,
+  "version": 3,
   "format": "short",
   "fps": 30,
   "width": 1080,
@@ -15,19 +15,25 @@
       "id": 1,
       "start_ms": 0,
       "end_ms": 6940,
-      "visual": {
-        "type": "commons_photo",
-        "src": "assets/b01.jpg",
-        "width": 1920,
-        "height": 1314,
-        "credit": "ZeWrestler / CC BY 3.0",
-        "focus": {
-          "x": 0.5,
-          "y": 0.5,
-          "zoom": 1.12
-        },
-        "motion": "push_in"
-      },
+      "shots": [
+        {
+          "start_ms": 0,
+          "end_ms": 6940,
+          "visual": {
+            "type": "commons_photo",
+            "src": "assets/b01.jpg",
+            "width": 1920,
+            "height": 1314,
+            "credit": "ZeWrestler / CC BY 3.0",
+            "focus": {
+              "x": 0.5,
+              "y": 0.5,
+              "zoom": 1.12
+            },
+            "motion": "push_in"
+          }
+        }
+      ],
       "on_screen_text": "PARIS, 1865",
       "events": [
         {
@@ -45,19 +51,25 @@
       "id": 2,
       "start_ms": 6940,
       "end_ms": 15240,
-      "visual": {
-        "type": "commons_photo",
-        "src": "assets/b02.jpg",
-        "width": 960,
-        "height": 804,
-        "credit": "Unknown author Unknown author / Public domain",
-        "focus": {
-          "x": 0.5,
-          "y": 0.5,
-          "zoom": 1.12
-        },
-        "motion": "pan_right"
-      },
+      "shots": [
+        {
+          "start_ms": 6940,
+          "end_ms": 15240,
+          "visual": {
+            "type": "commons_photo",
+            "src": "assets/b02.jpg",
+            "width": 960,
+            "height": 804,
+            "credit": "Unknown author Unknown author / Public domain",
+            "focus": {
+              "x": 0.5,
+              "y": 0.5,
+              "zoom": 1.12
+            },
+            "motion": "pan_right"
+          }
+        }
+      ],
       "on_screen_text": "34",
       "events": [
         {
@@ -70,19 +82,25 @@
       "id": 3,
       "start_ms": 15240,
       "end_ms": 27180,
-      "visual": {
-        "type": "commons_photo",
-        "src": "assets/b03.jpg",
-        "width": 1504,
-        "height": 2400,
-        "credit": "Disdéri, André-Adolphe-Eugène (Paris, 28–03–1819 - Ni… / CC0",
-        "focus": {
-          "x": 0.5,
-          "y": 0.5,
-          "zoom": 1.12
-        },
-        "motion": "pull_out"
-      },
+      "shots": [
+        {
+          "start_ms": 15240,
+          "end_ms": 27180,
+          "visual": {
+            "type": "commons_photo",
+            "src": "assets/b03.jpg",
+            "width": 1504,
+            "height": 2400,
+            "credit": "Disdéri, André-Adolphe-Eugène (Paris, 28–03–1819 - Ni… / CC0",
+            "focus": {
+              "x": 0.5,
+              "y": 0.5,
+              "zoom": 1.12
+            },
+            "motion": "pull_out"
+          }
+        }
+      ],
       "on_screen_text": "AUGUSTE DUMÉRIL",
       "events": [
         {
@@ -95,14 +113,20 @@
       "id": 4,
       "start_ms": 27180,
       "end_ms": 33700,
-      "visual": {
-        "type": "quote_card",
-        "quote": {
-          "text": "But larvae do not reproduce, only adult animals do.",
-          "highlight": "only adult animals do",
-          "citation": "Reiß, Frontiers in Cell and Developmental Biology (2022)"
+      "shots": [
+        {
+          "start_ms": 27180,
+          "end_ms": 33700,
+          "visual": {
+            "type": "quote_card",
+            "quote": {
+              "text": "But larvae do not reproduce, only adult animals do.",
+              "highlight": "only adult animals do",
+              "citation": "Reiß, Frontiers in Cell and Developmental Biology (2022)"
+            }
+          }
         }
-      },
+      ],
       "on_screen_text": null,
       "events": [
         {
@@ -120,19 +144,25 @@
       "id": 5,
       "start_ms": 33700,
       "end_ms": 40860,
-      "visual": {
-        "type": "commons_photo",
-        "src": "assets/b05.jpg",
-        "width": 1920,
-        "height": 1082,
-        "credit": "Andrea massagli / CC BY-SA 4.0",
-        "focus": {
-          "x": 0.5,
-          "y": 0.5,
-          "zoom": 1.12
-        },
-        "motion": "pan_left"
-      },
+      "shots": [
+        {
+          "start_ms": 33700,
+          "end_ms": 40860,
+          "visual": {
+            "type": "commons_photo",
+            "src": "assets/b05.jpg",
+            "width": 1920,
+            "height": 1082,
+            "credit": "Andrea massagli / CC BY-SA 4.0",
+            "focus": {
+              "x": 0.5,
+              "y": 0.5,
+              "zoom": 1.12
+            },
+            "motion": "pan_left"
+          }
+        }
+      ],
       "on_screen_text": null,
       "events": [
         {
@@ -149,30 +179,36 @@
       "id": 6,
       "start_ms": 40860,
       "end_ms": 50040,
-      "visual": {
-        "type": "video",
-        "src": "assets/b06.mp4",
-        "width": 720,
-        "height": 480,
-        "credit": "Lazcano I et al., Frontiers in endocrinology (2023) / CC BY",
-        "label": "Footage from the paper",
-        "figure": {
-          "citation": "Lazcano I et al., Frontiers in endocrinology (2023)",
-          "license": "CC BY"
-        },
-        "segments": [
-          {
-            "at_ms": 40860,
-            "from_ms": 1000,
-            "rate": 1.0
-          },
-          {
-            "at_ms": 46880,
-            "from_ms": 25600,
-            "rate": 0.411
+      "shots": [
+        {
+          "start_ms": 40860,
+          "end_ms": 50040,
+          "visual": {
+            "type": "video",
+            "src": "assets/b06.mp4",
+            "width": 720,
+            "height": 480,
+            "credit": "Lazcano I et al., Frontiers in endocrinology (2023) / CC BY",
+            "label": "Footage from the paper",
+            "figure": {
+              "citation": "Lazcano I et al., Frontiers in endocrinology (2023)",
+              "license": "CC BY"
+            },
+            "segments": [
+              {
+                "at_ms": 40860,
+                "from_ms": 1000,
+                "rate": 1.0
+              },
+              {
+                "at_ms": 46880,
+                "from_ms": 25600,
+                "rate": 0.411
+              }
+            ]
           }
-        ]
-      },
+        }
+      ],
       "on_screen_text": null,
       "events": [
         {
@@ -197,11 +233,17 @@
       "id": 7,
       "start_ms": 50040,
       "end_ms": 62200,
-      "visual": {
-        "type": "scene",
-        "scene": "gill_cut",
-        "caption": "Reiß, Frontiers in Cell and Developmental Biology (2022)"
-      },
+      "shots": [
+        {
+          "start_ms": 50040,
+          "end_ms": 62200,
+          "visual": {
+            "type": "scene",
+            "scene": "gill_cut",
+            "caption": "Reiß, Frontiers in Cell and Developmental Biology (2022)"
+          }
+        }
+      ],
       "on_screen_text": null,
       "events": [
         {
@@ -227,19 +269,25 @@
       "id": 8,
       "start_ms": 62200,
       "end_ms": 68440,
-      "visual": {
-        "type": "commons_photo",
-        "src": "assets/b08.jpg",
-        "width": 1920,
-        "height": 622,
-        "credit": "Bibron, Gabriel; Duméril, Auguste Henri And… / Public domain",
-        "focus": {
-          "x": 0.5,
-          "y": 0.5,
-          "zoom": 1.12
-        },
-        "motion": "push_in"
-      },
+      "shots": [
+        {
+          "start_ms": 62200,
+          "end_ms": 68440,
+          "visual": {
+            "type": "commons_photo",
+            "src": "assets/b08.jpg",
+            "width": 1920,
+            "height": 622,
+            "credit": "Bibron, Gabriel; Duméril, Auguste Henri And… / Public domain",
+            "focus": {
+              "x": 0.5,
+              "y": 0.5,
+              "zoom": 1.12
+            },
+            "motion": "push_in"
+          }
+        }
+      ],
       "on_screen_text": "THE FIRST PAPER",
       "events": [
         {
@@ -252,14 +300,20 @@
       "id": 9,
       "start_ms": 68440,
       "end_ms": 78500,
-      "visual": {
-        "type": "quote_card",
-        "quote": {
-          "text": "it can be artificially induced by exogenous administration of thyroxine (T4)",
-          "highlight": "thyroxine (T4)",
-          "citation": "Lazcano et al., Frontiers in Endocrinology (2023)"
+      "shots": [
+        {
+          "start_ms": 68440,
+          "end_ms": 78500,
+          "visual": {
+            "type": "quote_card",
+            "quote": {
+              "text": "it can be artificially induced by exogenous administration of thyroxine (T4)",
+              "highlight": "thyroxine (T4)",
+              "citation": "Lazcano et al., Frontiers in Endocrinology (2023)"
+            }
+          }
         }
-      },
+      ],
       "on_screen_text": null,
       "events": [
         {
@@ -272,19 +326,25 @@
       "id": 10,
       "start_ms": 78500,
       "end_ms": 83640,
-      "visual": {
-        "type": "cutout",
-        "src": "assets/b10.png",
-        "width": 518,
-        "height": 513,
-        "credit": "LaDameBucolique / CC0",
-        "focus": {
-          "x": 0.5,
-          "y": 0.5,
-          "zoom": 1.12
-        },
-        "motion": "pan_right"
-      },
+      "shots": [
+        {
+          "start_ms": 78500,
+          "end_ms": 83640,
+          "visual": {
+            "type": "cutout",
+            "src": "assets/b10.png",
+            "width": 518,
+            "height": 513,
+            "credit": "LaDameBucolique / CC0",
+            "focus": {
+              "x": 0.5,
+              "y": 0.5,
+              "zoom": 1.12
+            },
+            "motion": "pan_right"
+          }
+        }
+      ],
       "on_screen_text": null,
       "events": []
     }

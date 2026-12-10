@@ -12,7 +12,8 @@
     "source_url": "https://commons.wikimedia.org/wiki/File:Ambystoma_mexicanum_at_Vancouver_Aquarium.jpg",
     "credit": "ZeWrestler / CC BY 3.0",
     "citation": "",
-    "duration_ms": 0
+    "duration_ms": 0,
+    "shot": 1
   },
   {
     "block_id": 2,
@@ -27,7 +28,8 @@
     "source_url": "https://commons.wikimedia.org/wiki/File:PSM_V20_D767_Siredon_pisciforme_or_mexican_axolotl.jpg",
     "credit": "Unknown author Unknown author / Public domain",
     "citation": "",
-    "duration_ms": 0
+    "duration_ms": 0,
+    "shot": 1
   },
   {
     "block_id": 3,
@@ -42,7 +44,8 @@
     "source_url": "https://commons.wikimedia.org/wiki/File:Portrait_d%27Henri_Andr%C3%A9_Dum%C3%A9ril_(1812-1870),_(savant,_professeur_de_zoologie),_PH49891_(1_of_2).jpg",
     "credit": "Disdéri, André-Adolphe-Eugène (Paris, 28–03–1819 - Ni… / CC0",
     "citation": "",
-    "duration_ms": 0
+    "duration_ms": 0,
+    "shot": 1
   },
   {
     "block_id": 5,
@@ -57,7 +60,8 @@
     "source_url": "https://commons.wikimedia.org/wiki/File:Axolot%27s_gills_(Ambystoma_mexicanum).jpg",
     "credit": "Andrea massagli / CC BY-SA 4.0",
     "citation": "",
-    "duration_ms": 0
+    "duration_ms": 0,
+    "shot": 1
   },
   {
     "block_id": 6,
@@ -72,7 +76,8 @@
     "source_url": "https://europepmc.org/article/PMC/PMC10364608",
     "credit": "Lazcano I et al., Frontiers in endocrinology (2023) / CC BY",
     "citation": "Lazcano I et al., Frontiers in endocrinology (2023)",
-    "duration_ms": 26900
+    "duration_ms": 26900,
+    "shot": 1
   },
   {
     "block_id": 8,
@@ -87,7 +92,8 @@
     "source_url": "https://commons.wikimedia.org/wiki/File:Erp%C3%A9tologie_g%C3%A9n%C3%A9rale,_ou,_Histoire_naturelle_compl%C3%A8te_des_reptiles_(Ambystoma_mexicanum).jpg",
     "credit": "Bibron, Gabriel; Duméril, Auguste Henri And… / Public domain",
     "citation": "",
-    "duration_ms": 0
+    "duration_ms": 0,
+    "shot": 1
   },
   {
     "block_id": 10,
@@ -102,6 +108,7 @@
     "source_url": "https://commons.wikimedia.org/wiki/File:Axolotl-2193331_1280.webp",
     "credit": "LaDameBucolique / CC0",
     "citation": "",
-    "duration_ms": 0
+    "duration_ms": 0,
+    "shot": 1
   }
 ]

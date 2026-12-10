@@ -86,9 +86,23 @@ def test_video_segments_fit_screen_time():
 
     words = [Word("stay", 1, 1000, 1200), Word("unless", 1, 5000, 5300), Word("dosed", 1, 5400, 5800)]
     block = {"id": 1, "visual": {"segments": [{"start": 1, "end": 9}, {"start": 20, "end": 21, "anchor": "unless"}]}}
-    segs = video_segments(block, words, 0, 7000)
+    segs = video_segments(block, block["visual"], words, 0, 7000)
     assert segs[0] == {"at_ms": 0, "from_ms": 1000, "rate": 1.0}
     assert segs[1]["at_ms"] == 5000 and segs[1]["rate"] == 0.5  # 1 s of footage over 2 s
     block["visual"]["segments"][1]["end"] = 20.2
     with pytest.raises(ValueError, match="too short"):
-        video_segments(block, words, 0, 7000)
+        video_segments(block, block["visual"], words, 0, 7000)
+
+
+def test_shot_times_cut_on_anchors():
+    import pytest
+    from studio.align import Word
+    from studio.timeline import shot_times
+
+    words = [Word("six", 1, 0, 300), Word("months", 1, 300, 700), Word("babies", 1, 1500, 2000)]
+    block = {"id": 1, "visual": {"type": "title_card"},
+             "shots": [{"type": "title_card", "anchor": "babies"}]}
+    assert shot_times(block, words, 0, 3000) == [(0, 1500), (1500, 3000)]
+    block["shots"].append({"type": "title_card", "anchor": "months"})
+    with pytest.raises(ValueError, match="months"):
+        shot_times(block, words, 0, 3000)

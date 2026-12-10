@@ -46,11 +46,17 @@ export interface TimelineEvent {
   label?: string | null;
 }
 
+export interface Shot {
+  start_ms: number;
+  end_ms: number;
+  visual: Visual;
+}
+
 export interface Block {
   id: number;
   start_ms: number;
   end_ms: number;
-  visual: Visual;
+  shots: Shot[];
   on_screen_text: string | null;
   events: TimelineEvent[];
 }

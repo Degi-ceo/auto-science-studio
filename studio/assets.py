@@ -10,6 +10,7 @@ from PIL import Image, ImageFilter
 
 from studio import config
 from studio.sources import europepmc, wikimedia
+from studio.script import block_shots
 from studio.sources.http import FetchError
 
 MAX_SIDE = 2400
@@ -38,6 +39,7 @@ class AssetRecord:
     credit: str        # short line shown on screen
     citation: str = ""  # paper figures and videos only
     duration_ms: int = 0  # videos only
+    shot: int = 1       # which shot of the block (1 = the block's `visual`)
 
 
 def credit_line(author: str, license_name: str, limit: int = 60) -> str:
@@ -118,12 +120,12 @@ def _check_segments(visual: dict, duration_ms: int) -> None:
                              f"({duration_ms / 1000:.1f}s)")
 
 
-def _fetch_paper_video(block_id: int, visual: dict, assets_dir: Path) -> AssetRecord:
+def _fetch_paper_video(block_id: int, visual: dict, assets_dir: Path, stem: str) -> AssetRecord:
     target = visual["target"]
     pmcid, filename = target.split("/", 1)
     art = europepmc.get_article(pmcid)
-    dest = assets_dir / f"b{block_id:02d}.mp4"
-    tmp = assets_dir / f"b{block_id:02d}_raw{Path(filename).suffix}"
+    dest = assets_dir / f"{stem}.mp4"
+    tmp = assets_dir / f"{stem}_raw{Path(filename).suffix}"
     europepmc.fetch_figure(pmcid, filename, tmp)
     try:
         w, h, dur = transcode_video(tmp, dest)
@@ -137,16 +139,16 @@ def _fetch_paper_video(block_id: int, visual: dict, assets_dir: Path) -> AssetRe
 
 
 def _fetch_commons(block_id: int, vtype: str, target: str, assets_dir: Path,
-                   crop: dict | None = None) -> AssetRecord:
+                   crop: dict | None = None, stem: str = "") -> AssetRecord:
     f = wikimedia.lookup(target)
-    raw = assets_dir / f"b{block_id:02d}_raw.jpg"
+    raw = assets_dir / f"{stem}_raw.jpg"
     wikimedia.download(f, raw)
     try:
         if vtype == "cutout":
-            dest = assets_dir / f"b{block_id:02d}.png"
+            dest = assets_dir / f"{stem}.png"
             w, h = make_cutout(raw, dest)
         else:
-            dest = assets_dir / f"b{block_id:02d}.jpg"
+            dest = assets_dir / f"{stem}.jpg"
             w, h = _save_image(raw.read_bytes(), dest, crop)
     finally:
         raw.unlink(missing_ok=True)
@@ -154,11 +156,12 @@ def _fetch_commons(block_id: int, vtype: str, target: str, assets_dir: Path,
                        f.license_url, f.page_url, credit_line(f.author, f.license))
 
 
-def _fetch_figure(block_id: int, target: str, assets_dir: Path, crop: dict | None = None) -> AssetRecord:
+def _fetch_figure(block_id: int, target: str, assets_dir: Path, crop: dict | None = None,
+                  stem: str = "") -> AssetRecord:
     pmcid, filename = target.split("/", 1)
     art = europepmc.get_article(pmcid)
-    dest = assets_dir / f"b{block_id:02d}.jpg"
-    tmp = assets_dir / f"b{block_id:02d}_raw"
+    dest = assets_dir / f"{stem}.jpg"
+    tmp = assets_dir / f"{stem}_raw"
     europepmc.fetch_figure(pmcid, filename, tmp)
     w, h = _save_image(tmp.read_bytes(), dest, crop)
     tmp.unlink()
@@ -168,17 +171,17 @@ def _fetch_figure(block_id: int, target: str, assets_dir: Path, crop: dict | Non
                        citation=art.short_citation)
 
 
-def _manual(block_id: int, visual: dict, ep_dir: Path, assets_dir: Path) -> AssetRecord:
+def _manual(block_id: int, visual: dict, ep_dir: Path, assets_dir: Path, stem: str) -> AssetRecord:
     src = ep_dir / "manual" / visual["target"]
     if not src.is_file():
         raise FetchError(f"manual file not found: manual/{visual['target']}")
     dur = 0
     if src.suffix.lower() in config.VIDEO_EXTENSIONS:
-        dest = assets_dir / f"b{block_id:02d}.mp4"
+        dest = assets_dir / f"{stem}.mp4"
         w, h, dur = transcode_video(src, dest)
         _check_segments(visual, dur)
     else:
-        dest = assets_dir / f"b{block_id:02d}{src.suffix.lower()}"
+        dest = assets_dir / f"{stem}{src.suffix.lower()}"
         shutil.copyfile(src, dest)
         w, h = Image.open(dest).size
     return AssetRecord(block_id, "manual", visual["target"], f"assets/{dest.name}", w, h,
@@ -186,44 +189,51 @@ def _manual(block_id: int, visual: dict, ep_dir: Path, assets_dir: Path) -> Asse
                        credit_line(visual["credit"], visual["license"]), duration_ms=dur)
 
 
-def fetch_all(script: dict, ep_dir: Path) -> dict[int, AssetRecord]:
-    """Fetch (or reuse) the asset of every block that needs one."""
+def shot_stem(block_id: int, shot: int) -> str:
+    """File name stem: b03 for a block's first shot, b03s2 for its second."""
+    return f"b{block_id:02d}" if shot == 1 else f"b{block_id:02d}s{shot}"
+
+
+def fetch_all(script: dict, ep_dir: Path) -> dict[tuple[int, int], AssetRecord]:
+    """Fetch (or reuse) the asset of every shot that needs one. Keys are (block id, shot number)."""
     assets_dir = ep_dir / "assets"
     assets_dir.mkdir(exist_ok=True)
     meta_path = assets_dir / "_meta.json"
     cache = json.loads(meta_path.read_text()) if meta_path.exists() else {}
 
-    records: dict[int, AssetRecord] = {}
+    records: dict[tuple[int, int], AssetRecord] = {}
     problems: list[str] = []
     for b in script["blocks"]:
-        v = b["visual"]
-        vt = v["type"]
-        if vt not in ("commons_photo", "cutout", "paper_figure", "paper_video", "manual"):
-            continue
-        crop = v.get("crop")
-        key = f"{b['id']}|{vt}|{v['target']}|{json.dumps(crop, sort_keys=True)}"
-        if "segments" in v:
-            key += "|" + json.dumps(v["segments"], sort_keys=True)
-        hit = cache.get(key)
-        if hit and (ep_dir / hit["path"]).exists():
-            records[b["id"]] = AssetRecord(**hit)
-            continue
-        print(f"[assets] block {b['id']:02d} {vt}: {v['target']}")
-        try:
-            if vt in ("commons_photo", "cutout"):
-                rec = _fetch_commons(b["id"], vt, v["target"], assets_dir, crop)
-            elif vt == "paper_figure":
-                rec = _fetch_figure(b["id"], v["target"], assets_dir, crop)
-            elif vt == "paper_video":
-                rec = _fetch_paper_video(b["id"], v, assets_dir)
-            else:
-                rec = _manual(b["id"], v, ep_dir, assets_dir)
-        except FetchError as e:
-            problems.append(f"block {b['id']}: {e}")
-            continue
-        records[b["id"]] = rec
-        cache[key] = asdict(rec)
-        meta_path.write_text(json.dumps(cache, indent=2, ensure_ascii=False))
+        for n, (_, v) in enumerate(block_shots(b), start=1):
+            vt = v["type"]
+            if vt not in ("commons_photo", "cutout", "paper_figure", "paper_video", "manual"):
+                continue
+            stem = shot_stem(b["id"], n)
+            crop = v.get("crop")
+            key = f"{stem}|{vt}|{v['target']}|{json.dumps(crop, sort_keys=True)}"
+            if "segments" in v:
+                key += "|" + json.dumps(v["segments"], sort_keys=True)
+            hit = cache.get(key)
+            if hit and (ep_dir / hit["path"]).exists():
+                records[(b["id"], n)] = AssetRecord(**hit)
+                continue
+            print(f"[assets] {stem} {vt}: {v['target']}")
+            try:
+                if vt in ("commons_photo", "cutout"):
+                    rec = _fetch_commons(b["id"], vt, v["target"], assets_dir, crop, stem)
+                elif vt == "paper_figure":
+                    rec = _fetch_figure(b["id"], v["target"], assets_dir, crop, stem)
+                elif vt == "paper_video":
+                    rec = _fetch_paper_video(b["id"], v, assets_dir, stem)
+                else:
+                    rec = _manual(b["id"], v, ep_dir, assets_dir, stem)
+            except FetchError as e:
+                problems.append(f"block {b['id']} shot {n}: {e}")
+                continue
+            rec.shot = n
+            records[(b["id"], n)] = rec
+            cache[key] = asdict(rec)
+            meta_path.write_text(json.dumps(cache, indent=2, ensure_ascii=False))
 
     if problems:
         raise AssetError(problems)

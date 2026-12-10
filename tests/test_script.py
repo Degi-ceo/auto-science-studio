@@ -1,3 +1,4 @@
+import json
 import pytest
 
 from studio.script import check_script, numbers, word_count
@@ -140,3 +141,21 @@ def test_real_pilot_is_valid():
     from studio import config
     data = json.loads((config.ROOT_DIR / "episodes" / "axolotl" / "script.json").read_text())
     assert check_script(data, draft=True)[0] == []
+
+
+def test_shots_are_checked_like_visuals(good_script):
+    from studio.script import check_script
+    data = json.loads(json.dumps(good_script))
+    b = data["blocks"][0]
+    b["shots"] = [{"type": "commons_photo", "target": "not a file title", "anchor": b["narration"].split()[-1]}]
+    errors, _ = check_script(data)
+    assert any("shot 2" in e and "File:" in e for e in errors)
+
+
+def test_shot_anchor_must_be_in_narration(good_script):
+    from studio.script import check_script
+    data = json.loads(json.dumps(good_script))
+    data["blocks"][0]["shots"] = [{"type": "title_card", "anchor": "zebra crossing"}]
+    data["blocks"][0]["on_screen_text"] = data["blocks"][0].get("on_screen_text") or "X"
+    errors, _ = check_script(data)
+    assert any("zebra crossing" in e for e in errors)

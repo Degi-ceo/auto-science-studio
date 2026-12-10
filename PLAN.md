@@ -543,6 +543,14 @@ Poniższe pochodzi z lektury skryptu i z pamięci modelu; **każdy punkt zweryfi
 - 2026-12-10: `episodes/axolotl/voiceover.wav` użyty w testach to głos syntetyczny (espeak-ng), tylko do sprawdzenia
   synchronizacji. Nie jest w repo i nie nadaje się do publikacji.
 
+- 2026-12-10 — kontrakt ujęć (zmiana `script.json` i `timeline.json`, PLAN §12 etap 2):
+  - Blok ma `visual` (pierwsze ujęcie) i opcjonalnie `shots: [{anchor, ...pola visual}]`; każde kolejne ujęcie
+    wchodzi, gdy pada jego `anchor`. Kotwice muszą być w narracji w kolejności mówienia.
+  - Pliki zasobów: `b03.*` dla pierwszego ujęcia, `b03s2.*` dla drugiego. `fetch_all` zwraca klucze `(blok, ujęcie)`.
+  - `timeline.json` w wersji 3: blok ma `shots: [{start_ms, end_ms, visual}]` zamiast `visual`. Zdarzenia zostają
+    na poziomie bloku; adnotacje i kroki `reveal` trafiają do ujęcia, w którego czasie wypadają.
+  - Ostrzeżenie, gdy na ekranie przez ponad `MAX_SHOT_MS` = 3,5 s nic się nie zmienia (było 7 s na blok).
+
 ## 11. Kiedy wrócić do mocniejszego modelu
 
 Sonnet powinien wystarczyć do M0–M7. Przełączenie ma sens tylko dla:

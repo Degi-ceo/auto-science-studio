@@ -77,8 +77,7 @@ def check_script(data: dict, draft: bool = False) -> tuple[list[str], list[str]]
     sfx_total = 0
     for b in blocks:
         tag = f"block {b['id']}"
-        v = b["visual"]
-        vt = v["type"]
+        shots = block_shots(b)
         narration_l = b["narration"].lower()
 
         # 2/3. claims and their sources
@@ -116,82 +115,30 @@ def check_script(data: dict, draft: bool = False) -> tuple[list[str], list[str]]
         for c in b["claims"]:
             backed |= numbers(c["quote"]) | numbers(c["text"])
         shown = numbers(ost or "")
-        chart = v.get("chart")
-        if chart:
-            shown |= {_fmt_number(p["value"]) for p in chart["points"]}
-            for p in chart["points"]:
-                shown |= numbers(p.get("display", ""))
-            if chart["source_id"] not in source_ids:
-                errors.append(f"{tag}: chart source_id '{chart['source_id']}' is not in sources")
+        for _, v in shots:
+            chart = v.get("chart")
+            if chart:
+                shown |= {_fmt_number(p["value"]) for p in chart["points"]}
+                for p in chart["points"]:
+                    shown |= numbers(p.get("display", ""))
+                if chart["source_id"] not in source_ids:
+                    errors.append(f"{tag}: chart source_id '{chart['source_id']}' is not in sources")
         missing = sorted(shown - backed)
         if missing:
             errors.append(f"{tag}: numbers shown on screen without a claim: {', '.join(missing)}")
 
-        # 9 and per-type requirements
-        target = v.get("target", "")
-        if vt in ("commons_photo", "cutout"):
-            if not target.startswith("File:"):
-                errors.append(f"{tag}: {vt} target must be an exact Commons title starting with 'File:'")
-        elif vt == "paper_figure":
-            m = re.fullmatch(r"(PMC\d+)/([^/]+)", target)
-            if not m:
-                errors.append(f"{tag}: paper_figure target must be 'PMC123/filename.jpg'")
-            elif m.group(1) not in pmcids:
-                errors.append(f"{tag}: paper_figure {m.group(1)} has no matching entry in sources")
-        elif vt == "paper_video":
-            m = re.fullmatch(r"(PMC\d+)/([^/]+)", target)
-            if not m or not is_video(target):
-                errors.append(f"{tag}: paper_video target must be 'PMC123/filename' with a video extension")
-            elif m.group(1) not in pmcids:
-                errors.append(f"{tag}: paper_video {m.group(1)} has no matching entry in sources")
-        elif vt == "scene":
-            known = scene_names()
-            if target not in known:
-                errors.append(f"{tag}: scene '{target}' is not registered in remotion/src/scenes/index.ts "
-                              f"(known: {', '.join(sorted(known)) or 'none'})")
-            if not b["claims"]:
-                errors.append(f"{tag}: a scene is a drawn explanation and needs at least one claim")
-        elif vt == "quote_card":
-            if target not in source_ids:
-                errors.append(f"{tag}: quote_card target must be a source id")
-            q = v.get("quote")
-            if not q:
-                errors.append(f"{tag}: quote_card needs visual.quote")
+        # shots: anchors in the narration, in spoken order
+        last = -1
+        for n, (anchor, _) in enumerate(shots[1:], start=2):
+            pos = narration_l.find(anchor.lower(), last + 1)
+            if pos < 0:
+                errors.append(f"{tag}: shot {n} anchor '{anchor}' is not in the narration after the previous shot")
             else:
-                if len(q) > config.MAX_QUOTE_CARD_CHARS:
-                    errors.append(f"{tag}: quote_card quote is longer than {config.MAX_QUOTE_CARD_CHARS} characters")
-                own = [c["quote"] for c in b["claims"] if c["source_id"] == target]
-                if not any(_squash(q) in _squash(c) for c in own):
-                    errors.append(f"{tag}: quote_card quote must be part of a claim quote from '{target}'")
-                hl = v.get("highlight")
-                if hl and hl.lower() not in q.lower():
-                    errors.append(f"{tag}: quote_card highlight is not part of the quote")
-        elif vt == "chart":
-            if not chart:
-                errors.append(f"{tag}: chart visual needs visual.chart")
-        elif vt == "title_card":
-            if not ost:
-                errors.append(f"{tag}: title_card needs on_screen_text")
-        elif vt == "manual":
-            if not target or not v.get("credit") or not v.get("license"):
-                errors.append(f"{tag}: manual visual needs target, credit and license")
+                last = pos
 
-        # video segments
-        segs = v.get("segments")
-        video = vt == "paper_video" or (vt == "manual" and is_video(target))
-        if segs and not video:
-            errors.append(f"{tag}: segments are only for video visuals")
-        if video and not segs:
-            errors.append(f"{tag}: a video needs visual.segments (which seconds of the file to show)")
-        for i, seg in enumerate(segs or []):
-            if seg["end"] <= seg["start"]:
-                errors.append(f"{tag}: segment {i + 1} ends before it starts")
-            if i == 0 and "anchor" in seg:
-                errors.append(f"{tag}: the first segment starts with the block and takes no anchor")
-            if i > 0 and "anchor" not in seg:
-                errors.append(f"{tag}: segment {i + 1} needs an anchor (the words it cuts in on)")
-            if "anchor" in seg and seg["anchor"].lower() not in narration_l:
-                errors.append(f"{tag}: segment anchor '{seg['anchor']}' is not in the narration")
+        for n, (_, v) in enumerate(shots, start=1):
+            stag = tag if len(shots) == 1 else f"{tag} shot {n}"
+            errors += _check_visual(stag, v, b, source_ids, pmcids, ost)
 
     # 7. sfx budget
     if sfx_total > config.MAX_SFX:
@@ -214,6 +161,84 @@ def check_script(data: dict, draft: bool = False) -> tuple[list[str], list[str]]
         warnings.append("script: no annotate cue anywhere; add at least one hand-drawn annotation")
 
     return errors, warnings
+
+
+def block_shots(block: dict) -> list[tuple[str | None, dict]]:
+    """The block's shots as (anchor, visual): the first visual has no anchor, later shots cut in on theirs."""
+    return [(None, block["visual"]), *((s["anchor"], s) for s in block.get("shots", []))]
+
+
+def _check_visual(tag: str, v: dict, b: dict, source_ids: set, pmcids: set, ost: str | None) -> list[str]:
+    errors: list[str] = []
+    vt = v["type"]
+    narration_l = b["narration"].lower()
+    chart = v.get("chart")
+    # 9 and per-type requirements
+    target = v.get("target", "")
+    if vt in ("commons_photo", "cutout"):
+        if not target.startswith("File:"):
+            errors.append(f"{tag}: {vt} target must be an exact Commons title starting with 'File:'")
+    elif vt == "paper_figure":
+        m = re.fullmatch(r"(PMC\d+)/([^/]+)", target)
+        if not m:
+            errors.append(f"{tag}: paper_figure target must be 'PMC123/filename.jpg'")
+        elif m.group(1) not in pmcids:
+            errors.append(f"{tag}: paper_figure {m.group(1)} has no matching entry in sources")
+    elif vt == "paper_video":
+        m = re.fullmatch(r"(PMC\d+)/([^/]+)", target)
+        if not m or not is_video(target):
+            errors.append(f"{tag}: paper_video target must be 'PMC123/filename' with a video extension")
+        elif m.group(1) not in pmcids:
+            errors.append(f"{tag}: paper_video {m.group(1)} has no matching entry in sources")
+    elif vt == "scene":
+        known = scene_names()
+        if target not in known:
+            errors.append(f"{tag}: scene '{target}' is not registered in remotion/src/scenes/index.ts "
+                          f"(known: {', '.join(sorted(known)) or 'none'})")
+        if not b["claims"]:
+            errors.append(f"{tag}: a scene is a drawn explanation and needs at least one claim")
+    elif vt == "quote_card":
+        if target not in source_ids:
+            errors.append(f"{tag}: quote_card target must be a source id")
+        q = v.get("quote")
+        if not q:
+            errors.append(f"{tag}: quote_card needs visual.quote")
+        else:
+            if len(q) > config.MAX_QUOTE_CARD_CHARS:
+                errors.append(f"{tag}: quote_card quote is longer than {config.MAX_QUOTE_CARD_CHARS} characters")
+            own = [c["quote"] for c in b["claims"] if c["source_id"] == target]
+            if not any(_squash(q) in _squash(c) for c in own):
+                errors.append(f"{tag}: quote_card quote must be part of a claim quote from '{target}'")
+            hl = v.get("highlight")
+            if hl and hl.lower() not in q.lower():
+                errors.append(f"{tag}: quote_card highlight is not part of the quote")
+    elif vt == "chart":
+        if not chart:
+            errors.append(f"{tag}: chart visual needs visual.chart")
+    elif vt == "title_card":
+        if not ost:
+            errors.append(f"{tag}: title_card needs on_screen_text")
+    elif vt == "manual":
+        if not target or not v.get("credit") or not v.get("license"):
+            errors.append(f"{tag}: manual visual needs target, credit and license")
+
+    # video segments
+    segs = v.get("segments")
+    video = vt == "paper_video" or (vt == "manual" and is_video(target))
+    if segs and not video:
+        errors.append(f"{tag}: segments are only for video visuals")
+    if video and not segs:
+        errors.append(f"{tag}: a video needs visual.segments (which seconds of the file to show)")
+    for i, seg in enumerate(segs or []):
+        if seg["end"] <= seg["start"]:
+            errors.append(f"{tag}: segment {i + 1} ends before it starts")
+        if i == 0 and "anchor" in seg:
+            errors.append(f"{tag}: the first segment starts with the block and takes no anchor")
+        if i > 0 and "anchor" not in seg:
+            errors.append(f"{tag}: segment {i + 1} needs an anchor (the words it cuts in on)")
+        if "anchor" in seg and seg["anchor"].lower() not in narration_l:
+            errors.append(f"{tag}: segment anchor '{seg['anchor']}' is not in the narration")
+    return errors
 
 
 def _squash(s: str) -> str:

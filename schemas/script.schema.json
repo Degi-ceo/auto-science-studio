@@ -332,7 +332,8 @@
                   }
                 }
               }
-            }
+            },
+            "description": "The block's first shot, on screen from the block's start."
           },
           "on_screen_text": {
             "type": [
@@ -391,6 +392,202 @@
                 }
               }
             }
+          },
+          "shots": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "type",
+                "anchor"
+              ],
+              "properties": {
+                "type": {
+                  "enum": [
+                    "commons_photo",
+                    "cutout",
+                    "paper_figure",
+                    "paper_video",
+                    "quote_card",
+                    "chart",
+                    "title_card",
+                    "scene",
+                    "manual"
+                  ]
+                },
+                "target": {
+                  "type": "string",
+                  "minLength": 1
+                },
+                "focus": {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "required": [
+                    "x",
+                    "y"
+                  ],
+                  "properties": {
+                    "x": {
+                      "type": "number",
+                      "minimum": 0,
+                      "maximum": 1
+                    },
+                    "y": {
+                      "type": "number",
+                      "minimum": 0,
+                      "maximum": 1
+                    },
+                    "zoom": {
+                      "type": "number",
+                      "minimum": 1,
+                      "maximum": 3
+                    }
+                  }
+                },
+                "motion": {
+                  "enum": [
+                    "push_in",
+                    "pull_out",
+                    "pan_left",
+                    "pan_right",
+                    "static"
+                  ]
+                },
+                "quote": {
+                  "type": "string",
+                  "minLength": 3
+                },
+                "highlight": {
+                  "type": "string",
+                  "minLength": 1
+                },
+                "credit": {
+                  "type": "string",
+                  "minLength": 1
+                },
+                "license": {
+                  "type": "string",
+                  "minLength": 1
+                },
+                "chart": {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "required": [
+                    "kind",
+                    "points",
+                    "source_id"
+                  ],
+                  "properties": {
+                    "kind": {
+                      "enum": [
+                        "bar",
+                        "line",
+                        "stat"
+                      ]
+                    },
+                    "title": {
+                      "type": "string"
+                    },
+                    "unit": {
+                      "type": "string"
+                    },
+                    "source_id": {
+                      "type": "string"
+                    },
+                    "points": {
+                      "type": "array",
+                      "minItems": 1,
+                      "items": {
+                        "type": "object",
+                        "additionalProperties": false,
+                        "required": [
+                          "label",
+                          "value"
+                        ],
+                        "properties": {
+                          "label": {
+                            "type": "string"
+                          },
+                          "value": {
+                            "type": "number"
+                          },
+                          "display": {
+                            "type": "string"
+                          }
+                        }
+                      }
+                    }
+                  }
+                },
+                "crop": {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "required": [
+                    "x",
+                    "y",
+                    "w",
+                    "h"
+                  ],
+                  "properties": {
+                    "x": {
+                      "type": "number",
+                      "minimum": 0,
+                      "maximum": 1
+                    },
+                    "y": {
+                      "type": "number",
+                      "minimum": 0,
+                      "maximum": 1
+                    },
+                    "w": {
+                      "type": "number",
+                      "minimum": 0,
+                      "maximum": 1
+                    },
+                    "h": {
+                      "type": "number",
+                      "minimum": 0,
+                      "maximum": 1
+                    }
+                  }
+                },
+                "segments": {
+                  "type": "array",
+                  "minItems": 1,
+                  "maxItems": 4,
+                  "items": {
+                    "type": "object",
+                    "additionalProperties": false,
+                    "required": [
+                      "start",
+                      "end"
+                    ],
+                    "properties": {
+                      "start": {
+                        "type": "number",
+                        "minimum": 0
+                      },
+                      "end": {
+                        "type": "number",
+                        "exclusiveMinimum": 0
+                      },
+                      "anchor": {
+                        "type": "string",
+                        "minLength": 1
+                      }
+                    }
+                  }
+                },
+                "anchor": {
+                  "type": "string",
+                  "minLength": 1,
+                  "description": "Words of this block's narration on which the shot cuts in."
+                }
+              },
+              "description": "A further shot inside the block. It replaces the previous shot when its anchor is spoken."
+            },
+            "description": "Further shots of the block, in narration order (PLAN.md 12, stage 2)."
           }
         }
       }

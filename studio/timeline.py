@@ -5,6 +5,7 @@ from pathlib import Path
 from studio import config
 from studio.align import Word, norm
 from studio.assets import AssetRecord
+from studio.script import block_shots
 
 MOTIONS = ["push_in", "pan_right", "pull_out", "pan_left"]
 IMAGE_TYPES = ("commons_photo", "cutout", "paper_figure", "paper_video", "manual")
@@ -12,7 +13,6 @@ PAGE_MAX_WORDS = 4
 PAGE_MAX_CHARS = 24
 PAGE_GAP_MS = 250
 PAGE_TAIL_MS = 300
-MAX_STILL_MS = 7000
 
 
 def block_times(script: dict, words: list[Word], duration_ms: int) -> dict[int, tuple[int, int]]:
@@ -79,8 +79,7 @@ def caption_pages(words: list[Word]) -> list[dict]:
     return out
 
 
-def _visual(block: dict, rec: AssetRecord | None, sources: dict, motion: str) -> dict:
-    v = block["visual"]
+def _visual(block: dict, v: dict, rec: AssetRecord | None, sources: dict, motion: str) -> dict:
     vt = v["type"]
     out: dict = {"type": vt}
     if vt in IMAGE_TYPES:
@@ -111,14 +110,28 @@ def _visual(block: dict, rec: AssetRecord | None, sources: dict, motion: str) ->
     return out
 
 
-def video_segments(block: dict, block_words: list[Word], start: int, end: int) -> list[dict]:
-    """Place each segment of a video on the block's clock and fit its speed to its screen time."""
-    segs = block["visual"]["segments"]
+def shot_times(block: dict, block_words: list[Word], start: int, end: int) -> list[tuple[int, int]]:
+    """Start and end of every shot of a block: later shots cut in when their anchor is spoken."""
+    cuts = [start]
+    for anchor, _ in block_shots(block)[1:]:
+        at = anchor_time(anchor, block_words)
+        if at is None or at <= cuts[-1]:
+            raise ValueError(f"block {block['id']}: cannot place the shot at '{anchor}' "
+                             "(it must be spoken after the previous shot's anchor)")
+        cuts.append(at)
+    cuts.append(end)
+    return list(zip(cuts, cuts[1:]))
+
+
+def video_segments(block: dict, visual: dict, block_words: list[Word], start: int, end: int) -> list[dict]:
+    """Place each segment of a video on the shot's clock and fit its speed to its screen time."""
+    segs = visual["segments"]
     cuts = [start]
     for seg in segs[1:]:
         at = anchor_time(seg["anchor"], block_words)
         if at is None or at <= cuts[-1]:
-            raise ValueError(f"block {block['id']}: cannot place video segment at '{seg['anchor']}'")
+            raise ValueError(f"block {block['id']}: cannot place video segment at '{seg['anchor']}' "
+                             "(it must be spoken after the previous cut and inside this shot)")
         cuts.append(at)
     cuts.append(end)
     out = []
@@ -133,7 +146,7 @@ def video_segments(block: dict, block_words: list[Word], start: int, end: int) -
     return out
 
 
-def build(script: dict, records: dict[int, AssetRecord], words: list[Word], duration_ms: int,
+def build(script: dict, records: dict[tuple[int, int], AssetRecord], words: list[Word], duration_ms: int,
           has_voice: bool, draft: bool, ep_dir: Path) -> tuple[dict, list[str]]:
     warnings: list[str] = []
     fmt = config.FORMATS[script["meta"]["format"]]
@@ -148,22 +161,28 @@ def build(script: dict, records: dict[int, AssetRecord], words: list[Word], dura
     motion_i = 0
     for b in script["blocks"]:
         start, end = times[b["id"]]
-        motion = MOTIONS[motion_i % len(MOTIONS)]
-        visual = _visual(b, records.get(b["id"]), sources, motion)
-        if visual["type"] == "video":
-            visual["segments"] = video_segments(b, by_block[b["id"]], start, end)
-            visual.pop("motion", None)
-            visual.pop("focus", None)
-        if "motion" in visual:
-            if blocks and blocks[-1]["visual"].get("motion") == visual["motion"]:
+        block_words = by_block[b["id"]]
+        cuts = shot_times(b, block_words, start, end)
+        shots = []
+        for n, ((_, v), (s_start, s_end)) in enumerate(zip(block_shots(b), cuts), start=1):
+            motion = MOTIONS[motion_i % len(MOTIONS)]
+            visual = _visual(b, v, records.get((b["id"], n)), sources, motion)
+            if visual["type"] == "video":
+                visual["segments"] = video_segments(b, v, block_words, s_start, s_end)
+                visual.pop("motion", None)
+                visual.pop("focus", None)
+            if "motion" in visual:
+                prev = shots[-1]["visual"] if shots else (blocks[-1]["shots"][-1]["visual"] if blocks else {})
+                if prev.get("motion") == visual["motion"]:
+                    motion_i += 1
+                    visual["motion"] = v.get("motion") or MOTIONS[motion_i % len(MOTIONS)]
                 motion_i += 1
-                visual["motion"] = b["visual"].get("motion") or MOTIONS[motion_i % len(MOTIONS)]
-            motion_i += 1
+            shots.append({"start_ms": s_start, "end_ms": s_end, "visual": visual})
 
         events = []
         cues = b.get("cues", [])
         for cue in cues:
-            at = anchor_time(cue["anchor"], by_block[b["id"]])
+            at = anchor_time(cue["anchor"], block_words)
             if at is None:
                 warnings.append(f"block {b['id']}: could not place cue '{cue['anchor']}', using block start")
                 at = start
@@ -178,18 +197,22 @@ def build(script: dict, records: dict[int, AssetRecord], words: list[Word], dura
             events.append({"at_ms": start, "action": "show_text"})
         events.sort(key=lambda e: e["at_ms"])
 
-        blocks.append({"id": b["id"], "start_ms": start, "end_ms": end, "visual": visual,
+        blocks.append({"id": b["id"], "start_ms": start, "end_ms": end, "shots": shots,
                        "on_screen_text": b.get("on_screen_text"), "events": events})
-        moving = visual["type"] in ("video", "scene")
-        marks = [start, *[e["at_ms"] for e in events], end]
-        still = max(b2 - a2 for a2, b2 in zip(marks, marks[1:]))
-        if still > MAX_STILL_MS and not moving:
-            warnings.append(f"block {b['id']}: {still / 1000:.1f}s with nothing new on screen; add a cue")
+        for n, shot in enumerate(shots, start=1):
+            moving = shot["visual"]["type"] in ("video", "scene")
+            inside = [e["at_ms"] for e in events if shot["start_ms"] < e["at_ms"] < shot["end_ms"]]
+            marks = [shot["start_ms"], *inside, shot["end_ms"]]
+            still = max(b2 - a2 for a2, b2 in zip(marks, marks[1:]))
+            where = f"block {b['id']}" + (f" shot {n}" if len(shots) > 1 else "")
+            if still > config.MAX_SHOT_MS and not moving:
+                warnings.append(f"{where}: {still / 1000:.1f}s with nothing new on screen "
+                                f"(limit {config.MAX_SHOT_MS / 1000:.1f}s); add a shot or a cue")
 
-    lengths = [b["end_ms"] - b["start_ms"] for b in blocks]
+    lengths = [s["end_ms"] - s["start_ms"] for b in blocks for s in b["shots"]]
     mean = sum(lengths) / len(lengths)
     if len(lengths) > 3 and all(abs(x - mean) <= 0.2 * mean for x in lengths):
-        warnings.append("all blocks have nearly the same length; the edit will feel like a slideshow")
+        warnings.append("all shots have nearly the same length; the edit will feel like a slideshow")
 
     sfx_dir = ep_dir / "audio" / "sfx"
     sfx_dir.mkdir(parents=True, exist_ok=True)
@@ -200,7 +223,7 @@ def build(script: dict, records: dict[int, AssetRecord], words: list[Word], dura
         shutil.copyfile(music, ep_dir / "audio" / "music.mp3")
 
     timeline = {
-        "version": 2,
+        "version": 3,
         "format": script["meta"]["format"],
         "fps": config.FPS, "width": fmt["width"], "height": fmt["height"],
         "duration_ms": duration_ms,
