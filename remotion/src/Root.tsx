@@ -5,6 +5,8 @@ import {EpisodeAnimated} from './animated/EpisodeAnimated';
 import {Timeline} from './types';
 import {ToonSamples, TOON_SAMPLE_COUNT} from './toon/Samples';
 import {HybridTest, HYBRID_FRAMES} from './toon/HybridTest';
+import {HostSheet} from './toon/v2/HostSheet';
+import {HostMotion, HOST_MOTION_FRAMES} from './toon/v2/HostMotion';
 
 const empty: Timeline = {
   version: 2,
@@ -37,6 +39,8 @@ export const RemotionRoot: React.FC = () => (
       defaultProps={{timeline: empty}} calculateMetadata={metadata} />
     <Composition id="EpisodeAnimated" component={EpisodeAnimated} durationInFrames={90} fps={30} width={1080} height={1920}
       defaultProps={{timeline: empty}} calculateMetadata={metadata} />
+    <Composition id="HostMotion" component={HostMotion} durationInFrames={HOST_MOTION_FRAMES} fps={30} width={1080} height={1920} />
+    <Composition id="HostSheet" component={HostSheet} durationInFrames={2} fps={30} width={1080} height={1920} />
     <Composition id="HybridTest" component={HybridTest} durationInFrames={HYBRID_FRAMES} fps={30} width={1080} height={1920} />
     <Composition id="ToonSamples" component={ToonSamples} durationInFrames={TOON_SAMPLE_COUNT} fps={30} width={1080} height={1920} />
   </>
