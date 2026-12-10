@@ -122,10 +122,11 @@ export const Mascot: React.FC<{
   children?: React.ReactNode; // held prop, drawn between body and arms
   legs?: number; // leg length; 0 = original stubby proportions
   stride?: number; // -1..1 walking pose
-}> = ({x, y, s = 1, expr = 'smug', arms = 'down', look = [0, 0], rim = '#ffd59a', tilt = 0, squash = 1, children, legs = 230, stride = 0}) => {
+  blink?: boolean;
+}> = ({x, y, s = 1, expr = 'smug', arms = 'down', look = [0, 0], rim = '#ffd59a', tilt = 0, squash = 1, children, legs = 230, stride = 0, blink = false}) => {
   const hg = useUid('head');
   const a = ARMS[arms];
-  const closed = expr === 'laugh';
+  const closed = expr === 'laugh' || blink;
   const lid = expr === 'shock' ? 0 : expr === 'smug' ? 0.42 : expr === 'think' ? 0.32 : 0.22;
   return (
     <g transform={`translate(${x} ${y}) scale(${s / Math.sqrt(squash)} ${s * squash}) rotate(${tilt})`}>
