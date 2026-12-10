@@ -138,3 +138,73 @@ export const ParisDusk: React.FC = () => {
     </g>
   );
 };
+
+// 1860s zoology lab, built as depth layers for a 2.5D camera move:
+// far wall (blurred), window light beam, table + tank (sharp), foreground jars (very blurred).
+export const LabLayers: React.FC<{layer: 'back' | 'mid' | 'front'; children?: React.ReactNode}> = ({layer, children}) => {
+  const wall = useUid('lwall');
+  const beam = useUid('beam');
+  const wood = useUid('wood');
+  if (layer === 'back') {
+    return (
+      <g>
+        <defs>
+          <LinGrad id={wall} stops={[[0, '#4a3a33'], [0.5, '#6e5546'], [1, '#3a2c27']]} />
+          <LinGrad id={beam} stops={[[0, '#fff1c8'], [1, '#fff1c8']]} />
+        </defs>
+        <rect width={1080} height={1920} fill={`url(#${wall})`} />
+        <Blur amount={5}>
+          {/* tall arched window */}
+          <path d="M 120 1100 L 120 420 Q 120 260 290 260 Q 460 260 460 420 L 460 1100 Z" fill="#cfe0e8" stroke="#2a1f1a" strokeWidth={18} />
+          <path d="M 290 260 L 290 1100 M 120 640 L 460 640 M 120 880 L 460 880" stroke="#2a1f1a" strokeWidth={12} />
+          {/* shelves of specimen jars */}
+          {[520, 760].map((sy) => (
+            <g key={sy}>
+              <rect x={600} y={sy} width={440} height={18} fill="#2e211b" />
+              {[0, 1, 2, 3, 4].map((i) => (
+                <g key={i}>
+                  <rect x={620 + i * 84} y={sy - 120 + (i % 2) * 20} width={66} height={120 - (i % 2) * 20} rx={10} fill={['#a7c4a0', '#c9b27a', '#9fb9c4', '#b8a37a', '#a3b896'][i]} opacity={0.75} />
+                  <rect x={626 + i * 84} y={sy - 130 + (i % 2) * 20} width={54} height={14} rx={3} fill="#5a463a" />
+                </g>
+              ))}
+            </g>
+          ))}
+        </Blur>
+        <Glow cx={290} cy={600} r={520} color="#ffe6b0" opacity={0.5} />
+        <polygon points="140,420 460,420 900,1700 300,1700" fill={`url(#${beam})`} opacity={0.12} />
+      </g>
+    );
+  }
+  if (layer === 'mid') {
+    return (
+      <g>
+        <defs>
+          <LinGrad id={wood} stops={[[0, '#7a4e30'], [1, '#4a2e1c']]} />
+        </defs>
+        {/* table */}
+        <rect x={-20} y={1380} width={1120} height={560} fill={`url(#${wood})`} stroke={INK} strokeWidth={9} />
+        <rect x={-20} y={1380} width={1120} height={30} fill="#9a6a44" stroke={INK} strokeWidth={9} />
+        {/* glass tank */}
+        <Inked shape={(p) => <rect x={110} y={1040} width={560} height={350} rx={14} {...(p as any)} />} fill="#5f9aa0" lw={10}>
+          <rect x={110} y={1040} width={560} height={60} fill="#a9d6d8" />
+          <rect x={110} y={1330} width={560} height={60} fill="#8a7550" />
+          {children}
+          <rect x={140} y={1060} width={22} height={300} rx={11} fill="#fff" opacity={0.35} />
+          <rect x={600} y={1060} width={60} height={320} fill="#1f4a52" opacity={0.3} />
+        </Inked>
+        <rect x={96} y={1028} width={588} height={22} rx={6} fill="#5a463a" stroke={INK} strokeWidth={8} />
+        {/* notebook and quill */}
+        <Inked shape={(p) => <path d="M 700 1430 L 960 1410 L 990 1520 L 720 1550 Z" {...(p as any)} />} fill="#efe4c8" lw={8}>
+          {[1450, 1475, 1500].map((ly) => <path key={ly} d={`M 740 ${ly + 10} L 950 ${ly - 8}`} stroke="#8a7a60" strokeWidth={4} />)}
+        </Inked>
+      </g>
+    );
+  }
+  return (
+    <Blur amount={16}>
+      <rect x={-60} y={1480} width={260} height={460} rx={60} fill="#3f6a5a" opacity={0.95} />
+      <rect x={-40} y={1440} width={220} height={60} rx={20} fill="#2a1f1a" />
+      <rect x={880} y={1560} width={240} height={380} rx={50} fill="#7a5a3a" opacity={0.95} />
+    </Blur>
+  );
+};

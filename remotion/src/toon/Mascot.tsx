@@ -120,7 +120,9 @@ export const Mascot: React.FC<{
   tilt?: number;
   squash?: number; // 1 = none, <1 squash, >1 stretch
   children?: React.ReactNode; // held prop, drawn between body and arms
-}> = ({x, y, s = 1, expr = 'smug', arms = 'down', look = [0, 0], rim = '#ffd59a', tilt = 0, squash = 1, children}) => {
+  legs?: number; // leg length; 0 = original stubby proportions
+  stride?: number; // -1..1 walking pose
+}> = ({x, y, s = 1, expr = 'smug', arms = 'down', look = [0, 0], rim = '#ffd59a', tilt = 0, squash = 1, children, legs = 230, stride = 0}) => {
   const hg = useUid('head');
   const a = ARMS[arms];
   const closed = expr === 'laugh';
@@ -134,9 +136,23 @@ export const Mascot: React.FC<{
         </radialGradient>
       </defs>
       <Soft cx={0} cy={6} rx={150} ry={22} fill="#000" opacity={0.35} blur={10} />
-      {/* feet */}
-      <Inked shape={(p) => <ellipse cx={-48} cy={-6} rx={40} ry={22} {...(p as any)} />} fill="#3b2a3e" />
-      <Inked shape={(p) => <ellipse cx={48} cy={-6} rx={40} ry={22} {...(p as any)} />} fill="#3b2a3e" />
+      {/* legs: trousers + boots; upper body sits on top of them */}
+      {[-1, 1].map((side) => {
+        const hx = side * 44;
+        const fx = side * 52 + stride * side * 70;
+        const kx = (hx + fx) / 2 + stride * 18;
+        const d = `M ${hx} ${-legs - 20} Q ${kx} ${-legs / 2} ${fx} -30`;
+        return (
+          <g key={side}>
+            <path d={d} fill="none" stroke={INK} strokeWidth={62} strokeLinecap="round" />
+            <path d={d} fill="none" stroke={side < 0 ? '#8a6a48' : '#6e5236'} strokeWidth={44} strokeLinecap="round" />
+            <Inked shape={(p) => <path d={`M ${fx - 34} -40 L ${fx + 24} -40 C ${fx + 58} -34 ${fx + 70} -14 ${fx + 62} 0 L ${fx - 38} 0 C ${fx - 44} -16 ${fx - 42} -30 ${fx - 34} -40 Z`} {...(p as any)} />} fill="#3b2a26">
+              <path d={`M ${fx - 40} -8 L ${fx + 66} -8 L ${fx + 66} 4 L ${fx - 40} 4 Z`} fill="#1f1614" />
+            </Inked>
+          </g>
+        );
+      })}
+      <g transform={`translate(0 ${-legs})`}>
       {/* body */}
       <Inked shape={(p) => <path d="M -92 -140 C -112 -70 -112 -20 -84 -14 L 84 -14 C 112 -20 112 -70 92 -140 Z" {...(p as any)} />} fill={JUMPER}>
         <ellipse cx={90} cy={-50} rx={70} ry={120} fill={JUMPER_SH} />
@@ -173,6 +189,7 @@ export const Mascot: React.FC<{
       {children}
       <Arm from={[-80, -120]} to={a.l} bend={a.lb} />
       <Arm from={[80, -120]} to={a.r} bend={a.rb} />
+      </g>
     </g>
   );
 };
