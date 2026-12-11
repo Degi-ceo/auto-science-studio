@@ -30,7 +30,8 @@ export const Video: React.FC<{visual: Visual; blockStartMs: number; frames: numb
   const starts = segments.map((s) => Math.max(0, Math.round(((s.at_ms - blockStartMs) / 1000) * fps)));
   const current = starts.filter((s) => s <= frame).length - 1;
   const sinceCut = frame - (starts[current] ?? 0);
-  const drift = interpolate(frame, [0, Math.max(frames, 1)], [1.0, 1.05]);
+  // Every second segment is framed closer, so a jump inside the same footage reads as a cut.
+  const drift = interpolate(frame, [0, Math.max(frames, 1)], [1.0, 1.05]) * (current % 2 === 1 ? 1.3 : 1);
   const flash = current > 0 ? interpolate(sinceCut, [0, 5], [0.5, 0], {extrapolateRight: 'clamp'}) : 0;
   const inP = interpolate(frame, [0, 6], [0, 1], {extrapolateRight: 'clamp'});
 

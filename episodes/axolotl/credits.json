@@ -160,6 +160,22 @@
     "shot": 1
   },
   {
+    "block_id": 6,
+    "type": "commons_photo",
+    "target": "File:Portrait d'Henri André Duméril (1812-1870), (savant, professeur de zoologie), PH49891 (1 of 2).jpg",
+    "path": "assets/b06.jpg",
+    "width": 1504,
+    "height": 2400,
+    "author": "Disdéri, André-Adolphe-Eugène (Paris, 28–03–1819 - Nice, 04–10–1889), photographe",
+    "license": "CC0",
+    "license_url": "http://creativecommons.org/publicdomain/zero/1.0/deed.en",
+    "source_url": "https://commons.wikimedia.org/wiki/File:Portrait_d%27Henri_Andr%C3%A9_Dum%C3%A9ril_(1812-1870),_(savant,_professeur_de_zoologie),_PH49891_(1_of_2).jpg",
+    "credit": "Disdéri, André-Adolphe-Eugène (Paris, 28–03–1819 - Ni… / CC0",
+    "citation": "",
+    "duration_ms": 0,
+    "shot": 1
+  },
+  {
     "block_id": 7,
     "type": "commons_photo",
     "target": "File:Aquatic life (1920) (19125987583).jpg",
@@ -178,8 +194,24 @@
   {
     "block_id": 7,
     "type": "commons_photo",
-    "target": "File:Ambystoma mexicanum at Vancouver Aquarium.jpg",
+    "target": "File:Axolot's gills (Ambystoma mexicanum).jpg",
     "path": "assets/b07s2.jpg",
+    "width": 1920,
+    "height": 1082,
+    "author": "Andrea massagli",
+    "license": "CC BY-SA 4.0",
+    "license_url": "https://creativecommons.org/licenses/by-sa/4.0",
+    "source_url": "https://commons.wikimedia.org/wiki/File:Axolot%27s_gills_(Ambystoma_mexicanum).jpg",
+    "credit": "Andrea massagli / CC BY-SA 4.0",
+    "citation": "",
+    "duration_ms": 0,
+    "shot": 2
+  },
+  {
+    "block_id": 7,
+    "type": "commons_photo",
+    "target": "File:Ambystoma mexicanum at Vancouver Aquarium.jpg",
+    "path": "assets/b07s3.jpg",
     "width": 1920,
     "height": 1314,
     "author": "ZeWrestler",
@@ -189,7 +221,7 @@
     "credit": "ZeWrestler / CC BY 3.0",
     "citation": "",
     "duration_ms": 0,
-    "shot": 2
+    "shot": 3
   },
   {
     "block_id": 8,

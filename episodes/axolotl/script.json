@@ -297,7 +297,12 @@
         "segments": [
           {
             "start": 1.0,
-            "end": 9.0
+            "end": 5.2
+          },
+          {
+            "start": 11.0,
+            "end": 12.8,
+            "anchor": "They shrink"
           },
           {
             "start": 25.6,
@@ -340,11 +345,25 @@
         }
       ],
       "visual": {
-        "type": "scene",
-        "target": "gill_cut"
+        "type": "commons_photo",
+        "target": "File:Portrait d'Henri André Duméril (1812-1870), (savant, professeur de zoologie), PH49891 (1 of 2).jpg",
+        "focus": {
+          "x": 0.5,
+          "y": 0.3,
+          "zoom": 1.5
+        },
+        "motion": "push_in"
       },
       "on_screen_text": null,
       "cues": [
+        {
+          "anchor": "no gills",
+          "action": "reveal"
+        },
+        {
+          "anchor": "no choice",
+          "action": "reveal"
+        },
         {
           "anchor": "cut them off",
           "action": "reveal"
@@ -361,6 +380,30 @@
         {
           "anchor": "grew back",
           "action": "reveal"
+        }
+      ],
+      "shots": [
+        {
+          "type": "scene",
+          "target": "kinetic_headline",
+          "anchor": "no gills",
+          "params": {
+            "lines": [
+              {
+                "text": "No gills",
+                "tone": "dim"
+              },
+              {
+                "text": "No choice",
+                "tone": "accent"
+              }
+            ]
+          }
+        },
+        {
+          "type": "scene",
+          "target": "gill_cut",
+          "anchor": "So he cut"
         }
       ]
     },
@@ -397,6 +440,16 @@
       },
       "shots": [
         {
+          "anchor": "regeneration",
+          "type": "commons_photo",
+          "target": "File:Axolot's gills (Ambystoma mexicanum).jpg",
+          "focus": {
+            "x": 0.8,
+            "y": 0.5
+          },
+          "motion": "pull_out"
+        },
+        {
           "anchor": "famous",
           "type": "commons_photo",
           "target": "File:Ambystoma mexicanum at Vancouver Aquarium.jpg",
@@ -413,8 +466,8 @@
           "anchor": "regeneration",
           "action": "annotate",
           "shape": "circle",
-          "x": 0.68,
-          "y": 0.56,
+          "x": 0.8,
+          "y": 0.5,
           "label": "grows back"
         }
       ]

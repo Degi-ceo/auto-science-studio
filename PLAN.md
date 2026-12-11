@@ -623,6 +623,13 @@ Stan planu v3 (§12) na 2026-12-10:
   pieczątkę „PARIS 1865" zamiast nagłówka, blok 2 kończy się sceną `kinetic_headline`.
   Otwarte: pieczątka z rokiem leży na niedatowanym zdjęciu ogrodu; podpis zdjęcia powinien mówić, że jest niedatowane.
 
+- 2026-12-11 — pilot z pełnym głosem (Will, `eleven_v4`, 886 znaków, 65,0 s) i muzyką 70 s z ElevenLabs Music
+  (zgoda użytkownika: „zgadzam się na wszystko"; to test formatu, nie publikacja). Bloki 5–7 przecięte na krótsze
+  ujęcia; co drugi fragment nagrania (`Video.tsx`) jest kadrowany bliżej.
+  Otwarte po 2 próbach: `studio.watch` odrzuca ujęcie 32,0–38,6 s (6,7 s), bo wykrywanie cięć (próg 0,3) nie widzi
+  dwóch skoków wewnątrz tego samego nagrania, choć na klatkach są wyraźne. Bramki nie poluzowałem.
+  Do poprawy: podpis źródła pod nagraniem styka się z napisami lektora.
+
 ## 11. Kiedy wrócić do mocniejszego modelu
 
 Sonnet powinien wystarczyć do M0–M7. Przełączenie ma sens tylko dla:
