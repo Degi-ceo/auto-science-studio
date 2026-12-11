@@ -10,6 +10,7 @@ import {LightLeak} from './components/LightLeak';
 import {PaperFigure} from './components/PaperFigure';
 import {Photo} from './components/Photo';
 import {QuoteCard} from './components/QuoteCard';
+import {Stamp} from './components/Stamp';
 import {TitleCard} from './components/TitleCard';
 import {Video} from './components/Video';
 import {scenes} from './scenes';
@@ -53,6 +54,11 @@ const ShotView: React.FC<{block: Block; shot: Shot; frames: number}> = ({block, 
       {v.type === 'quote_card' && <QuoteCard visual={v} revealAt={revealAt} />}
       {v.type === 'chart' && <Chart visual={v} revealAt={revealAt} frames={frames} />}
       {v.type === 'title_card' && <TitleCard text={block.on_screen_text ?? ''} />}
+      {own
+        .filter((e) => e.action === 'stamp')
+        .map((e, i) => (
+          <Stamp key={i} text={e.label ?? ''} at={rel(e.at_ms)} x={e.x!} y={e.y!} tilt={i % 2 ? 4 : -5} />
+        ))}
       {v.credit && v.type !== 'paper_figure' && v.type !== 'video' && <CreditLine text={v.credit} />}
     </AbsoluteFill>
   );

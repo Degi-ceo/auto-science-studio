@@ -108,6 +108,13 @@ def check_script(data: dict, draft: bool = False) -> tuple[list[str], list[str]]
                     errors.append(f"{tag}: sfx cue needs 'name'")
             if cue["action"] == "annotate" and not {"shape", "x", "y"} <= cue.keys():
                 errors.append(f"{tag}: annotate cue needs shape, x and y")
+            if cue["action"] == "stamp":
+                x0, x1, y0, y1 = config.STAMP_ZONE
+                if not {"label", "x", "y"} <= cue.keys() or not 1 <= len(cue.get("label", "")) <= config.STAMP_MAX_CHARS:
+                    errors.append(f"{tag}: stamp cue needs x, y and a label of 1-{config.STAMP_MAX_CHARS} characters")
+                elif not (x0 <= cue["x"] <= x1 and y0 <= cue["y"] <= y1):
+                    errors.append(f"{tag}: stamp cue centre must be inside x {x0}-{x1}, y {y0}-{y1} "
+                                  "(clear of the app's buttons and of the captions)")
             if cue["action"] == "show_text" and not b.get("on_screen_text"):
                 errors.append(f"{tag}: show_text cue but on_screen_text is empty")
 

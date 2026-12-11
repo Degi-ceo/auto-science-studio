@@ -8,7 +8,41 @@
   "draft": true,
   "audio": {
     "voice": null,
-    "music": null
+    "music": "audio/music.wav",
+    "speech": [
+      [
+        0,
+        5996
+      ],
+      [
+        6466,
+        13302
+      ],
+      [
+        13772,
+        21321
+      ],
+      [
+        21791,
+        28499
+      ],
+      [
+        28969,
+        35013
+      ],
+      [
+        35483,
+        42233
+      ],
+      [
+        42703,
+        50178
+      ],
+      [
+        50648,
+        59730
+      ]
+    ]
   },
   "blocks": [
     {
@@ -52,11 +86,14 @@
           }
         }
       ],
-      "on_screen_text": "PARIS, 1865",
+      "on_screen_text": null,
       "events": [
         {
           "at_ms": 3000,
-          "action": "show_text"
+          "action": "stamp",
+          "label": "Paris 1865",
+          "x": 0.45,
+          "y": 0.3
         }
       ]
     },
@@ -102,7 +139,7 @@
         },
         {
           "start_ms": 10466,
-          "end_ms": 13692,
+          "end_ms": 11360,
           "visual": {
             "type": "commons_photo",
             "src": "assets/b02s3.jpg",
@@ -116,6 +153,33 @@
             },
             "motion": "push_in"
           }
+        },
+        {
+          "start_ms": 11360,
+          "end_ms": 13692,
+          "visual": {
+            "type": "scene",
+            "scene": "kinetic_headline",
+            "params": {
+              "lines": [
+                {
+                  "text": "Nobody"
+                },
+                {
+                  "text": "was planning any",
+                  "size": "m",
+                  "tone": "dim"
+                },
+                {
+                  "text": "science",
+                  "size": "xl",
+                  "tone": "accent"
+                }
+              ],
+              "strike": 2
+            },
+            "caption": "Reiß, Frontiers in Cell and Developmental Biology (2022)"
+          }
         }
       ],
       "on_screen_text": "34",
@@ -123,6 +187,18 @@
         {
           "at_ms": 7562,
           "action": "show_text"
+        },
+        {
+          "at_ms": 11360,
+          "action": "reveal"
+        },
+        {
+          "at_ms": 11796,
+          "action": "reveal"
+        },
+        {
+          "at_ms": 12840,
+          "action": "reveal"
         }
       ]
     },
@@ -439,7 +515,7 @@
               "y": 0.5,
               "zoom": 1.12
             },
-            "motion": "pan_left"
+            "motion": "pan_right"
           }
         }
       ],
@@ -508,38 +584,6 @@
           "text": "because",
           "start_ms": 2298,
           "end_ms": 2760
-        }
-      ]
-    },
-    {
-      "start_ms": 2800,
-      "end_ms": 3460,
-      "words": [
-        {
-          "text": "in",
-          "start_ms": 2800,
-          "end_ms": 2960
-        },
-        {
-          "text": "Paris,",
-          "start_ms": 3000,
-          "end_ms": 3330
-        }
-      ]
-    },
-    {
-      "start_ms": 3460,
-      "end_ms": 4054,
-      "words": [
-        {
-          "text": "in",
-          "start_ms": 3460,
-          "end_ms": 3620
-        },
-        {
-          "text": "1865,",
-          "start_ms": 3660,
-          "end_ms": 3924
         }
       ]
     },
@@ -677,49 +721,6 @@
           "text": "zoo.",
           "start_ms": 10942,
           "end_ms": 11140
-        }
-      ]
-    },
-    {
-      "start_ms": 11360,
-      "end_ms": 12034,
-      "words": [
-        {
-          "text": "Nobody",
-          "start_ms": 11360,
-          "end_ms": 11756
-        },
-        {
-          "text": "was",
-          "start_ms": 11796,
-          "end_ms": 11994
-        }
-      ]
-    },
-    {
-      "start_ms": 12034,
-      "end_ms": 12840,
-      "words": [
-        {
-          "text": "planning",
-          "start_ms": 12034,
-          "end_ms": 12562
-        },
-        {
-          "text": "any",
-          "start_ms": 12602,
-          "end_ms": 12800
-        }
-      ]
-    },
-    {
-      "start_ms": 12840,
-      "end_ms": 13602,
-      "words": [
-        {
-          "text": "science.",
-          "start_ms": 12840,
-          "end_ms": 13302
         }
       ]
     },

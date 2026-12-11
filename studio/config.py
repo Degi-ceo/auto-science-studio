@@ -17,6 +17,9 @@ FORMATS = {"short": {"width": 1080, "height": 1920}}
 SHORT_WORDS = (110, 230)
 SHORT_BLOCKS = (5, 12)
 MAX_SFX = 3
+# A stamp is placed by its centre, in fractions of the frame: clear of the app's buttons and of the captions.
+STAMP_ZONE = (0.25, 0.65, 0.16, 0.6)
+STAMP_MAX_CHARS = 12
 MAX_ON_SCREEN_WORDS = 6
 MAX_QUOTE_CARD_CHARS = 220
 FIRST_BLOCK_TYPES = {"commons_photo", "cutout", "paper_figure", "paper_video", "manual"}

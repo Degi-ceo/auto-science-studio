@@ -54,3 +54,30 @@ def test_mix_graph_ducks_music_and_places_effects():
     assert "[music][sc]sidechaincompress" in graph      # the voice is the key, the music is what gets turned down
     assert "adelay=1200:all=1" in graph
     assert "amix=inputs=3:normalize=0" in graph
+
+
+def test_stamp_reaches_the_timeline_and_its_words_leave_the_captions(tmp_path):
+    script = _script([{"anchor": a, "action": "reveal"} for a in ("Nobody", "was planning", "science")])
+    b = script["blocks"][0]
+    b["visual"] = {"type": "title_card"}
+    b["on_screen_text"] = "x"
+    b["narration"] = "It happened in Paris, in 1865, and nobody planned it."
+    b["cues"] = [{"anchor": "Paris", "action": "stamp", "label": "Paris 1865", "x": 0.4, "y": 0.4}]
+    tl = _build(script, tmp_path)
+    ev = [e for e in tl["blocks"][0]["events"] if e["action"] == "stamp"][0]
+    assert (ev["label"], ev["x"], ev["y"]) == ("Paris 1865", 0.4, 0.4)
+    shown = " ".join(w["text"] for p in tl["captions"] for w in p["words"])
+    assert "Paris" not in shown and "1865" not in shown
+    assert "happened" in shown and "nobody" in shown
+
+
+def test_stamp_outside_the_safe_area_is_rejected():
+    import json
+    from studio import config
+    from studio.script import check_script
+    data = json.loads((config.ROOT_DIR / "tests" / "fixtures" / "script_sample.json").read_text())
+    b = data["blocks"][0]
+    word = b["narration"].split()[1].strip(".,")
+    b.setdefault("cues", []).append({"anchor": word, "action": "stamp", "label": "Paris", "x": 0.9, "y": 0.4})
+    errors, _ = check_script(data, draft=True)
+    assert any("stamp cue centre" in e for e in errors)

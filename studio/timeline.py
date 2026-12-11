@@ -13,6 +13,8 @@ PAGE_MAX_WORDS = 3
 PAGE_MAX_CHARS = 18
 PAGE_GAP_MS = 250
 PAGE_TAIL_MS = 300
+FILLER = {"in", "the", "a", "an", "of", "to"}  # small words that may ride along with a stamped word
+STAMP_LEAD_MS = 400  # the page holding the stamped word starts a little before the stamp lands
 SPEECH_GAP_MS = 450  # a shorter pause does not let the music come up
 
 
@@ -78,6 +80,12 @@ def caption_pages(words: list[Word]) -> list[dict]:
                       for w in page],
         })
     return out
+
+
+def _on_a_stamp(page: dict, stamps: list[tuple[int, int, set[str]]]) -> bool:
+    """A caption page that only repeats what a stamp is showing at that moment is left out."""
+    said = {norm(w["text"]) for w in page["words"]}
+    return any(a - STAMP_LEAD_MS <= page["start_ms"] < z and said <= on and said - FILLER for a, z, on in stamps)
 
 
 def speech_spans(words: list[Word]) -> list[list[int]]:
@@ -172,6 +180,7 @@ def build(script: dict, records: dict[tuple[int, int], AssetRecord], words: list
 
     sfx_used: set[str] = set()
     muted: list[tuple[int, int]] = []  # shots that show the spoken words themselves
+    stamps: list[tuple[int, int, set[str]]] = []  # (from, block end, words on the stamp)
     blocks = []
     motion_i = 0
     for b in script["blocks"]:
@@ -205,6 +214,10 @@ def build(script: dict, records: dict[tuple[int, int], AssetRecord], words: list
             if cue["action"] == "sfx":
                 ev["src"] = f"audio/sfx/{cue['name']}.wav"
                 sfx_used.add(cue["name"])
+            elif cue["action"] == "stamp":
+                ev.update(label=cue["label"], x=cue["x"], y=cue["y"])
+                shot_end = next((z for a, z in cuts if a <= ev["at_ms"] < z), end)
+                stamps.append((ev["at_ms"], shot_end, {norm(t) for t in cue["label"].split()} | FILLER))
             elif cue["action"] == "annotate":
                 ev.update(shape=cue["shape"], x=cue["x"], y=cue["y"], label=cue.get("label"))
             events.append(ev)
@@ -261,6 +274,6 @@ def build(script: dict, records: dict[tuple[int, int], AssetRecord], words: list
                   "speech": speech_spans(words)},
         "blocks": blocks,
         "captions": [p for p in caption_pages(words)
-                     if not any(a <= p["start_ms"] < z for a, z in muted)],
+                     if not any(a <= p["start_ms"] < z for a, z in muted) and not _on_a_stamp(p, stamps)],
     }
     return timeline, warnings

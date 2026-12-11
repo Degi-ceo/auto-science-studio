@@ -364,7 +364,8 @@
                     "show_text",
                     "sfx",
                     "annotate",
-                    "reveal"
+                    "reveal",
+                    "stamp"
                   ]
                 },
                 "name": {
@@ -392,7 +393,8 @@
                   "maximum": 1
                 },
                 "label": {
-                  "type": "string"
+                  "type": "string",
+                  "maxLength": 40
                 }
               }
             }

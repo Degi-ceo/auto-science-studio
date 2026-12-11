@@ -237,6 +237,9 @@ i jeden ze sceną rysowaną, jeśli materiał istnieje.
 - Dostępne: `kinetic_headline` (`lines: [{text, size: xl|l|m, tone: text|dim|accent}]`, `strike: indeks`),
   `dot_count` (`total`, `highlight`, `title`, `label`, `sublabel`).
 - W `timeline.json` scena dostaje dodatkowo `params` (kopię z `script.json`).
+- Cue `stamp` (`label` do 12 znaków, `x`, `y` = środek w ułamkach kadru, w strefie `config.STAMP_ZONE`): pieczątka
+  wbijana na słowie kotwicy, widoczna do końca ujęcia. Strony napisów, które tylko powtarzają słowa z pieczątki,
+  są pomijane. W `timeline.json`: zdarzenie `{at_ms, action: "stamp", label, x, y}`.
 
 ### 4.2 `timeline.json` (Python → Remotion)
 
@@ -615,6 +618,10 @@ Stan planu v3 (§12) na 2026-12-10:
     Ostrzeżenie z raportu o przesunięciu 0,7–1,0 s nie dotyczy tego nagrania.
   - Nie wdrażam: generator Pydantic→Zod (alfa, wymaga Pythona 3.13 i Bun), kolejki/Docker, strefy reklamowe.
   - Do decyzji użytkownika: zdjęcia CC BY-SA w filmie zarabiającym; oznaczenie muzyki z AI na YouTube.
+
+- 2026-12-11 — krok 2 przenoszenia prototypu (zmiana kontraktów, opis w 4.1b): cue `stamp`. Pilot: blok 1 ma
+  pieczątkę „PARIS 1865" zamiast nagłówka, blok 2 kończy się sceną `kinetic_headline`.
+  Otwarte: pieczątka z rokiem leży na niedatowanym zdjęciu ogrodu; podpis zdjęcia powinien mówić, że jest niedatowane.
 
 ## 11. Kiedy wrócić do mocniejszego modelu
 

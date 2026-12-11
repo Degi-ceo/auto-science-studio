@@ -39,7 +39,7 @@ export interface Visual {
 
 export interface TimelineEvent {
   at_ms: number;
-  action: 'show_text' | 'sfx' | 'annotate' | 'reveal';
+  action: 'show_text' | 'sfx' | 'annotate' | 'reveal' | 'stamp';
   src?: string;
   shape?: 'arrow' | 'circle' | 'underline';
   x?: number;

@@ -64,11 +64,14 @@
           "motion": "pan_left"
         }
       ],
-      "on_screen_text": "PARIS, 1865",
+      "on_screen_text": null,
       "cues": [
         {
           "anchor": "Paris",
-          "action": "show_text"
+          "action": "stamp",
+          "label": "Paris 1865",
+          "x": 0.45,
+          "y": 0.3
         }
       ]
     },
@@ -114,6 +117,29 @@
             "zoom": 1.12
           },
           "motion": "push_in"
+        },
+        {
+          "type": "scene",
+          "target": "kinetic_headline",
+          "anchor": "Nobody",
+          "params": {
+            "lines": [
+              {
+                "text": "Nobody"
+              },
+              {
+                "text": "was planning any",
+                "size": "m",
+                "tone": "dim"
+              },
+              {
+                "text": "science",
+                "size": "xl",
+                "tone": "accent"
+              }
+            ],
+            "strike": 2
+          }
         }
       ],
       "on_screen_text": "34",
@@ -121,6 +147,18 @@
         {
           "anchor": "34",
           "action": "show_text"
+        },
+        {
+          "anchor": "Nobody",
+          "action": "reveal"
+        },
+        {
+          "anchor": "was planning",
+          "action": "reveal"
+        },
+        {
+          "anchor": "science",
+          "action": "reveal"
         }
       ]
     },
