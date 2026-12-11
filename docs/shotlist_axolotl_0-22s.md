@@ -5,7 +5,9 @@ lista ujęć i arkusz postaci → akceptacja Kamila → budowa → co najmniej 3
 (niezależny krytyk, wszystkie oceny ≥ 8) → dopiero wtedy pokaz.
 
 - Długość: 21,7 s (bloki 1–3 pilota), 1080×1920, 30 kl./s.
-- Głos: istniejące nagranie pilota (`episodes/axolotl/voiceover_v1.wav`), czasy słów z `timeline.json`. Zero nowych kredytów.
+- Głos: **nie ma nagrania do tego skryptu.** Czasy w tabeli pochodzą z roboczego `timeline.json` (szacunek, `draft: true`).
+  Plik `voiceover_v1.wav` (83,6 s) to stary tekst i nie pasuje. Nagranie bloków 1–3 to 318 znaków w ElevenLabs
+  (głos Liam) i wymaga zgody Kamila; po nagraniu czasy w tabeli przeliczę na prawdziwe.
 - Reguła wyboru ujęcia: **ŹRÓDŁO** = to, co prawdziwe (zdjęcie, rycina, dane); **FABUŁA** = ktoś coś zrobił;
   **PROWADZĄCY** = pytanie, żart, opinia albo prowadzenie wzroku widza po źródle.
 - Udział prowadzącego: ok. 8,5 s z 21,7 s (39%; cel z `docs/format_notes.md`: 35–45%).
