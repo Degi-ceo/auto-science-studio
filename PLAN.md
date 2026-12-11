@@ -573,6 +573,14 @@ Stan planu v3 (§12) na 2026-12-10:
     Do sprawdzenia na komputerze z GPU, jeśli kiedyś będzie potrzebny efekt, którego CSS nie zrobi.
   - Napisy: strona 1–3 słowa, ≤ 18 znaków, 88 px, wejście sprężyną. Cytat: pełna strona papieru, 80 px.
 
+- 2026-12-11 (gałąź `claude/animated-experiment`): postać prowadzącego budowana metodą „odrysuj i skinuj".
+  Rig z ręcznie pisanych kształtów SVG odrzucony przez użytkownika (nie przypominał projektu). Nowa metoda:
+  `tools/trace_host.py` tnie zatwierdzony rysunek na części i wektoryzuje je VTracerem (MIT, zależność tylko
+  tego narzędzia: `pip install vtracer`), `remotion/src/toon/traced/TracedHost.tsx` zgina punkty ścieżek za
+  kośćmi (mieszanie kąta), zakryta część lewego rękawa dorabiana regułą. Uzasadnienie i źródła:
+  `reports/Budowa postaci metody i stack.md`. `tsconfig.json`: włączone `resolveJsonModule`.
+  Kontraktów `script.json` i `timeline.json` to nie zmienia.
+
 ## 11. Kiedy wrócić do mocniejszego modelu
 
 Sonnet powinien wystarczyć do M0–M7. Przełączenie ma sens tylko dla:

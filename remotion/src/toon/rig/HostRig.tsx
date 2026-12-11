@@ -176,7 +176,7 @@ const Arm: React.FC<{sh: P; up: number; fo: number; hand: number; lu: number; lf
 };
 
 // ---------- face ----------
-const mouthPath = (m: Mouth): {d: string; open: boolean; teeth?: boolean; tongue?: number} => {
+export const mouthPath = (m: Mouth): {d: string; open: boolean; teeth?: boolean; tongue?: number} => {
   switch (m) {
     case 'smile': return {d: 'M 210 487 Q 288 524 358 464', open: false};
     case 'X': return {d: 'M 222 492 Q 288 508 350 486', open: false};

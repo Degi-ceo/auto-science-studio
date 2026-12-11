@@ -1,9 +1,9 @@
 import React from 'react';
 import {AbsoluteFill, Audio, Img, Sequence, spring, staticFile, useCurrentFrame, useVideoConfig} from 'remotion';
-import {HostRig} from './HostRig';
+import {TracedHost} from '../traced/TracedHost';
 import {alive, blinkAt, Cue, Key, mouthAt, poseAt} from './motion';
 
-// Host rig test: one voiced sentence, fully drawn and moved in code.
+// Host rig test: one voiced sentence. The figure is the traced drawing, skinned and moved in code.
 // "Okay, think tadpoles. Babies with gills. Except this one never grows up."
 const AUDIO_START = 20;
 
@@ -82,7 +82,7 @@ export const HostRigTest: React.FC = () => {
       <Img src={staticFile('assets/bg/study.jpg')} style={{width: '100%', height: '100%', objectFit: 'cover', filter: 'brightness(0.82)'}} />
       <div style={{position: 'absolute', left: (1080 - W) / 2 + 10, top: 1920 - H - 150 + (1 - enter) * 1500, width: W, height: H, transform: `scale(${2 - sy}, ${sy})`, transformOrigin: '50% 100%'}}>
         <div style={{position: 'absolute', left: W * 0.12, bottom: -24, width: W * 0.76, height: 60, borderRadius: '50%', background: 'rgba(8,12,30,0.45)'}} />
-        <svg viewBox="0 0 751 1700" width={W} height={H} style={{position: 'absolute', overflow: 'visible'}}><HostRig pose={pose} /></svg>
+        <svg viewBox="0 0 751 1700" width={W} height={H} style={{position: 'absolute', overflow: 'visible'}}><TracedHost pose={pose} /></svg>
       </div>
       <Sequence from={AUDIO_START}><Audio src={staticFile('audio/host_test_norm.mp3')} /></Sequence>
     </AbsoluteFill>

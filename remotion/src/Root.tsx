@@ -54,7 +54,7 @@ export const RemotionRoot: React.FC = () => (
     <Composition id="MascotSheet" component={MascotSheet} durationInFrames={4} fps={30} width={1080} height={1920} />
     <Composition id="HostSheet2" component={HostSheet2} durationInFrames={5} fps={30} width={1080} height={1920} />
     <Composition id="HostRigTest" component={HostRigTest} durationInFrames={200} fps={30} width={1080} height={1920} />
-    <Composition id="RigCheck" component={RigCheck} durationInFrames={2} fps={30} width={1502} height={1700} />
+    <Composition id="RigCheck" component={RigCheck} durationInFrames={5} fps={30} width={1502} height={1700} />
     <Composition id="ChibiSheet" component={ChibiSheet} durationInFrames={2} fps={30} width={1080} height={1920} />
     <Composition id="HeroDesigns" component={HeroDesigns} durationInFrames={4} fps={30} width={1080} height={1920} />
     <Composition id="Test2" component={Test2} durationInFrames={TEST2_FRAMES} fps={30} width={1080} height={1920} />
