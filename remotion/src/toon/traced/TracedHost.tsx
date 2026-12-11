@@ -9,6 +9,12 @@ import data from './host_parts.json';
 type P = [number, number];
 type TPath = {fill: string; ops: string; pts: number[]};
 const PARTS = (data as unknown as {parts: Record<string, TPath[]>}).parts;
+// seam slivers: hairline strips the cut left on the body side of the right arm; they fly off when the arm bends
+PARTS.armR = PARTS.armR.filter((p) => {
+  let x0 = 1e9, x1 = -1e9;
+  for (let i = 0; i < p.pts.length; i += 2) { x0 = Math.min(x0, p.pts[i]); x1 = Math.max(x1, p.pts[i]); }
+  return !(x1 - x0 < 8 && x1 < 570);
+});
 
 const SKIN = '#f7ac83';
 const LINE = '#10162e';
@@ -106,7 +112,7 @@ const EYES: {cx: number; cy: number; rx: number; ry: number}[] = [
   {cx: 382, cy: 355, rx: 78, ry: 86},
 ];
 
-const FaceOverlay: React.FC<{pose: HostPose}> = ({pose}) => {
+const FaceOverlay: React.FC<{pose: HostPose; mouthScale?: number}> = ({pose, mouthScale = 1}) => {
   const id = React.useId().replace(/:/g, '');
   const b = pose.blink;
   const m = pose.mouth === 'smile' ? null : mouthPath(pose.mouth);
@@ -135,7 +141,7 @@ const FaceOverlay: React.FC<{pose: HostPose}> = ({pose}) => {
         <g>
           <ellipse cx={292} cy={484} rx={108} ry={40} fill={SKIN} />
           {m.open ? (
-            <g>
+            <g transform={`translate(288 478) scale(1 ${mouthScale}) translate(-288 -478)`}>
               <clipPath id={`${id}m`}><path d={m.d} /></clipPath>
               <path d={m.d} fill="#5b1b26" />
               <g clipPath={`url(#${id}m)`}>
@@ -201,7 +207,7 @@ const Head: React.FC<{look: P}> = ({look}) => (
 );
 
 // Pose uses the same fields as the first rig; arm angles are read relative to NEUTRAL (the drawing).
-export const TracedHost: React.FC<{pose?: Partial<HostPose>}> = ({pose: p}) => {
+export const TracedHost: React.FC<{pose?: Partial<HostPose>; mouthScale?: number}> = ({pose: p, mouthScale}) => {
   const pose = {...NEUTRAL, ...p};
   const armR = <Arm name="armR" chain={ARM_R} au={-(pose.rUpper - NEUTRAL.rUpper)} af={-(pose.rFore - NEUTRAL.rFore)} ah={-(pose.rHand - NEUTRAL.rHand)} />;
   const armL = <Arm name="armL" chain={ARM_L} au={-(pose.lUpper - NEUTRAL.lUpper)} af={-(pose.lFore - NEUTRAL.lFore)} ah={-(pose.lHand - NEUTRAL.lHand)} />;
@@ -221,7 +227,7 @@ export const TracedHost: React.FC<{pose?: Partial<HostPose>}> = ({pose: p}) => {
         {!pose.armsFront && armR}
         <g transform={`translate(${pose.headDx + pose.turn * 10} ${pose.headDy}) rotate(${pose.head} 340 600)`}>
           <Head look={look} />
-          <FaceOverlay pose={pose} />
+          <FaceOverlay pose={pose} mouthScale={mouthScale} />
         </g>
         {pose.armsFront && armR}
         {pose.armsFront && armL}
