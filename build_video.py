@@ -10,7 +10,7 @@ import subprocess
 import sys
 from pathlib import Path
 
-from studio import align, assets, audio, config, credits, lint, script, timeline, verify
+from studio import align, assets, audio, config, credits, lint, mix, script, timeline, verify
 
 STAGES = ["validate", "assets", "align", "timeline", "render"]
 
@@ -126,7 +126,18 @@ def main() -> None:
             print(f"[still] {out.relative_to(config.ROOT_DIR)}")
         return
     out = ep / "output" / f"final_{tl['format']}{'_draft' if args.draft else ''}.mp4"
-    remotion(["render", "src/index.ts", "Episode", str(out), *common])
+    if not tl["audio"]["voice"]:
+        remotion(["render", "src/index.ts", "Episode", str(out), *common])
+        print(f"[render] {out.relative_to(config.ROOT_DIR)} (silent draft)")
+        return
+    # the picture is rendered silent; the sound is mixed afterwards (studio/mix.py)
+    silent = out.with_suffix(".silent.mp4")
+    remotion(["render", "src/index.ts", "Episode", str(silent), "--muted", *common])
+    try:
+        mix.mix(tl, ep, silent, out)
+    except audio.AudioError as e:
+        fail("sound mix failed", [str(e)])
+    silent.unlink()
     print(f"[render] {out.relative_to(config.ROOT_DIR)}")
 
 

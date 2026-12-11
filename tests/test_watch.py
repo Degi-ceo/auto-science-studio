@@ -15,3 +15,13 @@ def test_parse_ebur128_summary():
            "    Threshold: -25.6 LUFS\n\n  True peak:\n    Peak:       -0.4 dBFS\n")
     assert parse_ebur128(log) == (-15.3, -0.4)
     assert parse_ebur128("no summary") == (None, None)
+
+
+def test_parse_gaps_handles_silence_running_to_the_end():
+    from studio.watch import parse_gaps
+    log = ("[blackdetect @ 0x1] black_start:3.2 black_end:4.1 black_duration:0.9\\n"
+           "[silencedetect @ 0x2] silence_start: 1.5\\n[silencedetect @ 0x2] silence_end: 4.0 | silence_duration: 2.5\\n"
+           "[silencedetect @ 0x2] silence_start: 20.25\\n")
+    black, silent = parse_gaps(log, 24.0)
+    assert black == [(3.2, 4.1)]
+    assert silent == [(1.5, 4.0), (20.25, 24.0)]

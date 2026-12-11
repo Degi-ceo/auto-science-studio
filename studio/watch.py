@@ -23,7 +23,7 @@ QUIET_DB = -45.0
 CUT_SCENE = 0.30      # ffmpeg scene score above which a frame change counts as a cut
 MAX_SHOT_S = 6.0      # gate: no single shot (cut to cut) longer than this
 TARGET_LUFS = -14.0   # YouTube/TikTok playback target
-LUFS_TOLERANCE = 2.0
+LUFS_TOLERANCE = 1.0
 MAX_TRUE_PEAK = -1.0
 
 
@@ -77,6 +77,24 @@ def parse_ebur128(log: str) -> tuple[float | None, float | None]:
     return val(i), val(tp)
 
 
+def parse_gaps(log: str, duration: float) -> tuple[list[tuple[float, float]], list[tuple[float, float]]]:
+    """Black stretches and silent stretches from ffmpeg's blackdetect and silencedetect lines."""
+    black = [(float(a), float(b)) for a, b in re.findall(r"black_start:([0-9.]+) black_end:([0-9.]+)", log)]
+    starts = [float(x) for x in re.findall(r"silence_start: (-?[0-9.]+)", log)]
+    ends = [float(x) for x in re.findall(r"silence_end: ([0-9.]+)", log)]
+    # a silence that runs to the end of the file has a start and no end
+    silent = [(max(0.0, a), ends[i] if i < len(ends) else duration) for i, a in enumerate(starts)]
+    return black, silent
+
+
+def _gaps(video: Path, duration: float, has_audio: bool):
+    cmd = ["ffmpeg", "-hide_banner", "-nostats", "-i", str(video), "-vf", "blackdetect=d=0.5:pix_th=0.10"]
+    if has_audio:
+        cmd += ["-af", "silencedetect=n=-50dB:d=2.0"]
+    p = subprocess.run([*cmd, "-f", "null", "-"], capture_output=True, text=True)
+    return parse_gaps(p.stderr, duration)
+
+
 def watch(video: Path, fps: float = 2.0) -> tuple[Path, list[str]]:
     out_dir = video.parent / "watch"
     out_dir.mkdir(exist_ok=True)
@@ -127,6 +145,9 @@ def watch(video: Path, fps: float = 2.0) -> tuple[Path, list[str]]:
         failures.append(f"integrated loudness {lufs:.1f} LUFS (target {TARGET_LUFS:g} ± {LUFS_TOLERANCE:g})")
     if peak is not None and peak > MAX_TRUE_PEAK:
         failures.append(f"true peak {peak:.1f} dBTP (limit {MAX_TRUE_PEAK:g})")
+    black, silent = _gaps(video, duration, bool(loud))
+    failures += [f"black picture {a:.1f}-{b:.1f} s" for a, b in black]
+    failures += [f"silence {a:.1f}-{b:.1f} s" for a, b in silent]
     lines = [f"# Watch report: {video.name}", "",
              f"{len(thumbs) / fps:.1f} s, sampled at {fps:g} frames per second.", "", "## Contact sheets", ""]
     lines += [f"- {p.name}: {a:.1f}-{b:.1f} s" for p, a, b in sheets]

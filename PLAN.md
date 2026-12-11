@@ -282,7 +282,7 @@ Wszystkie czasy w **milisekundach od początku filmu**. Remotion przelicza na kl
 - `captions[].words[].text` to słowa **ze skryptu** (poprawna pisownia i interpunkcja), z czasami z nagrania.
 - `audio.music` to `manual/music.mp3` odcinka znormalizowane do głośności lektora (`audio/music.wav`).
   `audio.speech` to odcinki ciągłej mowy `[[start_ms, end_ms]]` (pauzy krótsze niż 450 ms są sklejane).
-  Render gra muzykę ok. 12 dB pod lektorem w czasie mowy i ok. 7 dB w pauzach, z wejściem i wyciszeniem na końcu.
+  Końcowy dźwięk powstaje w `studio/mix.py` po niemym renderze; `audio.speech` i dźwięk w renderze służą podglądowi.
 - Bloki stykają się: `blocks[i].end_ms == blocks[i+1].start_ms`. Ostatni kończy się na `duration_ms`.
 - `types.ts` w Remotion ma odwzorowywać ten kształt 1:1. Zmiana tu = zmiana tam w tym samym commicie.
 
@@ -602,6 +602,19 @@ Stan planu v3 (§12) na 2026-12-10:
   (ElevenLabs `bIHbv24MWmeRgasZH58o`, model `eleven_v4`), muzyka z ElevenLabs Music. `episodes/axolotl/manual/music.mp3`
   to pierwsza próba (30 s, 375 kredytów), zaakceptowana po odsłuchu. Warunki licencji muzyki dla planu Starter
   trzeba potwierdzić przed publikacją.
+
+- 2026-12-11 — po raporcie Gemini „Architektura automatyzacji wideo w Remotion" (źródeł nie weryfikowałem hurtowo;
+  każdą radę sprawdzam przed wdrożeniem):
+  - Dźwięk: obraz renderowany niemo (`--muted`), miks w `studio/mix.py` (FFmpeg): głos, muzyka przyciszana
+    kompresorem sterowanym głosem, efekty z `timeline.json`, potem stałe wzmocnienie do −14 LUFS i limiter.
+    Drugi przebieg `loudnorm` odrzucony: na próbie po cichu przeszedł w tryb kompresji (szczyt o 0,04 dB za wysoko).
+    Pomiar na głosie Willa z muzyką: −14,0 LUFS, szczyt −2,0 dBTP. Dźwięk w `Episode.tsx` zostaje tylko do podglądu.
+  - `studio.watch`: nowe bramki — czarny obraz ≥ 0,5 s, cisza ≥ 2 s; tolerancja głośności zawężona do ±1 LUFS.
+  - Ziarno jako gotowe obrazki zamiast filtra SVG: sprawdzone, bez zysku (150 klatek: 21,5 s przed, 21,6 s po). Cofnięte.
+  - Czasy słów z ElevenLabs `eleven_v4` (głos Will): zmierzone względem początku dźwięku po pauzach, mediana −10 ms.
+    Ostrzeżenie z raportu o przesunięciu 0,7–1,0 s nie dotyczy tego nagrania.
+  - Nie wdrażam: generator Pydantic→Zod (alfa, wymaga Pythona 3.13 i Bun), kolejki/Docker, strefy reklamowe.
+  - Do decyzji użytkownika: zdjęcia CC BY-SA w filmie zarabiającym; oznaczenie muzyki z AI na YouTube.
 
 ## 11. Kiedy wrócić do mocniejszego modelu
 

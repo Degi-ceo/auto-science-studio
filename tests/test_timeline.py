@@ -42,3 +42,15 @@ def test_scene_without_its_reveal_cues_is_an_error(tmp_path):
 def test_speech_spans_merge_short_pauses():
     w = [align.Word("a", 1, 0, 300), align.Word("b", 1, 500, 900), align.Word("c", 1, 1600, 2000)]
     assert timeline.speech_spans(w) == [[0, 900], [1600, 2000]]
+
+
+def test_mix_graph_ducks_music_and_places_effects():
+    from studio import mix
+    tl = {"duration_ms": 5000, "audio": {"voice": "audio/voice.wav", "music": "audio/music.wav"},
+          "blocks": [{"events": [{"at_ms": 1200, "action": "sfx", "src": "audio/sfx/hit.wav"},
+                                 {"at_ms": 900, "action": "reveal"}]}]}
+    inputs, graph = mix.filter_graph(tl)
+    assert inputs == ["audio/voice.wav", "audio/music.wav", "audio/sfx/hit.wav"]
+    assert "[music][sc]sidechaincompress" in graph      # the voice is the key, the music is what gets turned down
+    assert "adelay=1200:all=1" in graph
+    assert "amix=inputs=3:normalize=0" in graph
