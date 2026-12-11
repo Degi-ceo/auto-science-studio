@@ -11,7 +11,7 @@ const empty: Timeline = {
   height: 1920,
   duration_ms: 3000,
   draft: true,
-  audio: {voice: null, music: null},
+  audio: {voice: null, music: null, speech: []},
   blocks: [],
   captions: [],
 };

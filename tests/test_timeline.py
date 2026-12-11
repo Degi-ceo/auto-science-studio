@@ -37,3 +37,8 @@ def test_scene_params_reach_the_timeline_and_captions_are_muted(tmp_path):
 def test_scene_without_its_reveal_cues_is_an_error(tmp_path):
     with pytest.raises(ValueError, match="needs 3 reveal"):
         _build(_script([{"anchor": "Nobody", "action": "reveal"}]), tmp_path)
+
+
+def test_speech_spans_merge_short_pauses():
+    w = [align.Word("a", 1, 0, 300), align.Word("b", 1, 500, 900), align.Word("c", 1, 1600, 2000)]
+    assert timeline.speech_spans(w) == [[0, 900], [1600, 2000]]

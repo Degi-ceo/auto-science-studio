@@ -83,7 +83,7 @@ export interface Timeline {
   height: number;
   duration_ms: number;
   draft: boolean;
-  audio: {voice: string | null; music: string | null};
+  audio: {voice: string | null; music: string | null; speech: [number, number][]};
   blocks: Block[];
   captions: CaptionPage[];
 }

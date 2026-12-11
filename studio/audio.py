@@ -32,8 +32,8 @@ def find_voice(ep_dir: Path) -> Path | None:
     return None
 
 
-def normalize_voice(src: Path, dest: Path) -> None:
-    """Two-pass loudness normalisation to -14 LUFS, 48 kHz mono WAV."""
+def _loudnorm(src: Path, dest: Path, channels: int) -> None:
+    """Two-pass loudness normalisation to -14 LUFS, 48 kHz WAV."""
     dest.parent.mkdir(parents=True, exist_ok=True)
     first = _run(["ffmpeg", "-hide_banner", "-nostats", "-i", str(src), "-af",
                   f"loudnorm={TARGET}:print_format=json", "-f", "null", "-"])
@@ -44,7 +44,16 @@ def normalize_voice(src: Path, dest: Path) -> None:
     measured = (f"measured_I={s['input_i']}:measured_TP={s['input_tp']}:measured_LRA={s['input_lra']}"
                 f":measured_thresh={s['input_thresh']}:offset={s['target_offset']}:linear=true")
     _run(["ffmpeg", "-hide_banner", "-nostats", "-y", "-i", str(src), "-af",
-          f"loudnorm={TARGET}:{measured}", "-ar", str(SR), "-ac", "1", str(dest)])
+          f"loudnorm={TARGET}:{measured}", "-ar", str(SR), "-ac", str(channels), str(dest)])
+
+
+def normalize_voice(src: Path, dest: Path) -> None:
+    _loudnorm(src, dest, 1)
+
+
+def normalize_music(src: Path, dest: Path) -> None:
+    """Music at the same loudness as the voice, so the render's music gains mean dB under the voice."""
+    _loudnorm(src, dest, 2)
 
 
 def duration_ms(path: Path) -> int:

@@ -18,7 +18,12 @@ import {color, font, layout, msToFrame} from './theme';
 import {Block, Shot, Timeline} from './types';
 
 const SFX_VOLUME = 0.13; // about -18 dB under the voice
-const MUSIC_VOLUME = 0.1;
+// Music arrives at the loudness of the voice (studio/audio.py), so these gains are levels under it.
+const MUSIC_UNDER = 0.25; // about -12 dB while someone speaks
+const MUSIC_OPEN = 0.45; // about -7 dB in pauses
+const MUSIC_RAMP = 8; // frames to move between the two
+const MUSIC_IN = 12;
+const MUSIC_OUT = 36;
 const LEAK_FRAMES = 18; // centred on the cut between two chapters
 
 // One shot of a block: its picture, annotations and reveal steps. Times are relative to the shot.
@@ -92,7 +97,15 @@ const BlockView: React.FC<{block: Block}> = ({block}) => {
 
 export const Episode: React.FC<{timeline: Timeline}> = ({timeline}) => {
   useFonts();
-  const {fps} = useVideoConfig();
+  const {fps, durationInFrames} = useVideoConfig();
+  const spans = timeline.audio.speech.map(([a, b]) => [msToFrame(a, fps), msToFrame(b, fps)]);
+  const musicVolume = (f: number) => {
+    // how far inside the nearest stretch of speech, in ramp units: the music dips just before a word
+    const near = Math.max(0, ...spans.map(([a, b]) => Math.min(f - a + MUSIC_RAMP, b - f + MUSIC_RAMP) / MUSIC_RAMP));
+    const duck = Math.min(1, near);
+    const edge = Math.min(1, (f + 1) / MUSIC_IN, Math.max(0, durationInFrames - f) / MUSIC_OUT);
+    return (MUSIC_OPEN + (MUSIC_UNDER - MUSIC_OPEN) * duck) * edge;
+  };
   return (
     <AbsoluteFill style={{backgroundColor: color.bg}}>
       <Background />
@@ -134,7 +147,7 @@ export const Episode: React.FC<{timeline: Timeline}> = ({timeline}) => {
         </div>
       )}
       {timeline.audio.voice && <Audio src={staticFile(timeline.audio.voice)} />}
-      {timeline.audio.music && <Audio src={staticFile(timeline.audio.music)} volume={MUSIC_VOLUME} loop />}
+      {timeline.audio.music && <Audio src={staticFile(timeline.audio.music)} volume={musicVolume} loop />}
     </AbsoluteFill>
   );
 };

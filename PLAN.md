@@ -280,6 +280,9 @@ Wszystkie czasy w **milisekundach od początku filmu**. Remotion przelicza na kl
 - Ścieżki `src` są względne wobec katalogu odcinka; render dostaje ten katalog jako public dir.
 - `captions` to gotowe strony napisów (1–4 słowa, podział po pauzach i interpunkcji), liczone w `timeline.py`.
 - `captions[].words[].text` to słowa **ze skryptu** (poprawna pisownia i interpunkcja), z czasami z nagrania.
+- `audio.music` to `manual/music.mp3` odcinka znormalizowane do głośności lektora (`audio/music.wav`).
+  `audio.speech` to odcinki ciągłej mowy `[[start_ms, end_ms]]` (pauzy krótsze niż 450 ms są sklejane).
+  Render gra muzykę ok. 12 dB pod lektorem w czasie mowy i ok. 7 dB w pauzach, z wejściem i wyciszeniem na końcu.
 - Bloki stykają się: `blocks[i].end_ms == blocks[i+1].start_ms`. Ostatni kończy się na `duration_ms`.
 - `types.ts` w Remotion ma odwzorowywać ten kształt 1:1. Zmiana tu = zmiana tam w tym samym commicie.
 
@@ -593,6 +596,12 @@ Stan planu v3 (§12) na 2026-12-10:
   Odłożone do wyników jego deep research: Zod po stronie Remotion, `channel_theme.json`, `SCENE_CATALOG.md`,
   mapa z d3-geo, automatyczne efekty dźwiękowe, nowe reguły lint. `dot_count` nie ma jeszcze karty z portretem
   (scena nie ma dziś dostępu do rekordów zasobów).
+
+- 2026-12-11 — dźwięk (zmiana kontraktu `timeline.json`, opis w 4.2): pole `audio.speech`, muzyka normalizowana
+  i przyciszana pod lektorem w renderze (wcześniej stała głośność 0,1). Decyzje użytkownika: głos pilota to Will
+  (ElevenLabs `bIHbv24MWmeRgasZH58o`, model `eleven_v4`), muzyka z ElevenLabs Music. `episodes/axolotl/manual/music.mp3`
+  to pierwsza próba (30 s, 375 kredytów), zaakceptowana po odsłuchu. Warunki licencji muzyki dla planu Starter
+  trzeba potwierdzić przed publikacją.
 
 ## 11. Kiedy wrócić do mocniejszego modelu
 

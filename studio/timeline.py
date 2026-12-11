@@ -2,7 +2,7 @@
 import shutil
 from pathlib import Path
 
-from studio import config
+from studio import audio, config
 from studio.align import Word, norm
 from studio.assets import AssetRecord
 from studio.script import block_shots, scene_spec
@@ -13,6 +13,7 @@ PAGE_MAX_WORDS = 3
 PAGE_MAX_CHARS = 18
 PAGE_GAP_MS = 250
 PAGE_TAIL_MS = 300
+SPEECH_GAP_MS = 450  # a shorter pause does not let the music come up
 
 
 def block_times(script: dict, words: list[Word], duration_ms: int) -> dict[int, tuple[int, int]]:
@@ -77,6 +78,17 @@ def caption_pages(words: list[Word]) -> list[dict]:
                       for w in page],
         })
     return out
+
+
+def speech_spans(words: list[Word]) -> list[list[int]]:
+    """Stretches of continuous speech; the music is turned down under them."""
+    spans: list[list[int]] = []
+    for w in words:
+        if spans and w.start_ms - spans[-1][1] < SPEECH_GAP_MS:
+            spans[-1][1] = w.end_ms
+        else:
+            spans.append([w.start_ms, w.end_ms])
+    return spans
 
 
 def _visual(block: dict, v: dict, rec: AssetRecord | None, sources: dict, motion: str) -> dict:
@@ -236,7 +248,7 @@ def build(script: dict, records: dict[tuple[int, int], AssetRecord], words: list
         shutil.copyfile(config.SFX_DIR / f"{name}.wav", sfx_dir / f"{name}.wav")
     music = ep_dir / "manual" / "music.mp3"
     if music.exists():
-        shutil.copyfile(music, ep_dir / "audio" / "music.mp3")
+        audio.normalize_music(music, ep_dir / "audio" / "music.wav")
 
     timeline = {
         "version": 3,
@@ -245,7 +257,8 @@ def build(script: dict, records: dict[tuple[int, int], AssetRecord], words: list
         "duration_ms": duration_ms,
         "draft": draft,
         "audio": {"voice": "audio/voice.wav" if has_voice else None,
-                  "music": "audio/music.mp3" if music.exists() else None},
+                  "music": "audio/music.wav" if music.exists() else None,
+                  "speech": speech_spans(words)},
         "blocks": blocks,
         "captions": [p for p in caption_pages(words)
                      if not any(a <= p["start_ms"] < z for a, z in muted)],
