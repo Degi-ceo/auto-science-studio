@@ -59,7 +59,7 @@ const PAGES: Page[] = (() => {
   flush();
   return pages;
 })();
-const CAP_Y = [940, 1330, 1420, 1290, 1290, 1330, 1420, 1340, 1290, 1400, 1420];
+const CAP_Y = [940, 1330, 1420, 1290, 1290, 1330, 1150, 1340, 1290, 1400, 1420];
 
 const Captions: React.FC = () => {
   const frame = useCurrentFrame();
@@ -144,11 +144,15 @@ const Traced: React.FC<{pose: HostPose; k: number; cx: number; top: number; heig
 };
 
 // other approved drawings of the host, used whole: blink and mouth are drawn over the art
-type Face = {src: string; w: number; h: number; eyes: {cx: number; cy: number; rx: number; ry: number}[]; mouth: {x: number; y: number; s: number; rx: number; ry: number}; skin: string; openArt?: boolean};
+type Face = {src: string; w: number; h: number; eyes: {cx: number; cy: number; rx: number; ry: number}[]; mouth: {x: number; y: number; s: number; rx: number; ry: number; rot?: number}; skin: string; openArt?: boolean};
 const PRESENT: Face = {src: 'assets/host/present.png', w: 1408, h: 1700, skin: '#f8b186',
   eyes: [{cx: 524, cy: 508, rx: 100, ry: 116}, {cx: 822, cy: 503, rx: 80, ry: 110}], mouth: {x: 650, y: 700, s: 1.5, rx: 142, ry: 54}};
 const POINT: Face = {src: 'assets/host/point.png', w: 960, h: 1700, skin: '#f9b088', openArt: true,
   eyes: [{cx: 365, cy: 335, rx: 70, ry: 78}, {cx: 578, cy: 335, rx: 60, ry: 74}], mouth: {x: 463, y: 486, s: 1.12, rx: 100, ry: 64}};
+const SMUG: Face = {src: 'assets/host/smug.png', w: 916, h: 1700, skin: '#fcad82',
+  eyes: [{cx: 208, cy: 508, rx: 84, ry: 72}, {cx: 496, cy: 508, rx: 100, ry: 76}], mouth: {x: 392, y: 660, s: 1.45, rx: 150, ry: 60, rot: -12}};
+const IDEA: Face = {src: 'assets/host/idea.png', w: 1297, h: 1700, skin: '#f8ab7d', openArt: true,
+  eyes: [{cx: 537, cy: 510, rx: 104, ry: 116}, {cx: 845, cy: 505, rx: 86, ry: 112}], mouth: {x: 668, y: 722, s: 1.6, rx: 138, ry: 78}};
 const LINE = '#141a33';
 
 const Drawn: React.FC<{face: Face; scale: number; left: number; top: number; blink: number; abs: number; style?: React.CSSProperties}> = ({face, scale, left, top, blink: b, abs, style}) => {
@@ -169,7 +173,7 @@ const Drawn: React.FC<{face: Face; scale: number; left: number; top: number; bli
         {mp && (
           <g>
             <ellipse cx={face.mouth.x} cy={face.mouth.y} rx={face.mouth.rx} ry={face.mouth.ry} fill={face.skin} />
-            <g transform={`translate(${face.mouth.x} ${face.mouth.y}) scale(${face.mouth.s} ${face.mouth.s * (mp.open ? k : 1)}) translate(-288 -495)`}>
+            <g transform={`translate(${face.mouth.x} ${face.mouth.y}) rotate(${face.mouth.rot ?? 0}) scale(${face.mouth.s} ${face.mouth.s * (mp.open ? k : 1)}) translate(-288 -495)`}>
               {mp.open ? (
                 <g>
                   <clipPath id={`${id}m`}><path d={mp.d} /></clipPath>
@@ -197,8 +201,8 @@ const S1: React.FC<{g: number}> = ({g}) => {
   const dur = CUTS[1];
   const keys: Key[] = [
     {f: 0, pose: {head: -7, look: [8, -14], turn: 0.3}},
-    {f: fr(0.8) - 3, antic: true, pose: {head: 4, look: [0, 0], turn: 0, rUpper: 34, rFore: 150, rHand: -16}},
-    {f: fr(1.75), soft: true, pose: {head: -3, rUpper: 26, rFore: 60, rHand: 0}},
+    {f: fr(0.8) - 3, antic: true, pose: {head: 5, look: [0, 0], turn: 0, torso: 1.5}},
+    {f: fr(1.75), soft: true, pose: {head: -3, torso: 0}},
   ];
   const {pose, k} = tracedPose(keys, f, g + f, [fr(1.45)]);
   const up = sp(f - fr(0.25), {damping: 13, stiffness: 150});
@@ -370,20 +374,15 @@ const S8: React.FC = () => {
 const S9: React.FC<{g: number}> = ({g}) => {
   const f = useCurrentFrame();
   const L = (s: number) => fr(s) - g;
-  const keys: Key[] = [
-    {f: -20, pose: {head: 5, turn: 0.2}},
-    {f: L(13.1) - 3, antic: true, pose: {lUpper: -24, lFore: -150, lHand: 22, rUpper: 28, rFore: 146, rHand: -20, head: 8, turn: 0, bodyDy: -8, torso: -1.5}},
-    {f: L(13.58), pose: {head: -5, lFore: -140, rFore: 138}},
-    {f: L(13.98), pose: {head: 5, look: [0, -6]}},
-    {f: L(14.23), pose: {head: -3, look: [0, 0], bodyDy: 2}},
-    {f: L(14.75), soft: true, pose: {lUpper: -17, lFore: -30, lHand: -4, rUpper: 22, rFore: 20, rHand: 8, head: 4, torso: 0, bodyDy: 0}},
-  ];
-  const {pose, k} = tracedPose(keys, f, g + f, [L(13.75), L(14.85)]);
+  const beat = (at: number) => Math.sin(Math.PI * Math.min(1, Math.max(0, (f - at + 2) / 9)));
+  const nod = beat(L(13.1)) + 0.7 * beat(L(14.23));
+  const tilt = sp(f - L(13.58), {damping: 16, stiffness: 90});
   return (
     <AbsoluteFill style={{background: color.bg}}>
-      <Punch dur={CUTS[7] - CUTS[6]} amount={0.05} drift={0.05}>
+      <Punch dur={CUTS[7] - CUTS[6]} amount={0.05} drift={0.06}>
         <Study />
-        <Traced pose={pose} k={k} cx={372} top={-200} height={1960} />
+        <Drawn face={SMUG} scale={1} left={82} top={250} blink={blinkAt(f, [L(13.8), L(14.9)])} abs={g + f}
+          style={{translate: `0px ${14 * nod}px`, rotate: `${-1.5 + 3 * tilt + 0.4 * Math.sin((g + f) / 13)}deg`, scale: `${1 + 0.01 * nod} ${1 - 0.014 * nod + 0.004 * Math.sin((g + f) / 14)}`}} />
         <Vignette />
       </Punch>
     </AbsoluteFill>
@@ -470,23 +469,18 @@ const S12: React.FC<{g: number}> = ({g}) => {
 const S14: React.FC<{g: number}> = ({g}) => {
   const f = useCurrentFrame();
   const L = (s: number) => fr(s) - g;
-  const keys: Key[] = [
-    {f: -20, pose: {head: -4, turn: 0.2}},
-    {f: L(21.3) - 3, antic: true, pose: {rUpper: 34, rFore: 150, rHand: -24, head: 5, turn: -0.2, look: [12, 4]}},
-    {f: L(21.95), pose: {head: -3, turn: 0.2, look: [0, 0]}},
-    {f: L(22.5), soft: true, pose: {head: 3, mouth: 'smile'}},
-  ];
-  const {pose, k} = tracedPose(keys, f, g + f, [L(22.25)]);
+  const nod = Math.sin(Math.PI * Math.min(1, Math.max(0, (f - L(21.57) + 2) / 9)));
   const draw = interpolate(f, [L(21.57), L(21.57) + 9], [1, 0], {...clamp, easing: ease});
   const wig = Math.sin(f / 2.2) * 14;
   return (
     <AbsoluteFill style={{background: color.bg}}>
       <Punch dur={SEG_FRAMES - CUTS[10]} amount={0.05} drift={0.04}>
         <Study />
-        <Traced pose={pose} k={k} cx={468} top={-170} height={1700} />
+        <Drawn face={IDEA} scale={0.85} left={-170} top={480} blink={blinkAt(f, [L(22.25)])} abs={g + f}
+          style={{translate: `0px ${14 * nod}px`, rotate: `${0.5 * Math.sin((g + f) / 12) - 1.2 * nod}deg`, scale: `${1 + 0.01 * nod} ${1 - 0.014 * nod + 0.004 * Math.sin((g + f) / 14)}`}} />
         {f >= L(21.57) && (
           <svg viewBox="0 0 1080 1920" style={{position: 'absolute', width: '100%', height: '100%'}}>
-            <g transform={`translate(850 ${800 - 14 * sp(f - L(21.57), {damping: 8})}) rotate(-14) scale(1.5)`} fill="none" stroke="#fff" strokeWidth={13} strokeLinecap="round" strokeLinejoin="round">
+            <g transform={`translate(770 ${770 - 14 * sp(f - L(21.57), {damping: 8})}) rotate(12) scale(-1.25 1.25)`} fill="none" stroke="#fff" strokeWidth={13} strokeLinecap="round" strokeLinejoin="round">
               <path d={`M -56 0 C -110 ${-wig} -150 ${wig} -200 ${-wig * 0.6}`} pathLength={1} strokeDasharray={1} strokeDashoffset={draw} />
               <path d="M 60 0 C 60 -52 -40 -52 -60 0 C -40 52 60 52 60 0 Z" fill="#fff" pathLength={1} strokeDasharray={1} strokeDashoffset={draw} fillOpacity={1 - draw} />
               {draw < 0.3 && <circle cx={26} cy={-10} r={9} fill={color.bg} stroke="none" />}
