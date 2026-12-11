@@ -9,6 +9,8 @@ import {HostSheet} from './toon/v2/HostSheet';
 import {HostMotion, HOST_MOTION_FRAMES} from './toon/v2/HostMotion';
 import {Test2, TEST2_FRAMES} from './toon/v2/Test2';
 import {MascotSheet} from './toon/MascotSheet';
+import {HybridTest4} from './toon/HybridTest4';
+import {HostSheet2} from './toon/HostSheet2';
 import {HeroDesigns} from './toon/HeroDesigns';
 import {HybridTest3, HYBRID3_FRAMES} from './toon/HybridTest3';
 
@@ -45,7 +47,9 @@ export const RemotionRoot: React.FC = () => (
       defaultProps={{timeline: empty}} calculateMetadata={metadata} />
     <Composition id="HostMotion" component={HostMotion} durationInFrames={HOST_MOTION_FRAMES} fps={30} width={1080} height={1920} />
     <Composition id="HybridTest3" component={HybridTest3} durationInFrames={HYBRID3_FRAMES} fps={30} width={1080} height={1920} />
+    <Composition id="HybridTest4" component={HybridTest4} durationInFrames={HYBRID3_FRAMES} fps={30} width={1080} height={1920} />
     <Composition id="MascotSheet" component={MascotSheet} durationInFrames={4} fps={30} width={1080} height={1920} />
+    <Composition id="HostSheet2" component={HostSheet2} durationInFrames={5} fps={30} width={1080} height={1920} />
     <Composition id="HeroDesigns" component={HeroDesigns} durationInFrames={4} fps={30} width={1080} height={1920} />
     <Composition id="Test2" component={Test2} durationInFrames={TEST2_FRAMES} fps={30} width={1080} height={1920} />
     <Composition id="HostSheet" component={HostSheet} durationInFrames={4} fps={30} width={1080} height={1920} />
