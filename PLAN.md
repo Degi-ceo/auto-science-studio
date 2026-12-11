@@ -587,6 +587,13 @@ Stan planu v3 (§12) na 2026-12-10:
   Test prowadzącego dostał ujęcia z najazdem kamery, rozmyte tło, światło konturowe, ziarno, stopy przyklejone
   do podłogi, ruch źrenic i efekty dźwiękowe; przed pokazaniem przechodzi przegląd niezależnego krytyka na
   ponumerowanych siatkach klatek. Źródła i plan: `reports/Animacja z Claude praktyka i narzędzia.md`.
+- 2026-12-11 (gałąź `claude/animated-experiment`): odcinek testowy w formacie mieszanym, kompozycja `AxolotlSeg`
+  (`remotion/src/toon/seg/Seg.tsx`, 700 klatek, bloki 1–3 pilota). Źródła i dane niosą obraz, prowadzący wchodzi na
+  pytanie, uwagi na stronie i wskazanie źródła. Prowadzący: model wektorowy ze `stand.png` oraz całe rysunki
+  `present.png` i `point.png` z dorysowanym mruganiem i ustami (cięcie zakrywa zmianę rysunku). Usta: kształty z Rhubarb,
+  wysokość otwarcia według głośności głosu. Mapa: Natural Earth przez `tools/make_map.mjs`. Głos: ElevenLabs, 320 znaków,
+  za zgodą Kamila. Bez muzyki. Jedna runda niezależnej krytyki (oceny 4–6), poprawki wprowadzone, drugiej rundy nie było.
+  Czasy cięć są wpisane w kodzie, nie pochodzą z `timeline.json`; kontrakty z sekcji 4 nie zostały zmienione.
 
 ## 11. Kiedy wrócić do mocniejszego modelu
 
@@ -739,11 +746,3 @@ Skrypt 229 słów to za dużo (research: najlepsze Shorts 50–60 s). Reakcje w 
 - ElevenLabs: nowy lektor pilota ok. 900 znaków (zostało ok. 58 600).
 - ElevenLabs muzyka/efekty: koszt podam przed wywołaniem (cennik sprawdzę w API); alternatywa — pliki od Kamila.
 - Gemini: z subskrypcji. Apify: 0 (odrzucone).
-
-- 2026-12-11 (gałąź `claude/animated-experiment`): odcinek testowy w formacie mieszanym, kompozycja `AxolotlSeg`
-  (`remotion/src/toon/seg/Seg.tsx`, 700 klatek, bloki 1–3 pilota). Źródła i dane niosą obraz, prowadzący wchodzi na
-  pytanie, uwagi na stronie i wskazanie źródła. Prowadzący: model wektorowy ze `stand.png` oraz całe rysunki
-  `present.png` i `point.png` z dorysowanym mruganiem i ustami (cięcie zakrywa zmianę rysunku). Usta: kształty z Rhubarb,
-  wysokość otwarcia według głośności głosu. Mapa: Natural Earth przez `tools/make_map.mjs`. Głos: ElevenLabs, 320 znaków,
-  za zgodą Kamila. Bez muzyki. Jedna runda niezależnej krytyki (oceny 4–6), poprawki wprowadzone, drugiej rundy nie było.
-  Czasy cięć są wpisane w kodzie, nie pochodzą z `timeline.json`; kontrakty z sekcji 4 nie zostały zmienione.
