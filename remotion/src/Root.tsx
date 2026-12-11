@@ -56,6 +56,7 @@ export const RemotionRoot: React.FC = () => (
     <Composition id="HostSheet2" component={HostSheet2} durationInFrames={5} fps={30} width={1080} height={1920} />
     <Composition id="HostRigTest" component={HostRigTest} durationInFrames={200} fps={30} width={1080} height={1920} />
     <Composition id="AxolotlSeg" component={AxolotlSeg} durationInFrames={SEG_FRAMES} fps={30} width={1080} height={1920} />
+    <Composition id="AxolotlSegNoHost" component={AxolotlSeg} defaultProps={{host: false}} durationInFrames={SEG_FRAMES} fps={30} width={1080} height={1920} />
     <Composition id="RigCheck" component={RigCheck} durationInFrames={5} fps={30} width={1502} height={1700} />
     <Composition id="ChibiSheet" component={ChibiSheet} durationInFrames={2} fps={30} width={1080} height={1920} />
     <Composition id="HeroDesigns" component={HeroDesigns} durationInFrames={4} fps={30} width={1080} height={1920} />

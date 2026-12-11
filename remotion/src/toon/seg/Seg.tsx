@@ -12,10 +12,22 @@ import map from './atlantic.json';
 // the host comes in for the question, the asides and to point at a source.
 const FPS = 30;
 const A = 5; // frame on which the voice starts
-const fr = (s: number) => Math.round(s * FPS) + A;
-export const SEG_FRAMES = 700;
-const CUT_S = [0, 2.3, 3.55, 8.1, 10.25, 11.55, 13.05, 15.2, 17.45, 18.92, 21.25];
-const CUTS = CUT_S.map((s, i) => (i === 0 ? 0 : fr(s)));
+// Every time literal below is in seconds of the first recording (its word starts are audio.ref);
+// warp() moves it to the same place in the recording that is actually used.
+const REF = audio.ref as number[];
+const NOW = (audio.words as [string, number, number][]).map((w) => w[1]);
+const warp = (s: number) => {
+  if (s <= REF[0]) return s - REF[0] + NOW[0];
+  for (let i = 1; i < REF.length; i++) {
+    if (s <= REF[i]) return NOW[i - 1] + ((s - REF[i - 1]) / (REF[i] - REF[i - 1])) * (NOW[i] - NOW[i - 1]);
+  }
+  return NOW[NOW.length - 1] + (s - REF[REF.length - 1]);
+};
+const fr = (s: number) => Math.round(warp(s) * FPS) + A;
+export const SEG_FRAMES = fr(23.15);
+const CUT_REF = [0, 2.3, 3.55, 8.1, 10.25, 11.55, 13.05, 15.2, 17.45, 18.92, 21.25];
+const CUT_S = CUT_REF.map(warp);
+const CUTS = CUT_REF.map((s, i) => (i === 0 ? 0 : fr(s)));
 const clamp = {extrapolateLeft: 'clamp', extrapolateRight: 'clamp'} as const;
 const ease = Easing.bezier(0.33, 0, 0.2, 1);
 const sp = (f: number, cfg: {damping?: number; stiffness?: number; mass?: number} = {}) =>
@@ -44,7 +56,8 @@ const mouthNow = (abs: number): {m: Mouth; k: number} => {
 // ---------- captions: 1-3 words, never repeating a stamp that is on screen ----------
 type Page = {words: [string, number, number][]; start: number; end: number};
 const SOLO = new Set(['34', 'Larvae.']);
-const MUTE: [number, number][] = [[3.55, 5.3], [8.1, 8.7], [15.85, 17.4], [20.5, 21.25]];
+const MUTE: [number, number][] = ([[3.55, 5.3], [8.1, 8.7], [15.85, 17.4], [20.5, 21.25]] as [number, number][]).map(([a, b]) => [warp(a), warp(b)]);
+const MUTE_NOHOST: [number, number] = [warp(13.05), warp(15.2)];
 const PAGES: Page[] = (() => {
   const pages: Page[] = [];
   let cur: [string, number, number][] = [];
@@ -61,13 +74,16 @@ const PAGES: Page[] = (() => {
 })();
 const CAP_Y = [940, 1330, 1420, 1290, 1290, 1330, 1150, 1340, 1290, 1400, 1420];
 
-const Captions: React.FC = () => {
+const Captions: React.FC<{host: boolean}> = ({host}) => {
   const frame = useCurrentFrame();
   const t = (frame - A) / FPS;
   const i = PAGES.findIndex((p, k) => t >= p.start - 0.04 && t < Math.min(p.end + 0.45, PAGES[k + 1]?.start ?? 1e9) - 0.04);
   if (i < 0) return null;
   const page = PAGES[i];
   if (MUTE.some(([a, b]) => page.start >= a && page.start < b)) return null;
+  // a caption never hangs over a cut
+  if (CUT_S.some((c) => page.start < c - 0.1 && t >= c)) return null;
+  if (!host && page.start >= MUTE_NOHOST[0] && page.start < MUTE_NOHOST[1]) return null;
   const shot = CUTS.reduce((acc, c, k) => (frame >= c ? k : acc), 0);
   const p = sp(frame - fr(page.start - 0.04), {damping: 13, stiffness: 220, mass: 0.6});
   return (
@@ -196,7 +212,7 @@ const Drawn: React.FC<{face: Face; scale: number; left: number; top: number; bli
 };
 
 // ---------- 1. hook: the animal, then the host with the question ----------
-const S1: React.FC<{g: number}> = ({g}) => {
+const S1: React.FC<{g: number; host: boolean}> = ({g, host}) => {
   const f = useCurrentFrame();
   const dur = CUTS[1];
   const keys: Key[] = [
@@ -212,9 +228,9 @@ const S1: React.FC<{g: number}> = ({g}) => {
       <Img src={staticFile('assets/b01.jpg')} style={{position: 'absolute', width: '100%', height: '112%', objectFit: 'cover', objectPosition: '48% 0%', transformOrigin: '50% 30%', filter: 'brightness(1.16) contrast(1.06) saturate(1.1)',
         scale: String(interpolate(f, [0, dur], [1.02, 1.14], {...clamp, easing: Easing.out(Easing.quad)})), translate: '0px -150px'}} />
       <AbsoluteFill style={{background: 'linear-gradient(180deg, rgba(5,10,18,0) 40%, rgba(5,10,18,0.72) 74%, rgba(5,10,18,0.9) 100%)'}} />
-      <Traced pose={pose} k={k} cx={375} top={-1060 / (1920 / 2500)} height={2500} x={300} rise={(1 - up) * 1100} />
+      {host && <Traced pose={pose} k={k} cx={375} top={-1060 / (1920 / 2500)} height={2500} x={300} rise={(1 - up) * 1100} />}
       {f >= fr(1.3) && (
-        <div style={{position: 'absolute', left: 610, top: 1010, fontFamily: font.display, fontWeight: 900, fontSize: 330, lineHeight: 1, color: color.accent, WebkitTextStroke: `26px ${color.bg}`, paintOrder: 'stroke fill', rotate: `${12 - 4 * q}deg`, scale: String(q)}}>?</div>
+        <div style={{position: 'absolute', left: host ? 610 : 400, top: host ? 1010 : 1060, fontFamily: font.display, fontWeight: 900, fontSize: host ? 330 : 420, lineHeight: 1, color: color.accent, WebkitTextStroke: `26px ${color.bg}`, paintOrder: 'stroke fill', rotate: `${12 - 4 * q}deg`, scale: String(q)}}>?</div>
       )}
       <Credit text="Photo: Уткина Дарья / CC BY-SA 4.0" y={170} />
     </AbsoluteFill>
@@ -222,10 +238,22 @@ const S1: React.FC<{g: number}> = ({g}) => {
 };
 
 // ---------- 2. host aside ----------
-const S2: React.FC<{g: number}> = ({g}) => {
+const S2: React.FC<{g: number; host: boolean}> = ({g, host}) => {
   const f = useCurrentFrame();
   const nod = Math.sin(Math.PI * Math.min(1, Math.max(0, (f - (fr(2.58) - g) + 2) / 9)));
   const lean = sp(f - (fr(2.93) - g), {damping: 16});
+  if (!host) {
+    // no host: the same animal, much closer; a new picture from the same source
+    const d = CUTS[2] - CUTS[1];
+    return (
+      <AbsoluteFill style={{background: '#000'}}>
+        <Img src={staticFile('assets/b01.jpg')} style={{position: 'absolute', width: '100%', height: '112%', objectFit: 'cover', objectPosition: '48% 0%', transformOrigin: '36% 24%', filter: 'brightness(1.16) contrast(1.06) saturate(1.1)',
+          scale: String(2.5 + 0.2 * (1 - sp(f, {damping: 20, stiffness: 190})) + 0.25 * (f / d)), rotate: `${-3 + 2 * (f / d)}deg`, translate: '0px -150px'}} />
+        <AbsoluteFill style={{background: 'linear-gradient(180deg, rgba(5,10,18,0) 50%, rgba(5,10,18,0.7) 78%, rgba(5,10,18,0.9) 100%)'}} />
+        <Credit text="Photo: Уткина Дарья / CC BY-SA 4.0" y={170} />
+      </AbsoluteFill>
+    );
+  }
   return (
     <AbsoluteFill style={{background: color.bg}}>
       <Punch dur={CUTS[2] - CUTS[1]} amount={0.06} drift={0.05}>
@@ -239,7 +267,7 @@ const S2: React.FC<{g: number}> = ({g}) => {
 };
 
 // ---------- 3-5. Paris print, the host points at it, the year rolls back ----------
-const S3: React.FC<{g: number}> = ({g}) => {
+const S3: React.FC<{g: number; host: boolean}> = ({g, host}) => {
   const f = useCurrentFrame();
   const L = (s: number) => fr(s) - g;
   const inn = sp(f, {damping: 17, stiffness: 150});
@@ -248,12 +276,13 @@ const S3: React.FC<{g: number}> = ({g}) => {
   const roll = sp(f - L(7.72), {damping: 12, stiffness: 180});
   const hostIn = sp(f - L(5.32), {damping: 13, stiffness: 140});
   const nod = Math.sin(Math.PI * Math.min(1, Math.max(0, (f - L(6.26) + 2) / 10)));
-  const cx = 540 + 20 * pin, cy = 760 - 170 * pin, sc = 1 - 0.27 * pin;
+  const hk = host ? 1 : 0.35;
+  const cx = 540 + 20 * pin * hk, cy = 760 - 170 * pin * hk, sc = 1 - 0.27 * pin * hk;
   const sway = Math.exp(-Math.max(0, f - L(5.3)) / 14) * Math.sin((f - L(5.3)) / 3) * 2.2 * pin;
   const PW = 900, PH = 889 + 250;
   return (
     <AbsoluteFill style={{background: color.bg}}>
-      <AbsoluteFill style={{scale: String(1 + 0.55 * zoom), transformOrigin: '60% 42%'}}>
+      <AbsoluteFill style={{scale: String(1 + 0.55 * zoom), transformOrigin: host ? '60% 42%' : '62% 70%'}}>
         <Study dim={0.42} blur={8} />
         <div style={{position: 'absolute', left: cx - PW / 2, top: cy - PH / 2, width: PW, height: PH, scale: String(sc * (1.5 - 0.5 * inn)), rotate: `${-2 - 2 * pin + sway + 14 * (1 - inn)}deg`, translate: `${(1 - inn) * 900}px 0px`,
           transformOrigin: '50% 0%', background: color.paper, boxShadow: '0 30px 70px rgba(0,0,0,0.6)', filter: `blur(${(1 - inn) * 10}px)`}}>
@@ -271,16 +300,24 @@ const S3: React.FC<{g: number}> = ({g}) => {
             </div>
           )}
         </div>
-        <Drawn face={POINT} scale={0.66} left={-70} top={930 + (1 - hostIn) * 1200 + zoom * 1300} blink={blinkAt(f, [L(5.9), L(7.5)])} abs={g + f}
-          style={{translate: `0px ${14 * nod}px`, rotate: `${0.5 * Math.sin((g + f) / 12) + 1.5 * nod}deg`, scale: `1 ${1 + 0.004 * Math.sin((g + f) / 14)}`}} />
+        {host && <Drawn face={POINT} scale={0.66} left={-70} top={930 + (1 - hostIn) * 1200 + zoom * 1300} blink={blinkAt(f, [L(5.9), L(7.5)])} abs={g + f}
+          style={{translate: `0px ${14 * nod}px`, rotate: `${0.5 * Math.sin((g + f) / 12) + 1.5 * nod}deg`, scale: `1 ${1 + 0.004 * Math.sin((g + f) / 14)}`}} />}
         <Vignette />
       </AbsoluteFill>
+      {!host && f >= L(5.33) && f < L(7.22) && (
+        <AbsoluteFill style={{background: '#000'}}>
+          <Img src={staticFile('assets/b01.jpg')} style={{position: 'absolute', width: '100%', height: '112%', objectFit: 'cover', objectPosition: '48% 0%', transformOrigin: '50% 26%', filter: 'brightness(1.16) contrast(1.06) saturate(1.1)',
+            scale: String(1.5 + 0.08 * (1 - sp(f - L(5.33), {damping: 20, stiffness: 190})) + 0.12 * ((f - L(5.33)) / (L(7.22) - L(5.33)))), translate: '0px -150px'}} />
+          <AbsoluteFill style={{background: 'linear-gradient(180deg, rgba(5,10,18,0) 50%, rgba(5,10,18,0.7) 78%, rgba(5,10,18,0.9) 100%)'}} />
+          <Credit text="Photo: Уткина Дарья / CC BY-SA 4.0" y={170} />
+        </AbsoluteFill>
+      )}
     </AbsoluteFill>
   );
 };
 
 // ---------- 6. the crossing, on a real map ----------
-const S6: React.FC<{g: number}> = ({g}) => {
+const S6: React.FC<{g: number; host: boolean}> = ({g, host}) => {
   const f = useCurrentFrame();
   const L = (s: number) => fr(s) - g;
   const p = interpolate(f, [L(8.35), L(10.0)], [0, 1], {...clamp, easing: ease});
@@ -371,12 +408,31 @@ const S8: React.FC = () => {
 };
 
 // ---------- 9. host: nobody was planning any science ----------
-const S9: React.FC<{g: number}> = ({g}) => {
+const S9: React.FC<{g: number; host: boolean}> = ({g, host}) => {
   const f = useCurrentFrame();
   const L = (s: number) => fr(s) - g;
   const beat = (at: number) => Math.sin(Math.PI * Math.min(1, Math.max(0, (f - at + 2) / 9)));
   const nod = beat(L(13.1)) + 0.7 * beat(L(14.23));
   const tilt = sp(f - L(13.58), {damping: 16, stiffness: 90});
+  if (!host) {
+    const line = (at: number) => sp(f - at + 1, {damping: 13, stiffness: 210, mass: 0.6});
+    const strike = interpolate(f, [L(14.23) + 7, L(14.23) + 15], [0, 1], {...clamp, easing: ease});
+    const big: React.CSSProperties = {fontFamily: font.display, fontWeight: 900, lineHeight: 0.98, letterSpacing: -2, transformOrigin: '0% 60%'};
+    return (
+      <AbsoluteFill style={{background: `radial-gradient(ellipse 90% 70% at 40% 45%, #1a2f42, ${color.bg})`}}>
+        <Punch dur={CUTS[7] - CUTS[6]} amount={0.06} drift={0.05} origin="30% 45%">
+          <div style={{position: 'absolute', left: 70, top: 520}}>
+            <div style={{...big, fontSize: 170, color: color.text, scale: String(line(L(13.1))), opacity: f >= L(13.1) - 1 ? 1 : 0}}>NOBODY</div>
+            <div style={{...big, fontSize: 96, color: '#94A3B8', marginTop: 16, scale: String(line(L(13.42))), opacity: f >= L(13.42) - 1 ? 1 : 0}}>WAS PLANNING ANY</div>
+            <div style={{position: 'relative', display: 'inline-block', marginTop: 18, scale: String(line(L(14.23))), opacity: f >= L(14.23) - 1 ? 1 : 0, transformOrigin: '0% 60%'}}>
+              <div style={{...big, fontSize: 200, color: color.accent}}>SCIENCE</div>
+              <div style={{position: 'absolute', left: -14, top: '46%', height: 22, width: `${strike * 104}%`, background: RED, rotate: '-3deg', transformOrigin: '0% 50%', borderRadius: 6}} />
+            </div>
+          </div>
+        </Punch>
+      </AbsoluteFill>
+    );
+  }
   return (
     <AbsoluteFill style={{background: color.bg}}>
       <Punch dur={CUTS[7] - CUTS[6]} amount={0.05} drift={0.06}>
@@ -392,7 +448,7 @@ const S9: React.FC<{g: number}> = ({g}) => {
 // ---------- 10. six of the thirty-four go to Dumeril ----------
 const DOTS = Array.from({length: 34}, (_, i) => ({x: 118 + (i % 9) * 82, y: 340 + Math.floor(i / 9) * 82}));
 const SIX = [2, 7, 13, 19, 24, 30];
-const S10: React.FC<{g: number}> = ({g}) => {
+const S10: React.FC<{g: number; host: boolean}> = ({g, host}) => {
   const f = useCurrentFrame();
   const L = (s: number) => fr(s) - g;
   const card = sp(f - L(15.62), {damping: 15, stiffness: 130});
@@ -424,7 +480,7 @@ const S10: React.FC<{g: number}> = ({g}) => {
 };
 
 // ---------- 11. the gills ----------
-const S11: React.FC<{g: number}> = ({g}) => {
+const S11: React.FC<{g: number; host: boolean}> = ({g, host}) => {
   const f = useCurrentFrame();
   const t = interpolate(f, [fr(18.15) - g, fr(18.15) - g + 12], [1, 0], {...clamp, easing: ease});
   const z = 1 + 0.05 * (1 - sp(f, {damping: 20, stiffness: 190})) + 0.09 * (f / (CUTS[9] - CUTS[8]));
@@ -443,7 +499,7 @@ const S11: React.FC<{g: number}> = ({g}) => {
 };
 
 // ---------- 12-13. the textbook plate, stamped ----------
-const S12: React.FC<{g: number}> = ({g}) => {
+const S12: React.FC<{g: number; host: boolean}> = ({g, host}) => {
   const f = useCurrentFrame();
   const L = (s: number) => fr(s) - g;
   const inn = sp(f, {damping: 12, stiffness: 150});
@@ -466,12 +522,32 @@ const S12: React.FC<{g: number}> = ({g}) => {
 };
 
 // ---------- 14. host: think tadpoles ----------
-const S14: React.FC<{g: number}> = ({g}) => {
+const S14: React.FC<{g: number; host: boolean}> = ({g, host}) => {
   const f = useCurrentFrame();
   const L = (s: number) => fr(s) - g;
   const nod = Math.sin(Math.PI * Math.min(1, Math.max(0, (f - L(21.57) + 2) / 9)));
   const draw = interpolate(f, [L(21.57), L(21.57) + 9], [1, 0], {...clamp, easing: ease});
   const wig = Math.sin(f / 2.2) * 14;
+  if (!host) {
+    const dr = interpolate(f, [L(21.3), L(21.3) + 12], [1, 0], {...clamp, easing: ease});
+    const sw = Math.sin(f / 2.4) * 16;
+    return (
+      <AbsoluteFill style={{background: '#16261f'}}>
+        <Punch dur={SEG_FRAMES - CUTS[10]} amount={0.06} drift={0.05}>
+          <AbsoluteFill style={{background: 'radial-gradient(ellipse 80% 60% at 50% 42%, #24402f, #101c16)'}} />
+          <svg viewBox="0 0 1080 1920" style={{position: 'absolute', width: '100%', height: '100%'}}>
+            <g transform={`translate(${650 + 30 * Math.sin(f / 9)} 800) rotate(${-8 + 3 * Math.sin(f / 7)}) scale(2.6)`} fill="none" stroke="#f1efe6" strokeWidth={9} strokeLinecap="round" strokeLinejoin="round">
+              <path d={`M -56 0 C -110 ${-sw} -150 ${sw} -205 ${-sw * 0.7}`} pathLength={1} strokeDasharray={1} strokeDashoffset={dr} />
+              <path d="M 60 0 C 60 -52 -40 -52 -60 0 C -40 52 60 52 60 0 Z" fill="#f1efe6" fillOpacity={1 - dr} pathLength={1} strokeDasharray={1} strokeDashoffset={dr} />
+              {dr < 0.3 && <circle cx={28} cy={-10} r={8} fill="#16261f" stroke="none" />}
+            </g>
+          </svg>
+          <div style={{position: 'absolute', left: 64, top: 1120, fontFamily: font.hand, fontWeight: 700, fontSize: 64, color: '#f1efe6', opacity: interpolate(f, [L(21.57), L(21.57) + 6], [0, 0.85], clamp), rotate: '-3deg'}}>sketch, not to scale</div>
+          <Vignette />
+        </Punch>
+      </AbsoluteFill>
+    );
+  }
   return (
     <AbsoluteFill style={{background: color.bg}}>
       <Punch dur={SEG_FRAMES - CUTS[10]} amount={0.05} drift={0.04}>
@@ -494,24 +570,24 @@ const S14: React.FC<{g: number}> = ({g}) => {
 };
 
 // ---------- the cut ----------
-const SHOTS: React.FC<{g: number}>[] = [S1, S2, S3, S6, S7 as React.FC<{g: number}>, S8 as React.FC<{g: number}>, S9, S10, S11, S12, S14];
+const SHOTS: React.FC<{g: number; host: boolean}>[] = [S1, S2, S3, S6, S7 as React.FC<{g: number; host: boolean}>, S8 as React.FC<{g: number; host: boolean}>, S9, S10, S11, S12, S14];
 const SFX: [number, string, number][] = [
   [fr(0.25), 'pop', 0.3], [fr(3.62), 'hit', 0.2], [fr(4.42), 'hit', 0.14], [fr(7.72), 'pop', 0.25], [CUTS[3], 'whoosh', 0.22],
   [fr(15.26), 'pop', 0.22], [CUTS[9], 'whoosh', 0.16], [fr(20.55), 'hit', 0.26], [fr(21.57), 'pop', 0.25],
 ];
 
-export const AxolotlSeg: React.FC = () => {
+export const AxolotlSeg: React.FC<{host?: boolean}> = ({host = true}) => {
   useFonts();
   return (
     <AbsoluteFill style={{background: color.bg, overflow: 'hidden'}}>
       {SHOTS.map((S, i) => (
         <Sequence key={i} from={CUTS[i]} durationInFrames={(CUTS[i + 1] ?? SEG_FRAMES) - CUTS[i]} premountFor={15}>
-          <S g={CUTS[i]} />
+          <S g={CUTS[i]} host={host} />
         </Sequence>
       ))}
-      <Captions />
+      <Captions host={host} />
       <Grain />
-      <Sequence from={A} premountFor={FPS}><Audio src={staticFile('audio/seg_norm.wav')} /></Sequence>
+      <Sequence from={A} premountFor={FPS}><Audio src={staticFile(audio.file)} /></Sequence>
       {SFX.map(([at, name, vol], i) => (
         <Sequence key={i} from={at} premountFor={FPS}><Audio src={staticFile(`audio/sfx/${name}.wav`)} volume={vol} /></Sequence>
       ))}

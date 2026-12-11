@@ -595,6 +595,13 @@ Stan planu v3 (§12) na 2026-12-10:
   za zgodą Kamila. Bez muzyki. Jedna runda niezależnej krytyki (oceny 4–6), poprawki wprowadzone, drugiej rundy nie było.
   Czasy cięć są wpisane w kodzie, nie pochodzą z `timeline.json`; kontrakty z sekcji 4 nie zostały zmienione.
 
+- 2026-12-11 (gałąź `claude/animated-experiment`): `AxolotlSeg` ma dwa warianty: z prowadzącym i bez (`AxolotlSegNoHost`).
+  Gesty prowadzącego to całe rysunki z Gemini (`present`, `point`, `smug`, `idea`); zginanie rąk modelu wektorowego
+  odrzucone, bo dłoń narysowana od grzbietu po obrocie wychodzi wykręcona. Czasy w kodzie są przeliczane na aktualne
+  nagranie funkcją `warp` (słowo po słowie). Głos zmieniony na ElevenLabs `eleven_v4`, „Chris” (drugie nagranie: „Will”),
+  2 × 320 znaków na prośbę Kamila. Zdjęcia kijanki nie pobrano: Wikimedia Commons odpowiedziało 429, w wariancie bez
+  prowadzącego jest szkic z podpisem „sketch, not to scale”.
+
 ## 11. Kiedy wrócić do mocniejszego modelu
 
 Sonnet powinien wystarczyć do M0–M7. Przełączenie ma sens tylko dla:
