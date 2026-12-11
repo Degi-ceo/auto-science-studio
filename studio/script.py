@@ -52,6 +52,12 @@ def scene_names() -> set[str]:
     return set(re.findall(r"^\s*([a-z][a-z0-9_]*)\s*:", body, flags=re.M))
 
 
+def scene_spec(name: str) -> dict | None:
+    """The parameter schema of a scene (schemas/scenes/<name>.json), or None if it takes none."""
+    path = config.SCENE_SCHEMAS_DIR / f"{name}.json"
+    return json.loads(path.read_text(encoding="utf-8")) if path.exists() else None
+
+
 def check_script(data: dict, draft: bool = False) -> tuple[list[str], list[str]]:
     errors: list[str] = []
     warnings: list[str] = []
@@ -175,6 +181,8 @@ def _check_visual(tag: str, v: dict, b: dict, source_ids: set, pmcids: set, ost:
     chart = v.get("chart")
     # 9 and per-type requirements
     target = v.get("target", "")
+    if vt != "scene" and "params" in v:
+        errors.append(f"{tag}: params are only for scene visuals")
     if vt in ("commons_photo", "cutout"):
         if not target.startswith("File:"):
             errors.append(f"{tag}: {vt} target must be an exact Commons title starting with 'File:'")
@@ -197,6 +205,20 @@ def _check_visual(tag: str, v: dict, b: dict, source_ids: set, pmcids: set, ost:
                           f"(known: {', '.join(sorted(known)) or 'none'})")
         if not b["claims"]:
             errors.append(f"{tag}: a scene is a drawn explanation and needs at least one claim")
+        spec = scene_spec(target) if target in known else None
+        params = v.get("params")
+        if spec is None and params is not None:
+            errors.append(f"{tag}: scene '{target}' takes no params")
+        elif spec is not None and params is None:
+            errors.append(f"{tag}: scene '{target}' needs visual.params (schemas/scenes/{target}.json)")
+        elif spec is not None:
+            for e in sorted(Draft7Validator(spec).iter_errors(params), key=lambda e: list(e.path)):
+                where = "/".join(str(p) for p in e.path) or "(root)"
+                errors.append(f"{tag}: scene params: {where}: {e.message}")
+            for key in ("highlight", "strike"):
+                limit = params.get("total") if key == "highlight" else len(params.get("lines", []))
+                if isinstance(params.get(key), int) and isinstance(limit, int) and params[key] >= limit:
+                    errors.append(f"{tag}: scene params: {key} must be below {limit}")
     elif vt == "quote_card":
         if target not in source_ids:
             errors.append(f"{tag}: quote_card target must be a source id")

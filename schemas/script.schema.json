@@ -331,6 +331,10 @@
                     }
                   }
                 }
+              },
+              "params": {
+                "type": "object",
+                "description": "Parameters of a scene, checked against schemas/scenes/<target>.json (PLAN.md 4.1b)."
               }
             },
             "description": "The block's first shot, on screen from the block's start."
@@ -583,6 +587,10 @@
                   "type": "string",
                   "minLength": 1,
                   "description": "Words of this block's narration on which the shot cuts in."
+                },
+                "params": {
+                  "type": "object",
+                  "description": "Parameters of a scene, checked against schemas/scenes/<target>.json (PLAN.md 4.1b)."
                 }
               },
               "description": "A further shot inside the block. It replaces the previous shot when its anchor is spoken."

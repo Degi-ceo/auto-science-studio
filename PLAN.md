@@ -226,6 +226,18 @@ i jeden ze sceną rysowaną, jeśli materiał istnieje.
   scena ma `type: "scene"`, `scene`, `caption`.
 - Nie używaj generowanego wideo (Higgsfield itp.) do pokazywania zwierząt, eksperymentów ani danych.
 
+#### 4.1b Sceny z parametrami (2026-12-11)
+
+- Scena ogólna (wielokrotnego użytku) ma plik `schemas/scenes/<nazwa>.json`: JSON Schema jej `visual.params`.
+  Scena z takim plikiem wymaga `params`; scena bez pliku ich nie przyjmuje. Sprawdza to `studio/script.py`.
+- Pola sterujące w pliku sceny: `x-steps-per: "<pole>"` (tyle cue `reveal` w czasie ujęcia, ile elementów ma to pole),
+  `x-steps-min: n`, `x-mute-captions: true` (napisy lektora znikają na czas ujęcia, bo scena sama pokazuje te słowa).
+  Brak wymaganych cue to błąd w `timeline.build`.
+- Czas w scenie pochodzi wyłącznie z cue `reveal` zakotwiczonych na słowach. Kolory i kroje tylko z `theme.ts`.
+- Dostępne: `kinetic_headline` (`lines: [{text, size: xl|l|m, tone: text|dim|accent}]`, `strike: indeks`),
+  `dot_count` (`total`, `highlight`, `title`, `label`, `sublabel`).
+- W `timeline.json` scena dostaje dodatkowo `params` (kopię z `script.json`).
+
 ### 4.2 `timeline.json` (Python → Remotion)
 
 Wszystkie czasy w **milisekundach od początku filmu**. Remotion przelicza na klatki.
@@ -572,6 +584,15 @@ Stan planu v3 (§12) na 2026-12-10:
     zrezygnowałem. Ziarno, winieta i błysk światła są zrobione w CSS/SVG (`Grain.tsx`, `LightLeak.tsx`).
     Do sprawdzenia na komputerze z GPU, jeśli kiedyś będzie potrzebny efekt, którego CSS nie zrobi.
   - Napisy: strona 1–3 słowa, ≤ 18 znaków, 88 px, wejście sprężyną. Cytat: pełna strona papieru, 80 px.
+
+- 2026-12-11 — decyzja użytkownika: bez prowadzącego i bez animacji postaci („Zostaniemy bez animacji póki co").
+  Prototyp bez prowadzącego (gałąź `claude/animated-experiment`, `remotion/src/toon/seg/Seg.tsx`) jest przenoszony
+  do głównego potoku małymi krokami. Krok 1 (zmiana kontraktów `script.json` i `timeline.json`, opis w 4.1b):
+  `visual.params` dla scen, schematy w `schemas/scenes/`, sceny `kinetic_headline` i `dot_count`.
+  Z rad Gemini wzięte: jedna scena = jeden plik ze ścisłym kontraktem, czas tylko z kotwic słów, kolory z motywu.
+  Odłożone do wyników jego deep research: Zod po stronie Remotion, `channel_theme.json`, `SCENE_CATALOG.md`,
+  mapa z d3-geo, automatyczne efekty dźwiękowe, nowe reguły lint. `dot_count` nie ma jeszcze karty z portretem
+  (scena nie ma dziś dostępu do rekordów zasobów).
 
 ## 11. Kiedy wrócić do mocniejszego modelu
 

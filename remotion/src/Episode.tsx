@@ -44,7 +44,7 @@ const ShotView: React.FC<{block: Block; shot: Shot; frames: number}> = ({block, 
       {v.type === 'cutout' && <Cutout visual={v} annotations={annotations} />}
       {v.type === 'paper_figure' && <PaperFigure visual={v} tilt={block.id % 2 ? -1.2 : 1.2} annotations={annotations} />}
       {v.type === 'video' && <Video visual={v} blockStartMs={shot.start_ms} frames={frames} annotations={annotations} />}
-      {Scene && <Scene frames={frames} steps={steps} caption={v.caption ?? ''} />}
+      {Scene && <Scene frames={frames} steps={steps} caption={v.caption ?? ''} params={v.params} />}
       {v.type === 'quote_card' && <QuoteCard visual={v} revealAt={revealAt} />}
       {v.type === 'chart' && <Chart visual={v} revealAt={revealAt} frames={frames} />}
       {v.type === 'title_card' && <TitleCard text={block.on_screen_text ?? ''} />}

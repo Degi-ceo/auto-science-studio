@@ -24,6 +24,7 @@ VIDEO_EXTENSIONS = (".mp4", ".mov", ".webm", ".m4v", ".wmv", ".avi", ".ogv")
 MIN_VIDEO_RATE = 0.4  # slowest playback allowed when a clip is shorter than its screen time
 MAX_SHOT_MS = 3500  # longest stretch with nothing new on screen (PLAN.md 12, until the pattern set says otherwise)
 SCENES_INDEX = ROOT_DIR / "remotion" / "src" / "scenes" / "index.ts"
+SCENE_SCHEMAS_DIR = ROOT_DIR / "schemas" / "scenes"
 
 # Alignment
 WHISPER_MODEL = os.getenv("WHISPER_MODEL", "small")

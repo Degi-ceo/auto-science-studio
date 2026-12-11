@@ -159,3 +159,36 @@ def test_shot_anchor_must_be_in_narration(good_script):
     data["blocks"][0]["on_screen_text"] = data["blocks"][0].get("on_screen_text") or "X"
     errors, _ = check_script(data)
     assert any("zebra crossing" in e for e in errors)
+
+
+# --- scenes with parameters ---------------------------------------------------
+
+def _with_scene(target, params=None):
+    data = _pilot()
+    v = {"type": "scene", "target": target}
+    if params is not None:
+        v["params"] = params
+    data["blocks"][4]["visual"] = v
+    return data
+
+
+def test_parameterised_scene_is_valid():
+    data = _with_scene("dot_count", {"total": 34, "highlight": 6, "title": "34 axolotls", "label": "Auguste Duméril"})
+    assert _first_errors(data) == []
+
+
+def test_scene_params_are_checked_against_its_schema():
+    assert any("needs visual.params" in e for e in _first_errors(_with_scene("dot_count")))
+    bad = _with_scene("dot_count", {"total": 34, "highlight": 6, "title": "x", "label": "y", "colour": "red"})
+    assert any("scene params" in e for e in _first_errors(bad))
+    over = _with_scene("dot_count", {"total": 4, "highlight": 6, "title": "x", "label": "y"})
+    assert any("highlight must be below 4" in e for e in _first_errors(over))
+    strike = _with_scene("kinetic_headline", {"lines": [{"text": "Nobody"}], "strike": 1})
+    assert any("strike must be below 1" in e for e in _first_errors(strike))
+
+
+def test_params_only_where_a_scene_takes_them():
+    assert any("takes no params" in e for e in _first_errors(_with_scene("lineage_memory", {"a": 1})))
+    data = _pilot()
+    data["blocks"][0]["visual"]["params"] = {"a": 1}
+    assert any("only for scene visuals" in e for e in _first_errors(data))

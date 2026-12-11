@@ -8,6 +8,10 @@ export const color = {
   ink: '#0F172A',
   muted: '#475569',
   highlight: 'rgba(255, 220, 0, 0.55)',
+  dim: '#94A3B8',
+  slate: '#5D7286',
+  alert: '#C8321E',
+  bgLift: '#1A2F42',
 };
 
 export const font = {

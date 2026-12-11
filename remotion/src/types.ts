@@ -25,6 +25,7 @@ export interface Visual {
   segments?: {at_ms: number; from_ms: number; rate: number}[];
   scene?: string;
   caption?: string;
+  params?: Record<string, unknown>;
   figure?: {citation: string; license: string};
   quote?: {text: string; highlight?: string | null; citation: string};
   chart?: {

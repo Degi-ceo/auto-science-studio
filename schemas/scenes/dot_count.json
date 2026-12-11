@@ -1,0 +1,16 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "title": "dot_count",
+  "description": "A counted group as dots; on the first reveal cue some of them light up and move out to a label. An optional second reveal cue times the label.",
+  "x-steps-min": 1,
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["total", "highlight", "title", "label"],
+  "properties": {
+    "total": {"type": "integer", "minimum": 2, "maximum": 60},
+    "highlight": {"type": "integer", "minimum": 1, "maximum": 12},
+    "title": {"type": "string", "minLength": 1, "maxLength": 24},
+    "label": {"type": "string", "minLength": 1, "maxLength": 20},
+    "sublabel": {"type": "string", "minLength": 1, "maxLength": 40}
+  }
+}

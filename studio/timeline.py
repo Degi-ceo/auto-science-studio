@@ -5,7 +5,7 @@ from pathlib import Path
 from studio import config
 from studio.align import Word, norm
 from studio.assets import AssetRecord
-from studio.script import block_shots
+from studio.script import block_shots, scene_spec
 
 MOTIONS = ["push_in", "pan_right", "pull_out", "pan_left"]
 IMAGE_TYPES = ("commons_photo", "cutout", "paper_figure", "paper_video", "manual")
@@ -98,6 +98,8 @@ def _visual(block: dict, v: dict, rec: AssetRecord | None, sources: dict, motion
             out.update(focus=focus, motion=v.get("motion", motion))
     elif vt == "scene":
         out["scene"] = v["target"]
+        if "params" in v:
+            out["params"] = v["params"]
         out["caption"] = "; ".join(dict.fromkeys(
             sources[c["source_id"]]["citation"] for c in block["claims"]))
     elif vt == "quote_card":
@@ -157,6 +159,7 @@ def build(script: dict, records: dict[tuple[int, int], AssetRecord], words: list
         by_block.setdefault(w.block_id, []).append(w)
 
     sfx_used: set[str] = set()
+    muted: list[tuple[int, int]] = []  # shots that show the spoken words themselves
     blocks = []
     motion_i = 0
     for b in script["blocks"]:
@@ -197,6 +200,19 @@ def build(script: dict, records: dict[tuple[int, int], AssetRecord], words: list
             events.append({"at_ms": start, "action": "show_text"})
         events.sort(key=lambda e: e["at_ms"])
 
+        for n, shot in enumerate(shots, start=1):
+            if shot["visual"]["type"] != "scene":
+                continue
+            spec = scene_spec(shot["visual"]["scene"]) or {}
+            per = spec.get("x-steps-per")
+            need = len(shot["visual"]["params"][per]) if per else spec.get("x-steps-min", 0)
+            have = sum(1 for e in events if e["action"] == "reveal" and shot["start_ms"] <= e["at_ms"] < shot["end_ms"])
+            if have < need:
+                raise ValueError(f"block {b['id']} shot {n}: scene '{shot['visual']['scene']}' needs {need} "
+                                 f"reveal cue(s) spoken during the shot, found {have}")
+            if spec.get("x-mute-captions"):
+                muted.append((shot["start_ms"], shot["end_ms"]))
+
         blocks.append({"id": b["id"], "chapter": b.get("chapter"), "start_ms": start, "end_ms": end, "shots": shots,
                        "on_screen_text": b.get("on_screen_text"), "events": events})
         for n, shot in enumerate(shots, start=1):
@@ -231,6 +247,7 @@ def build(script: dict, records: dict[tuple[int, int], AssetRecord], words: list
         "audio": {"voice": "audio/voice.wav" if has_voice else None,
                   "music": "audio/music.mp3" if music.exists() else None},
         "blocks": blocks,
-        "captions": caption_pages(words),
+        "captions": [p for p in caption_pages(words)
+                     if not any(a <= p["start_ms"] < z for a, z in muted)],
     }
     return timeline, warnings
