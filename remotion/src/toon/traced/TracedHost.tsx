@@ -16,8 +16,8 @@ const LINE = '#10162e';
 // grow: how much of the sleeve width is hidden behind the jacket in the drawing (0 = none)
 type Chain = {S: P; E: P; W: P; rs: number; re: number; grow: number; edge: number};
 // joints measured on the drawing (image pixels)
-const ARM_L: Chain = {S: [146, 690], E: [98, 862], W: [76, 1022], rs: 75, re: 46, grow: 0.5, edge: -92};
-const ARM_R: Chain = {S: [604, 704], E: [646, 884], W: [664, 1052], rs: 80, re: 50, grow: 0, edge: 0};
+const ARM_L: Chain = {S: [146, 690], E: [98, 862], W: [76, 1022], rs: 60, re: 36, grow: 0.5, edge: -92};
+const ARM_R: Chain = {S: [592, 652], E: [646, 884], W: [664, 1052], rs: 44, re: 36, grow: 0, edge: 0};
 
 const sub = (a: P, b: P): P => [a[0] - b[0], a[1] - b[1]];
 const norm = (a: P): P => { const l = Math.hypot(a[0], a[1]) || 1; return [a[0] / l, a[1] / l]; };
@@ -153,23 +153,74 @@ const FaceOverlay: React.FC<{pose: HostPose}> = ({pose}) => {
   );
 };
 
+// Body with planted feet: everything above the hips takes the full hip move, the legs take a share that
+// falls to zero at the ankles, and the knees spread a little when the hips drop.
+const HIP: P = [340, 1130];
+const ANKLE_Y = 1560;
+const Body: React.FC<{dx: number; dy: number; deg: number}> = ({dx, dy, deg}) => {
+  const paths = PARTS.body;
+  const share = useMemo(() => paths.map((p) => {
+    const n = p.pts.length / 2, w = new Float32Array(n);
+    for (let i = 0; i < n; i++) w[i] = ss(0, 1, (ANKLE_Y - p.pts[2 * i + 1]) / (ANKLE_Y - HIP[1]));
+    return w;
+  }), [paths]);
+  if (dx === 0 && dy === 0 && deg === 0) return <Flat name="body" />;
+  const r = Math.PI / 180;
+  return (
+    <>
+      {paths.map((p, i) => {
+        const out = new Array<number>(p.pts.length), w = share[i];
+        for (let k = 0; k < p.pts.length / 2; k++) {
+          const t = w[k], a = deg * t * r;
+          const q = rotAbout([p.pts[2 * k], p.pts[2 * k + 1]], HIP, Math.cos(a), Math.sin(a));
+          const knee = t < 1 ? Math.sin(Math.PI * t) * Math.max(0, dy) * 0.5 * (p.pts[2 * k] < HIP[0] ? -1 : 1) : 0;
+          out[2 * k] = q[0] + dx * t + knee;
+          out[2 * k + 1] = q[1] + dy * t;
+        }
+        return <path key={i} d={emit(p.ops, out)} fill={p.fill} />;
+      })}
+    </>
+  );
+};
+
+// pupils and their highlights are separate traced shapes inside the eye whites
+const isPupil = (p: TPath) => {
+  let x0 = 1e9, y0 = 1e9, x1 = -1e9, y1 = -1e9;
+  for (let i = 0; i < p.pts.length; i += 2) { x0 = Math.min(x0, p.pts[i]); x1 = Math.max(x1, p.pts[i]); y0 = Math.min(y0, p.pts[i + 1]); y1 = Math.max(y1, p.pts[i + 1]); }
+  const inL = x0 > 140 && x1 < 226 && y0 > 295 && y1 < 412, inR = x0 > 340 && x1 < 440 && y0 > 295 && y1 < 415;
+  return (inL || inR) && x1 - x0 < 95;
+};
+const PUPIL = PARTS.head.map(isPupil);
+
+const Head: React.FC<{look: P}> = ({look}) => (
+  <>
+    {PARTS.head.map((p, i) => (
+      <path key={i} d={STATIC.head[i]} fill={p.fill} transform={PUPIL[i] && (look[0] || look[1]) ? `translate(${look[0]} ${look[1]})` : undefined} />
+    ))}
+  </>
+);
+
 // Pose uses the same fields as the first rig; arm angles are read relative to NEUTRAL (the drawing).
 export const TracedHost: React.FC<{pose?: Partial<HostPose>}> = ({pose: p}) => {
   const pose = {...NEUTRAL, ...p};
   const armR = <Arm name="armR" chain={ARM_R} au={-(pose.rUpper - NEUTRAL.rUpper)} af={-(pose.rFore - NEUTRAL.rFore)} ah={-(pose.rHand - NEUTRAL.rHand)} />;
   const armL = <Arm name="armL" chain={ARM_L} au={-(pose.lUpper - NEUTRAL.lUpper)} af={-(pose.lFore - NEUTRAL.lFore)} ah={-(pose.lHand - NEUTRAL.lHand)} />;
+  const dx = pose.torso * 5, dy = pose.bodyDy, deg = pose.torso * 0.6;
+  const upper = `translate(${dx} ${dy}) rotate(${deg} ${HIP[0]} ${HIP[1]})`;
+  const look: P = [pose.look[0] + pose.turn * 6, pose.look[1]];
   return (
-    <g transform={`translate(0 ${pose.bodyDy})`}>
-      <g transform={`rotate(${pose.torso * 0.4} 340 1500)`}>
-        {/* what the head hides: dark collar gap and the neck */}
-        <path d="M 205 550 L 205 612 L 260 620 L 340 622 L 420 616 L 470 606 L 506 588 L 522 570 L 522 550 Z" fill={LINE} />
-        <ellipse cx={338} cy={598} rx={96} ry={44} fill="#d06f5d" />
+    <g>
+      <g transform={upper}>
+        {/* what the head hides: the neck */}
+        <ellipse cx={340} cy={574} rx={168} ry={60} fill="#d06f5d" />
         {/* in the drawing the viewer-left sleeve sits behind the jacket front */}
         {!pose.armsFront && armL}
-        <Flat name="body" />
+      </g>
+      <Body dx={dx} dy={dy} deg={deg} />
+      <g transform={upper}>
         {!pose.armsFront && armR}
-        <g transform={`translate(${pose.headDx} ${pose.headDy}) rotate(${pose.head} 340 600)`}>
-          <Flat name="head" />
+        <g transform={`translate(${pose.headDx + pose.turn * 10} ${pose.headDy}) rotate(${pose.head} 340 600)`}>
+          <Head look={look} />
           <FaceOverlay pose={pose} />
         </g>
         {pose.armsFront && armR}

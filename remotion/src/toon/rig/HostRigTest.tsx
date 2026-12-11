@@ -41,50 +41,89 @@ const CUES: Cue[] = [
 
 // word starts (frames): Okay 20, think 34, tadpoles 41, Babies 69, gills 84, Except 110, never 130, grows 137, up 145
 const KEYS: Key[] = [
-  // "Okay," small open-hands beat
-  {f: 17, antic: true, pose: {lUpper: -24, lFore: -128, lHand: 16, lShape: 'open', rUpper: 28, rFore: 132, rHand: -16, rShape: 'open', head: -3, brow: [-10, -10]}},
-  // "think" finger to the temple, eyes up
-  {f: 28, pose: {rUpper: 96, rFore: 214, rHand: 6, rShape: 'point', armsFront: true, lUpper: -17, lFore: -10, lHand: -4, lShape: 'relaxed', head: 5, turn: -0.25, look: [8, -14], brow: [-16, -4]}},
+  // "Okay," one small hand raise
+  {f: 16, antic: true, pose: {rUpper: 30, rFore: 150, rHand: -14, head: -3, torso: -1}},
+  // "think" hand to the temple, eyes up
+  {f: 28, pose: {rUpper: 96, rFore: 214, rHand: 6, armsFront: true, head: 5, turn: -0.25, look: [8, -12]}},
   // "tadpoles." offers it with the other hand
-  {f: 40, pose: {lUpper: -48, lFore: -118, lHand: 14, lShape: 'open', head: -4, turn: 0.2, look: [0, 0], brow: [-6, -6], torso: -1.5}},
-  {f: 56, soft: true, pose: {rUpper: 22, rFore: -2, rHand: 8, rShape: 'relaxed', armsFront: false, lUpper: -26, lFore: -40, lHand: 0, lShape: 'relaxed', head: 0, turn: 0, torso: 0, brow: [0, 0]}},
-  // "Babies with gills." hands fan out beside the head
-  {f: 66, antic: true, pose: {lUpper: -112, lFore: -176, lHand: -18, lShape: 'open', rUpper: 112, rFore: 176, rHand: 18, rShape: 'open', armsFront: true, head: 0, brow: [-18, -18], bodyDy: -10}},
-  {f: 84, pose: {lHand: 16, rHand: -16, head: -4}},
+  {f: 39, pose: {lUpper: -34, lFore: -142, lHand: 18, head: -4, turn: 0.2, look: [0, 0], torso: -2}},
+  {f: 54, soft: true, pose: {rUpper: 22, rFore: -2, rHand: 8, armsFront: false, lUpper: -24, lFore: -50, lHand: 0, head: 0, turn: 0, torso: 0}},
+  // "Babies with gills." hands fan out beside the head, one higher than the other
+  {f: 67, antic: true, pose: {lUpper: -62, lFore: -180, lHand: -14, rUpper: 74, rFore: 190, rHand: 14, armsFront: true, head: 2, bodyDy: -10}},
+  {f: 84, pose: {lHand: 16, rHand: -14, head: -4}},
   {f: 89, pose: {lHand: -18, rHand: 18, head: 4}},
   {f: 94, pose: {lHand: 10, rHand: -10, head: 0}},
-  {f: 100, soft: true, pose: {lUpper: -17, lFore: -10, lHand: -4, lShape: 'relaxed', rUpper: 22, rFore: -2, rHand: 8, rShape: 'relaxed', armsFront: false, brow: [0, 0], bodyDy: 0}},
-  // "Except" one finger up, lean in
-  {f: 107, antic: true, pose: {rUpper: 84, rFore: 166, rHand: 4, rShape: 'point', armsFront: true, head: -6, turn: 0.35, torso: 2, brow: [-20, 4], look: [-6, 0]}},
-  // "never grows up." shrug
-  {f: 128, pose: {rUpper: 30, rFore: 128, rHand: -20, rShape: 'open', lUpper: -26, lFore: -124, lHand: 20, lShape: 'open', armsFront: false, head: 7, turn: 0, torso: 0, brow: [-12, -12], look: [0, 0], bodyDy: -8}},
-  {f: 143, pose: {head: -3, bodyDy: 0}},
-  // settle into a smug hold
-  {f: 158, soft: true, pose: {lUpper: -17, lFore: -10, lHand: -4, lShape: 'relaxed', rUpper: 22, rFore: -2, rHand: 8, rShape: 'relaxed', head: 3, brow: [-8, 6], mouth: 'smile'}},
+  {f: 99, soft: true, pose: {lUpper: -17, lFore: -10, lHand: -4, rUpper: 22, rFore: -2, rHand: 8, armsFront: false, bodyDy: 0}},
+  // "Except" close-up: lean in, head tilts, eyes to the viewer, then a second beat on "this one"
+  {f: 107, antic: true, pose: {head: -7, turn: 0.5, torso: 2.5, look: [-6, 0], bodyDy: 6}},
+  {f: 118, pose: {head: 4, turn: -0.2, look: [4, -3]}},
+  // "never grows up." shrug with a tilted head, left hand leads
+  {f: 127, pose: {lUpper: -22, lFore: -150, lHand: 22, rUpper: 26, rFore: 146, rHand: -20, head: 8, turn: 0, torso: -1.5, look: [0, 0], bodyDy: -8}},
+  {f: 144, pose: {head: -4, bodyDy: 4, lFore: -140, rFore: 138}},
+  {f: 152, pose: {head: 6, bodyDy: 0}},
+  // settle
+  {f: 164, soft: true, pose: {lUpper: -17, lFore: -10, lHand: -4, rUpper: 22, rFore: -2, rHand: 8, head: 3, torso: 1, mouth: 'smile'}},
 ];
 
-// before a line and on head turns
-const BLINKS = [10, 62, 104, 153, 186];
+// never within 6 frames of a cut
+const BLINKS = [11, 50, 94, 150, 184];
+
+// Shots: the picture changes with the sentence. top/height are in drawing pixels (what the frame shows),
+// `to` is the height at the end of the shot (slow push). Cuts land 2 frames before the cue word.
+const SHOTS = [
+  {from: 0, cx: 372, top: -140, height: 1960, to: 1860},
+  {from: 64, cx: 372, top: -130, height: 1540, to: 1470},
+  {from: 105, cx: 345, top: -60, height: 1060, to: 1000},
+  {from: 126, cx: 385, top: -130, height: 1840, to: 1760},
+];
+
+const Grain: React.FC<{seed: number}> = ({seed}) => (
+  <svg width="100%" height="100%" style={{position: 'absolute', mixBlendMode: 'overlay', opacity: 0.16}}>
+    <filter id="hg"><feTurbulence type="fractalNoise" baseFrequency={0.9} numOctaves={2} seed={seed} /><feColorMatrix type="saturate" values="0" /></filter>
+    <rect width="100%" height="100%" filter="url(#hg)" />
+  </svg>
+);
 
 export const HostRigTest: React.FC = () => {
   const frame = useCurrentFrame();
-  const {fps} = useVideoConfig();
+  const {fps, durationInFrames} = useVideoConfig();
   const base = alive(poseAt(KEYS, frame, fps), frame);
   const m = mouthAt(CUES, frame, AUDIO_START, fps);
   const talking = frame >= AUDIO_START - 2 && frame < AUDIO_START + 4.55 * fps;
   const pose = {...base, blink: blinkAt(frame, BLINKS), mouth: talking && m ? m : frame >= 158 ? 'smile' as const : frame < AUDIO_START ? 'smile' as const : 'X' as const};
   // entry: pops up from below with a squash and stretch
-  const enter = spring({frame, fps, config: {mass: 0.8, damping: 11, stiffness: 150}});
+  const enter = spring({frame, fps, config: {mass: 0.8, damping: 17, stiffness: 150}});
   const sy = 1 + 0.06 * Math.sin(Math.min(1, frame / 14) * Math.PI) * (frame < 14 ? 1 : 0);
-  const H = 1380, W = (H * 751) / 1700;
+
+  const si = SHOTS.reduce((acc, sh, i) => (frame >= sh.from ? i : acc), 0);
+  const shot = SHOTS[si];
+  const end = si + 1 < SHOTS.length ? SHOTS[si + 1].from : durationInFrames;
+  const t = (frame - shot.from) / (end - shot.from);
+  const height = shot.height + (shot.to - shot.height) * t;
+  const k = 1920 / height; // screen px per drawing px
+  const left = 540 - shot.cx * k, top = -shot.top * k;
+  const bgZoom = 1.06 + 0.1 * (1900 / height - 1);
+
   return (
-    <AbsoluteFill style={{background: '#101a33'}}>
-      <Img src={staticFile('assets/bg/study.jpg')} style={{width: '100%', height: '100%', objectFit: 'cover', filter: 'brightness(0.82)'}} />
-      <div style={{position: 'absolute', left: (1080 - W) / 2 + 10, top: 1920 - H - 150 + (1 - enter) * 1500, width: W, height: H, transform: `scale(${2 - sy}, ${sy})`, transformOrigin: '50% 100%'}}>
-        <div style={{position: 'absolute', left: W * 0.12, bottom: -24, width: W * 0.76, height: 60, borderRadius: '50%', background: 'rgba(8,12,30,0.45)'}} />
-        <svg viewBox="0 0 751 1700" width={W} height={H} style={{position: 'absolute', overflow: 'visible'}}><TracedHost pose={pose} /></svg>
+    <AbsoluteFill style={{background: '#0b1226', overflow: 'hidden'}}>
+      {/* background: softer and darker than the figure, moves less than the camera */}
+      <Img src={staticFile('assets/bg/study.jpg')} style={{position: 'absolute', width: '100%', height: '100%', objectFit: 'cover', filter: 'blur(5px) brightness(0.62) saturate(0.9)', scale: String(bgZoom), translate: `${(375 - shot.cx) * 0.25}px ${-12 * (1900 / height - 1) * 10}px`}} />
+      {/* warm lamp pool from the left */}
+      <AbsoluteFill style={{background: 'radial-gradient(ellipse 70% 45% at 12% 48%, rgba(255,170,90,0.30), rgba(255,170,90,0) 70%)'}} />
+      <div style={{position: 'absolute', left, top: top + (1 - enter) * 1500 * k, width: 751 * k, height: 1700 * k, scale: `${2 - sy} ${sy}`, transformOrigin: '50% 100%'}}>
+        <div style={{position: 'absolute', left: '4%', bottom: -46 * k, width: '92%', height: 130 * k, borderRadius: '50%', background: 'radial-gradient(ellipse, rgba(2,4,14,0.9), rgba(2,4,14,0) 68%)'}} />
+        {/* soft warm rim on the lamp side, slight grade towards the room */}
+        <svg viewBox="0 0 751 1700" width={751 * k} height={1700 * k} style={{position: 'absolute', overflow: 'visible', filter: `drop-shadow(${-3 * k}px ${-1 * k}px ${1.5 * k}px rgba(255,190,130,0.6)) brightness(0.97) saturate(0.96)`}}>
+          <TracedHost pose={pose} />
+        </svg>
       </div>
-      <Sequence from={AUDIO_START}><Audio src={staticFile('audio/host_test_norm.mp3')} /></Sequence>
+      <AbsoluteFill style={{background: 'radial-gradient(ellipse 85% 70% at 50% 45%, rgba(0,0,0,0) 55%, rgba(3,5,16,0.62) 100%)'}} />
+      <Grain seed={Math.floor(frame / 2)} />
+      <Sequence from={AUDIO_START} premountFor={fps}><Audio src={staticFile('audio/host_test_norm.mp3')} /></Sequence>
+      <Sequence from={0} premountFor={fps}><Audio src={staticFile('audio/sfx/whoosh.wav')} volume={0.35} /></Sequence>
+      <Sequence from={66} premountFor={fps}><Audio src={staticFile('audio/sfx/pop.wav')} volume={0.3} /></Sequence>
+      <Sequence from={107} premountFor={fps}><Audio src={staticFile('audio/sfx/hit.wav')} volume={0.22} /></Sequence>
+      <Sequence from={128} premountFor={fps}><Audio src={staticFile('audio/sfx/whoosh.wav')} volume={0.18} /></Sequence>
     </AbsoluteFill>
   );
 };

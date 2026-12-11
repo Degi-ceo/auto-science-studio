@@ -19,14 +19,14 @@ const NUM: (keyof HostPose)[] = ['lUpper', 'lFore', 'lHand', 'rUpper', 'rFore', 
 // frames of delay per part: negative = leads
 const LAG: Partial<Record<keyof HostPose, number>> = {
   head: -3, turn: -3, headDx: -3, headDy: -3, torso: -1,
-  lUpper: 0, rUpper: 0, lFore: 2, rFore: 2, lHand: 4, rHand: 4, bodyDy: 0,
+  lUpper: 2, rUpper: 0, lFore: 5, rFore: 2, lHand: 7, rHand: 4, bodyDy: -2,
 };
 
 const prog = (frame: number, key: Key, lag: number, fps: number) =>
   spring({
     frame: frame - key.f - lag,
     fps,
-    config: key.soft ? {mass: 1, damping: 200, stiffness: 90} : {mass: 0.7, damping: 13, stiffness: 190},
+    config: key.soft ? {mass: 1, damping: 200, stiffness: 90} : {mass: 0.9, damping: 14, stiffness: 130},
   });
 
 const bump = (x: number) => (x <= 0 || x >= 1 ? 0 : Math.sin(Math.PI * x));
@@ -67,7 +67,7 @@ export const poseAt = (keys: Key[], frame: number, fps: number): HostPose => {
   for (const key of keys) {
     if (!key.antic) continue;
     const a = bump((frame - (key.f - 5)) / 6);
-    out.bodyDy += 16 * a;
+    out.bodyDy += 26 * a;
     out.head += 2.5 * a;
   }
   return out;
@@ -75,15 +75,19 @@ export const poseAt = (keys: Key[], frame: number, fps: number): HostPose => {
 
 // moving hold: breathing and slow drift, always on
 export const alive = (pose: HostPose, frame: number): HostPose => {
+  // sums of unrelated periods, so the idle never visibly loops
   const b = Math.sin(frame / 14);
-  const d = Math.sin(frame / 37 + 1.3);
+  const d = 0.6 * Math.sin(frame / 37 + 1.3) + 0.4 * Math.sin(frame / 23.3 + 0.4);
+  const e = 0.6 * Math.sin(frame / 51 + 2.1) + 0.4 * Math.sin(frame / 17.7);
   return {
     ...pose,
     bodyDy: pose.bodyDy + 3 * b,
+    torso: pose.torso + 0.5 * e,
     headDy: pose.headDy - 2.5 * Math.sin(frame / 14 - 0.6),
-    head: pose.head + 0.9 * d,
+    head: pose.head + 1.1 * d,
     lUpper: pose.lUpper - 1.2 * b, rUpper: pose.rUpper + 1.2 * b,
-    lFore: pose.lFore + 1.5 * d, rFore: pose.rFore - 1.5 * d,
+    lFore: pose.lFore + 1.8 * d, rFore: pose.rFore - 1.8 * e,
+    lHand: pose.lHand + 2.5 * e, rHand: pose.rHand + 2.5 * d,
   };
 };
 

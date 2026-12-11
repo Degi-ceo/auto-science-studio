@@ -581,6 +581,13 @@ Stan planu v3 (§12) na 2026-12-10:
   `reports/Budowa postaci metody i stack.md`. `tsconfig.json`: włączone `resolveJsonModule`.
   Kontraktów `script.json` i `timeline.json` to nie zmienia.
 
+- 2026-12-11 (gałąź `claude/animated-experiment`): poprawka wpisu o WebGL. Pojedyncza klatka WebGL renderuje się
+  w tym kontenerze poprawnie (test w `research_notes/Animacja z Claude praktyka i narzędzia/tools_to_install.md`),
+  najpewniej z `--gl=swangle`; pusty obraz dotyczył pakietu `@remotion/effects`, nie całego WebGL.
+  Test prowadzącego dostał ujęcia z najazdem kamery, rozmyte tło, światło konturowe, ziarno, stopy przyklejone
+  do podłogi, ruch źrenic i efekty dźwiękowe; przed pokazaniem przechodzi przegląd niezależnego krytyka na
+  ponumerowanych siatkach klatek. Źródła i plan: `reports/Animacja z Claude praktyka i narzędzia.md`.
+
 ## 11. Kiedy wrócić do mocniejszego modelu
 
 Sonnet powinien wystarczyć do M0–M7. Przełączenie ma sens tylko dla:
