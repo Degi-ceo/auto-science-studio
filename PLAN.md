@@ -713,6 +713,10 @@ Stan na 2026-12-15: zbudowany system storyboardu (4.4) i pilot z niego. Dalsza k
   Pilot aksolotla ma `storyboard.json` (16 beatów z raportu). Brak skanu pracy Duméril o regeneracji:
   beat „paper” używa etykiety na bohaterze i paska źródła (Reiß 2022), bez wymyślonego dokumentu.
 
+- 2026-12-15 — doprecyzowanie decyzji z 2026-12-11: „bez animacji postaci” dotyczy prowadzącego, nie rysowanego
+  bohatera-zwierzęcia. Użytkownik: „jeśli animacja pomaga w opowiadaniu historii jak aksolotl itp. to zostaw”.
+  Rysowany aksolotl i jego stany zostają; propozycja usunięcia rysowanych zwierząt wycofana przed zmianą kodu.
+
 ## 11. Kiedy wrócić do mocniejszego modelu
 
 Sonnet powinien wystarczyć do M0–M7. Przełączenie ma sens tylko dla:
@@ -887,6 +891,9 @@ wzorce konkurencji, pakiet uploadu) są tu włączone w kolejność. Jeden etap 
   cętki, płetwa z falą, skrzela z frędzlami jak na rycinie; stany bez zmian (gilled, small_gills, land, cut).
 - Akceptacja: klatka porównawcza bohater | rycina | kadr z nagrania 2023 obejrzana przez Read; ta sama postać.
 - Rejestr figur w jednym pliku (`worlds/figures.json`) czytanym przez Python i TS; test, że listy się zgadzają.
+- Zasada (decyzja użytkownika z 2026-12-15): rysunek zostaje tam, gdzie pomaga opowiedzieć historię (zmiana
+  stanu zwierzęcia, której nie pokaże żaden prawdziwy materiał). Tam, gdzie jest prawdziwe zdjęcie, rycina
+  albo nagranie tej samej rzeczy, pierwszeństwo ma prawdziwy materiał.
 
 ### Etap 3 — poprawki pilota z przeglądu
 - Nagranie 720×480: sprawdzić `fit: cover` vs odbitka na telefonie (prywatny upload robi użytkownik).
