@@ -66,15 +66,6 @@
       }
     },
     {
-      "id": "archives",
-      "kind": "label",
-      "text": "Dutch archives",
-      "style": "name",
-      "layout": {
-        "zone": "grid_2x1_b"
-      }
-    },
-    {
       "id": "bankrupt",
       "kind": "quote_card",
       "source_id": "smithsonian2017",
@@ -166,6 +157,24 @@
       "layout": {
         "zone": "grid_2x1_b"
       }
+    },
+    {
+      "id": "dug",
+      "kind": "quote_card",
+      "source_id": "smithsonian2017",
+      "layout": {
+        "zone": "grid_2x1_b"
+      },
+      "quote": "Anne Goldgar discovered the historical reality when she dug into the archives"
+    },
+    {
+      "id": "bulb",
+      "kind": "drawing",
+      "figure": "bulb",
+      "layout": {
+        "zone": "center",
+        "scale": 0.7
+      }
     }
   ],
   "beats": [
@@ -192,10 +201,18 @@
           "do": "draw",
           "on": "gap",
           "why": "two centuries pass along the bar",
-          "dur": 2000
+          "dur": 1100
         },
         {
-          "at": "1:sailor",
+          "at": "1:crash",
+          "do": "push",
+          "on": "gap",
+          "why": "two hundred years between them",
+          "zoom": 1,
+          "dur": 1100
+        },
+        {
+          "at": "1:isn't",
           "do": "exit",
           "on": "gap",
           "why": "the years have made their point"
@@ -205,6 +222,12 @@
           "do": "enter",
           "on": "borrowed",
           "why": "where the sailor came from"
+        },
+        {
+          "at": "1:says so",
+          "do": "pull",
+          "why": "he says so himself",
+          "dur": 900
         }
       ],
       "camera_drift": "glide"
@@ -246,22 +269,42 @@
           "why": "where she works"
         },
         {
-          "at": "2:archives",
+          "at": "2:boring",
           "do": "exit",
           "on": "kcl",
-          "why": "from where she works to where she looked",
+          "why": "what she did takes its place",
           "dur": 0
         },
         {
-          "at": "2:archives",
+          "at": "2:boring",
           "do": "enter",
-          "on": "archives",
-          "why": "where she looked"
+          "on": "dug",
+          "why": "what she did"
+        },
+        {
+          "at": "2:Dutch",
+          "do": "push",
+          "on": "dug",
+          "why": "into the archives",
+          "zoom": 1,
+          "dur": 1200
+        },
+        {
+          "at": "2:who went",
+          "do": "pull",
+          "why": "back out",
+          "dur": 900
         },
         {
           "at": "2:Look",
           "do": "exit",
           "on": "goldgar",
+          "why": "her words come next"
+        },
+        {
+          "at": "2:Look",
+          "do": "exit",
+          "on": "dug",
           "why": "her words come next"
         }
       ],
@@ -275,13 +318,6 @@
       "actions": [
         {
           "at": "3:Not",
-          "do": "exit",
-          "on": "archives",
-          "why": "make room for the quote",
-          "dur": 0
-        },
-        {
-          "at": "3:Not",
           "do": "enter",
           "on": "bankrupt",
           "why": "her own words"
@@ -291,15 +327,21 @@
           "do": "draw",
           "on": "bankrupt",
           "why": "highlight as it is said",
-          "dur": 1500
+          "dur": 800
         },
         {
-          "at": "3:damage",
+          "at": "3:Not that",
           "do": "push",
           "on": "bankrupt",
-          "why": "look at the economy",
-          "dur": 1300,
-          "zoom": 1
+          "why": "not that many traders",
+          "zoom": 1,
+          "dur": 1300
+        },
+        {
+          "at": "3:economy",
+          "do": "pull",
+          "why": "the economy",
+          "dur": 1000
         },
         {
           "at": "3:pretty",
@@ -308,10 +350,18 @@
           "why": "her words on the economy"
         },
         {
-          "at": "3:collapse",
+          "at": "3:chimney",
+          "do": "push",
+          "on": "bankrupt",
+          "why": "no chimney sweeps ruined",
+          "zoom": 1,
+          "dur": 1300
+        },
+        {
+          "at": "3:industry",
           "do": "pull",
           "why": "step back from the myth",
-          "dur": 1400
+          "dur": 900
         }
       ],
       "camera_drift": "glide"
@@ -339,6 +389,19 @@
           "why": "new question"
         },
         {
+          "at": "4:sailor",
+          "do": "enter",
+          "on": "bulb",
+          "why": "the sailor's bulb, once more"
+        },
+        {
+          "at": "4:pamphlets",
+          "do": "exit",
+          "on": "bulb",
+          "why": "the pamphlets answer",
+          "dur": 0
+        },
+        {
           "at": "4:pamphlets",
           "do": "enter",
           "on": "pamphlets",
@@ -362,14 +425,14 @@
           "do": "push",
           "on": "sermon",
           "why": "the man in prison",
-          "dur": 1300,
-          "zoom": 1
+          "zoom": 1,
+          "dur": 1300
         },
         {
           "at": "4:good sermon",
           "do": "pull",
           "why": "the whole argument",
-          "dur": 1200
+          "dur": 1000
         }
       ],
       "camera_drift": "glide"

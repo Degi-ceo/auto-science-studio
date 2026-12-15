@@ -410,17 +410,31 @@
           "why": "the year of the rage"
         },
         {
+          "at": "4:caught",
+          "do": "push",
+          "on": "bulb",
+          "why": "the whole country caught it: look at the bulb",
+          "zoom": 1,
+          "dur": 1000
+        },
+        {
           "at": "4:lists",
           "do": "exit",
           "on": "rage",
           "why": "on to his list"
         },
         {
-          "at": "4:Viceroy",
+          "at": "4:called",
           "do": "label",
           "on": "bulb",
           "why": "the bulb's name, as spoken",
           "text": "Viceroy"
+        },
+        {
+          "at": "4:Viceroy",
+          "do": "pull",
+          "why": "back out for the ledger",
+          "dur": 600
         },
         {
           "at": "4:traded",
@@ -500,13 +514,21 @@
           "do": "draw",
           "on": "years",
           "why": "the bar runs to the crash",
-          "dur": 2400
+          "dur": 1500
         },
         {
-          "at": "5:everyone",
+          "at": "5:exchanges",
           "do": "enter",
           "on": "sweeps",
           "why": "Mackay's own list"
+        },
+        {
+          "at": "5:everyone",
+          "do": "push",
+          "on": "sweeps",
+          "why": "who piled in",
+          "zoom": 1,
+          "dur": 1200
         },
         {
           "at": "5:nobles",
@@ -517,6 +539,18 @@
         },
         {
           "at": "5:February",
+          "do": "pull",
+          "why": "back to the years",
+          "dur": 1200
+        },
+        {
+          "at": "5:stopped",
+          "do": "exit",
+          "on": "sweeps",
+          "why": "the list is over"
+        },
+        {
+          "at": "5:Holland",
           "do": "push",
           "on": "years",
           "why": "the crash on the bar",
@@ -524,19 +558,13 @@
           "dur": 1300
         },
         {
-          "at": "5:stopped",
+          "at": "5:know",
           "do": "pull",
-          "why": "the whole story",
-          "dur": 1200
+          "why": "the whole story, as you know it",
+          "dur": 1000
         },
         {
-          "at": "5:That's",
-          "do": "exit",
-          "on": "sweeps",
-          "why": "the version you know is over"
-        },
-        {
-          "at": "5:So",
+          "at": "5:So how",
           "do": "still",
           "why": "the question to the viewer"
         }

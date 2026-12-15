@@ -169,8 +169,8 @@
     ],
     "drops": [
       [
-        71780,
-        73580
+        88290,
+        90090
       ]
     ]
   },
@@ -238,6 +238,22 @@
       "scale": 1.0
     },
     {
+      "at_ms": 52500,
+      "dur_ms": 1000,
+      "cut": false,
+      "x": 1392.0,
+      "y": 540.0,
+      "scale": 1.6585
+    },
+    {
+      "at_ms": 55300,
+      "dur_ms": 600,
+      "cut": false,
+      "x": 960.0,
+      "y": 540.0,
+      "scale": 1.0
+    },
+    {
       "at_ms": 62640,
       "dur_ms": 1300,
       "cut": false,
@@ -254,7 +270,23 @@
       "scale": 1.0
     },
     {
+      "at_ms": 74360,
+      "dur_ms": 1200,
+      "cut": false,
+      "x": 960.0,
+      "y": 774.0,
+      "scale": 1.8635
+    },
+    {
       "at_ms": 79220,
+      "dur_ms": 1200,
+      "cut": false,
+      "x": 960.0,
+      "y": 540.0,
+      "scale": 1.0
+    },
+    {
+      "at_ms": 84100,
       "dur_ms": 1300,
       "cut": false,
       "x": 960.0,
@@ -262,8 +294,8 @@
       "scale": 1.7581
     },
     {
-      "at_ms": 82600,
-      "dur_ms": 1200,
+      "at_ms": 87380,
+      "dur_ms": 1000,
       "cut": false,
       "x": 960.0,
       "y": 540.0,
@@ -767,6 +799,15 @@
       "why": "the year of the rage"
     },
     {
+      "at_ms": 52500,
+      "dur_ms": 1000,
+      "do": "push",
+      "beat": "prices",
+      "on": "bulb",
+      "zoom": 1,
+      "why": "the whole country caught it: look at the bulb"
+    },
+    {
       "at_ms": 53680,
       "dur_ms": 400,
       "do": "exit",
@@ -775,13 +816,20 @@
       "why": "on to his list"
     },
     {
-      "at_ms": 55300,
+      "at_ms": 54820,
       "dur_ms": 500,
       "do": "label",
       "beat": "prices",
       "on": "bulb",
       "text": "Viceroy",
       "why": "the bulb's name, as spoken"
+    },
+    {
+      "at_ms": 55300,
+      "dur_ms": 600,
+      "do": "pull",
+      "beat": "prices",
+      "why": "back out for the ledger"
     },
     {
       "at_ms": 56000,
@@ -857,26 +905,28 @@
     },
     {
       "at_ms": 69920,
-      "dur_ms": 2400,
+      "dur_ms": 1500,
       "do": "draw",
       "beat": "crash",
       "on": "years",
       "why": "the bar runs to the crash"
     },
     {
-      "at_ms": 71780,
-      "dur_ms": 1800,
-      "do": "still",
-      "beat": "crash",
-      "why": "the question to the viewer"
-    },
-    {
-      "at_ms": 74360,
+      "at_ms": 72320,
       "dur_ms": 500,
       "do": "enter",
       "beat": "crash",
       "on": "sweeps",
       "why": "Mackay's own list"
+    },
+    {
+      "at_ms": 74360,
+      "dur_ms": 1200,
+      "do": "push",
+      "beat": "crash",
+      "on": "sweeps",
+      "zoom": 1,
+      "why": "who piled in"
     },
     {
       "at_ms": 75910,
@@ -888,6 +938,21 @@
     },
     {
       "at_ms": 79220,
+      "dur_ms": 1200,
+      "do": "pull",
+      "beat": "crash",
+      "why": "back to the years"
+    },
+    {
+      "at_ms": 82600,
+      "dur_ms": 400,
+      "do": "exit",
+      "beat": "crash",
+      "on": "sweeps",
+      "why": "the list is over"
+    },
+    {
+      "at_ms": 84100,
       "dur_ms": 1300,
       "do": "push",
       "beat": "crash",
@@ -896,19 +961,18 @@
       "why": "the crash on the bar"
     },
     {
-      "at_ms": 82600,
-      "dur_ms": 1200,
+      "at_ms": 87380,
+      "dur_ms": 1000,
       "do": "pull",
       "beat": "crash",
-      "why": "the whole story"
+      "why": "the whole story, as you know it"
     },
     {
-      "at_ms": 86350,
-      "dur_ms": 400,
-      "do": "exit",
+      "at_ms": 88290,
+      "dur_ms": 1800,
+      "do": "still",
       "beat": "crash",
-      "on": "sweeps",
-      "why": "the version you know is over"
+      "why": "the question to the viewer"
     }
   ],
   "sfx": [
@@ -985,7 +1049,7 @@
       "foley": true
     },
     {
-      "at_ms": 55300,
+      "at_ms": 54820,
       "src": "audio/sfx/foley/pencil_1.wav",
       "gain_db": -24,
       "foley": true
@@ -2730,5 +2794,5 @@
       ]
     }
   ],
-  "input_hash": "8f8fd8d9717f7e0df27dbc2f4ca065543d4f48efeaebfb97fefe8a8455eb825f"
+  "input_hash": "67387f45453f0dde602181dee43ac6a6f19c8e387b97ceb6c7b04202efe843c8"
 }

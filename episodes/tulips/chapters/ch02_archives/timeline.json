@@ -190,7 +190,39 @@
       "scale": 1.0
     },
     {
-      "at_ms": 26640,
+      "at_ms": 5180,
+      "dur_ms": 1100,
+      "cut": false,
+      "x": 1392.0,
+      "y": 540.0,
+      "scale": 2.1232
+    },
+    {
+      "at_ms": 10300,
+      "dur_ms": 900,
+      "cut": false,
+      "x": 960.0,
+      "y": 540.0,
+      "scale": 1.0
+    },
+    {
+      "at_ms": 16800,
+      "dur_ms": 1200,
+      "cut": false,
+      "x": 1392.0,
+      "y": 540.0,
+      "scale": 2.1232
+    },
+    {
+      "at_ms": 19660,
+      "dur_ms": 900,
+      "cut": false,
+      "x": 960.0,
+      "y": 540.0,
+      "scale": 1.0
+    },
+    {
+      "at_ms": 24640,
       "dur_ms": 1300,
       "cut": false,
       "x": 528.0,
@@ -198,8 +230,24 @@
       "scale": 2.1232
     },
     {
-      "at_ms": 32060,
-      "dur_ms": 1400,
+      "at_ms": 27220,
+      "dur_ms": 1000,
+      "cut": false,
+      "x": 960.0,
+      "y": 540.0,
+      "scale": 1.0
+    },
+    {
+      "at_ms": 30480,
+      "dur_ms": 1300,
+      "cut": false,
+      "x": 528.0,
+      "y": 540.0,
+      "scale": 2.1232
+    },
+    {
+      "at_ms": 32880,
+      "dur_ms": 900,
       "cut": false,
       "x": 960.0,
       "y": 540.0,
@@ -215,7 +263,7 @@
     },
     {
       "at_ms": 45580,
-      "dur_ms": 1200,
+      "dur_ms": 1000,
       "cut": false,
       "x": 960.0,
       "y": 540.0,
@@ -302,18 +350,6 @@
       "kind": "label",
       "text": "King's College London",
       "style": "source",
-      "home": {
-        "x": 0.725,
-        "y": 0.5,
-        "w": 0.4333
-      },
-      "aspect": 0.14
-    },
-    {
-      "id": "archives",
-      "kind": "label",
-      "text": "Dutch archives",
-      "style": "name",
       "home": {
         "x": 0.725,
         "y": 0.5,
@@ -443,6 +479,29 @@
         "w": 0.3139
       },
       "aspect": 1.5
+    },
+    {
+      "id": "dug",
+      "kind": "quote_card",
+      "quote": "Anne Goldgar discovered the historical reality when she dug into the archives",
+      "citation": "Boissoneault, Smithsonian Magazine (2017)",
+      "home": {
+        "x": 0.725,
+        "y": 0.5,
+        "w": 0.4333
+      },
+      "aspect": 0.46
+    },
+    {
+      "id": "bulb",
+      "kind": "drawing",
+      "figure": "bulb",
+      "home": {
+        "x": 0.5,
+        "y": 0.5,
+        "w": 0.3359
+      },
+      "aspect": 0.9
     }
   ],
   "beats": [
@@ -520,14 +579,23 @@
     },
     {
       "at_ms": 3920,
-      "dur_ms": 2000,
+      "dur_ms": 1100,
       "do": "draw",
       "beat": "writer",
       "on": "gap",
       "why": "two centuries pass along the bar"
     },
     {
-      "at_ms": 6320,
+      "at_ms": 5180,
+      "dur_ms": 1100,
+      "do": "push",
+      "beat": "writer",
+      "on": "gap",
+      "zoom": 1,
+      "why": "two hundred years between them"
+    },
+    {
+      "at_ms": 6760,
       "dur_ms": 400,
       "do": "exit",
       "beat": "writer",
@@ -541,6 +609,13 @@
       "beat": "writer",
       "on": "borrowed",
       "why": "where the sailor came from"
+    },
+    {
+      "at_ms": 10300,
+      "dur_ms": 900,
+      "do": "pull",
+      "beat": "writer",
+      "why": "he says so himself"
     },
     {
       "at_ms": 11440,
@@ -575,20 +650,36 @@
       "why": "where she works"
     },
     {
-      "at_ms": 17040,
+      "at_ms": 14860,
       "dur_ms": 0,
       "do": "exit",
       "beat": "archive",
       "on": "kcl",
-      "why": "from where she works to where she looked"
+      "why": "what she did takes its place"
     },
     {
-      "at_ms": 17040,
+      "at_ms": 14860,
       "dur_ms": 500,
       "do": "enter",
       "beat": "archive",
-      "on": "archives",
-      "why": "where she looked"
+      "on": "dug",
+      "why": "what she did"
+    },
+    {
+      "at_ms": 16800,
+      "dur_ms": 1200,
+      "do": "push",
+      "beat": "archive",
+      "on": "dug",
+      "zoom": 1,
+      "why": "into the archives"
+    },
+    {
+      "at_ms": 19660,
+      "dur_ms": 900,
+      "do": "pull",
+      "beat": "archive",
+      "why": "back out"
     },
     {
       "at_ms": 21150,
@@ -599,12 +690,12 @@
       "why": "her words come next"
     },
     {
-      "at_ms": 22610,
-      "dur_ms": 0,
+      "at_ms": 21150,
+      "dur_ms": 400,
       "do": "exit",
-      "beat": "none",
-      "on": "archives",
-      "why": "make room for the quote"
+      "beat": "archive",
+      "on": "dug",
+      "why": "her words come next"
     },
     {
       "at_ms": 22610,
@@ -616,20 +707,27 @@
     },
     {
       "at_ms": 22880,
-      "dur_ms": 1500,
+      "dur_ms": 800,
       "do": "draw",
       "beat": "none",
       "on": "bankrupt",
       "why": "highlight as it is said"
     },
     {
-      "at_ms": 26640,
+      "at_ms": 24640,
       "dur_ms": 1300,
       "do": "push",
       "beat": "none",
       "on": "bankrupt",
       "zoom": 1,
-      "why": "look at the economy"
+      "why": "not that many traders"
+    },
+    {
+      "at_ms": 27220,
+      "dur_ms": 1000,
+      "do": "pull",
+      "beat": "none",
+      "why": "the economy"
     },
     {
       "at_ms": 29000,
@@ -640,8 +738,17 @@
       "why": "her words on the economy"
     },
     {
-      "at_ms": 32060,
-      "dur_ms": 1400,
+      "at_ms": 30480,
+      "dur_ms": 1300,
+      "do": "push",
+      "beat": "none",
+      "on": "bankrupt",
+      "zoom": 1,
+      "why": "no chimney sweeps ruined"
+    },
+    {
+      "at_ms": 32880,
+      "dur_ms": 900,
       "do": "pull",
       "beat": "none",
       "why": "step back from the myth"
@@ -661,6 +768,22 @@
       "beat": "sermon",
       "on": "minor",
       "why": "new question"
+    },
+    {
+      "at_ms": 34840,
+      "dur_ms": 500,
+      "do": "enter",
+      "beat": "sermon",
+      "on": "bulb",
+      "why": "the sailor's bulb, once more"
+    },
+    {
+      "at_ms": 37500,
+      "dur_ms": 0,
+      "do": "exit",
+      "beat": "sermon",
+      "on": "bulb",
+      "why": "the pamphlets answer"
     },
     {
       "at_ms": 37500,
@@ -697,7 +820,7 @@
     },
     {
       "at_ms": 45580,
-      "dur_ms": 1200,
+      "dur_ms": 1000,
       "do": "pull",
       "beat": "sermon",
       "why": "the whole argument"
@@ -879,12 +1002,6 @@
       "foley": true
     },
     {
-      "at_ms": 17040,
-      "src": "audio/sfx/foley/pencil_1.wav",
-      "gain_db": -24,
-      "foley": true
-    },
-    {
       "at_ms": 22880,
       "src": "audio/sfx/foley/pencil_2.wav",
       "gain_db": -24,
@@ -893,6 +1010,12 @@
     {
       "at_ms": 29000,
       "src": "audio/sfx/foley/pencil_1.wav",
+      "gain_db": -24,
+      "foley": true
+    },
+    {
+      "at_ms": 34840,
+      "src": "audio/sfx/foley/pencil_2.wav",
       "gain_db": -24,
       "foley": true
     },
@@ -2456,5 +2579,5 @@
       ]
     }
   ],
-  "input_hash": "718ae9875c6ea278689e543b829ec57cb7a4ac89bc75c883926274700beef841"
+  "input_hash": "1b88fb5b41aa9da57fba56835d7fabe6a681f1681246c5990b3398c37dc8794b"
 }
