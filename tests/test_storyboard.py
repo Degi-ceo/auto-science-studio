@@ -172,3 +172,28 @@ def test_mix_lowers_music_during_stills():
     inputs, graph = mix.filter_graph(tl)
     assert inputs == ["audio/voice.wav", "audio/music.wav", "audio/sfx/hit.wav"]
     assert "volume='1-0.75*clip(" in graph and "adelay=100" in graph
+
+
+def test_a_change_must_land_inside_its_beat():
+    board = copy.deepcopy(BOARD)
+    board["beats"][0]["actions"][1]["dur"] = 6000
+    assert any("still moving when the next beat starts" in e for e in _compile_errors(board))
+
+
+def test_short_credit():
+    assert storyboard.short_credit(PHOTO) == "A · CC BY 4.0"
+    pd = AssetRecord(0, "commons_photo", "x", "p", 1, 1, "Someone, long name", "Public domain", "", "", "")
+    assert storyboard.short_credit(pd) == "Public domain"
+
+
+def test_animatic_card_lists_meanings(tmp_path):
+    from PIL import Image
+    from studio import animatic
+    tl = _compile(BOARD)
+    words = align.script_words(SCRIPT)
+    for w, t in zip(words, range(0, 10_000, 400)):
+        w.start_ms = t
+    img = tmp_path / "f.png"
+    Image.new("RGB", (540, 960), "white").save(img)
+    paths = animatic.sheets([img, img], tl, BOARD, words, tmp_path)
+    assert len(paths) == 1 and paths[0].exists()

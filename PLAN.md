@@ -358,7 +358,14 @@ reguły i kompilator: `studio/storyboard.py`, testy: `tests/test_storyboard.py`.
   prawdziwy materiał ma podpis; pierwszy beat nie jest `mood`, `mood` najwyżej 1 na 6 i nie w pierwszych 10 s;
   najwyżej 1 punch; najwyżej 5 efektów dźwiękowych i tylko na widocznej zmianie; akcja tylko na elemencie, który
   jest na stole; akcja w oknie swojego beatu; nic nie dzieje się w trakcie `still`; najwyżej 4 s bez żadnej zmiany
-  na ekranie (nagranie, które gra, to zmiana); najwyżej 2 teksty naraz poza napisami i paskami źródeł.
+  na ekranie (nagranie, które gra, to zmiana); najwyżej 2 teksty naraz poza napisami i paskami źródeł;
+  każda zmiana kończy się w swoim beacie (najwyżej 150 ms zapasu).
+- Kamera: element kadrowany (`whole`, `width`, push) ląduje środkiem na wysokości 700 px, nad pasem napisów;
+  `cover` wypełnia kadr z 5% zapasem (przechylona odbitka nie pokazuje rogów). Punch to szarpnięcie o `zoom`
+  od bieżącego kadru, push nigdy nie oddala.
+- Animatyk: `python build_video.py --episode <slug> --draft --animatic` renderuje klatkę pod koniec każdego beatu
+  i składa `output/animatic_N.png`: pod klatką czas, wypowiedziane słowa, pytanie widza, zadanie obrazu, powód
+  cięcia i każda akcja z jej znaczeniem ze słownika. To jest plan do akceptacji przed pełnym renderem.
 - `timeline.json` v4: `world`, `sets` (zmiany planu), `camera` (klatki kluczowe: punkt stołu w środku kadru i skala;
   `cut` = skok), `cast` (z plikami, proporcjami, `clips` nagrań), `beats`, `events` (akcje z czasami),
   `sfx`, `audio.drops` (okna `still`; `mix.py` ścisza tam muzykę o ok. 12 dB), `captions`.

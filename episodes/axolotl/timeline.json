@@ -1,11 +1,48 @@
 {
-  "version": 3,
+  "version": 4,
   "format": "short",
   "fps": 30,
   "width": 1080,
   "height": 1920,
   "duration_ms": 64959,
   "draft": true,
+  "world": {
+    "id": "naturalist_table",
+    "description": "A naturalist's work table around 1865: warm paper lit from the left, real material arrives as prints, drawings in ink and wash. A dark set marks the present day.",
+    "sets": {
+      "light": {
+        "surface": "#F3EDE0",
+        "surface_edge": "#E4DAC6",
+        "ink": "#2B2620",
+        "ink_soft": "#6B6256",
+        "grain": 0.06
+      },
+      "dark": {
+        "surface": "#13202B",
+        "surface_edge": "#0B141C",
+        "ink": "#E9E2D3",
+        "ink_soft": "#9AA6B0",
+        "grain": 0.04
+      }
+    },
+    "accent": "#D9901A",
+    "stamp": "#B8321E",
+    "print": {
+      "border": 14,
+      "border_color": "#FBF8F1",
+      "shadow": "4px 10px 22px rgba(30, 20, 10, 0.35)",
+      "max_rotate": 3
+    },
+    "label": {
+      "font": "serif",
+      "size": 46,
+      "case": "upper"
+    },
+    "source_strip": {
+      "size": 26
+    },
+    "light_from": "left"
+  },
   "audio": {
     "voice": "audio/voice.wav",
     "music": "audio/music.wav",
@@ -110,558 +147,1113 @@
         63980,
         64620
       ]
+    ],
+    "drops": [
+      [
+        13560,
+        15560
+      ],
+      [
+        30440,
+        32040
+      ],
+      [
+        45400,
+        46500
+      ],
+      [
+        60320,
+        61220
+      ]
     ]
   },
-  "blocks": [
+  "sets": [
     {
-      "id": 1,
-      "chapter": "Question",
+      "at_ms": 0,
+      "set": "light"
+    },
+    {
+      "at_ms": 53120,
+      "set": "dark"
+    },
+    {
+      "at_ms": 61400,
+      "set": "light"
+    }
+  ],
+  "camera": [
+    {
+      "at_ms": 0,
+      "dur_ms": 0,
+      "cut": true,
+      "x": 540.0,
+      "y": 691.2,
+      "scale": 2.8802
+    },
+    {
+      "at_ms": 2020,
+      "dur_ms": 1000,
+      "cut": false,
+      "x": 540.0,
+      "y": 960.0,
+      "scale": 1.0
+    },
+    {
+      "at_ms": 18540,
+      "dur_ms": 1200,
+      "cut": false,
+      "x": 688.6,
+      "y": 890.4,
+      "scale": 1.6047
+    },
+    {
+      "at_ms": 19780,
+      "dur_ms": 1000,
+      "cut": false,
+      "x": 540.0,
+      "y": 960.0,
+      "scale": 1.0
+    },
+    {
+      "at_ms": 26120,
+      "dur_ms": 160,
+      "cut": false,
+      "x": 540.0,
+      "y": 524.8,
+      "scale": 1.25
+    },
+    {
+      "at_ms": 27260,
+      "dur_ms": 900,
+      "cut": false,
+      "x": 540.0,
+      "y": 960.0,
+      "scale": 1.0
+    },
+    {
+      "at_ms": 32040,
+      "dur_ms": 0,
+      "cut": true,
+      "x": 540.0,
+      "y": 962.5,
+      "scale": 0.9583
+    },
+    {
+      "at_ms": 38720,
+      "dur_ms": 0,
+      "cut": true,
+      "x": 540.0,
+      "y": 960.0,
+      "scale": 1.0
+    },
+    {
+      "at_ms": 53120,
+      "dur_ms": 0,
+      "cut": true,
+      "x": 540.0,
+      "y": 960.0,
+      "scale": 1.0
+    },
+    {
+      "at_ms": 54820,
+      "dur_ms": 500,
+      "cut": false,
+      "x": 540.0,
+      "y": 960.0,
+      "scale": 1.0
+    },
+    {
+      "at_ms": 61400,
+      "dur_ms": 0,
+      "cut": true,
+      "x": 270.0,
+      "y": 249.6,
+      "scale": 5.2522
+    },
+    {
+      "at_ms": 63980,
+      "dur_ms": 1600,
+      "cut": false,
+      "x": 270.0,
+      "y": 230.4,
+      "scale": 7.0905
+    }
+  ],
+  "cast": [
+    {
+      "id": "photo",
+      "kind": "print",
+      "home": {
+        "x": 0.5,
+        "y": 0.36,
+        "w": 0.62
+      },
+      "caption": "Axolotl · modern photo",
+      "rotate": -1.5,
+      "aspect": 1.0453,
+      "src": "assets/cast_photo.jpg",
+      "width": 1920,
+      "height": 2007,
+      "credit": "Уткина Дарья · CC BY-SA 4.0"
+    },
+    {
+      "id": "paris",
+      "kind": "print",
+      "home": {
+        "x": 0.63,
+        "y": 0.45,
+        "w": 0.58
+      },
+      "caption": "Jardin des Plantes, Paris · period photo",
+      "rotate": 2,
+      "aspect": 0.9877,
+      "src": "assets/cast_paris.jpg",
+      "width": 730,
+      "height": 721,
+      "credit": "CC0"
+    },
+    {
+      "id": "route",
+      "kind": "route",
+      "from": "Mexico City",
+      "to": "Paris",
+      "home": {
+        "x": 0.5,
+        "y": 0.2,
+        "w": 0.86
+      },
+      "aspect": 0.4
+    },
+    {
+      "id": "tank",
+      "kind": "drawing",
+      "figure": "tank",
+      "home": {
+        "x": 0.5,
+        "y": 0.45,
+        "w": 0.9
+      },
+      "aspect": 0.62
+    },
+    {
+      "id": "marks",
+      "kind": "tally",
+      "count": 34,
+      "home": {
+        "x": 0.5,
+        "y": 0.44,
+        "w": 0.78
+      },
+      "aspect": 0.55
+    },
+    {
+      "id": "dumeril",
+      "kind": "print",
+      "home": {
+        "x": 0.21,
+        "y": 0.15,
+        "w": 0.3
+      },
+      "caption": "Auguste Duméril (1812–1870)",
+      "rotate": -2,
+      "aspect": 1.5957,
+      "src": "assets/cast_dumeril.jpg",
+      "width": 1504,
+      "height": 2400,
+      "credit": "CC0"
+    },
+    {
+      "id": "plate",
+      "kind": "print",
+      "home": {
+        "x": 0.5,
+        "y": 0.16,
+        "w": 0.86
+      },
+      "caption": "The textbook: Erpétologie générale, Duméril & Bibron",
+      "rotate": 1,
+      "aspect": 0.324,
+      "src": "assets/cast_plate.jpg",
+      "width": 1920,
+      "height": 622,
+      "credit": "Public domain"
+    },
+    {
+      "id": "eggs",
+      "kind": "print",
+      "home": {
+        "x": 0.5,
+        "y": 0.165,
+        "w": 0.5
+      },
+      "caption": "Axolotl eggs hatching · drawing, 1931",
+      "rotate": -1,
+      "aspect": 0.7198,
+      "src": "assets/cast_eggs.jpg",
+      "width": 1920,
+      "height": 1382,
+      "credit": "Public domain"
+    },
+    {
+      "id": "hero",
+      "kind": "drawing",
+      "figure": "axolotl",
+      "state": "gilled",
+      "hero": true,
+      "home": {
+        "x": 0.5,
+        "y": 0.42,
+        "w": 0.86
+      },
+      "aspect": 0.42
+    },
+    {
+      "id": "tadpole",
+      "kind": "drawing",
+      "figure": "tadpole",
+      "home": {
+        "x": 0.76,
+        "y": 0.6,
+        "w": 0.32
+      },
+      "aspect": 0.45
+    },
+    {
+      "id": "tick",
+      "kind": "label",
+      "text": "+6 months",
+      "style": "tick",
+      "home": {
+        "x": 0.5,
+        "y": 0.6,
+        "w": 0.6
+      },
+      "aspect": 0.14
+    },
+    {
+      "id": "reiss",
+      "kind": "label",
+      "text": "Source: Reiß 2022",
+      "style": "source",
+      "home": {
+        "x": 0.5,
+        "y": 0.61,
+        "w": 0.6
+      },
+      "aspect": 0.14
+    },
+    {
+      "id": "footage",
+      "kind": "footage",
+      "home": {
+        "x": 0.5,
+        "y": 0.36,
+        "w": 0.96
+      },
+      "caption": "Same species, filmed 2023 · Lazcano et al.",
+      "aspect": 0.6667,
+      "src": "assets/cast_footage.mp4",
+      "width": 720,
+      "height": 480,
+      "credit": "CC BY",
+      "clips": [
+        {
+          "at_ms": 32040,
+          "from_ms": 1000,
+          "to_ms": 5200
+        },
+        {
+          "at_ms": 35940,
+          "from_ms": 11000,
+          "to_ms": 12800
+        },
+        {
+          "at_ms": 37560,
+          "from_ms": 25600,
+          "to_ms": 26900
+        }
+      ]
+    },
+    {
+      "id": "land",
+      "kind": "drawing",
+      "figure": "axolotl",
+      "state": "land",
+      "home": {
+        "x": 0.76,
+        "y": 0.17,
+        "w": 0.4
+      },
+      "aspect": 0.42
+    },
+    {
+      "id": "chain",
+      "kind": "chain",
+      "items": [
+        "no gills",
+        "no choice"
+      ],
+      "home": {
+        "x": 0.5,
+        "y": 0.61,
+        "w": 0.86
+      },
+      "aspect": 0.3
+    },
+    {
+      "id": "modern",
+      "kind": "print",
+      "home": {
+        "x": 0.5,
+        "y": 0.36,
+        "w": 0.82
+      },
+      "caption": "Axolotl today · Vancouver Aquarium",
+      "aspect": 0.6844,
+      "src": "assets/cast_modern.jpg",
+      "width": 1920,
+      "height": 1314,
+      "credit": "ZeWrestler · CC BY 3.0"
+    },
+    {
+      "id": "drop",
+      "kind": "drawing",
+      "figure": "drop",
+      "home": {
+        "x": 0.8,
+        "y": 0.14,
+        "w": 0.1
+      },
+      "aspect": 1.3
+    },
+    {
+      "id": "lazcano",
+      "kind": "label",
+      "text": "Lazcano et al. 2023",
+      "style": "source",
+      "home": {
+        "x": 0.5,
+        "y": 0.61,
+        "w": 0.6
+      },
+      "aspect": 0.14
+    }
+  ],
+  "beats": [
+    {
+      "id": "hook",
       "start_ms": 0,
-      "end_ms": 7620,
-      "shots": [
-        {
-          "start_ms": 0,
-          "end_ms": 3380,
-          "visual": {
-            "type": "commons_photo",
-            "src": "assets/b01.jpg",
-            "width": 1920,
-            "height": 2007,
-            "credit": "Уткина Дарья / CC BY-SA 4.0",
-            "focus": {
-              "x": 0.5,
-              "y": 0.45,
-              "zoom": 1.2
-            },
-            "motion": "push_in"
-          }
-        },
-        {
-          "start_ms": 3380,
-          "end_ms": 7620,
-          "visual": {
-            "type": "commons_photo",
-            "src": "assets/b01s2.jpg",
-            "width": 730,
-            "height": 721,
-            "credit": "Anonyme, photographe / CC0",
-            "focus": {
-              "x": 0.5,
-              "y": 0.5,
-              "zoom": 1.12
-            },
-            "motion": "pan_left"
-          }
-        }
-      ],
-      "on_screen_text": null,
-      "events": [
-        {
-          "at_ms": 3380,
-          "action": "stamp",
-          "label": "Paris 1865",
-          "x": 0.45,
-          "y": 0.3
-        }
-      ]
+      "job": "identify",
+      "question": "What is this creature?",
+      "end_ms": 3040,
+      "cut": null
     },
     {
-      "id": 2,
-      "chapter": "Paris",
-      "start_ms": 7620,
-      "end_ms": 15620,
-      "shots": [
-        {
-          "start_ms": 7620,
-          "end_ms": 11340,
-          "visual": {
-            "type": "commons_photo",
-            "src": "assets/b02.jpg",
-            "width": 960,
-            "height": 804,
-            "credit": "Unknown author / Public domain",
-            "focus": {
-              "x": 0.5,
-              "y": 0.5,
-              "zoom": 1.12
-            },
-            "motion": "push_in"
-          }
-        },
-        {
-          "start_ms": 11340,
-          "end_ms": 12540,
-          "visual": {
-            "type": "commons_photo",
-            "src": "assets/b02s2.jpg",
-            "width": 1920,
-            "height": 1440,
-            "credit": "Fer Seelbach / CC BY 2.0",
-            "focus": {
-              "x": 0.45,
-              "y": 0.5,
-              "zoom": 1.12
-            },
-            "motion": "pan_right"
-          }
-        },
-        {
-          "start_ms": 12540,
-          "end_ms": 13560,
-          "visual": {
-            "type": "commons_photo",
-            "src": "assets/b02s3.jpg",
-            "width": 1280,
-            "height": 1237,
-            "credit": "Amédée de Noé / Public domain",
-            "focus": {
-              "x": 0.42,
-              "y": 0.5,
-              "zoom": 1.12
-            },
-            "motion": "push_in"
-          }
-        },
-        {
-          "start_ms": 13560,
-          "end_ms": 15620,
-          "visual": {
-            "type": "scene",
-            "scene": "kinetic_headline",
-            "params": {
-              "lines": [
-                {
-                  "text": "Nobody"
-                },
-                {
-                  "text": "was planning any",
-                  "size": "m",
-                  "tone": "dim"
-                },
-                {
-                  "text": "science",
-                  "size": "xl",
-                  "tone": "accent"
-                }
-              ],
-              "strike": 2
-            },
-            "caption": "Reiß, Frontiers in Cell and Developmental Biology (2022)"
-          }
-        }
-      ],
-      "on_screen_text": "34",
-      "events": [
-        {
-          "at_ms": 8820,
-          "action": "show_text"
-        },
-        {
-          "at_ms": 13560,
-          "action": "reveal"
-        },
-        {
-          "at_ms": 13800,
-          "action": "reveal"
-        },
-        {
-          "at_ms": 14540,
-          "action": "reveal"
-        }
-      ]
+      "id": "setup",
+      "start_ms": 3040,
+      "job": "identify",
+      "question": "What happened in Paris?",
+      "end_ms": 7700,
+      "cut": null
     },
     {
-      "id": 3,
-      "chapter": "Paris",
-      "start_ms": 15620,
-      "end_ms": 23700,
-      "shots": [
-        {
-          "start_ms": 15620,
-          "end_ms": 18540,
-          "visual": {
-            "type": "commons_photo",
-            "src": "assets/b03.jpg",
-            "width": 1504,
-            "height": 2400,
-            "credit": "Disdéri, André-Adolphe-Eugène (Paris, 28–03–1819 - Ni… / CC0",
-            "focus": {
-              "x": 0.5,
-              "y": 0.3,
-              "zoom": 1.25
-            },
-            "motion": "push_in"
-          }
-        },
-        {
-          "start_ms": 18540,
-          "end_ms": 21400,
-          "visual": {
-            "type": "commons_photo",
-            "src": "assets/b03s2.jpg",
-            "width": 1920,
-            "height": 1082,
-            "credit": "Andrea massagli / CC BY-SA 4.0",
-            "focus": {
-              "x": 0.8,
-              "y": 0.5,
-              "zoom": 1.12
-            },
-            "motion": "push_in"
-          }
-        },
-        {
-          "start_ms": 21400,
-          "end_ms": 23700,
-          "visual": {
-            "type": "commons_photo",
-            "src": "assets/b03s3.jpg",
-            "width": 1920,
-            "height": 622,
-            "credit": "Bibron, Gabriel; Duméril, Auguste Henri And… / Public domain",
-            "focus": {
-              "x": 0.5,
-              "y": 0.5,
-              "zoom": 1.12
-            },
-            "motion": "pull_out"
-          }
-        }
-      ],
-      "on_screen_text": "AUGUSTE DUMÉRIL",
-      "events": [
-        {
-          "at_ms": 16900,
-          "action": "show_text"
-        },
-        {
-          "at_ms": 18540,
-          "action": "annotate",
-          "shape": "circle",
-          "x": 0.8,
-          "y": 0.33,
-          "label": "gills"
-        }
-      ]
+      "id": "journey",
+      "start_ms": 7700,
+      "job": "identify",
+      "question": "Where did they come from?",
+      "end_ms": 12540,
+      "cut": null
     },
     {
-      "id": 4,
-      "chapter": "The problem",
-      "start_ms": 23700,
-      "end_ms": 31960,
-      "shots": [
-        {
-          "start_ms": 23700,
-          "end_ms": 28920,
-          "visual": {
-            "type": "commons_photo",
-            "src": "assets/b04.jpg",
-            "width": 1920,
-            "height": 1382,
-            "credit": "Internet Archive Book Images / Public domain",
-            "focus": {
-              "x": 0.5,
-              "y": 0.5,
-              "zoom": 1.12
-            },
-            "motion": "push_in"
-          }
-        },
-        {
-          "start_ms": 28920,
-          "end_ms": 31960,
-          "visual": {
-            "type": "quote_card",
-            "quote": {
-              "text": "But larvae do not reproduce, only adult animals do.",
-              "highlight": "only adult animals",
-              "citation": "Reiß, Frontiers in Cell and Developmental Biology (2022)"
-            }
-          }
-        }
-      ],
-      "on_screen_text": null,
-      "events": [
-        {
-          "at_ms": 25960,
-          "action": "sfx",
-          "src": "audio/sfx/hit.wav"
-        },
-        {
-          "at_ms": 30440,
-          "action": "reveal"
-        }
-      ]
+      "id": "purpose",
+      "start_ms": 12540,
+      "job": "consequence",
+      "question": "So why does a zoo animal matter?",
+      "end_ms": 15700,
+      "cut": null
     },
     {
-      "id": 5,
-      "chapter": "The twist",
-      "start_ms": 31960,
-      "end_ms": 38640,
-      "shots": [
-        {
-          "start_ms": 31960,
-          "end_ms": 38640,
-          "visual": {
-            "type": "video",
-            "src": "assets/b05.mp4",
-            "width": 720,
-            "height": 480,
-            "credit": "Lazcano I et al., Frontiers in endocrinology (2023) / CC BY",
-            "label": "Footage from the paper",
-            "figure": {
-              "citation": "Lazcano I et al., Frontiers in endocrinology (2023)",
-              "license": "CC BY"
-            },
-            "segments": [
-              {
-                "at_ms": 31960,
-                "from_ms": 1000,
-                "rate": 1.0
-              },
-              {
-                "at_ms": 35940,
-                "from_ms": 11000,
-                "rate": 1.0
-              },
-              {
-                "at_ms": 37560,
-                "from_ms": 25600,
-                "rate": 1.0
-              }
-            ]
-          }
-        }
-      ],
-      "on_screen_text": null,
-      "events": [
-        {
-          "at_ms": 34700,
-          "action": "annotate",
-          "shape": "arrow",
-          "x": 0.72,
-          "y": 0.72,
-          "label": "gills"
-        }
-      ]
+      "id": "the_man",
+      "start_ms": 15700,
+      "job": "identify",
+      "question": "Who takes over?",
+      "end_ms": 17820,
+      "cut": null
     },
     {
-      "id": 6,
-      "chapter": "The experiment",
-      "start_ms": 38640,
-      "end_ms": 47660,
-      "shots": [
-        {
-          "start_ms": 38640,
-          "end_ms": 41500,
-          "visual": {
-            "type": "commons_photo",
-            "src": "assets/b06.jpg",
-            "width": 1504,
-            "height": 2400,
-            "credit": "Disdéri, André-Adolphe-Eugène (Paris, 28–03–1819 - Ni… / CC0",
-            "focus": {
-              "x": 0.5,
-              "y": 0.3,
-              "zoom": 1.5
-            },
-            "motion": "push_in"
-          }
-        },
-        {
-          "start_ms": 41500,
-          "end_ms": 43520,
-          "visual": {
-            "type": "scene",
-            "scene": "kinetic_headline",
-            "params": {
-              "lines": [
-                {
-                  "text": "No gills",
-                  "tone": "dim"
-                },
-                {
-                  "text": "No choice",
-                  "tone": "accent"
-                }
-              ]
-            },
-            "caption": "Reiß, Frontiers in Cell and Developmental Biology (2022)"
-          }
-        },
-        {
-          "start_ms": 43520,
-          "end_ms": 47660,
-          "visual": {
-            "type": "scene",
-            "scene": "gill_cut",
-            "caption": "Reiß, Frontiers in Cell and Developmental Biology (2022)"
-          }
-        }
-      ],
-      "on_screen_text": null,
-      "events": [
-        {
-          "at_ms": 41500,
-          "action": "reveal"
-        },
-        {
-          "at_ms": 42520,
-          "action": "reveal"
-        },
-        {
-          "at_ms": 44180,
-          "action": "reveal"
-        },
-        {
-          "at_ms": 44180,
-          "action": "sfx",
-          "src": "audio/sfx/whoosh.wav"
-        },
-        {
-          "at_ms": 45560,
-          "action": "reveal"
-        },
-        {
-          "at_ms": 46600,
-          "action": "reveal"
-        }
-      ]
+      "id": "belief",
+      "start_ms": 17820,
+      "job": "prove",
+      "question": "Why would gills make it a baby?",
+      "end_ms": 23780,
+      "cut": null
     },
     {
-      "id": 7,
-      "chapter": "The experiment",
-      "start_ms": 47660,
+      "id": "break",
+      "start_ms": 23780,
+      "job": "prove",
+      "question": "Wait. How?",
+      "end_ms": 27260,
+      "cut": null
+    },
+    {
+      "id": "problem",
+      "start_ms": 27260,
+      "job": "question",
+      "question": "So is it a baby or an adult?",
+      "end_ms": 32040,
+      "cut": null
+    },
+    {
+      "id": "twist",
+      "start_ms": 32040,
+      "job": "prove",
+      "question": "What did they do?",
+      "end_ms": 38720,
+      "cut": "viewer_wants_to_see"
+    },
+    {
+      "id": "guess",
+      "start_ms": 38720,
+      "job": "consequence",
+      "question": "Why some and not others?",
+      "end_ms": 43520,
+      "cut": "question_changes"
+    },
+    {
+      "id": "experiment",
+      "start_ms": 43520,
+      "job": "consequence",
+      "question": "Did it work?",
+      "end_ms": 47740,
+      "cut": null
+    },
+    {
+      "id": "paper",
+      "start_ms": 47740,
+      "job": "consequence",
+      "question": "What came of the failure?",
+      "end_ms": 53120,
+      "cut": null
+    },
+    {
+      "id": "today",
+      "start_ms": 53120,
+      "job": "identify",
+      "question": "And now?",
       "end_ms": 54820,
-      "shots": [
-        {
-          "start_ms": 47660,
-          "end_ms": 51820,
-          "visual": {
-            "type": "commons_photo",
-            "src": "assets/b07.jpg",
-            "width": 640,
-            "height": 574,
-            "credit": "Internet Archive Book Images / No restrictions",
-            "focus": {
-              "x": 0.7,
-              "y": 0.6,
-              "zoom": 1.12
-            },
-            "motion": "push_in"
-          }
-        },
-        {
-          "start_ms": 51820,
-          "end_ms": 54240,
-          "visual": {
-            "type": "commons_photo",
-            "src": "assets/b07s2.jpg",
-            "width": 1920,
-            "height": 1082,
-            "credit": "Andrea massagli / CC BY-SA 4.0",
-            "focus": {
-              "x": 0.8,
-              "y": 0.5,
-              "zoom": 1.12
-            },
-            "motion": "pull_out"
-          }
-        },
-        {
-          "start_ms": 54240,
-          "end_ms": 54820,
-          "visual": {
-            "type": "commons_photo",
-            "src": "assets/b07s3.jpg",
-            "width": 1920,
-            "height": 1314,
-            "credit": "ZeWrestler / CC BY 3.0",
-            "focus": {
-              "x": 0.5,
-              "y": 0.5,
-              "zoom": 1.12
-            },
-            "motion": "pull_out"
-          }
-        }
-      ],
-      "on_screen_text": "THE FIRST PAPER",
-      "events": [
-        {
-          "at_ms": 49540,
-          "action": "show_text"
-        },
-        {
-          "at_ms": 51820,
-          "action": "annotate",
-          "shape": "circle",
-          "x": 0.8,
-          "y": 0.5,
-          "label": "grows back"
-        }
-      ]
+      "cut": "time_or_place_jumps"
     },
     {
-      "id": 8,
-      "chapter": "Answer",
+      "id": "answer",
       "start_ms": 54820,
+      "job": "prove",
+      "question": "So what flips the switch?",
+      "end_ms": 58120,
+      "cut": null
+    },
+    {
+      "id": "open_end",
+      "start_ms": 58120,
+      "job": "question",
+      "question": "And the ones that flipped on their own?",
+      "end_ms": 61400,
+      "cut": null
+    },
+    {
+      "id": "callback",
+      "start_ms": 61400,
+      "job": "identify",
+      "question": "So what is the answer?",
       "end_ms": 64959,
-      "shots": [
-        {
-          "start_ms": 54820,
-          "end_ms": 59280,
-          "visual": {
-            "type": "quote_card",
-            "quote": {
-              "text": "it can be artificially induced by exogenous administration of thyroxine (T4)",
-              "highlight": "thyroxine (T4)",
-              "citation": "Lazcano et al., Frontiers in Endocrinology (2023)"
-            }
-          }
-        },
-        {
-          "start_ms": 59280,
-          "end_ms": 62120,
-          "visual": {
-            "type": "commons_photo",
-            "src": "assets/b08s2.jpg",
-            "width": 1920,
-            "height": 2007,
-            "credit": "Уткина Дарья / CC BY-SA 4.0",
-            "focus": {
-              "x": 0.5,
-              "y": 0.4,
-              "zoom": 1.3
-            },
-            "motion": "pull_out"
-          }
-        },
-        {
-          "start_ms": 62120,
-          "end_ms": 64959,
-          "visual": {
-            "type": "cutout",
-            "src": "assets/b08s3.png",
-            "width": 482,
-            "height": 450,
-            "credit": "LaDameBucolique / CC0",
-            "focus": {
-              "x": 0.5,
-              "y": 0.5,
-              "zoom": 1.12
-            },
-            "motion": "push_in"
-          }
-        }
-      ],
-      "on_screen_text": null,
-      "events": [
-        {
-          "at_ms": 56620,
-          "action": "reveal"
-        }
-      ]
+      "cut": "return_to_opening"
+    }
+  ],
+  "events": [
+    {
+      "at_ms": 0,
+      "dur_ms": 0,
+      "do": "enter",
+      "beat": "hook",
+      "on": "photo"
+    },
+    {
+      "at_ms": 2020,
+      "dur_ms": 1000,
+      "do": "pull",
+      "beat": "hook",
+      "on": "table"
+    },
+    {
+      "at_ms": 3040,
+      "dur_ms": 700,
+      "do": "move",
+      "beat": "setup",
+      "on": "photo",
+      "to": {
+        "x": 0.25,
+        "y": 0.13,
+        "w": 0.34
+      }
+    },
+    {
+      "at_ms": 3380,
+      "dur_ms": 500,
+      "do": "enter",
+      "beat": "setup",
+      "on": "paris",
+      "from": "right"
+    },
+    {
+      "at_ms": 4200,
+      "dur_ms": 250,
+      "do": "stamp",
+      "beat": "setup",
+      "on": "paris",
+      "text": "PARIS 1865"
+    },
+    {
+      "at_ms": 7700,
+      "dur_ms": 400,
+      "do": "exit",
+      "beat": "journey",
+      "on": "paris"
+    },
+    {
+      "at_ms": 7700,
+      "dur_ms": 400,
+      "do": "exit",
+      "beat": "journey",
+      "on": "photo"
+    },
+    {
+      "at_ms": 8039,
+      "dur_ms": 500,
+      "do": "enter",
+      "beat": "journey",
+      "on": "route"
+    },
+    {
+      "at_ms": 8820,
+      "dur_ms": 200,
+      "do": "enter",
+      "beat": "journey",
+      "on": "marks"
+    },
+    {
+      "at_ms": 8820,
+      "dur_ms": 1200,
+      "do": "count",
+      "beat": "journey",
+      "on": "marks",
+      "to": 34
+    },
+    {
+      "at_ms": 10600,
+      "dur_ms": 1400,
+      "do": "draw",
+      "beat": "journey",
+      "on": "route"
+    },
+    {
+      "at_ms": 12540,
+      "dur_ms": 400,
+      "do": "exit",
+      "beat": "purpose",
+      "on": "route"
+    },
+    {
+      "at_ms": 12540,
+      "dur_ms": 500,
+      "do": "enter",
+      "beat": "purpose",
+      "on": "tank"
+    },
+    {
+      "at_ms": 12800,
+      "dur_ms": 500,
+      "do": "label",
+      "beat": "purpose",
+      "on": "marks",
+      "text": "for the zoo"
+    },
+    {
+      "at_ms": 13560,
+      "dur_ms": 2000,
+      "do": "still",
+      "beat": "purpose"
+    },
+    {
+      "at_ms": 15700,
+      "dur_ms": 400,
+      "do": "exit",
+      "beat": "the_man",
+      "on": "tank"
+    },
+    {
+      "at_ms": 15700,
+      "dur_ms": 300,
+      "do": "count",
+      "beat": "the_man",
+      "on": "marks",
+      "to": 34,
+      "highlight": 6
+    },
+    {
+      "at_ms": 16400,
+      "dur_ms": 500,
+      "do": "enter",
+      "beat": "the_man",
+      "on": "dumeril",
+      "from": "left"
+    },
+    {
+      "at_ms": 17820,
+      "dur_ms": 400,
+      "do": "exit",
+      "beat": "belief",
+      "on": "marks"
+    },
+    {
+      "at_ms": 17820,
+      "dur_ms": 400,
+      "do": "exit",
+      "beat": "belief",
+      "on": "dumeril"
+    },
+    {
+      "at_ms": 18000,
+      "dur_ms": 500,
+      "do": "enter",
+      "beat": "belief",
+      "on": "hero"
+    },
+    {
+      "at_ms": 18540,
+      "dur_ms": 1200,
+      "do": "push",
+      "beat": "belief",
+      "on": "hero",
+      "focus": {
+        "x": 0.66,
+        "y": 0.3
+      },
+      "zoom": 1.5
+    },
+    {
+      "at_ms": 19100,
+      "dur_ms": 600,
+      "do": "mark",
+      "beat": "belief",
+      "on": "hero",
+      "shape": "circle",
+      "point": {
+        "x": 0.65,
+        "y": 0.22
+      }
+    },
+    {
+      "at_ms": 19780,
+      "dur_ms": 1000,
+      "do": "pull",
+      "beat": "belief",
+      "on": "table"
+    },
+    {
+      "at_ms": 20360,
+      "dur_ms": 500,
+      "do": "enter",
+      "beat": "belief",
+      "on": "plate",
+      "from": "top"
+    },
+    {
+      "at_ms": 21400,
+      "dur_ms": 500,
+      "do": "label",
+      "beat": "belief",
+      "on": "hero",
+      "text": "larva"
+    },
+    {
+      "at_ms": 22440,
+      "dur_ms": 500,
+      "do": "enter",
+      "beat": "belief",
+      "on": "tadpole"
+    },
+    {
+      "at_ms": 23780,
+      "dur_ms": 400,
+      "do": "exit",
+      "beat": "break",
+      "on": "plate"
+    },
+    {
+      "at_ms": 23780,
+      "dur_ms": 400,
+      "do": "exit",
+      "beat": "break",
+      "on": "tadpole"
+    },
+    {
+      "at_ms": 24100,
+      "dur_ms": 500,
+      "do": "enter",
+      "beat": "break",
+      "on": "tick"
+    },
+    {
+      "at_ms": 25960,
+      "dur_ms": 350,
+      "do": "enter",
+      "beat": "break",
+      "on": "eggs",
+      "from": "top"
+    },
+    {
+      "at_ms": 26120,
+      "dur_ms": 160,
+      "do": "punch",
+      "beat": "break",
+      "on": "eggs",
+      "zoom": 1.25
+    },
+    {
+      "at_ms": 27260,
+      "dur_ms": 400,
+      "do": "exit",
+      "beat": "problem",
+      "on": "tick"
+    },
+    {
+      "at_ms": 27260,
+      "dur_ms": 900,
+      "do": "pull",
+      "beat": "problem",
+      "on": "table"
+    },
+    {
+      "at_ms": 27740,
+      "dur_ms": 500,
+      "do": "label",
+      "beat": "problem",
+      "on": "hero",
+      "text": "larva?"
+    },
+    {
+      "at_ms": 28920,
+      "dur_ms": 500,
+      "do": "enter",
+      "beat": "problem",
+      "on": "reiss"
+    },
+    {
+      "at_ms": 30440,
+      "dur_ms": 1600,
+      "do": "still",
+      "beat": "problem"
+    },
+    {
+      "at_ms": 32040,
+      "dur_ms": 0,
+      "do": "exit",
+      "beat": "twist",
+      "on": "hero"
+    },
+    {
+      "at_ms": 32040,
+      "dur_ms": 0,
+      "do": "exit",
+      "beat": "twist",
+      "on": "eggs"
+    },
+    {
+      "at_ms": 32040,
+      "dur_ms": 0,
+      "do": "exit",
+      "beat": "twist",
+      "on": "reiss"
+    },
+    {
+      "at_ms": 32040,
+      "dur_ms": 0,
+      "do": "enter",
+      "beat": "twist",
+      "on": "footage"
+    },
+    {
+      "at_ms": 34700,
+      "dur_ms": 600,
+      "do": "mark",
+      "beat": "twist",
+      "on": "footage",
+      "shape": "arrow",
+      "point": {
+        "x": 0.72,
+        "y": 0.72
+      }
+    },
+    {
+      "at_ms": 38720,
+      "dur_ms": 0,
+      "do": "exit",
+      "beat": "guess",
+      "on": "footage"
+    },
+    {
+      "at_ms": 38720,
+      "dur_ms": 0,
+      "do": "enter",
+      "beat": "guess",
+      "on": "hero"
+    },
+    {
+      "at_ms": 39360,
+      "dur_ms": 500,
+      "do": "enter",
+      "beat": "guess",
+      "on": "land"
+    },
+    {
+      "at_ms": 40220,
+      "dur_ms": 500,
+      "do": "enter",
+      "beat": "guess",
+      "on": "dumeril",
+      "from": "left"
+    },
+    {
+      "at_ms": 41500,
+      "dur_ms": 0,
+      "do": "enter",
+      "beat": "guess",
+      "on": "chain"
+    },
+    {
+      "at_ms": 41500,
+      "dur_ms": 1300,
+      "do": "draw",
+      "beat": "guess",
+      "on": "chain"
+    },
+    {
+      "at_ms": 43520,
+      "dur_ms": 400,
+      "do": "exit",
+      "beat": "experiment",
+      "on": "chain"
+    },
+    {
+      "at_ms": 43520,
+      "dur_ms": 400,
+      "do": "exit",
+      "beat": "experiment",
+      "on": "land"
+    },
+    {
+      "at_ms": 44180,
+      "dur_ms": 900,
+      "do": "state",
+      "beat": "experiment",
+      "on": "hero",
+      "to": "cut"
+    },
+    {
+      "at_ms": 45400,
+      "dur_ms": 1100,
+      "do": "still",
+      "beat": "experiment"
+    },
+    {
+      "at_ms": 46600,
+      "dur_ms": 1050,
+      "do": "state",
+      "beat": "experiment",
+      "on": "hero",
+      "to": "gilled"
+    },
+    {
+      "at_ms": 47740,
+      "dur_ms": 400,
+      "do": "exit",
+      "beat": "paper",
+      "on": "dumeril"
+    },
+    {
+      "at_ms": 49540,
+      "dur_ms": 500,
+      "do": "label",
+      "beat": "paper",
+      "on": "hero",
+      "text": "first regeneration paper"
+    },
+    {
+      "at_ms": 49860,
+      "dur_ms": 500,
+      "do": "enter",
+      "beat": "paper",
+      "on": "reiss"
+    },
+    {
+      "at_ms": 53120,
+      "dur_ms": 0,
+      "do": "exit",
+      "beat": "today",
+      "on": "hero"
+    },
+    {
+      "at_ms": 53120,
+      "dur_ms": 0,
+      "do": "exit",
+      "beat": "today",
+      "on": "reiss"
+    },
+    {
+      "at_ms": 53120,
+      "dur_ms": 0,
+      "do": "enter",
+      "beat": "today",
+      "on": "modern"
+    },
+    {
+      "at_ms": 54820,
+      "dur_ms": 400,
+      "do": "exit",
+      "beat": "answer",
+      "on": "modern"
+    },
+    {
+      "at_ms": 54820,
+      "dur_ms": 500,
+      "do": "pull",
+      "beat": "answer",
+      "on": "table"
+    },
+    {
+      "at_ms": 55440,
+      "dur_ms": 500,
+      "do": "enter",
+      "beat": "answer",
+      "on": "hero"
+    },
+    {
+      "at_ms": 55780,
+      "dur_ms": 500,
+      "do": "enter",
+      "beat": "answer",
+      "on": "drop"
+    },
+    {
+      "at_ms": 56620,
+      "dur_ms": 500,
+      "do": "label",
+      "beat": "answer",
+      "on": "drop",
+      "text": "thyroxine (T4)"
+    },
+    {
+      "at_ms": 56620,
+      "dur_ms": 500,
+      "do": "enter",
+      "beat": "answer",
+      "on": "lazcano"
+    },
+    {
+      "at_ms": 57100,
+      "dur_ms": 700,
+      "do": "move",
+      "beat": "answer",
+      "on": "drop",
+      "to": {
+        "x": 0.8,
+        "y": 0.29,
+        "w": 0.06
+      }
+    },
+    {
+      "at_ms": 57100,
+      "dur_ms": 950,
+      "do": "state",
+      "beat": "answer",
+      "on": "hero",
+      "to": "land"
+    },
+    {
+      "at_ms": 58120,
+      "dur_ms": 400,
+      "do": "exit",
+      "beat": "open_end",
+      "on": "drop"
+    },
+    {
+      "at_ms": 58120,
+      "dur_ms": 400,
+      "do": "exit",
+      "beat": "open_end",
+      "on": "lazcano"
+    },
+    {
+      "at_ms": 59000,
+      "dur_ms": 700,
+      "do": "state",
+      "beat": "open_end",
+      "on": "hero",
+      "to": "gilled"
+    },
+    {
+      "at_ms": 59280,
+      "dur_ms": 500,
+      "do": "label",
+      "beat": "open_end",
+      "on": "hero",
+      "text": "?"
+    },
+    {
+      "at_ms": 60320,
+      "dur_ms": 900,
+      "do": "still",
+      "beat": "open_end"
+    },
+    {
+      "at_ms": 61400,
+      "dur_ms": 0,
+      "do": "exit",
+      "beat": "callback",
+      "on": "hero"
+    },
+    {
+      "at_ms": 61400,
+      "dur_ms": 0,
+      "do": "enter",
+      "beat": "callback",
+      "on": "photo"
+    },
+    {
+      "at_ms": 63980,
+      "dur_ms": 1600,
+      "do": "push",
+      "beat": "callback",
+      "on": "photo",
+      "focus": {
+        "x": 0.5,
+        "y": 0.45
+      },
+      "zoom": 1.35
+    }
+  ],
+  "sfx": [
+    {
+      "at_ms": 4200,
+      "src": "audio/sfx/pop.wav"
+    },
+    {
+      "at_ms": 26120,
+      "src": "audio/sfx/hit.wav"
+    },
+    {
+      "at_ms": 44180,
+      "src": "audio/sfx/whoosh.wav"
     }
   ],
   "captions": [
@@ -720,6 +1312,38 @@
           "text": "because",
           "start_ms": 2620,
           "end_ms": 3040
+        }
+      ]
+    },
+    {
+      "start_ms": 3040,
+      "end_ms": 3780,
+      "words": [
+        {
+          "text": "in",
+          "start_ms": 3040,
+          "end_ms": 3380
+        },
+        {
+          "text": "Paris,",
+          "start_ms": 3380,
+          "end_ms": 3780
+        }
+      ]
+    },
+    {
+      "start_ms": 3780,
+      "end_ms": 5400,
+      "words": [
+        {
+          "text": "in",
+          "start_ms": 3780,
+          "end_ms": 4200
+        },
+        {
+          "text": "1865,",
+          "start_ms": 4200,
+          "end_ms": 5100
         }
       ]
     },
@@ -857,6 +1481,49 @@
           "text": "zoo.",
           "start_ms": 12800,
           "end_ms": 13040
+        }
+      ]
+    },
+    {
+      "start_ms": 13560,
+      "end_ms": 14020,
+      "words": [
+        {
+          "text": "Nobody",
+          "start_ms": 13560,
+          "end_ms": 13800
+        },
+        {
+          "text": "was",
+          "start_ms": 13800,
+          "end_ms": 14020
+        }
+      ]
+    },
+    {
+      "start_ms": 14020,
+      "end_ms": 14540,
+      "words": [
+        {
+          "text": "planning",
+          "start_ms": 14020,
+          "end_ms": 14340
+        },
+        {
+          "text": "any",
+          "start_ms": 14340,
+          "end_ms": 14540
+        }
+      ]
+    },
+    {
+      "start_ms": 14540,
+      "end_ms": 15260,
+      "words": [
+        {
+          "text": "science.",
+          "start_ms": 14540,
+          "end_ms": 14960
         }
       ]
     },
@@ -1324,6 +1991,38 @@
           "text": "guess:",
           "start_ms": 40800,
           "end_ms": 40940
+        }
+      ]
+    },
+    {
+      "start_ms": 41500,
+      "end_ms": 42380,
+      "words": [
+        {
+          "text": "no",
+          "start_ms": 41500,
+          "end_ms": 41740
+        },
+        {
+          "text": "gills,",
+          "start_ms": 41740,
+          "end_ms": 42080
+        }
+      ]
+    },
+    {
+      "start_ms": 42520,
+      "end_ms": 43240,
+      "words": [
+        {
+          "text": "no",
+          "start_ms": 42520,
+          "end_ms": 42640
+        },
+        {
+          "text": "choice.",
+          "start_ms": 42640,
+          "end_ms": 42940
         }
       ]
     },

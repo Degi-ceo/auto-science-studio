@@ -10,7 +10,7 @@ import subprocess
 import sys
 from pathlib import Path
 
-from studio import align, assets, audio, config, credits, lint, mix, script, storyboard, timeline, verify
+from studio import align, animatic, assets, audio, config, credits, lint, mix, script, storyboard, timeline, verify
 
 STAGES = ["validate", "assets", "align", "timeline", "render"]
 
@@ -39,6 +39,8 @@ def main() -> None:
     ap.add_argument("--draft", action="store_true", help="skip the review gate; output is watermarked")
     ap.add_argument("--stage", choices=STAGES, default="render", help="stop after this stage")
     ap.add_argument("--stills", help="comma-separated times in seconds; render PNG frames instead of video")
+    ap.add_argument("--animatic", action="store_true",
+                    help="storyboard episodes: one frame per beat with the plan under it, instead of a video")
     ap.add_argument("--offline", action="store_true", help="do not contact sources when verifying quotes")
     args = ap.parse_args()
 
@@ -132,6 +134,20 @@ def main() -> None:
     # render -----------------------------------------------------------------
     comp = "Stage" if tl["version"] == 4 else "Episode"
     common = [f"--props={props}", f"--public-dir={ep}"]
+    if args.animatic:
+        if not board:
+            fail("--animatic needs a storyboard.json", [])
+        frames_dir = ep / "output" / "animatic"
+        frames_dir.mkdir(parents=True, exist_ok=True)
+        stills = []
+        for n, ms in enumerate(animatic.frame_times(tl), start=1):
+            out = frames_dir / f"beat{n:02d}.png"
+            remotion(["still", "src/index.ts", comp, str(out), f"--frame={round(ms / 1000 * config.FPS)}",
+                      "--scale=0.5", *common])
+            stills.append(out)
+        for p in animatic.sheets(stills, tl, board, words, ep / "output"):
+            print(f"[animatic] {p.relative_to(config.ROOT_DIR)}")
+        return
     if args.stills:
         stills = ep / "output" / "stills"
         stills.mkdir(exist_ok=True)

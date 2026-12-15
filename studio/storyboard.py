@@ -70,7 +70,10 @@ MAX_SOUNDS = 5         # sound effects per film
 MOOD_SHARE = 6         # at most one mood beat in this many
 NO_MOOD_MS = 10_000
 FIT_MARGIN = 0.92
-STAMP_HOLD_MS = 1200   # captions that only repeat a stamp's words are dropped while it lands
+PICTURE_Y = 700        # framed elements sit centred here, in the band above the captions (layout.captionY 1290)
+STAMP_HOLD_MS = 1200
+LAND_SLACK_MS = 150    # a change may run this far into the next beat
+COVER_OVERSCAN = 1.05  # a tilted print framed edge to edge must not show its corners   # captions that only repeat a stamp's words are dropped while it lands
 
 
 class StoryboardError(Exception):
@@ -317,7 +320,7 @@ def _camera(cam: dict, rects: dict, zoom: float = 1.0) -> dict:
     x, y, w, h = rects[cam["on"]]
     fit = cam.get("fit", "whole")
     if fit == "cover":
-        s = max(W / w, H / h)
+        s = max(W / w, H / h) * COVER_OVERSCAN
     elif fit == "width":
         s = FIT_MARGIN * W / w
     else:
@@ -325,7 +328,10 @@ def _camera(cam: dict, rects: dict, zoom: float = 1.0) -> dict:
     f = cam.get("focus")
     if f:
         x, y = x - w / 2 + f["x"] * w, y - h / 2 + f["y"] * h
-    return {"x": round(x, 1), "y": round(y, 1), "scale": round(s * zoom, 4)}
+    s *= zoom
+    if fit != "cover":  # keep what we look at clear of the caption band
+        y += (H / 2 - PICTURE_Y) / s
+    return {"x": round(x, 1), "y": round(y, 1), "scale": round(s, 4)}
 
 
 def _gaps(spans: list[tuple[int, int]], end: int, limit: int) -> list[tuple[int, int]]:
@@ -337,6 +343,17 @@ def _gaps(spans: list[tuple[int, int]], end: int, limit: int) -> list[tuple[int,
     if end - reach > limit:
         out.append((reach, end))
     return out
+
+
+def short_credit(rec) -> str:
+    """The on-screen credit under a print: the licence, and the author where the licence asks for one."""
+    lic = rec.license
+    if rec.type in ("paper_video", "paper_figure"):
+        return lic  # the caption already names the paper
+    if lic.lower() in ("public domain", "cc0", "no restrictions") or lic.lower().startswith("pd"):
+        return lic
+    author = rec.author.split(",")[0].split("(")[0].strip()
+    return f"{author[:28]} · {lic}"
 
 
 def compile_timeline(sb: dict, world: dict, script: dict, words: list[Word], records: dict, duration_ms: int,
@@ -372,7 +389,11 @@ def compile_timeline(sb: dict, world: dict, script: dict, words: list[Word], rec
             if not beats[i]["start_ms"] <= t < beats[i]["end_ms"]:
                 errors.append(f"beat '{beat['id']}' {a['do']} at '{a['at']}' ({t / 1000:.2f}s) falls outside "
                               f"its beat ({beats[i]['start_ms'] / 1000:.2f}-{beats[i]['end_ms'] / 1000:.2f}s)")
-            timed.append(Timed(t, i, a, a.get("dur", VOCAB[a["do"]]["dur"])))
+            dur = a.get("dur", VOCAB[a["do"]]["dur"])
+            if a["do"] != "still" and t + dur > beats[i]["end_ms"] + LAND_SLACK_MS and i + 1 < len(beats):
+                errors.append(f"beat '{beat['id']}' {a['do']} at '{a['at']}' is still moving when the next beat "
+                              f"starts ({(t + dur - beats[i]['end_ms']) / 1000:.2f}s over); shorten 'dur'")
+            timed.append(Timed(t, i, a, dur))
     timed.sort(key=lambda x: (x.t, x.beat))
 
     rects = {cid: _rect(el["home"], _aspect(el, records.get(cid))) for cid, el in cast.items()}
@@ -408,7 +429,7 @@ def compile_timeline(sb: dict, world: dict, script: dict, words: list[Word], rec
         changes.append((b["start_ms"], b["start_ms"] + 1))
 
     for x in timed:
-        while pending_cuts and beats[pending_cuts[0]]["start_ms"] <= x.t:
+        while pending_cuts and beats[pending_cuts[0]]["start_ms"] < x.t:  # same instant: actions first
             do_cut(pending_cuts.pop(0))
         a, t, do, on = x.a, x.t, x.a["do"], x.a.get("on")
         where = f"beat '{beats[x.beat]['id']}' {do}" + (f" on '{on}'" if on else "") + f" at {t / 1000:.2f}s"
@@ -426,7 +447,7 @@ def compile_timeline(sb: dict, world: dict, script: dict, words: list[Word], rec
             visible.add(on)
             entered_at.setdefault(on, t)
             el = cast[on]
-            if el["kind"] in TEXT_KINDS:
+            if el["kind"] in TEXT_KINDS and el.get("style") != "source":
                 open_text[on] = (t, el.get("text") or el["kind"])
         elif do == "still":
             still_until = t + x.dur
@@ -451,9 +472,18 @@ def compile_timeline(sb: dict, world: dict, script: dict, words: list[Word], rec
             close_text(f"{on}/count", t)
             open_text[f"{on}/count"] = (t, str(a["to"]))
         elif do in ("push", "punch"):
-            zoom = a.get("zoom", 1.6 if do == "push" else 1.5)
-            camera.append({"at_ms": t, "dur_ms": x.dur, "cut": False,
-                           **_camera({"on": on, "fit": "whole", "focus": a.get("focus")}, rects, zoom)})
+            zoom = a.get("zoom", 1.6 if do == "push" else 1.3)
+            if do == "punch":  # a jolt closer from where the camera is, centred on the surprise
+                target = _camera({"on": on, "fit": "whole", "focus": a.get("focus")}, rects)
+                s0 = camera[-1]["scale"] * zoom
+                target = {"x": target["x"], "y": round(target["y"] - (H / 2 - PICTURE_Y) / target["scale"]
+                                                      + (H / 2 - PICTURE_Y) / s0, 1), "scale": round(s0, 4)}
+            else:  # closer than where the camera already is, never further away
+                target = _camera({"on": on, "fit": "whole", "focus": a.get("focus")}, rects, zoom)
+                if camera[-1]["scale"] * zoom > target["scale"]:
+                    target = _camera({"on": on, "fit": "cover", "focus": a.get("focus")}, rects)
+                    target["scale"] = round(camera[-1]["scale"] * zoom, 4)
+            camera.append({"at_ms": t, "dur_ms": x.dur, "cut": False, **target})
         elif do == "pull":
             camera.append({"at_ms": t, "dur_ms": x.dur, "cut": False,
                            **_camera({"on": on or "table", "fit": "whole"}, rects)})
@@ -473,7 +503,7 @@ def compile_timeline(sb: dict, world: dict, script: dict, words: list[Word], rec
         out = {k: v for k, v in el.items() if k not in ("source", "segments")}
         out["aspect"] = round(_aspect(el, rec), 4)
         if rec is not None:
-            out.update(src=rec.path, width=rec.width, height=rec.height, credit=rec.credit)
+            out.update(src=rec.path, width=rec.width, height=rec.height, credit=short_credit(rec))
         if el["kind"] == "footage" and el.get("segments"):
             if cid not in entered_at:
                 errors.append(f"cast '{cid}': footage that never enters")
