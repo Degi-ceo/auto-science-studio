@@ -440,14 +440,14 @@
       },
       "actions": [
         {
-          "at": "5:Some",
+          "at": "5:Prices",
           "do": "exit",
           "on": "pamphlets",
           "why": "new question",
           "dur": 0
         },
         {
-          "at": "5:Some",
+          "at": "5:Prices",
           "do": "exit",
           "on": "sermon",
           "why": "new question",

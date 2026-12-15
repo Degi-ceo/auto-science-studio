@@ -648,7 +648,7 @@ Stan na 2026-12-15: przejście na architekturę v5 (`PLAN_v5.md` §7), wdrażana
       z przyciszaniem, -14 LUFS, `subtitles.srt`, `chapters_yt.txt`, `--chapter` w `build_video.py` i `watch.py`.
       Pilot podzielony na 2 rozdziały. Zmiana zdania w `ch02`: renderuje się tylko `ch02` (1 min 40 s),
       `ch01` zostaje, sklejenie nowego `final` 5 s; bez zmian cały build 8,5 s.
-- [ ] v5 Etap 5: uniwersalne prymitywy i Foley.
+- [x] v5 Etap 5: uniwersalne prymitywy i Foley.
 
 ## 10. Dziennik odstępstw i decyzji
 
@@ -843,7 +843,7 @@ Stan na 2026-12-15: przejście na architekturę v5 (`PLAN_v5.md` §7), wdrażana
     Muzyka jedna (`main`), przejście `none` (to i tak było cięcie). Głosy rozdziałów są w `.gitignore`.
   - `animatic.py` nie jest osobnym poleceniem: `--animatic --chapter <id>` w `build_video.py` robi animatyk
     rozdziału. `--stills` bez `--chapter` przyjmuje czasy w filmie, z `--chapter` — w rozdziale.
-- 2026-12-15, Etap 5 v5 (w toku):
+- 2026-12-15, Etap 5 v5 (zamknięty):
   - Domeny `history`, `essay`, `science` dostały limity `long_16x9`: 300–2500 słów, 6–150 bloków
     (wcześniej tylko `short_9x16`; bez tego odcinek 16:9 nie przechodził walidacji).
   - Pilot 16:9 `episodes/tulips` (history, en, 2 rozdziały, 426 słów): skrypt ze źródeł Mackay 1841
@@ -870,6 +870,13 @@ Stan na 2026-12-15: przejście na architekturę v5 (`PLAN_v5.md` §7), wdrażana
     najwyżej +10%, od nowa po każdym ruchu kamery (`subtle` zostaje domyślne). Pomiar na klatkach 300 px:
     przy figurze w kadrze 0,4-0,6%/s daje zmianę >= 0,6; sam napis na papierze potrzebowałby 1,2%/s (za dużo).
     Pilot tulipanów: `glide` we wszystkich bitach, cebulka w scenach z samymi napisami.
+  - Kolejne rendery: 8 -> 4 -> 2 -> 0 zamrożonych odcinków (ruchy kamery na dużych elementach, figury w scenach
+    z napisami). Przegląd według `review-video` znalazł pustą kartkę ok. 2 s (137-139 s, „Some of it was real”);
+    wyjście ulotek przesunięte na „Prices”. Render końcowy: 163,1 s, 2 rozdziały, zmiana muzyki z crossfade,
+    -14,0 LUFS, -2,0 dBTP, `subtitles.srt`, `chapters_yt.txt`; `watch --continuous`: pass. Kryterium etapu spełnione.
+  - Otwarte: brak rycin z epoki (Commons 429); rysunki nie mają napisu „Schematic” (brak takiego mechanizmu w Stage,
+    dotyczy też aksolotla); muzyka rozdziału 1 to utwór aksolotla; licencję muzyki ElevenLabs potwierdzić przed
+    publikacją; pierwsza sekunda filmu to pusta kartka (napis wchodzi na pierwsze słowo).
 
 ## 11. Kiedy wrócić do mocniejszego modelu
 
