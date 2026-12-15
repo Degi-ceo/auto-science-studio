@@ -36,6 +36,15 @@ def test_chapter_sound_is_voice_and_effects_only():
     assert inputs == ["chapters/ch01/audio/voice.wav", "audio/sfx/hit.wav"]
     assert "adelay=1200:all=1" in graph and "amix=inputs=2:normalize=0" in graph
     assert "sidechaincompress" not in graph  # music is laid under the whole film, not a chapter
+    assert f"volume={mix.SFX_DB}dB" in graph
+
+
+def test_foley_plays_at_its_worlds_level():
+    from studio import mix
+    tl = {"duration_ms": 3000, "audio": {"voice": None, "drops": []},
+          "sfx": [{"at_ms": 400, "src": "audio/sfx/foley/tick.wav", "gain_db": -24, "foley": True}]}
+    inputs, graph = mix.chapter_graph(tl)
+    assert inputs == ["audio/sfx/foley/tick.wav"] and "[0:a]" in graph and "volume=-24dB" in graph
 
 
 def test_silent_draft_chapter_gets_silence():

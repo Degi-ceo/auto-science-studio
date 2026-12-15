@@ -303,7 +303,11 @@
               "tally",
               "route",
               "chain",
-              "label"
+              "label",
+              "map_route",
+              "timeline_bar",
+              "quote_card",
+              "chart"
             ]
           },
           "home": {
@@ -371,6 +375,121 @@
               "tick",
               "source"
             ]
+          },
+          "stops": {
+            "type": "array",
+            "minItems": 2,
+            "maxItems": 5,
+            "description": "map_route: the places the journey passes, in order.",
+            "items": {
+              "type": "object",
+              "required": [
+                "place",
+                "lon",
+                "lat"
+              ],
+              "additionalProperties": false,
+              "properties": {
+                "place": {
+                  "$ref": "#/definitions/short_text"
+                },
+                "lon": {
+                  "type": "number",
+                  "minimum": -180,
+                  "maximum": 180
+                },
+                "lat": {
+                  "type": "number",
+                  "minimum": -80,
+                  "maximum": 84
+                }
+              }
+            }
+          },
+          "region": {
+            "type": "array",
+            "minItems": 4,
+            "maxItems": 4,
+            "items": {
+              "type": "number"
+            },
+            "description": "map_route: [west, south, east, north] in degrees; grows to the box's shape. Absent: fitted round the stops."
+          },
+          "dates": {
+            "type": "array",
+            "minItems": 2,
+            "maxItems": 6,
+            "description": "timeline_bar: dated moments on one line, in order. Every year needs a claim.",
+            "items": {
+              "type": "object",
+              "required": [
+                "year",
+                "text"
+              ],
+              "additionalProperties": false,
+              "properties": {
+                "year": {
+                  "type": "integer",
+                  "minimum": -3000,
+                  "maximum": 2100
+                },
+                "text": {
+                  "$ref": "#/definitions/short_text"
+                }
+              }
+            }
+          },
+          "quote": {
+            "type": "string",
+            "minLength": 8,
+            "maxLength": 180,
+            "description": "quote_card: words taken verbatim from the quote of one of this chapter's claims; the citation comes from the episode's sources."
+          },
+          "source_id": {
+            "type": "string",
+            "description": "quote_card: the source the quote is from (a key of episode.json sources)."
+          },
+          "chart": {
+            "type": "object",
+            "required": [
+              "type",
+              "points"
+            ],
+            "additionalProperties": false,
+            "description": "chart: a few values a claim backs, drawn as bars or a line.",
+            "properties": {
+              "type": {
+                "enum": [
+                  "bar",
+                  "line"
+                ]
+              },
+              "unit": {
+                "$ref": "#/definitions/short_text"
+              },
+              "points": {
+                "type": "array",
+                "minItems": 2,
+                "maxItems": 8,
+                "items": {
+                  "type": "object",
+                  "required": [
+                    "label",
+                    "value"
+                  ],
+                  "additionalProperties": false,
+                  "properties": {
+                    "label": {
+                      "$ref": "#/definitions/short_text"
+                    },
+                    "value": {
+                      "type": "number",
+                      "minimum": 0
+                    }
+                  }
+                }
+              }
+            }
           }
         }
       }

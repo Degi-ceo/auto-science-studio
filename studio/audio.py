@@ -85,6 +85,51 @@ def synth_sfx(out_dir: Path = config.SFX_DIR) -> None:
     _write_wav(out_dir / "whoosh.wav", 2.2 * noise * env)
 
 
+def _bandnoise(rng, n: int, width: int) -> np.ndarray:
+    k = np.hanning(width)
+    return np.convolve(rng.standard_normal(n), k / k.sum(), mode="same")
+
+
+def _swell(n: int, power: float) -> np.ndarray:
+    return np.sin(np.pi * np.linspace(0, 1, n)) ** power  # exact zero at both ends, never negative
+
+
+def _peak(samples: np.ndarray, dbfs: float) -> np.ndarray:
+    return samples * (10 ** (dbfs / 20) / np.max(np.abs(samples)))
+
+
+FOLEY_PEAK_DBFS = -6.0  # files sit at one peak level; the world's gain_db sets how loud they play
+
+
+def synth_foley(out_dir: Path = config.SFX_DIR / "foley") -> None:
+    """Quiet sounds of a desk, made once and committed: paper sliding, pencil strokes, a stamp, a tick.
+    Worlds name them in their `foley` map (PLAN_v5 5.3); the compiler lays them under the matching actions."""
+    out_dir.mkdir(parents=True, exist_ok=True)
+    rng = np.random.default_rng(11)
+    sounds: dict[str, np.ndarray] = {}
+    for i, (dur, width) in enumerate(((0.45, 9), (0.38, 12)), start=1):  # paper slide: soft hiss swell
+        n = int(SR * dur)
+        hiss = _bandnoise(rng, n, width) - 0.6 * _bandnoise(rng, n, 60)
+        sounds[f"paper_slide_{i}"] = hiss * _swell(n, 1.5)
+    for i, strokes in enumerate((3, 4), start=1):  # pencil: short scratchy strokes
+        total = int(SR * 0.7)
+        sig = np.zeros(total)
+        for k in range(strokes):
+            a = k * total // strokes
+            n = total // strokes - int(SR * 0.03)
+            wobble = 1 + 0.5 * np.sin(2 * np.pi * 37 * np.arange(n) / SR)
+            sig[a:a + n] += _bandnoise(rng, n, 3) * _swell(n, 2) * wobble
+        sounds[f"pencil_{i}"] = sig
+    t = np.arange(int(SR * 0.25)) / SR  # stamp: dull thump with a paper slap
+    thump = np.sin(2 * np.pi * (90 + 40 * np.exp(-t * 40)) * t) * np.exp(-t * 28)
+    sounds["stamp"] = thump + 0.9 * _bandnoise(rng, t.size, 4) * np.exp(-t * 120)
+    t = np.arange(int(SR * 0.05)) / SR  # tick: a soft wooden click
+    sounds["tick"] = np.sin(2 * np.pi * 1800 * t) * np.exp(-t * 160)
+    for name, samples in sounds.items():
+        _write_wav(out_dir / f"{name}.wav", _peak(samples, FOLEY_PEAK_DBFS))
+
+
 if __name__ == "__main__":
     synth_sfx()
-    print("wrote", ", ".join(p.name for p in sorted(config.SFX_DIR.glob("*.wav"))))
+    synth_foley()
+    print("wrote", ", ".join(str(p.relative_to(config.SFX_DIR)) for p in sorted(config.SFX_DIR.rglob("*.wav"))))

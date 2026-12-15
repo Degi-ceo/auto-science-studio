@@ -59,7 +59,7 @@ export interface Point {
   y: number;
 }
 
-export type Kind = 'print' | 'footage' | 'drawing' | 'tally' | 'route' | 'chain' | 'label';
+export type Kind = 'print' | 'footage' | 'drawing' | 'tally' | 'route' | 'chain' | 'label' | 'map_route' | 'timeline_bar' | 'quote_card' | 'chart';
 
 /** Footage plays [from_ms, to_ms] of its file from at_ms, then holds its last frame until the next clip. */
 export interface Clip {
@@ -90,6 +90,35 @@ export interface CastMember {
   text?: string;
   style?: 'name' | 'tick' | 'source';
   clips?: Clip[];
+  /** map_route: SVG path data of the land, in box units (0..1000 wide) */
+  land?: string;
+  /** map_route: SVG path data of the journey, in box units */
+  route?: string;
+  stops?: ({
+    place: string;
+    x: number;
+    y: number;
+    /** where the name goes (studio/geo.py place_labels) */
+    side: 'above' | 'below' | 'right' | 'left';
+  })[];
+  dates?: {
+    year: number;
+    text: string;
+    /** 0..1 along the bar */
+    at: number;
+  }[];
+  quote?: string;
+  citation?: string;
+  chart?: {
+    type: 'bar' | 'line';
+    unit?: string;
+    points: {
+      label: string;
+      value: number;
+      /** value / the largest value */
+      share: number;
+    }[];
+  };
 }
 
 export type Do = 'enter' | 'exit' | 'move' | 'state' | 'draw' | 'stamp' | 'mark' | 'label' | 'count' | 'push' | 'pull' | 'punch' | 'still';
@@ -136,6 +165,10 @@ export interface Beat {
 export interface Sfx {
   at_ms: number;
   src: string;
+  /** Level of this effect; absent: the loud default (mix.SFX_DB). */
+  gain_db?: number;
+  /** A quiet sound of the world (paper, pencil, stamp) laid by the compiler; not an accent. */
+  foley?: boolean;
 }
 
 /** The one contract between studio/storyboard.py and remotion/src/stage/. Python output is validated against it in pytest; remotion/src/stage/types.ts is generated from it (npm run gen:types). */

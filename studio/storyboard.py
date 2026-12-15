@@ -14,7 +14,7 @@ from pathlib import Path
 
 from jsonschema import Draft7Validator
 
-from studio import config, layout
+from studio import config, geo, layout
 from studio.align import Word, norm, script_words
 from studio.captions import FILLER, caption_pages, on_a_stamp, speech_spans
 
@@ -28,7 +28,8 @@ VOCAB: dict[str, dict] = {
     "exit": {"means": "it has done its job and leaves", "kinds": "*", "dur": 400, "sound": True},
     "move": {"means": "it changes place in the story", "kinds": "*", "dur": 700, "sound": True, "need": ["to"]},
     "state": {"means": "the subject itself changed", "kinds": ["drawing"], "dur": 700, "sound": True, "need": ["to"]},
-    "draw": {"means": "a journey or a chain of reasoning", "kinds": ["route", "chain"], "dur": 1400, "sound": True},
+    "draw": {"means": "a journey, a span of time, a chain of reasoning or the data drawn out",
+             "kinds": ["route", "chain", "map_route", "timeline_bar", "chart", "quote_card"], "dur": 1400, "sound": True},
     "stamp": {"means": "fixed fact: place and date", "kinds": ["print"], "dur": 250, "sound": True, "need": ["text"]},
     "mark": {"means": "this mark is the evidence", "kinds": ["print", "footage", "drawing"], "dur": 600,
              "need": ["shape", "point"]},
@@ -62,11 +63,14 @@ FIGURES: dict[str, dict] = {
     "tank": {"states": [], "aspect": 0.62},
     "drop": {"states": [], "aspect": 1.3},
 }
-KIND_ASPECT = {"tally": 0.55, "route": 0.4, "chain": 0.3, "label": 0.14}
-TEXT_KINDS = ("label", "route", "chain")  # kinds that are on-screen text by themselves
+KIND_ASPECT = {"tally": 0.55, "route": 0.4, "chain": 0.3, "label": 0.14,
+               "map_route": 0.6, "timeline_bar": 0.24, "quote_card": 0.46, "chart": 0.6}
+TEXT_KINDS = ("label", "route", "chain", "map_route", "timeline_bar", "quote_card", "chart")  # kinds that are on-screen text by themselves
 MAX_TEXTS = 2          # on-screen texts at once, besides captions and source strips
 MAX_STILL_MS = 4000    # longest stretch with nothing changing on screen
-MAX_SOUNDS = 5         # sound effects per film
+MAX_SOUNDS = 5         # sound effects per film (accents; the world's foley does not count)
+FOLEY_DIR = config.SFX_DIR / "foley"
+CAMERA_ACTIONS = ("push", "pull", "punch", "still")  # the camera is not on the table: no foley under these
 MOOD_SHARE = 6         # at most one mood beat in this many
 NO_MOOD_MS = 10_000
 FIT_MARGIN = 0.92
@@ -159,8 +163,13 @@ def _shown_numbers(sb: dict) -> list[tuple[str, str]]:
     for el in sb["cast"]:
         if el.get("style") == "source":
             continue
-        for t in [el.get("text"), el.get("from"), el.get("to"), *el.get("items", [])]:
+        texts = [el.get("text"), el.get("from"), el.get("to"), *el.get("items", []),
+                 *(s["place"] for s in el.get("stops", [])), *(d["text"] for d in el.get("dates", [])),
+                 *(p["label"] for p in el.get("chart", {}).get("points", [])), el.get("chart", {}).get("unit")]
+        for t in texts:
             out += [(f"cast '{el['id']}'", n) for n in numbers(t or "")]
+        out += [(f"cast '{el['id']}'", str(d["year"])) for d in el.get("dates", [])]
+        out += [(f"cast '{el['id']}'", _num(p["value"])) for p in el.get("chart", {}).get("points", [])]
         if el["kind"] == "tally":
             out.append((f"cast '{el['id']}'", str(el.get("count"))))
     for beat in sb["beats"]:
@@ -170,6 +179,69 @@ def _shown_numbers(sb: dict) -> list[tuple[str, str]]:
             if a["do"] == "count":
                 out += [(where, str(a[k])) for k in ("to", "highlight") if isinstance(a.get(k), int) and a[k]]
     return out
+
+
+def _num(v: float) -> str:
+    """A value as it is written on screen: 34, 1.5."""
+    return f"{v:g}"
+
+
+def _squash(t: str) -> str:
+    return " ".join(t.replace("\u2019", "'").replace("\u201c", '"').replace("\u201d", '"').split()).lower()
+
+
+def _check_figure_kind(el: dict, script: dict, where: str) -> list[str]:
+    """Rules of the drawn-data kinds that the schema cannot say."""
+    errors = []
+    if el["kind"] == "quote_card" and el.get("quote") and el.get("source_id"):
+        sources = {s["id"] for s in script.get("sources", [])}
+        if el["source_id"] not in sources:
+            errors.append(f"{where}: source '{el['source_id']}' is not in the episode's sources")
+        quotes = [c["quote"] for b in script["blocks"] for c in b.get("claims", [])
+                  if c.get("source_id") == el["source_id"] and c.get("quote")]
+        if not any(_squash(el["quote"]) in _squash(q) for q in quotes):
+            errors.append(f"{where}: the quote is not, word for word, in a claim of this chapter "
+                          f"from '{el['source_id']}'")
+    if el["kind"] == "timeline_bar" and el.get("dates"):
+        years = [d["year"] for d in el["dates"]]
+        if years != sorted(years) or len(set(years)) < len(years):
+            errors.append(f"{where}: dates go forward in time, one per year")
+    if el["kind"] == "map_route" and el.get("region"):
+        w, s_, e, n = el["region"]
+        if not (-180 <= w < e <= 180 and -80 <= s_ < n <= 84):
+            errors.append(f"{where}: region is [west, south, east, north] in degrees")
+    return errors
+
+
+def check_foley(world: dict) -> list[str]:
+    """Every foley key names a hand on the table (not the camera) and a kind it acts on; every name is a file."""
+    errors = []
+    kinds = json.loads(SCHEMA_PATH.read_text())["properties"]["cast"]["items"]["properties"]["kind"]["enum"]
+    for key, names in world.get("foley", {}).get("on", {}).items():
+        do, _, kind = key.partition(".")
+        spec = VOCAB.get(do)
+        if not spec or do in CAMERA_ACTIONS:
+            errors.append(f"world foley '{key}': {do} is not something done on the table")
+        elif kind and (kind not in kinds or (spec["kinds"] != "*" and kind not in spec["kinds"])):
+            errors.append(f"world foley '{key}': {do} does not happen to a {kind}")
+        errors += [f"world foley '{key}': no studio/sfx/foley/{n}.wav" for n in names
+                   if not (FOLEY_DIR / f"{n}.wav").exists()]
+    return errors
+
+
+def foley_for(world: dict):
+    """A picker: (action, kind) -> the next foley sound for it, in turn, or None."""
+    on = world.get("foley", {}).get("on", {})
+    turns: dict[str, int] = {}
+
+    def pick(do: str, kind: str) -> str | None:
+        key = f"{do}.{kind}" if f"{do}.{kind}" in on else do
+        if key not in on:
+            return None
+        i = turns.get(key, 0)
+        turns[key] = i + 1
+        return on[key][i % len(on[key])]
+    return pick
 
 
 def check(sb: dict, script: dict) -> tuple[dict, list[str]]:
@@ -183,6 +255,7 @@ def check(sb: dict, script: dict) -> tuple[dict, list[str]]:
     except StoryboardError as e:
         return {}, e.errors
 
+    errors += check_foley(world)
     words = script_words(script)
     cast = {}
     for el in sb["cast"]:
@@ -192,8 +265,10 @@ def check(sb: dict, script: dict) -> tuple[dict, list[str]]:
         cast[el["id"]] = el
         k = el["kind"]
         need = {"print": ["source"], "footage": ["source", "segments"], "drawing": ["figure"], "tally": ["count"],
-                "route": ["from", "to"], "chain": ["items"], "label": ["text"]}[k]
+                "route": ["from", "to"], "chain": ["items"], "label": ["text"], "map_route": ["stops"],
+                "timeline_bar": ["dates"], "quote_card": ["quote", "source_id"], "chart": ["chart"]}[k]
         errors += [f"{where}: a {k} needs '{n}'" for n in need if n not in el]
+        errors += _check_figure_kind(el, script, where)
         if k == "footage" and el.get("source", {}).get("type") not in (None, "paper_video", "manual"):
             errors.append(f"{where}: footage comes from paper_video or manual")
         if k == "print" and el.get("source", {}).get("type") == "paper_video":
@@ -460,6 +535,24 @@ def freeze_clips(clips: list[dict], holds: list[tuple[int, int]]) -> list[dict]:
     return out
 
 
+def _figure(el: dict, aspect: float, script: dict) -> dict:
+    """What Stage.tsx needs to draw a data kind, worked out here so the picture only draws."""
+    k = el["kind"]
+    if k == "map_route":
+        return geo.map_figure(el["stops"], aspect, el.get("region"))
+    if k == "timeline_bar":
+        y0, y1 = el["dates"][0]["year"], el["dates"][-1]["year"]
+        return {"dates": [{**d, "at": round((d["year"] - y0) / (y1 - y0), 4)} for d in el["dates"]]}
+    if k == "quote_card":
+        src = next(s for s in script["sources"] if s["id"] == el["source_id"])
+        return {"citation": src.get("citation") or el["source_id"]}
+    if k == "chart":
+        top = max(p["value"] for p in el["chart"]["points"]) or 1
+        return {"chart": {**el["chart"], "points": [{**p, "share": round(p["value"] / top, 4)}
+                                                     for p in el["chart"]["points"]]}}
+    return {}
+
+
 def strip_text(el: dict, rec) -> str:
     """The source strip Stage.tsx writes under real material: caption, then the short credit."""
     if el["kind"] not in ("print", "footage"):
@@ -540,6 +633,8 @@ def compile_timeline(sb: dict, world: dict, script: dict, words: list[Word], rec
     sets = [{"at_ms": 0, "set": sb["opening"].get("set", "light")}]
     events, sfx, drops, changes = [], [], [], []
     still_until = -1
+    foley = foley_for(world)
+    foley_db = world.get("foley", {}).get("gain_db")
 
     def close_text(key: str, t: int) -> None:
         if key in open_text:
@@ -624,6 +719,8 @@ def compile_timeline(sb: dict, world: dict, script: dict, words: list[Word], rec
                            **_camera({"on": on or "table", "fit": "whole"}, rects, geo)})
         if a.get("sound"):
             sfx.append({"at_ms": t, "src": f"audio/sfx/{a['sound']}.wav"})
+        elif on in cast and do not in CAMERA_ACTIONS and (name := foley(do, cast[on]["kind"])):
+            sfx.append({"at_ms": t, "src": f"audio/sfx/foley/{name}.wav", "gain_db": foley_db, "foley": True})
         events.append(ev)
         changes.append((t, t + max(x.dur, 1)))
     for i in pending_cuts:
@@ -635,7 +732,9 @@ def compile_timeline(sb: dict, world: dict, script: dict, words: list[Word], rec
     cast_out = []
     for cid, el in cast.items():
         rec = records.get(cid)
-        out = {k: v for k, v in el.items() if k not in ("source", "segments", "layout", "rotate")}
+        out = {k: v for k, v in el.items() if k not in ("source", "segments", "layout", "rotate", "region",
+                                                         "source_id")}
+        out.update(_figure(el, _aspect(el, rec), script))
         out["home"] = homes[cid]
         if tilt[cid]:
             out["rotate"] = tilt[cid]
@@ -688,7 +787,7 @@ def compile_timeline(sb: dict, world: dict, script: dict, words: list[Word], rec
         "captions_mode": geo.captions,
         "duration_ms": duration_ms,
         "draft": draft,
-        "world": world,
+        "world": {k: v for k, v in world.items() if k != "foley"},  # the sounds are in sfx, the picture needs none
         "audio": {"voice": voice, "music": None,
                   "speech": speech_spans(words), "drops": drops},
         "sets": sets,
@@ -709,5 +808,6 @@ def prepare_audio(tl: dict, ep_dir: Path) -> None:
 
     sfx_dir = ep_dir / "audio" / "sfx"
     sfx_dir.mkdir(parents=True, exist_ok=True)
-    for name in {Path(e["src"]).name for e in tl["sfx"]}:
-        shutil.copyfile(config.SFX_DIR / name, sfx_dir / name)
+    for rel in {Path(e["src"]).relative_to("audio/sfx") for e in tl["sfx"]}:
+        (sfx_dir / rel).parent.mkdir(parents=True, exist_ok=True)
+        shutil.copyfile(config.SFX_DIR / rel, sfx_dir / rel)

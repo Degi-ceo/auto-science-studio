@@ -32,8 +32,9 @@ DROP_DEPTH = 0.75   # a still takes the music down by this share (about -12 dB)
 DROP_RAMP_S = 0.35
 
 
-def sfx_events(timeline: dict) -> list[tuple[int, str]]:
-    return [(e["at_ms"], e["src"]) for e in timeline["sfx"]]
+def sfx_events(timeline: dict) -> list[tuple[int, str, float]]:
+    """(at_ms, src, gain_db): an accent plays at SFX_DB, a foley sound at the level its world gave it."""
+    return [(e["at_ms"], e["src"], e.get("gain_db", SFX_DB)) for e in timeline["sfx"]]
 
 
 def drop_gain(drops: list[list[int]]) -> str | None:
@@ -56,10 +57,10 @@ def chapter_graph(timeline: dict) -> tuple[list[str], str]:
     inputs = [voice] if voice else []
     parts = [f"[0:a]{FORMAT}[vox]" if voice else f"anullsrc=r={SR}:cl=stereo,atrim=0:{dur:.3f}[vox]"]
     mixed = ["[vox]"]
-    for at_ms, src in sfx_events(timeline):
+    for at_ms, src, gain_db in sfx_events(timeline):
         inputs.append(src)
         n = len(inputs) - 1
-        parts.append(f"[{n}:a]{FORMAT},adelay={at_ms}:all=1,volume={SFX_DB}dB[s{n}]")
+        parts.append(f"[{n}:a]{FORMAT},adelay={at_ms}:all=1,volume={gain_db}dB[s{n}]")
         mixed.append(f"[s{n}]")
     parts.append(f"{''.join(mixed)}amix=inputs={len(mixed)}:normalize=0:duration=first,apad,atrim=0:{dur:.3f},"
                  "alimiter=limit=0.84:attack=2:release=50:level=false[pre]")

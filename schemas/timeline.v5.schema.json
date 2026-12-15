@@ -261,7 +261,11 @@
         "tally",
         "route",
         "chain",
-        "label"
+        "label",
+        "map_route",
+        "timeline_bar",
+        "quote_card",
+        "chart"
       ]
     },
     "Clip": {
@@ -367,6 +371,120 @@
           "type": "array",
           "items": {
             "$ref": "#/definitions/Clip"
+          }
+        },
+        "land": {
+          "type": "string",
+          "description": "map_route: SVG path data of the land, in box units (0..1000 wide)"
+        },
+        "route": {
+          "type": "string",
+          "description": "map_route: SVG path data of the journey, in box units"
+        },
+        "stops": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": [
+              "place",
+              "x",
+              "y",
+              "side"
+            ],
+            "additionalProperties": false,
+            "properties": {
+              "place": {
+                "type": "string"
+              },
+              "x": {
+                "type": "number"
+              },
+              "y": {
+                "type": "number"
+              },
+              "side": {
+                "enum": [
+                  "above",
+                  "below",
+                  "right",
+                  "left"
+                ],
+                "description": "where the name goes (studio/geo.py place_labels)"
+              }
+            }
+          }
+        },
+        "dates": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": [
+              "year",
+              "text",
+              "at"
+            ],
+            "additionalProperties": false,
+            "properties": {
+              "year": {
+                "type": "integer"
+              },
+              "text": {
+                "type": "string"
+              },
+              "at": {
+                "type": "number",
+                "description": "0..1 along the bar"
+              }
+            }
+          }
+        },
+        "quote": {
+          "type": "string"
+        },
+        "citation": {
+          "type": "string"
+        },
+        "chart": {
+          "type": "object",
+          "required": [
+            "type",
+            "points"
+          ],
+          "additionalProperties": false,
+          "properties": {
+            "type": {
+              "enum": [
+                "bar",
+                "line"
+              ]
+            },
+            "unit": {
+              "type": "string"
+            },
+            "points": {
+              "type": "array",
+              "items": {
+                "type": "object",
+                "required": [
+                  "label",
+                  "value",
+                  "share"
+                ],
+                "additionalProperties": false,
+                "properties": {
+                  "label": {
+                    "type": "string"
+                  },
+                  "value": {
+                    "type": "number"
+                  },
+                  "share": {
+                    "type": "number",
+                    "description": "value / the largest value"
+                  }
+                }
+              }
+            }
           }
         }
       }
@@ -569,6 +687,16 @@
         },
         "src": {
           "type": "string"
+        },
+        "gain_db": {
+          "type": "number",
+          "minimum": -40,
+          "maximum": 0,
+          "description": "Level of this effect; absent: the loud default (mix.SFX_DB)."
+        },
+        "foley": {
+          "type": "boolean",
+          "description": "A quiet sound of the world (paper, pencil, stamp) laid by the compiler; not an accent."
         }
       }
     }

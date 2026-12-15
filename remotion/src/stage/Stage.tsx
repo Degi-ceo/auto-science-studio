@@ -222,6 +222,160 @@ const Chain: React.FC<{el: CastMember; st: ElState; w: number; h: number; ctx: C
   );
 };
 
+// --- drawn data: the compiler (studio/storyboard.py _figure, studio/geo.py) did the sums ---------------
+// Undrawn, each shows a faint guide; `draw` inks it in, the way Route does.
+
+const share = (draw: number, i: number, n: number) => Math.min(1, Math.max(0, draw * n - i));
+
+const MapRoute: React.FC<{el: CastMember; st: ElState; w: number; h: number; ctx: Ctx}> = ({el, st, w, h, ctx}) => {
+  const vh = 1000 * el.aspect;
+  const px = 1000 / w; // box units per pixel
+  const stops = el.stops ?? [];
+  const size = w / 24; // studio/geo.py LABEL_EM: the label sides were chosen for this size
+  return (
+    <div style={{position: 'absolute', inset: 0, background: ctx.set.surface, boxShadow: `inset 0 0 0 ${2}px ${ctx.set.ink_soft}`, overflow: 'hidden'}}>
+      <svg width={w} height={h} viewBox={`0 0 1000 ${vh}`} style={{position: 'absolute', left: 0, top: 0}}>
+        <path d={el.land} fill={ctx.set.surface_edge} stroke={ctx.set.ink_soft} strokeWidth={1.6 * px} strokeLinejoin="round" />
+        <path d={el.route} stroke={ctx.set.ink_soft} strokeWidth={4 * px} strokeDasharray={`${14 * px} ${10 * px}`} fill="none" opacity={0.35} />
+        <path d={el.route} stroke={ctx.world.accent} strokeWidth={7 * px} strokeLinecap="round" fill="none"
+          pathLength={1} strokeDasharray={1} strokeDashoffset={1 - st.draw} />
+        {stops.map((s, i) => {
+          const reached = i === 0 || st.draw >= i / (stops.length - 1) - 0.001;
+          return <circle key={i} cx={s.x} cy={s.y} r={11 * px} fill={reached ? ctx.world.stamp : ctx.set.surface} stroke={ctx.world.stamp} strokeWidth={4 * px} />;
+        })}
+      </svg>
+      {stops.map((s, i) => {
+        const x = (s.x / 1000) * w;
+        const y = (s.y / vh) * h;
+        const gap = size * 0.6; // studio/geo.py LABEL_GAP
+        // the side was chosen in studio/geo.py place_labels so that names do not cover each other
+        const pos: React.CSSProperties =
+          s.side === 'above' ? {left: x - 300, width: 600, top: y - gap - size * 1.2, justifyContent: 'center'}
+          : s.side === 'below' ? {left: x - 300, width: 600, top: y + gap, justifyContent: 'center'}
+          : s.side === 'right' ? {left: x + gap, width: 600, top: y - size * 0.6, justifyContent: 'flex-start'}
+          : {left: x - gap - 600, width: 600, top: y - size * 0.6, justifyContent: 'flex-end'};
+        return (
+          <div key={i} style={{position: 'absolute', display: 'flex', height: size * 1.2, alignItems: 'center', ...pos,
+            textShadow: [0, 90, 180, 270].map((d) => `${Math.round(Math.cos((d * Math.PI) / 180) * 3)}px ${Math.round(Math.sin((d * Math.PI) / 180) * 3)}px 2px ${ctx.set.surface}`).join(', ')}}>
+            <Written text={s.place} p={i === 0 ? 1 : share(st.draw, i - 1, stops.length - 1)} ctx={ctx} size={size} />
+          </div>
+        );
+      })}
+    </div>
+  );
+};
+
+const TimelineBar: React.FC<{el: CastMember; st: ElState; w: number; h: number; ctx: Ctx}> = ({el, st, w, h, ctx}) => {
+  const dates = el.dates ?? [];
+  const x0 = w * 0.06;
+  const x1 = w * 0.94;
+  const y = h * 0.42;
+  const size = Math.min(ctx.world.label.size * 0.8, (w / Math.max(dates.length, 2)) / 9);
+  const yearSize = size * 1.35;
+  return (
+    <>
+      <svg width={w} height={h} style={{position: 'absolute', left: 0, top: 0, overflow: 'visible'}}>
+        <line x1={x0} y1={y} x2={x1} y2={y} stroke={ctx.set.ink_soft} strokeWidth={4} opacity={0.3} />
+        <line x1={x0} y1={y} x2={x0 + (x1 - x0) * st.draw} y2={y} stroke={ctx.set.ink} strokeWidth={6} strokeLinecap="round" />
+        {dates.map((d, i) => {
+          const on = st.draw >= d.at - 0.001;
+          return <circle key={i} cx={x0 + (x1 - x0) * d.at} cy={y} r={13} fill={on ? ctx.world.accent : ctx.set.surface} stroke={on ? ctx.world.accent : ctx.set.ink_soft} strokeWidth={4} />;
+        })}
+      </svg>
+      {dates.map((d, i) => {
+        const x = x0 + (x1 - x0) * d.at;
+        const p = Math.min(1, Math.max(0, (st.draw - d.at) * 8 + 1)) * (st.draw > 0 ? 1 : 0);
+        const align = i === 0 ? 'flex-start' : i === dates.length - 1 ? 'flex-end' : 'center';
+        const left = i === 0 ? x - 20 : i === dates.length - 1 ? x - 580 : x - 300;
+        return (
+          <div key={i} style={{position: 'absolute', left, width: 600, display: 'flex', flexDirection: 'column', alignItems: align, opacity: p}}>
+            <div style={{position: 'absolute', top: y - yearSize * 1.75, fontFamily: font.display, fontWeight: 800, fontSize: yearSize, color: ctx.world.accent, ...(align === 'flex-end' ? {right: 0} : align === 'center' ? {left: 0, right: 0, textAlign: 'center'} : {left: 0})}}>{d.year}</div>
+            <div style={{position: 'absolute', top: y + 30, ...(align === 'flex-end' ? {right: 0} : align === 'center' ? {left: 0, right: 0, display: 'flex', justifyContent: 'center'} : {left: 0})}}>
+              <Written text={d.text} p={p} ctx={ctx} size={size} />
+            </div>
+          </div>
+        );
+      })}
+    </>
+  );
+};
+
+const QuoteCard: React.FC<{el: CastMember; st: ElState; w: number; h: number; ctx: Ctx}> = ({el, st, w, h, ctx}) => {
+  const text = el.quote ?? '';
+  // as large as the card allows: about 0.5 em per character over the lines that fit
+  const size = Math.min(ctx.world.label.size * 1.7, Math.sqrt(((w * 0.84) * (h * 0.6)) / (Math.max(text.length, 20) * 0.5 * 1.35)));
+  return (
+    <div style={{position: 'absolute', inset: 0, background: ctx.world.print.border_color, boxShadow: ctx.world.print.shadow,
+      padding: `${h * 0.1}px ${w * 0.08}px`, boxSizing: 'border-box', display: 'flex', flexDirection: 'column', justifyContent: 'center'}}>
+      <div style={{position: 'absolute', left: w * 0.03, top: -size * 0.35, fontFamily: font.serif, fontSize: size * 3, lineHeight: 1, color: ctx.world.accent}}>“</div>
+      <div style={{fontFamily: font.serif, fontStyle: 'italic', fontSize: size, lineHeight: 1.35, color: '#2B2620'}}>
+        <span style={{backgroundImage: `linear-gradient(${ctx.world.accent}55, ${ctx.world.accent}55)`, backgroundRepeat: 'no-repeat',
+          backgroundSize: `${st.draw * 100}% 0.32em`, backgroundPosition: '0 88%', boxDecorationBreak: 'clone', WebkitBoxDecorationBreak: 'clone'}}>
+          {text}
+        </span>
+      </div>
+      <div style={{marginTop: size * 0.7, fontFamily: font.body, fontWeight: 600, fontSize: Math.max(ctx.world.source_strip.size, size * 0.5), color: '#6B6256', letterSpacing: 1}}>
+        — {el.citation}
+      </div>
+    </div>
+  );
+};
+
+const Chart: React.FC<{el: CastMember; st: ElState; w: number; h: number; ctx: Ctx}> = ({el, st, w, h, ctx}) => {
+  const c = el.chart!;
+  const n = c.points.length;
+  const size = Math.min(ctx.world.label.size * 0.75, (w / n) / 6.5);
+  const top = h * 0.16;
+  const base = h * 0.8;
+  const slot = (w * 0.92) / n;
+  const left0 = w * 0.04;
+  const fmt = (v: number) => (Number.isInteger(v) ? String(v) : String(v));
+  const xs = c.points.map((_, i) => left0 + slot * (i + 0.5));
+  const ys = c.points.map((p) => base - (base - top) * p.share);
+  const line = xs.map((x, i) => `${i ? 'L' : 'M'} ${x} ${ys[i]}`).join(' ');
+  return (
+    <>
+      {c.unit && (
+        <div style={{position: 'absolute', left: left0, top: 0, fontFamily: font.body, fontWeight: 600, fontSize: size * 0.8, color: ctx.set.ink_soft}}>{c.unit}</div>
+      )}
+      <svg width={w} height={h} style={{position: 'absolute', left: 0, top: 0, overflow: 'visible'}}>
+        <line x1={left0} y1={base} x2={w - left0} y2={base} stroke={ctx.set.ink} strokeWidth={4} />
+        {c.type === 'bar' && c.points.map((p, i) => {
+          const g = share(st.draw, i, n);
+          const bh = (base - top) * p.share;
+          return (
+            <React.Fragment key={i}>
+              <rect x={xs[i] - slot * 0.3} y={base - bh} width={slot * 0.6} height={bh} fill="none" stroke={ctx.set.ink_soft} strokeWidth={3} strokeDasharray="10 8" opacity={0.35 * (1 - g)} />
+              <rect x={xs[i] - slot * 0.3} y={base - bh * g} width={slot * 0.6} height={bh * g} fill={i === n - 1 ? ctx.world.accent : ctx.set.ink} opacity={0.9} />
+            </React.Fragment>
+          );
+        })}
+        {c.type === 'line' && (
+          <>
+            <path d={line} stroke={ctx.set.ink_soft} strokeWidth={4} strokeDasharray="12 9" fill="none" opacity={0.35} />
+            <path d={line} stroke={ctx.world.accent} strokeWidth={7} strokeLinecap="round" strokeLinejoin="round" fill="none" pathLength={1} strokeDasharray={1} strokeDashoffset={1 - st.draw} />
+            {c.points.map((_, i) => (
+              <circle key={i} cx={xs[i]} cy={ys[i]} r={11} fill={st.draw >= i / Math.max(n - 1, 1) - 0.001 ? ctx.world.accent : ctx.set.surface} stroke={ctx.world.accent} strokeWidth={4} />
+            ))}
+          </>
+        )}
+      </svg>
+      {c.points.map((p, i) => {
+        const done = c.type === 'bar' ? share(st.draw, i, n) : st.draw >= i / Math.max(n - 1, 1) - 0.001 ? 1 : 0;
+        return (
+          <React.Fragment key={i}>
+            <div style={{position: 'absolute', left: xs[i] - slot / 2, width: slot, top: ys[i] - size * 1.55, textAlign: 'center',
+              fontFamily: font.display, fontWeight: 800, fontSize: size * 1.1, color: ctx.set.ink, opacity: done >= 1 ? 1 : 0}}>{fmt(p.value)}</div>
+            <div style={{position: 'absolute', left: xs[i] - slot / 2, width: slot, top: base + size * 0.5, display: 'flex', justifyContent: 'center'}}>
+              <Written text={p.label} p={1} ctx={ctx} size={size * 0.8} />
+            </div>
+          </React.Fragment>
+        );
+      })}
+    </>
+  );
+};
+
 const Figure: React.FC<{el: CastMember; st: ElState; ctx: Ctx}> = ({el, st, ctx}) => {
   if (el.figure === 'axolotl') {
     const s = st.state ?? {from: 'gilled', to: 'gilled', p: 1};
@@ -274,6 +428,10 @@ const Element: React.FC<{el: CastMember; st: ElState; ctx: Ctx}> = ({el, st, ctx
           {el.kind === 'tally' && <Tally el={el} st={st} w={w} h={h} ctx={ctx} />}
           {el.kind === 'route' && <Route el={el} st={st} w={w} h={h} ctx={ctx} />}
           {el.kind === 'chain' && <Chain el={el} st={st} w={w} h={h} ctx={ctx} />}
+          {el.kind === 'map_route' && <MapRoute el={el} st={st} w={w} h={h} ctx={ctx} />}
+          {el.kind === 'timeline_bar' && <TimelineBar el={el} st={st} w={w} h={h} ctx={ctx} />}
+          {el.kind === 'quote_card' && <QuoteCard el={el} st={st} w={w} h={h} ctx={ctx} />}
+          {el.kind === 'chart' && <Chart el={el} st={st} w={w} h={h} ctx={ctx} />}
           {el.kind === 'label' && (
             <div style={{position: 'absolute', inset: 0, display: 'flex', alignItems: 'center', justifyContent: 'center'}}>
               <Written text={el.text!} p={st.appear} ctx={ctx} size={el.style === 'source' ? stripSize : undefined}

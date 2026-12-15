@@ -2,50 +2,185 @@
   "$schema": "http://json-schema.org/draft-07/schema#",
   "title": "A world: the one look an episode lives in (PLAN.md 4.4)",
   "type": "object",
-  "required": ["id", "description", "sets", "accent", "stamp", "print", "label", "source_strip", "light_from"],
+  "required": [
+    "id",
+    "description",
+    "sets",
+    "accent",
+    "stamp",
+    "print",
+    "label",
+    "source_strip",
+    "light_from"
+  ],
   "additionalProperties": false,
   "definitions": {
-    "color": {"type": "string", "pattern": "^#[0-9A-Fa-f]{6}$"},
+    "color": {
+      "type": "string",
+      "pattern": "^#[0-9A-Fa-f]{6}$"
+    },
     "set": {
       "type": "object",
-      "required": ["surface", "surface_edge", "ink", "ink_soft", "grain"],
+      "required": [
+        "surface",
+        "surface_edge",
+        "ink",
+        "ink_soft",
+        "grain"
+      ],
       "additionalProperties": false,
       "properties": {
-        "surface": {"$ref": "#/definitions/color"},
-        "surface_edge": {"$ref": "#/definitions/color"},
-        "ink": {"$ref": "#/definitions/color"},
-        "ink_soft": {"$ref": "#/definitions/color"},
-        "grain": {"type": "number", "minimum": 0, "maximum": 0.2}
+        "surface": {
+          "$ref": "#/definitions/color"
+        },
+        "surface_edge": {
+          "$ref": "#/definitions/color"
+        },
+        "ink": {
+          "$ref": "#/definitions/color"
+        },
+        "ink_soft": {
+          "$ref": "#/definitions/color"
+        },
+        "grain": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 0.2
+        }
       }
     }
   },
   "properties": {
-    "id": {"type": "string", "pattern": "^[a-z][a-z0-9_]*$"},
-    "description": {"type": "string", "minLength": 10},
-    "sets": {"type": "object", "minProperties": 1, "additionalProperties": {"$ref": "#/definitions/set"}},
-    "accent": {"$ref": "#/definitions/color"},
-    "stamp": {"$ref": "#/definitions/color"},
+    "id": {
+      "type": "string",
+      "pattern": "^[a-z][a-z0-9_]*$"
+    },
+    "description": {
+      "type": "string",
+      "minLength": 10
+    },
+    "sets": {
+      "type": "object",
+      "minProperties": 1,
+      "additionalProperties": {
+        "$ref": "#/definitions/set"
+      }
+    },
+    "accent": {
+      "$ref": "#/definitions/color"
+    },
+    "stamp": {
+      "$ref": "#/definitions/color"
+    },
     "print": {
-      "type": "object", "required": ["border", "border_color", "shadow", "max_rotate"], "additionalProperties": false,
+      "type": "object",
+      "required": [
+        "border",
+        "border_color",
+        "shadow",
+        "max_rotate"
+      ],
+      "additionalProperties": false,
       "properties": {
-        "border": {"type": "integer", "minimum": 0, "maximum": 40},
-        "border_color": {"$ref": "#/definitions/color"},
-        "shadow": {"type": "string"},
-        "max_rotate": {"type": "number", "minimum": 0, "maximum": 8}
+        "border": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 40
+        },
+        "border_color": {
+          "$ref": "#/definitions/color"
+        },
+        "shadow": {
+          "type": "string"
+        },
+        "max_rotate": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 8
+        }
       }
     },
     "label": {
-      "type": "object", "required": ["font", "size", "case"], "additionalProperties": false,
+      "type": "object",
+      "required": [
+        "font",
+        "size",
+        "case"
+      ],
+      "additionalProperties": false,
       "properties": {
-        "font": {"enum": ["serif", "sans"]},
-        "size": {"type": "integer", "minimum": 30, "maximum": 90},
-        "case": {"enum": ["upper", "as_written"]}
+        "font": {
+          "enum": [
+            "serif",
+            "sans"
+          ]
+        },
+        "size": {
+          "type": "integer",
+          "minimum": 30,
+          "maximum": 90
+        },
+        "case": {
+          "enum": [
+            "upper",
+            "as_written"
+          ]
+        }
       }
     },
     "source_strip": {
-      "type": "object", "required": ["size"], "additionalProperties": false,
-      "properties": {"size": {"type": "integer", "minimum": 20, "maximum": 40}}
+      "type": "object",
+      "required": [
+        "size"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "size": {
+          "type": "integer",
+          "minimum": 20,
+          "maximum": 40
+        }
+      }
     },
-    "light_from": {"enum": ["left", "right", "top"]}
+    "light_from": {
+      "enum": [
+        "left",
+        "right",
+        "top"
+      ]
+    },
+    "foley": {
+      "type": "object",
+      "required": [
+        "gain_db",
+        "on"
+      ],
+      "additionalProperties": false,
+      "description": "Quiet sounds of the world laid under its actions (PLAN_v5 5.3). Not accents: they do not count toward the storyboard's sound limit, and an action with its own `sound` gets no foley.",
+      "properties": {
+        "gain_db": {
+          "type": "number",
+          "minimum": -40,
+          "maximum": -12,
+          "description": "Level of every foley sound; the files peak at -6 dBFS."
+        },
+        "on": {
+          "type": "object",
+          "minProperties": 1,
+          "propertyNames": {
+            "pattern": "^[a-z]+(\\.[a-z_]+)?$"
+          },
+          "description": "Action, or action.kind for one kind only (enter.print beats enter), to the sounds in studio/sfx/foley that take turns under it.",
+          "additionalProperties": {
+            "type": "array",
+            "minItems": 1,
+            "items": {
+              "type": "string",
+              "pattern": "^[a-z0-9_]+$"
+            }
+          }
+        }
+      }
+    }
   }
 }

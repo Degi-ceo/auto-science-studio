@@ -85,9 +85,48 @@ def test_valid_board_compiles_to_timeline_v5():
     assert tl["camera"][0]["scale"] > 1.5 and tl["camera"][0]["cut"]
     pull = next(c for c in tl["camera"] if not c["cut"])
     assert pull["scale"] == 1.0
-    assert tl["sfx"] == [{"at_ms": tl["events"][2]["at_ms"], "src": "audio/sfx/hit.wav"}]
+    assert [e for e in tl["sfx"] if not e.get("foley")] == [{"at_ms": tl["events"][2]["at_ms"],
+                                                             "src": "audio/sfx/hit.wav"}]
+    assert "foley" not in tl["world"]
     photo = next(c for c in tl["cast"] if c["id"] == "photo")
     assert photo["src"] == "assets/cast_photo.jpg" and photo["aspect"] == 0.75
+
+
+def test_the_world_lays_foley_under_what_happens_on_the_table():
+    tl = _compile(BOARD)
+    foley = [e for e in tl["sfx"] if e.get("foley")]
+    # the photo slides on and off, the hero is drawn, its label written, the tally slides on and ticks
+    assert [e["src"].split("/")[-1] for e in foley] == [
+        "paper_slide_1.wav", "paper_slide_2.wav", "pencil_2.wav", "pencil_1.wav", "tick.wav"]
+    assert all(e["gain_db"] == -24 for e in foley)
+    # the stamp has its own accent and gets no foley; the camera's pull and punch make no sound
+    stamp_at = next(e["at_ms"] for e in tl["events"] if e["do"] == "stamp")
+    assert [e["src"] for e in tl["sfx"] if e["at_ms"] == stamp_at] == ["audio/sfx/hit.wav"]
+    camera_at = {e["at_ms"] for e in tl["events"] if e["do"] in ("pull", "punch")}
+    assert not camera_at & {e["at_ms"] for e in foley}
+
+
+def test_foley_takes_turns_and_falls_back_from_kind_to_action():
+    pick = storyboard.foley_for(storyboard.load_world("naturalist_table"))
+    assert [pick("enter", "print") for _ in range(3)] == ["paper_slide_1", "paper_slide_2", "paper_slide_1"]
+    assert pick("draw", "route") == "pencil_1"          # no draw.route: the action's own list
+    assert pick("enter", "tally") is None                 # nothing for it: silence, not a guess
+
+
+def test_a_world_foley_must_name_real_sounds_and_actions():
+    world = storyboard.load_world("naturalist_table")
+    world["foley"]["on"] = {"push": ["tick"], "stamp.drawing": ["stamp"], "enter": ["nope"]}
+    errors = storyboard.check_foley(world)
+    assert any("push is not something done on the table" in e for e in errors)
+    assert any("stamp does not happen to a drawing" in e for e in errors)
+    assert any("no studio/sfx/foley/nope.wav" in e for e in errors)
+
+
+def test_prepare_audio_copies_foley_into_its_folder(tmp_path):
+    tl = {"sfx": [{"at_ms": 0, "src": "audio/sfx/hit.wav"},
+                  {"at_ms": 10, "src": "audio/sfx/foley/tick.wav", "gain_db": -24, "foley": True}]}
+    storyboard.prepare_audio(tl, tmp_path)
+    assert (tmp_path / "audio/sfx/hit.wav").exists() and (tmp_path / "audio/sfx/foley/tick.wav").exists()
 
 
 def test_anchor_picks_the_nth_occurrence():
