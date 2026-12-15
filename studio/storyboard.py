@@ -7,6 +7,7 @@ one closed vocabulary in which it has exactly one meaning. A storyboard that bre
 compile.
 """
 import json
+import math
 import re
 from dataclasses import dataclass, field
 from pathlib import Path
@@ -73,7 +74,7 @@ FIT_MARGIN = 0.92
 PICTURE_Y = 700        # framed elements sit centred here, in the band above the captions (layout.captionY 1290)
 STAMP_HOLD_MS = 1200
 LAND_SLACK_MS = 150    # a change may run this far into the next beat
-COVER_OVERSCAN = 1.05  # a tilted print framed edge to edge must not show its corners   # captions that only repeat a stamp's words are dropped while it lands
+COVER_OVERSCAN = 1.02  # a little extra so no edge pixel of the print shows   # captions that only repeat a stamp's words are dropped while it lands
 
 
 class StoryboardError(Exception):
@@ -309,18 +310,23 @@ def _aspect(el: dict, rec) -> float:
     return KIND_ASPECT.get(el["kind"], 0.6)
 
 
-def _rect(place: dict, aspect: float) -> tuple[float, float, float, float]:
+def _rect(place: dict, aspect: float, border: float = 0) -> tuple[float, float, float, float]:
+    """Centre and size in table pixels, as Stage.tsx draws it (a print's border is outside its picture)."""
     w = place["w"] * W
-    return place["x"] * W, place["y"] * H, w, w * aspect
+    return place["x"] * W, place["y"] * H, w, (w - 2 * border) * aspect + 2 * border
 
 
-def _camera(cam: dict, rects: dict, zoom: float = 1.0) -> dict:
+def _camera(cam: dict, rects: dict, zoom: float = 1.0, frame: dict | None = None) -> dict:
+    """`frame` maps element id -> (border, rotation in degrees) for prints and footage."""
     if cam["on"] == "table":
         return {"x": W / 2, "y": H / 2, "scale": 1.0}
     x, y, w, h = rects[cam["on"]]
     fit = cam.get("fit", "whole")
-    if fit == "cover":
-        s = max(W / w, H / h) * COVER_OVERSCAN
+    if fit == "cover":  # fill the frame with the picture itself: not its border, not its tilted corners
+        border, rot = (frame or {}).get(cam["on"], (0, 0))
+        wi, hi = w - 2 * border, h - 2 * border
+        tilt = math.sin(math.radians(abs(rot))) * max(wi / hi, hi / wi)
+        s = max(W / wi, H / hi) * (1 + tilt) * COVER_OVERSCAN
     elif fit == "width":
         s = FIT_MARGIN * W / w
     else:
@@ -396,14 +402,16 @@ def compile_timeline(sb: dict, world: dict, script: dict, words: list[Word], rec
             timed.append(Timed(t, i, a, dur))
     timed.sort(key=lambda x: (x.t, x.beat))
 
-    rects = {cid: _rect(el["home"], _aspect(el, records.get(cid))) for cid, el in cast.items()}
+    border = {cid: world["print"]["border"] if el["kind"] in ("print", "footage") else 0 for cid, el in cast.items()}
+    frame = {cid: (border[cid], el.get("rotate", 0)) for cid, el in cast.items() if border[cid]}
+    rects = {cid: _rect(el["home"], _aspect(el, records.get(cid)), border[cid]) for cid, el in cast.items()}
     home_rects = dict(rects)
     visible: set[str] = set()
     entered_at: dict[str, int] = {}
     texts: list[tuple[int, int, str]] = []   # (from, to, what)
     open_text: dict[str, tuple[int, str]] = {}  # element id or label key -> (since, what)
     stamps: list[tuple[int, int, set[str]]] = []
-    camera = [{"at_ms": 0, "dur_ms": 0, "cut": True, **_camera(sb["opening"]["camera"], rects)}]
+    camera = [{"at_ms": 0, "dur_ms": 0, "cut": True, **_camera(sb["opening"]["camera"], rects, frame=frame)}]
     sets = [{"at_ms": 0, "set": sb["opening"].get("set", "light")}]
     events, sfx, drops, changes = [], [], [], []
     still_until = -1
@@ -425,7 +433,7 @@ def compile_timeline(sb: dict, world: dict, script: dict, words: list[Word], rec
             if cam["on"] != "table" and cam["on"] not in visible:
                 errors.append(f"beat '{b['id']}': the cut frames '{cam['on']}', which is not on the table then")
             else:
-                camera.append({"at_ms": b["start_ms"], "dur_ms": 0, "cut": True, **_camera(cam, rects)})
+                camera.append({"at_ms": b["start_ms"], "dur_ms": 0, "cut": True, **_camera(cam, rects, frame=frame)})
         changes.append((b["start_ms"], b["start_ms"] + 1))
 
     for x in timed:
@@ -461,7 +469,7 @@ def compile_timeline(sb: dict, world: dict, script: dict, words: list[Word], rec
             for key in [k for k in open_text if k == on or k.startswith(on + "/")]:
                 close_text(key, t)
         elif do == "move":
-            rects[on] = _rect(a["to"], _aspect(cast[on], records.get(on)))
+            rects[on] = _rect(a["to"], _aspect(cast[on], records.get(on)), border[on])
         elif do == "label":
             close_text(f"{on}/label", t)
             open_text[f"{on}/label"] = (t, a["text"])
@@ -481,7 +489,7 @@ def compile_timeline(sb: dict, world: dict, script: dict, words: list[Word], rec
             else:  # closer than where the camera already is, never further away
                 target = _camera({"on": on, "fit": "whole", "focus": a.get("focus")}, rects, zoom)
                 if camera[-1]["scale"] * zoom > target["scale"]:
-                    target = _camera({"on": on, "fit": "cover", "focus": a.get("focus")}, rects)
+                    target = _camera({"on": on, "fit": "cover", "focus": a.get("focus")}, rects, frame=frame)
                     target["scale"] = round(camera[-1]["scale"] * zoom, 4)
             camera.append({"at_ms": t, "dur_ms": x.dur, "cut": False, **target})
         elif do == "pull":

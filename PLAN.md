@@ -702,6 +702,10 @@ Stan planu v3 (§12) na 2026-12-10:
   Wizualia skryptu (4.1, 4.1b, 4.1c) zostają dla starszych odcinków; odcinek ze storyboardem bierze obraz z niego.
   Reguły z raportu `reports/Visual direction for science shorts.md` są teraz sprawdzane przy kompilacji.
   Limit „4 s bez zmiany” zastępuje dla storyboardu `MAX_SHOT_MS` (to decyzja projektowa, nie dane).
+  `studio.watch --continuous` dla filmów ze storyboardu: bez limitu długości ujęcia od cięcia do cięcia
+  (jeden ciągły stół, 4 cięcia z powodem), zamrożony obraz ≥ 2,5 s nadal jest błędem.
+  Pilot aksolotla ma `storyboard.json` (16 beatów z raportu). Brak skanu pracy Duméril o regeneracji:
+  beat „paper” używa etykiety na bohaterze i paska źródła (Reiß 2022), bez wymyślonego dokumentu.
 
 ## 11. Kiedy wrócić do mocniejszego modelu
 

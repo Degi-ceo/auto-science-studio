@@ -95,7 +95,7 @@ def _gaps(video: Path, duration: float, has_audio: bool):
     return parse_gaps(p.stderr, duration)
 
 
-def watch(video: Path, fps: float = 2.0) -> tuple[Path, list[str]]:
+def watch(video: Path, fps: float = 2.0, continuous: bool = False) -> tuple[Path, list[str]]:
     out_dir = video.parent / "watch"
     out_dir.mkdir(exist_ok=True)
     for old in out_dir.glob("sheet_*.jpg"):
@@ -137,7 +137,8 @@ def watch(video: Path, fps: float = 2.0) -> tuple[Path, list[str]]:
     shots = shot_lengths(_cuts(video), duration)
     lengths = [b - a for a, b in shots]
     failures: list[str] = []
-    long_shots = [(a, b) for a, b in shots if b - a > MAX_SHOT_S]
+    # a storyboard film is one continuous set: its limit is time without change (above), not time between cuts
+    long_shots = [] if continuous else [(a, b) for a, b in shots if b - a > MAX_SHOT_S]
     failures += [f"shot {a:.1f}-{b:.1f} s lasts {b - a:.1f} s (limit {MAX_SHOT_S:g} s)" for a, b in long_shots]
     failures += [f"picture frozen {a:.1f}-{b:.1f} s" for a, b in frozen]
     lufs, peak = _ebur128(video) if loud else (None, None)
@@ -177,9 +178,11 @@ if __name__ == "__main__":
     ap = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     ap.add_argument("video", type=Path)
     ap.add_argument("--fps", type=float, default=2.0)
+    ap.add_argument("--continuous", action="store_true",
+                    help="storyboard film (PLAN.md 4.4): no cut-to-cut limit; frozen picture is still a failure")
     args = ap.parse_args()
     if not args.video.is_file():
         sys.exit(f"no such file: {args.video}")
-    rep, failures = watch(args.video, args.fps)
+    rep, failures = watch(args.video, args.fps, continuous=args.continuous)
     print(rep.read_text())
     sys.exit(1 if failures else 0)
