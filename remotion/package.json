@@ -3,7 +3,8 @@
   "version": "2.0.0",
   "private": true,
   "scripts": {
-    "typecheck": "tsc --noEmit"
+    "typecheck": "tsc --noEmit",
+    "gen:types": "cd .. && .venv/bin/python -m studio.gen_types"
   },
   "dependencies": {
     "@fontsource/caveat": "5.3.1",

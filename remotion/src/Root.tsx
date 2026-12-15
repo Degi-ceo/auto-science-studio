@@ -4,7 +4,8 @@ import {Stage} from './stage/Stage';
 import {StageTimeline} from './stage/types';
 
 const emptyStage = {
-  version: 4, format: 'short', fps: 30, width: 1080, height: 1920, duration_ms: 3000, draft: true,
+  version: 5, format: 'short_9x16', fps: 30, width: 1080, height: 1920, safe: [60, 100, 1020, 1260],
+  captions_mode: 'burned', duration_ms: 3000, draft: true,
   audio: {voice: null, music: null, speech: [], drops: []}, sets: [], camera: [], cast: [], beats: [],
   events: [], sfx: [], captions: [],
 } as unknown as StageTimeline;

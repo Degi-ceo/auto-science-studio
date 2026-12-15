@@ -11,7 +11,17 @@ CACHE_DIR = ROOT_DIR / ".cache"
 SFX_DIR = Path(__file__).resolve().parent / "sfx"
 
 FPS = 30
-FORMATS = {"short": {"width": 1080, "height": 1920}}
+# Frame geometry per format (PLAN_v5 4). `safe`: where elements may sit (left, top, right, bottom in pixels),
+# inside the frame margins and clear of burned-in captions; `picture_y`: where a framed element is centred
+# when the camera looks at it. A 9:16 short burns captions in at y 1290, under the picture band and above
+# the platform's own buttons; a 16:9 video ships them as subtitles.srt.
+FORMATS = {
+    "short_9x16": {"width": 1080, "height": 1920, "captions": "burned",
+                   "safe": [60, 100, 1020, 1260], "picture_y": 700},
+    "long_16x9": {"width": 1920, "height": 1080, "captions": "srt_only",
+                  "safe": [96, 72, 1824, 1008], "picture_y": 540},
+}
+SCRIPT_FORMATS = {"short": "short_9x16"}  # script.json meta.format -> frame format
 
 # Short-form limits (PLAN.md 4.1)
 SHORT_WORDS = (110, 230)

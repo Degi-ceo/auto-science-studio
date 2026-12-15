@@ -1,0 +1,748 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "title": "timeline.json v5: what Remotion renders (PLAN_v5 5-6)",
+  "description": "The one contract between studio/storyboard.py and remotion/src/stage/. Python output is validated against it in pytest; remotion/src/stage/types.ts is generated from it (npm run gen:types).",
+  "tsType": "StageTimeline",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "version",
+    "format",
+    "fps",
+    "width",
+    "height",
+    "safe",
+    "captions_mode",
+    "duration_ms",
+    "draft",
+    "world",
+    "audio",
+    "sets",
+    "camera",
+    "cast",
+    "beats",
+    "events",
+    "sfx",
+    "captions"
+  ],
+  "definitions": {
+    "CaptionWord": {
+      "type": "object",
+      "required": [
+        "text",
+        "start_ms",
+        "end_ms"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "text": {
+          "type": "string"
+        },
+        "start_ms": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "end_ms": {
+          "type": "integer",
+          "minimum": 0
+        }
+      }
+    },
+    "CaptionPage": {
+      "type": "object",
+      "required": [
+        "start_ms",
+        "end_ms",
+        "words"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "start_ms": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "end_ms": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "words": {
+          "type": "array",
+          "items": {
+            "$ref": "#/definitions/CaptionWord"
+          }
+        }
+      },
+      "description": "1-3 words shown together (studio/captions.py)."
+    },
+    "WorldSet": {
+      "type": "object",
+      "required": [
+        "surface",
+        "surface_edge",
+        "ink",
+        "ink_soft",
+        "grain"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "surface": {
+          "type": "string",
+          "pattern": "^#[0-9A-Fa-f]{6}$"
+        },
+        "surface_edge": {
+          "type": "string",
+          "pattern": "^#[0-9A-Fa-f]{6}$"
+        },
+        "ink": {
+          "type": "string",
+          "pattern": "^#[0-9A-Fa-f]{6}$"
+        },
+        "ink_soft": {
+          "type": "string",
+          "pattern": "^#[0-9A-Fa-f]{6}$"
+        },
+        "grain": {
+          "type": "number"
+        }
+      }
+    },
+    "World": {
+      "type": "object",
+      "required": [
+        "id",
+        "description",
+        "sets",
+        "accent",
+        "stamp",
+        "print",
+        "label",
+        "source_strip",
+        "light_from"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "id": {
+          "type": "string"
+        },
+        "description": {
+          "type": "string"
+        },
+        "sets": {
+          "type": "object",
+          "additionalProperties": {
+            "$ref": "#/definitions/WorldSet"
+          }
+        },
+        "accent": {
+          "type": "string",
+          "pattern": "^#[0-9A-Fa-f]{6}$"
+        },
+        "stamp": {
+          "type": "string",
+          "pattern": "^#[0-9A-Fa-f]{6}$"
+        },
+        "print": {
+          "type": "object",
+          "required": [
+            "border",
+            "border_color",
+            "shadow",
+            "max_rotate"
+          ],
+          "additionalProperties": false,
+          "properties": {
+            "border": {
+              "type": "integer"
+            },
+            "border_color": {
+              "type": "string",
+              "pattern": "^#[0-9A-Fa-f]{6}$"
+            },
+            "shadow": {
+              "type": "string"
+            },
+            "max_rotate": {
+              "type": "number"
+            }
+          }
+        },
+        "label": {
+          "type": "object",
+          "required": [
+            "font",
+            "size",
+            "case"
+          ],
+          "additionalProperties": false,
+          "properties": {
+            "font": {
+              "enum": [
+                "serif",
+                "sans"
+              ]
+            },
+            "size": {
+              "type": "integer"
+            },
+            "case": {
+              "enum": [
+                "upper",
+                "as_written"
+              ]
+            }
+          }
+        },
+        "source_strip": {
+          "type": "object",
+          "required": [
+            "size"
+          ],
+          "additionalProperties": false,
+          "properties": {
+            "size": {
+              "type": "integer"
+            }
+          }
+        },
+        "light_from": {
+          "enum": [
+            "left",
+            "right",
+            "top"
+          ]
+        }
+      },
+      "description": "The world file as loaded (schemas/world.schema.json)."
+    },
+    "Place": {
+      "type": "object",
+      "required": [
+        "x",
+        "y",
+        "w"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "x": {
+          "type": "number"
+        },
+        "y": {
+          "type": "number"
+        },
+        "w": {
+          "type": "number",
+          "exclusiveMinimum": 0
+        }
+      },
+      "description": "Centre and width as fractions of the frame width and height (resolved by studio/layout.py)."
+    },
+    "Point": {
+      "type": "object",
+      "required": [
+        "x",
+        "y"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "x": {
+          "type": "number"
+        },
+        "y": {
+          "type": "number"
+        }
+      },
+      "description": "Fractions of an element's box."
+    },
+    "Kind": {
+      "enum": [
+        "print",
+        "footage",
+        "drawing",
+        "tally",
+        "route",
+        "chain",
+        "label"
+      ]
+    },
+    "Clip": {
+      "type": "object",
+      "required": [
+        "at_ms",
+        "from_ms",
+        "to_ms"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "at_ms": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "from_ms": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "to_ms": {
+          "type": "integer",
+          "minimum": 0
+        }
+      },
+      "description": "Footage plays [from_ms, to_ms] of its file from at_ms, then holds its last frame until the next clip."
+    },
+    "CastMember": {
+      "type": "object",
+      "required": [
+        "id",
+        "kind",
+        "home",
+        "aspect"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "id": {
+          "type": "string"
+        },
+        "kind": {
+          "$ref": "#/definitions/Kind"
+        },
+        "home": {
+          "$ref": "#/definitions/Place"
+        },
+        "aspect": {
+          "type": "number"
+        },
+        "hero": {
+          "type": "boolean"
+        },
+        "src": {
+          "type": "string"
+        },
+        "width": {
+          "type": "integer"
+        },
+        "height": {
+          "type": "integer"
+        },
+        "credit": {
+          "type": "string",
+          "description": "short credit; the licence is the last part after ' · '"
+        },
+        "caption": {
+          "type": "string"
+        },
+        "rotate": {
+          "type": "number"
+        },
+        "figure": {
+          "type": "string"
+        },
+        "state": {
+          "type": "string"
+        },
+        "count": {
+          "type": "integer"
+        },
+        "from": {
+          "type": "string"
+        },
+        "to": {
+          "type": "string"
+        },
+        "items": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "text": {
+          "type": "string"
+        },
+        "style": {
+          "enum": [
+            "name",
+            "tick",
+            "source"
+          ]
+        },
+        "clips": {
+          "type": "array",
+          "items": {
+            "$ref": "#/definitions/Clip"
+          }
+        }
+      }
+    },
+    "Do": {
+      "enum": [
+        "enter",
+        "exit",
+        "move",
+        "state",
+        "draw",
+        "stamp",
+        "mark",
+        "label",
+        "count",
+        "push",
+        "pull",
+        "punch",
+        "still"
+      ]
+    },
+    "StageEvent": {
+      "type": "object",
+      "required": [
+        "at_ms",
+        "dur_ms",
+        "do",
+        "beat"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "at_ms": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "dur_ms": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "do": {
+          "$ref": "#/definitions/Do"
+        },
+        "beat": {
+          "type": "string"
+        },
+        "on": {
+          "type": "string"
+        },
+        "to": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "number"
+            },
+            {
+              "$ref": "#/definitions/Place"
+            }
+          ],
+          "description": "move: a resolved place; state: a figure state; count: a number"
+        },
+        "text": {
+          "type": "string"
+        },
+        "shape": {
+          "enum": [
+            "circle",
+            "arrow",
+            "underline",
+            "cross"
+          ]
+        },
+        "point": {
+          "$ref": "#/definitions/Point"
+        },
+        "focus": {
+          "$ref": "#/definitions/Point"
+        },
+        "zoom": {
+          "type": "number"
+        },
+        "highlight": {
+          "type": "integer"
+        },
+        "from": {
+          "enum": [
+            "left",
+            "right",
+            "top",
+            "bottom",
+            "fade"
+          ]
+        },
+        "why": {
+          "type": "string"
+        },
+        "sound": {
+          "type": "string"
+        }
+      }
+    },
+    "CameraKey": {
+      "type": "object",
+      "required": [
+        "at_ms",
+        "dur_ms",
+        "cut",
+        "x",
+        "y",
+        "scale"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "at_ms": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "dur_ms": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "cut": {
+          "type": "boolean"
+        },
+        "x": {
+          "type": "number"
+        },
+        "y": {
+          "type": "number"
+        },
+        "scale": {
+          "type": "number",
+          "exclusiveMinimum": 0
+        }
+      },
+      "description": "Where the camera looks (table pixels) and how close; a move starts from wherever it is."
+    },
+    "Beat": {
+      "type": "object",
+      "required": [
+        "id",
+        "start_ms",
+        "end_ms",
+        "job",
+        "question",
+        "cut",
+        "camera_drift"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "id": {
+          "type": "string"
+        },
+        "start_ms": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "end_ms": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "job": {
+          "enum": [
+            "identify",
+            "prove",
+            "consequence",
+            "question",
+            "mood"
+          ]
+        },
+        "question": {
+          "type": "string"
+        },
+        "cut": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "camera_drift": {
+          "enum": [
+            "subtle",
+            "none"
+          ]
+        }
+      }
+    },
+    "Sfx": {
+      "type": "object",
+      "required": [
+        "at_ms",
+        "src"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "at_ms": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "src": {
+          "type": "string"
+        }
+      }
+    }
+  },
+  "properties": {
+    "version": {
+      "const": 5
+    },
+    "format": {
+      "enum": [
+        "short_9x16",
+        "long_16x9"
+      ]
+    },
+    "fps": {
+      "type": "integer"
+    },
+    "width": {
+      "type": "integer"
+    },
+    "height": {
+      "type": "integer"
+    },
+    "safe": {
+      "type": "array",
+      "items": [
+        {
+          "type": "integer"
+        },
+        {
+          "type": "integer"
+        },
+        {
+          "type": "integer"
+        },
+        {
+          "type": "integer"
+        }
+      ],
+      "minItems": 4,
+      "maxItems": 4,
+      "additionalItems": false,
+      "description": "left, top, right, bottom of the safe frame in pixels"
+    },
+    "captions_mode": {
+      "enum": [
+        "burned",
+        "srt_only"
+      ]
+    },
+    "duration_ms": {
+      "type": "integer",
+      "minimum": 0
+    },
+    "draft": {
+      "type": "boolean"
+    },
+    "world": {
+      "$ref": "#/definitions/World"
+    },
+    "audio": {
+      "type": "object",
+      "required": [
+        "voice",
+        "music",
+        "speech",
+        "drops"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "voice": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "music": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "speech": {
+          "type": "array",
+          "items": {
+            "type": "array",
+            "items": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "integer"
+              }
+            ],
+            "minItems": 2,
+            "maxItems": 2,
+            "additionalItems": false
+          }
+        },
+        "drops": {
+          "type": "array",
+          "items": {
+            "type": "array",
+            "items": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "integer"
+              }
+            ],
+            "minItems": 2,
+            "maxItems": 2,
+            "additionalItems": false
+          }
+        }
+      }
+    },
+    "sets": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "at_ms",
+          "set"
+        ],
+        "additionalProperties": false,
+        "properties": {
+          "at_ms": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "set": {
+            "type": "string"
+          }
+        }
+      }
+    },
+    "camera": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "$ref": "#/definitions/CameraKey"
+      }
+    },
+    "cast": {
+      "type": "array",
+      "items": {
+        "$ref": "#/definitions/CastMember"
+      }
+    },
+    "beats": {
+      "type": "array",
+      "items": {
+        "$ref": "#/definitions/Beat"
+      }
+    },
+    "events": {
+      "type": "array",
+      "items": {
+        "$ref": "#/definitions/StageEvent"
+      }
+    },
+    "sfx": {
+      "type": "array",
+      "items": {
+        "$ref": "#/definitions/Sfx"
+      }
+    },
+    "captions": {
+      "type": "array",
+      "items": {
+        "$ref": "#/definitions/CaptionPage"
+      }
+    }
+  }
+}

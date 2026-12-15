@@ -46,7 +46,7 @@ python build_video.py --episode <slug> [--draft] [--offline] [--stage validate|a
 4. **timeline**: `storyboard.compile_timeline` + `prepare_audio` + `shotplan.write` (→ `output/shot_plan.md`)
    ; zapis `timeline.json` i `output/props.json`.
 5. **render**: `npx remotion render … Stage` z `--muted`, potem `mix.mix` łączy obraz z dźwiękiem
-   → `output/final_short[_draft].mp4`. `--stills` renderuje pojedyncze klatki, `--animatic` klatkę na koniec
+   → `output/final_<format>[_draft].mp4`. `--stills` renderuje pojedyncze klatki, `--animatic` klatkę na koniec
    każdego beatu (4 równolegle) i składa plansze `output/animatic_N.png`.
 
 Po renderze (ręcznie): `python -m studio.watch <mp4> [--continuous]` i przegląd skillem `review-video`.
@@ -125,7 +125,14 @@ Po renderze (ręcznie): `python -m studio.watch <mp4> [--continuous]` i przeglą
   mowy, do przyciszania muzyki), `on_a_stamp` (napis powtarzający pieczątkę jest pomijany), `FILLER`.
 
 ### Storyboard (tryb bieżący)
-- **`storyboard.py`**: kontrakt `storyboard.json` → timeline v4. Elementy:
+- **`layout.py`** (v5): formaty kadru (`geometry`: 9:16 i 16:9 z bezpieczną strefą z `config.FORMATS`), strefy
+  (`ZONES`; siatki i pasek boczny idą za orientacją: na 16:9 obok siebie, na 9:16 jedno pod drugim), `resolve`
+  (zone / rel / beside / stare `home` → miejsce w ułamkach kadru, dopasowane do proporcji elementu z paskiem
+  źródła i etykietą), bramka AABB `check_overlaps` (w każdej zmianie: ramka, obrót, tekst pod elementem, 16 px
+  odstępu; wyjątek `allow_overlap`; błąd z beatem, parą id i wolną strefą do wypróbowania).
+- **`gen_types.py`**: `remotion/src/stage/types.ts` generowany ze `schemas/timeline.v5.schema.json`
+  (`npm run gen:types`, `--check`).
+- **`storyboard.py`**: kontrakt `storyboard.json` → timeline v5 (dla formatu skryptu albo `--format`). Elementy:
   - `VOCAB`: zamknięty słownik akcji, każda z jednym znaczeniem, dozwolonymi rodzajami elementów, domyślnym czasem,
     prawem do dźwięku i wymaganymi polami: `enter`, `exit`, `move`, `state`, `draw`, `stamp`, `mark`, `label`,
     `count`, `push`, `pull`, `punch`, `still`. `JOBS` (zadania obrazu), `CUT_REASONS` (powody cięcia),
@@ -163,11 +170,15 @@ Po renderze (ręcznie): `python -m studio.watch <mp4> [--continuous]` i przeglą
 - **`script.schema.json`**: kontrakt `script.json` (PLAN §4.1): `meta` (slug, tytuł, format, `reviewed`), `sources`
   (DOI/PMCID/licencja), `blocks` (id, `narration`, `claims` z `quote` i `source`, `no_claim_reason`); `meta.allow_share_alike`.
   Bez pól obrazu: plan obrazu jest w `storyboard.json`.
-- **`storyboard.schema.json`**: kontrakt `storyboard.json` (PLAN §4.4): `version`, `world`, `opening`, `cast`
-  (rodzaje print/footage/drawing/tally/route/chain/label, `home {x,y,w}`, `source`, `segments`, `caption`, `hero`…),
+- **`storyboard.schema.json`**: kontrakt `storyboard.json` (PLAN §4.4, PLAN_v5 5.1/5.3): `version`, `world`, `opening`,
+  `cast` (rodzaje print/footage/drawing/tally/route/chain/label, `layout {zone|rel|beside, scale, tilt_deg,
+  allow_overlap}` albo stare `home {x,y,w}`, `source`, `segments`, `caption`, `hero`…), `camera_drift` w beacie,
+  `freeze_frame` przy `mark`,
   `beats` (`at`, `question`, `job`, `cut {why, set, camera}`, `actions`). Wymóg `why` w akcjach jest sprawdzany
   w Pythonie (lepszy komunikat), schemat go opisuje.
 - **`world.schema.json`**: plik świata (plany, kolory, odbitka, etykiety, pasek źródła).
+- **`timeline.v5.schema.json`**: jedyne źródło prawdy kontraktu Python ↔ Remotion; wynik kompilacji jest
+  sprawdzany w pytest, a z niego generowane są typy TS.
 
 ## 7. `worlds/`
 - **`naturalist_table.json`**: jedyny świat: jasny stół papieru (`light`) i ciemny plan „dziś” (`dark`), akcent
@@ -184,11 +195,11 @@ Po renderze (ręcznie): `python -m studio.watch <mp4> [--continuous]` i przeglą
 - **`src/theme.ts`**: stałe wyglądu.
 
 ### `src/stage/` (tryb storyboard)
-- **`types.ts`**: typy timeline v4 i napisów (lustro wyjścia `storyboard.py`; zmieniać razem).
-- **`state.ts`**: stan w danej chwili z listy zdarzeń: `cameraAt` (interpolacja klatek kluczowych kamery, skala
+- **`types.ts`**: generowany ze schematu timeline v5 (nie edytować ręcznie).
+- **`state.ts`**: stan w danej chwili z listy zdarzeń: `driftAt` (wolny dojazd kamery do 1,5% w beatach `subtle`, zeruje się po cięciu, wygasa w ruchu kamery, stoi w `still`), `cameraAt` (interpolacja klatek kluczowych kamery, skala
   w logarytmie, cięcie = skok), `beatAt`, `elementAt` (składa enter/exit/move/label/stamp/mark/count/state/draw:
   widoczność, miejsce, etykieta, postęp rysowania itd.), wspólna krzywa ruchu `Easing.inOut(cubic)` / `out(cubic)`.
-- **`Stage.tsx`**: jedna ciągła scena: powierzchnia stołu z planu świata, transformacja kamery, element każdego
+- **`Stage.tsx`**: rozmiar kadru i bezpieczna strefa z timeline (9:16 lub 16:9), napisy wypalane tylko przy `captions_mode: burned`; jedna ciągła scena: powierzchnia stołu z planu świata, transformacja kamery, element każdego
   rodzaju (odbitka z ramką, cieniem i przechyłem; nagranie przez `OffthreadVideo` z zamrożeniem ostatniej klatki;
   licznik; trasa; łańcuch; figura; etykieta), znaki dowodowe (SVG), pieczątka, pisane etykiety, pasek źródła
   i podpis pod elementem (pilnowane w kadrze; małe elementy mają podpis obok), ziarno, napisy, znak „DRAFT · beat”.
@@ -221,11 +232,12 @@ Po renderze (ręcznie): `python -m studio.watch <mp4> [--continuous]` i przeglą
 - **`.claude/agents/gemini.md`**: subagent wołający `agy -p` na komputerze użytkownika (Remote Control).
 - **`.claude/skills/review-video/SKILL.md`**: procedura przeglądu wyrenderowanego filmu (arkusze klatek, liczby,
   lista „AI slop”). **`gemini-review/SKILL.md`**: przegląd przez Gemini (obraz + dźwięk).
-- **`tests/`** (91 testów, `.venv/bin/python -m pytest -q`): `test_storyboard.py` (reguły, kompilacja, kamera,
+- **`tests/`** (142 testy, `.venv/bin/python -m pytest -q`): `test_storyboard.py` (reguły, kompilacja, kamera,
   still, miks, plan scen, `why`, nakładanie zmian, liczby na ekranie z twierdzeniem), `test_script.py`,
   `test_align.py` (dopasowanie słów, cache), `test_captions.py` (strony napisów, mowa, pieczątki, graf miksu),
   `test_license_policy.py` (CC BY-SA tylko na jawną zgodę), `test_verify.py`, `test_sources.py`, `test_http.py`,
-  `test_watch.py`, pojedyncze: wycinanka, autor z Commons. `fixtures/`: próbki odpowiedzi API i skryptu.
+  `test_watch.py`, `test_layout.py` (strefy w obu formatach, dopasowanie, AABB), `test_timeline_contract.py`
+  (wynik kompilacji vs schemat v5, `types.ts` vs generator), pojedyncze: wycinanka, autor z Commons. `fixtures/`: próbki odpowiedzi API i skryptu.
   TypeScript: `cd remotion && npx tsc --noEmit`.
 
 ## 11. Co warto sprawdzić w pierwszej kolejności (znane słabe miejsca)
@@ -234,8 +246,7 @@ Po renderze (ręcznie): `python -m studio.watch <mp4> [--continuous]` i przeglą
 2. **Rejestr figur zduplikowany** w `storyboard.py` (`FIGURES`) i `stage/figures.tsx`; nic nie pilnuje zgodności
    (plan: `worlds/figures.json` + test, etap 2 w PLAN §13).
 3. **Akcent niespójny** w `design_spec.md`/`theme.ts` vs świat (`MAX_SFX` usunięty w etapie 1).
-4. **Typy timeline v4** ręcznie zsynchronizowane między `storyboard.py` i `stage/types.ts` (np. pola `why`, `sound`
-   w zdarzeniach nie są w typach TS); brak testu kontraktu.
+4. ~~Typy timeline ręcznie synchronizowane~~: od etapu 2 v5 generowane ze schematu, z testem kontraktu.
 5. **Reguła „jedna zmiana naraz”** (`compile_timeline`): definicja „głośnej” akcji i progi (400 ms, ciche paski źródeł)
    to decyzja projektowa; sprawdzić, czy nie przepuszcza nałożeń przez akcje z `dur: 0` poza cięciem.
 6. ~~Pliki nieaktualne~~: poprawione/usunięte w etapie 1.

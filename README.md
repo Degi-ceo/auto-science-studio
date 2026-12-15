@@ -54,9 +54,14 @@ Hosty sieciowe, których potrzebuje pipeline: `commons.wikimedia.org`, `thumb.wi
    ```bash
    .venv/bin/python build_video.py --episode <slug>
    ```
-   Wynik: `episodes/<slug>/output/final_short.mp4` i `description.txt` (źródła + autorzy zdjęć do opisu filmu).
+   Wynik: `episodes/<slug>/output/final_short_9x16.mp4` i `description.txt` (źródła + autorzy zdjęć do opisu filmu).
 
-Etapy można uruchamiać osobno: `--stage validate|assets|align|timeline|render`. `--offline` pomija pobieranie
+Etapy można uruchamiać osobno: `--stage validate|assets|align|timeline|render`. `--format long_16x9` kompiluje
+ten sam storyboard na kadr 16:9 (zapis do `output/timeline_long_16x9.json`, `timeline.json` zostaje); działa dla
+elementów ustawionych strefami (`layout.zone`), a stare `home` są w pikselach 9:16.
+
+Kontrakt z Remotion: `schemas/timeline.v5.schema.json`. Po zmianie schematu: `cd remotion && npm run gen:types`
+(generuje `src/stage/types.ts`; pytest sprawdza zgodność). `--offline` pomija pobieranie
 tekstów źródeł przy weryfikacji cytatów.
 
 ## Co gdzie leży

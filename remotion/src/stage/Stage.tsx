@@ -7,12 +7,15 @@ import {Grain} from './components/Grain';
 import {useFonts} from '../fonts';
 import {font} from '../theme';
 import {AxolotlSide, Drop, Eggs, Ink, Tadpole, Tank} from './figures';
-import {ElState, H, W, beatAt, cameraAt, elementAt} from './state';
+import {ElState, beatAt, cameraAt, driftAt, elementAt} from './state';
 import {CastMember, StageTimeline, World, WorldSet} from './types';
 
 const clamp = {extrapolateLeft: 'clamp', extrapolateRight: 'clamp'} as const;
 
 interface Ctx {
+  W: number;
+  H: number;
+  safe: [number, number, number, number];
   world: World;
   set: WorldSet;
   ink: Ink;
@@ -232,6 +235,7 @@ const Figure: React.FC<{el: CastMember; st: ElState; ctx: Ctx}> = ({el, st, ctx}
 };
 
 const Element: React.FC<{el: CastMember; st: ElState; ctx: Ctx}> = ({el, st, ctx}) => {
+  const {W, H, safe} = ctx;
   const w = st.place.w * W;
   const real = el.kind === 'print' || el.kind === 'footage';
   const b = real ? ctx.world.print.border : 0;
@@ -249,11 +253,12 @@ const Element: React.FC<{el: CastMember; st: ElState; ctx: Ctx}> = ({el, st, ctx
   const stripText = [el.caption, ...creditParts].filter(Boolean).join(' · ');
   const strip = real && (stripText || licence) ? {text: stripText, licence} : null;
   const stripSize = ctx.world.source_strip.size;
-  // the strip and label sit under the element, kept inside the table; small elements get them beside
+  // the strip and label sit under the element, kept inside the safe frame (studio/layout.py text_block);
+  // small elements get them beside
   const beside = w < 200;
   const onRight = cx > W / 2;
-  const stripW = Math.min(w + 300, W - 60);
-  const stripLeft = Math.min(Math.max(cx - stripW / 2, 30), W - 30 - stripW) - (cx - w / 2);
+  const stripW = Math.min(w + 300, safe[2] - safe[0]);
+  const stripLeft = Math.min(Math.max(cx - stripW / 2, safe[0]), safe[2] - stripW) - (cx - w / 2);
   return (
     <div style={{position: 'absolute', left: cx - w / 2 + dx, top: cy - h / 2 + dy + 40 * st.leave, width: w, height: h, opacity}}>
       <div
@@ -321,14 +326,20 @@ export const Stage: React.FC<{timeline: StageTimeline}> = ({timeline}) => {
   const setName = [...tl.sets].reverse().find((s) => s.at_ms <= ms)?.set ?? tl.sets[0].set;
   const set = tl.world.sets[setName];
   const dark = setName !== 'light';
+  const W = tl.width;
+  const H = tl.height;
   const ctx: Ctx = {
+    W,
+    H,
+    safe: tl.safe,
     world: tl.world,
     set,
     fps,
     ms,
     ink: {ink: set.ink, soft: set.ink_soft, wash: dark ? '#3E5566' : '#CDB99A', gill: dark ? '#C98A80' : '#B5655A'},
   };
-  const cam = cameraAt(tl.camera, ms);
+  const cam0 = cameraAt(tl.camera, ms);
+  const cam = {...cam0, scale: cam0.scale * driftAt(tl.camera, tl.beats, tl.audio.drops, ms)};
   const beat = beatAt(tl.beats, ms);
   return (
     <AbsoluteFill style={{background: set.surface, overflow: 'hidden'}}>
@@ -345,7 +356,7 @@ export const Stage: React.FC<{timeline: StageTimeline}> = ({timeline}) => {
         })}
       </div>
       <Grain amount={set.grain} vignette={0.18} />
-      <Captions pages={tl.captions} />
+      {tl.captions_mode === 'burned' && <Captions pages={tl.captions} />}
       {tl.draft && (
         <div style={{position: 'absolute', top: 40, right: 40, fontFamily: font.body, fontSize: 26, color: set.ink_soft, opacity: 0.6}}>
           DRAFT · {beat.id}

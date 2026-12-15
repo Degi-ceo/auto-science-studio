@@ -2,9 +2,6 @@
 import {Easing} from 'remotion';
 import {Beat, CameraKey, CastMember, Place, Point, StageEvent} from './types';
 
-export const W = 1080;
-export const H = 1920;
-
 const smooth = Easing.inOut(Easing.cubic);
 export const out = Easing.out(Easing.cubic);
 
@@ -14,6 +11,41 @@ export const progress = (ms: number, at: number, dur: number): number =>
 const lerp = (a: number, b: number, p: number) => a + (b - a) * p;
 
 type Cam = {x: number; y: number; scale: number};
+
+// Camera drift (PLAN_v5 5.3): while a beat with camera_drift 'subtle' runs, the camera creeps closer,
+// at most DRIFT (1.5%), easing in over DRIFT_MS. It is continuous: it restarts from 1 after a cut,
+// eases back to 1 during a camera move (so the move lands exactly), and stands still during a still.
+const DRIFT = 0.015;
+const DRIFT_MS = 5000;
+
+const overlap = (a0: number, a1: number, b0: number, b1: number) => Math.max(0, Math.min(a1, b1) - Math.max(a0, b0));
+
+// how long, between a and b, a drifting beat was on screen outside the stills
+const drifting = (beats: Beat[], drops: [number, number][], a: number, b: number): number => {
+  let total = 0;
+  for (const beat of beats) {
+    if (beat.camera_drift !== 'subtle') continue;
+    const s = Math.max(a, beat.start_ms);
+    const e = Math.min(b, beat.end_ms);
+    if (e <= s) continue;
+    total += e - s - drops.reduce((acc, [d0, d1]) => acc + overlap(s, e, d0, d1), 0);
+  }
+  return Math.max(0, total);
+};
+
+export const driftAt = (keys: CameraKey[], beats: Beat[], drops: [number, number][], ms: number): number => {
+  const at = (t: number, upto: number): number => {
+    let i = -1;
+    for (let j = 0; j < upto && keys[j].at_ms <= t; j++) i = j;
+    if (i < 0) return 1;
+    const k = keys[i];
+    const moving = !k.cut && k.dur_ms > 0;
+    if (moving && t < k.at_ms + k.dur_ms) return lerp(at(k.at_ms, i), 1, smooth(progress(t, k.at_ms, k.dur_ms)));
+    const since = moving ? k.at_ms + k.dur_ms : k.at_ms;
+    return 1 + DRIFT * (1 - Math.exp(-drifting(beats, drops, since, t) / DRIFT_MS));
+  };
+  return at(ms, keys.length);
+};
 
 // The camera at `ms`: each move starts from wherever the camera was when the move began.
 export const cameraAt = (keys: CameraKey[], ms: number): Cam => {

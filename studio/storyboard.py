@@ -1,4 +1,4 @@
-"""storyboard.json: the plan of what is on screen, compiled to timeline v4 (PLAN.md 4.4).
+"""storyboard.json: the plan of what is on screen, compiled to timeline v5 (PLAN.md 4.4, PLAN_v5 5-6).
 
 The script says what is spoken and proves it. The storyboard says what the viewer sees: one world,
 a cast of elements with a home on the table, and beats anchored on spoken words. Every beat names
@@ -14,15 +14,13 @@ from pathlib import Path
 
 from jsonschema import Draft7Validator
 
-from studio import config
+from studio import config, layout
 from studio.align import Word, norm, script_words
 from studio.captions import FILLER, caption_pages, on_a_stamp, speech_spans
 
 SCHEMA_PATH = config.ROOT_DIR / "schemas" / "storyboard.schema.json"
 WORLD_SCHEMA_PATH = config.ROOT_DIR / "schemas" / "world.schema.json"
 WORLDS_DIR = config.ROOT_DIR / "worlds"
-
-W, H = 1080, 1920
 
 # The effect vocabulary. One meaning each; the animatic prints the meaning next to every use.
 VOCAB: dict[str, dict] = {
@@ -72,13 +70,13 @@ MAX_SOUNDS = 5         # sound effects per film
 MOOD_SHARE = 6         # at most one mood beat in this many
 NO_MOOD_MS = 10_000
 FIT_MARGIN = 0.92
-PICTURE_Y = 700        # framed elements sit centred here, in the band above the captions (layout.captionY 1290)
 STAMP_HOLD_MS = 1200
 LAND_SLACK_MS = 150    # a change may run this far into the next beat
 STACK_MS = 400         # a loud change holds the eye at least this long, or for as long as it moves
 # Changes that pull the eye. Labels, counts, exits and source credits are quiet; a 0 ms swap belongs to its cut.
 LOUD = {"enter", "move", "state", "draw", "stamp", "mark", "push", "pull", "punch"}
 COVER_OVERSCAN = 1.02  # a little extra so no edge pixel of the print shows
+FREEZE_HOLD_MS = 300   # footage holds its frame this long after a mark on it is drawn
 
 
 class StoryboardError(Exception):
@@ -206,8 +204,18 @@ def check(sb: dict, script: dict) -> tuple[dict, list[str]]:
             errors.append(f"{where}: real material needs a caption saying what it is and when")
         if el.get("hero") and k != "drawing" and k != "print":
             errors.append(f"{where}: the hero is a drawing or a print")
-        if abs(el.get("rotate", 0)) > world["print"]["max_rotate"]:
-            errors.append(f"{where}: rotate is beyond the world's {world['print']['max_rotate']} degrees")
+        lay = el.get("layout", {})
+        positioned = [k for k in ("zone", "rel", "beside") if k in lay]
+        if "home" in el and positioned:
+            errors.append(f"{where}: a place is either 'home' or layout {positioned[0]}, not both")
+        elif "home" not in el and len(positioned) != 1:
+            errors.append(f"{where}: needs a place: layout zone, rel or beside (or a legacy 'home')")
+        if lay.get("beside") == el["id"]:
+            errors.append(f"{where}: cannot sit beside itself")
+        if "rotate" in el and "tilt_deg" in lay:
+            errors.append(f"{where}: rotate and layout tilt_deg say the same thing; keep tilt_deg")
+        if abs(lay.get("tilt_deg", el.get("rotate", 0))) > world["print"]["max_rotate"]:
+            errors.append(f"{where}: tilt is beyond the world's {world['print']['max_rotate']} degrees")
         if k == "drawing" and "figure" in el:
             fig = FIGURES.get(el["figure"])
             if not fig:
@@ -222,6 +230,12 @@ def check(sb: dict, script: dict) -> tuple[dict, list[str]]:
                 errors.append(f"{where}: segment {n + 1} ends before it starts")
             if n > 0 and "at" not in seg:
                 errors.append(f"{where}: segment {n + 1} needs 'at' (the word it cuts in on)")
+    for el in sb["cast"]:
+        b = el.get("layout", {}).get("beside")
+        if b and b not in cast:
+            errors.append(f"cast '{el['id']}': beside unknown element '{b}'")
+        elif b and "beside" in cast[b].get("layout", {}):
+            errors.append(f"cast '{el['id']}': beside '{b}', which is itself placed beside something")
     heroes = [el["id"] for el in sb["cast"] if el.get("hero")]
     if len(heroes) > 1:
         errors.append(f"only one hero per film, found {', '.join(heroes)}")
@@ -296,8 +310,10 @@ def check(sb: dict, script: dict) -> tuple[dict, list[str]]:
                     errors.append(f"{aw}: 'to' must be a whole number from 1 to the tally's {el.get('count')}")
                 if a["do"] == "count" and a.get("highlight", 0) > (a.get("to") or 0):
                     errors.append(f"{aw}: highlight is larger than the count")
-                if a["do"] == "move" and not (isinstance(a.get("to"), dict) and {"x", "y", "w"} <= set(a["to"])):
-                    errors.append(f"{aw}: 'to' must be a place {{x, y, w}}")
+                if a["do"] == "move" and not _is_position(a.get("to")):
+                    errors.append(f"{aw}: 'to' must be a position (zone, rel or beside) or a place {{x, y, w}}")
+                if "freeze_frame" in a and not (a["do"] == "mark" and el["kind"] == "footage"):
+                    errors.append(f"{aw}: freeze_frame only applies to a mark on footage")
                 if a["do"] == "mark" and el["kind"] == "drawing" and not el.get("hero"):
                     errors.append(f"{aw}: evidence marks go on real material or on the hero only")
             if a["do"] == "stamp" and len(a.get("text", "")) > config.STAMP_MAX_CHARS:
@@ -323,6 +339,16 @@ def check(sb: dict, script: dict) -> tuple[dict, list[str]]:
     if moods * MOOD_SHARE > len(sb["beats"]):
         errors.append(f"{moods} mood beats in {len(sb['beats'])}; at most one in {MOOD_SHARE}")
     return world, errors
+
+
+def _is_position(to) -> bool:
+    if not isinstance(to, dict):
+        return False
+    if {"x", "y", "w"} == set(to):
+        return True
+    keys = [k for k in ("zone", "rel", "beside") if k in to]
+    return len(keys) == 1 and set(to) <= {"zone", "rel", "beside", "scale"} and (
+        to.get("zone") in layout.ZONES["portrait"] if "zone" in to else True)
 
 
 def load_storyboard(path: Path, script: dict) -> tuple[dict, dict]:
@@ -356,14 +382,15 @@ def _aspect(el: dict, rec) -> float:
     return KIND_ASPECT.get(el["kind"], 0.6)
 
 
-def _rect(place: dict, aspect: float, border: float = 0) -> tuple[float, float, float, float]:
+def _rect(place: dict, aspect: float, geo: layout.Geometry, border: float = 0) -> tuple[float, float, float, float]:
     """Centre and size in table pixels, as Stage.tsx draws it (a print's border is outside its picture)."""
-    w = place["w"] * W
-    return place["x"] * W, place["y"] * H, w, (w - 2 * border) * aspect + 2 * border
+    w = place["w"] * geo.width
+    return place["x"] * geo.width, place["y"] * geo.height, w, (w - 2 * border) * aspect + 2 * border
 
 
-def _camera(cam: dict, rects: dict, zoom: float = 1.0, frame: dict | None = None) -> dict:
+def _camera(cam: dict, rects: dict, geo: layout.Geometry, zoom: float = 1.0, frame: dict | None = None) -> dict:
     """`frame` maps element id -> (border, rotation in degrees) for prints and footage."""
+    W, H, PICTURE_Y = geo.width, geo.height, geo.picture_y
     if cam["on"] == "table":
         return {"x": W / 2, "y": H / 2, "scale": 1.0}
     x, y, w, h = rects[cam["on"]]
@@ -411,11 +438,44 @@ def short_credit(rec) -> str:
     return f"{author[:28]} · {lic}"
 
 
-def compile_timeline(sb: dict, world: dict, script: dict, words: list[Word], records: dict, duration_ms: int,
-                     has_voice: bool, draft: bool) -> tuple[dict, list[str]]:
-    """Storyboard + timed words -> timeline v4. Raises StoryboardError for every broken timing rule."""
+def freeze_clips(clips: list[dict], holds: list[tuple[int, int]]) -> list[dict]:
+    """Split footage clips so the picture holds still from each mark's start for `hold` ms, then plays on.
 
+    A clip plays from its `at_ms` and keeps its last frame until the next clip starts (Stage.tsx), so a
+    hold is the clip cut at the mark, and the rest of it starting again when the hold ends.
+    """
+    out = [dict(c) for c in clips]
+    for t, hold in sorted(holds):
+        for i, c in enumerate(out):
+            nxt = out[i + 1]["at_ms"] if i + 1 < len(out) else None
+            if c["at_ms"] <= t and (nxt is None or t < nxt):
+                pos = c["from_ms"] + (t - c["at_ms"])
+                if pos >= c["to_ms"]:
+                    break  # already holding its last frame
+                rest = {"at_ms": t + hold, "from_ms": pos, "to_ms": c["to_ms"]}
+                c["to_ms"] = pos
+                if nxt is None or rest["at_ms"] < nxt:
+                    out.insert(i + 1, rest)
+                break
+    return out
+
+
+def strip_text(el: dict, rec) -> str:
+    """The source strip Stage.tsx writes under real material: caption, then the short credit."""
+    if el["kind"] not in ("print", "footage"):
+        return ""
+    return " · ".join(t for t in (el.get("caption"), short_credit(rec) if rec is not None else "") if t)
+
+
+def compile_timeline(sb: dict, world: dict, script: dict, words: list[Word], records: dict, duration_ms: int,
+                     has_voice: bool, draft: bool, fmt: str | None = None) -> tuple[dict, list[str]]:
+    """Storyboard + timed words -> timeline v5 for one frame format (default: the script's).
+
+    Raises StoryboardError for every broken timing or layout rule.
+    """
     errors: list[str] = []
+    geo = layout.geometry(fmt or config.SCRIPT_FORMATS[script["meta"]["format"]])
+    W, H, PICTURE_Y = geo.width, geo.height, geo.picture_y
     cast = {el["id"]: el for el in sb["cast"]}
 
     def at(anchor: str) -> int:
@@ -426,7 +486,7 @@ def compile_timeline(sb: dict, world: dict, script: dict, words: list[Word], rec
     for i, beat in enumerate(sb["beats"]):
         start = 0 if i == 0 else at(beat["at"])
         beats.append({"id": beat["id"], "start_ms": start, "job": beat["job"], "question": beat["question"],
-                      "cut": beat.get("cut")})
+                      "cut": beat.get("cut"), "camera_drift": beat.get("camera_drift", "subtle")})
     for i, b in enumerate(beats):
         b["end_ms"] = beats[i + 1]["start_ms"] if i + 1 < len(beats) else duration_ms
         if b["end_ms"] <= b["start_ms"]:
@@ -459,15 +519,22 @@ def compile_timeline(sb: dict, world: dict, script: dict, words: list[Word], rec
                               f"({p.t / 1000:.2f}s) is still moving; one change at a time, let the story lead")
 
     border = {cid: world["print"]["border"] if el["kind"] in ("print", "footage") else 0 for cid, el in cast.items()}
-    frame = {cid: (border[cid], el.get("rotate", 0)) for cid, el in cast.items() if border[cid]}
-    rects = {cid: _rect(el["home"], _aspect(el, records.get(cid)), border[cid]) for cid, el in cast.items()}
-    home_rects = dict(rects)
+    tilt = {cid: el.get("layout", {}).get("tilt_deg", el.get("rotate", 0)) for cid, el in cast.items()}
+    frame = {cid: (border[cid], tilt[cid]) for cid, el in cast.items() if border[cid]}
+    looks = {cid: layout.Look(_aspect(el, records.get(cid)), border[cid], tilt[cid],
+                              strip_text(el, records.get(cid)), world["source_strip"]["size"], world["label"]["size"])
+             for cid, el in cast.items()}
+    homes: dict[str, dict] = {}
+    for cid, el in sorted(cast.items(), key=lambda kv: "beside" in kv[1].get("layout", {})):  # beside comes last
+        homes[cid] = layout.resolve(el.get("home") or el["layout"], looks[cid], geo, homes)
+    rects = {cid: _rect(homes[cid], looks[cid].aspect, geo, border[cid]) for cid in cast}
+    places = dict(homes)  # where each element is now, as the film goes
     visible: set[str] = set()
     entered_at: dict[str, int] = {}
     texts: list[tuple[int, int, str]] = []   # (from, to, what)
     open_text: dict[str, tuple[int, str]] = {}  # element id or label key -> (since, what)
     stamps: list[tuple[int, int, set[str]]] = []
-    camera = [{"at_ms": 0, "dur_ms": 0, "cut": True, **_camera(sb["opening"]["camera"], rects, frame=frame)}]
+    camera = [{"at_ms": 0, "dur_ms": 0, "cut": True, **_camera(sb["opening"]["camera"], rects, geo, frame=frame)}]
     sets = [{"at_ms": 0, "set": sb["opening"].get("set", "light")}]
     events, sfx, drops, changes = [], [], [], []
     still_until = -1
@@ -489,7 +556,7 @@ def compile_timeline(sb: dict, world: dict, script: dict, words: list[Word], rec
             if cam["on"] != "table" and cam["on"] not in visible:
                 errors.append(f"beat '{b['id']}': the cut frames '{cam['on']}', which is not on the table then")
             else:
-                camera.append({"at_ms": b["start_ms"], "dur_ms": 0, "cut": True, **_camera(cam, rects, frame=frame)})
+                camera.append({"at_ms": b["start_ms"], "dur_ms": 0, "cut": True, **_camera(cam, rects, geo, frame=frame)})
         changes.append((b["start_ms"], b["start_ms"] + 1))
 
     for x in timed:
@@ -525,7 +592,9 @@ def compile_timeline(sb: dict, world: dict, script: dict, words: list[Word], rec
             for key in [k for k in open_text if k == on or k.startswith(on + "/")]:
                 close_text(key, t)
         elif do == "move":
-            rects[on] = _rect(a["to"], _aspect(cast[on], records.get(on)), border[on])
+            places[on] = layout.resolve(a["to"], looks[on], geo, places)
+            ev["to"] = places[on]
+            rects[on] = _rect(places[on], looks[on].aspect, geo, border[on])
         elif do == "label":
             close_text(f"{on}/label", t)
             open_text[f"{on}/label"] = (t, a["text"])
@@ -538,19 +607,19 @@ def compile_timeline(sb: dict, world: dict, script: dict, words: list[Word], rec
         elif do in ("push", "punch"):
             zoom = a.get("zoom", 1.6 if do == "push" else 1.3)
             if do == "punch":  # a jolt closer from where the camera is, centred on the surprise
-                target = _camera({"on": on, "fit": "whole", "focus": a.get("focus")}, rects)
+                target = _camera({"on": on, "fit": "whole", "focus": a.get("focus")}, rects, geo)
                 s0 = camera[-1]["scale"] * zoom
                 target = {"x": target["x"], "y": round(target["y"] - (H / 2 - PICTURE_Y) / target["scale"]
                                                       + (H / 2 - PICTURE_Y) / s0, 1), "scale": round(s0, 4)}
             else:  # closer than where the camera already is, never further away
-                target = _camera({"on": on, "fit": "whole", "focus": a.get("focus")}, rects, zoom)
+                target = _camera({"on": on, "fit": "whole", "focus": a.get("focus")}, rects, geo, zoom)
                 if camera[-1]["scale"] * zoom > target["scale"]:
-                    target = _camera({"on": on, "fit": "cover", "focus": a.get("focus")}, rects, frame=frame)
+                    target = _camera({"on": on, "fit": "cover", "focus": a.get("focus")}, rects, geo, frame=frame)
                     target["scale"] = round(camera[-1]["scale"] * zoom, 4)
             camera.append({"at_ms": t, "dur_ms": x.dur, "cut": False, **target})
         elif do == "pull":
             camera.append({"at_ms": t, "dur_ms": x.dur, "cut": False,
-                           **_camera({"on": on or "table", "fit": "whole"}, rects)})
+                           **_camera({"on": on or "table", "fit": "whole"}, rects, geo)})
         if a.get("sound"):
             sfx.append({"at_ms": t, "src": f"audio/sfx/{a['sound']}.wav"})
         events.append(ev)
@@ -564,7 +633,10 @@ def compile_timeline(sb: dict, world: dict, script: dict, words: list[Word], rec
     cast_out = []
     for cid, el in cast.items():
         rec = records.get(cid)
-        out = {k: v for k, v in el.items() if k not in ("source", "segments")}
+        out = {k: v for k, v in el.items() if k not in ("source", "segments", "layout", "rotate")}
+        out["home"] = homes[cid]
+        if tilt[cid]:
+            out["rotate"] = tilt[cid]
         out["aspect"] = round(_aspect(el, rec), 4)
         if rec is not None:
             out.update(src=rec.path, width=rec.width, height=rec.height, credit=short_credit(rec))
@@ -580,13 +652,20 @@ def compile_timeline(sb: dict, world: dict, script: dict, words: list[Word], rec
                     clips.append({"at_ms": start, "from_ms": round(seg["start"] * 1000),
                                   "to_ms": round(seg["end"] * 1000)})
                     changes.append((start, start + round((seg["end"] - seg["start"]) * 1000)))
-                out["clips"] = clips
+                marks = [x for x in timed if x.a["do"] == "mark" and x.a.get("on") == cid
+                         and x.a.get("freeze_frame", True)]
+                out["clips"] = freeze_clips(clips, [(x.t, x.dur + FREEZE_HOLD_MS) for x in marks])
         cast_out.append(out)
     if not entered_at:
         errors.append("nothing ever enters the table")
     for cid in cast:
         if cid not in entered_at:
             errors.append(f"cast '{cid}' never enters; remove it or use it")
+
+    allow = {cid for cid, el in cast.items() if el.get("layout", {}).get("allow_overlap")}
+    moves = [layout.Change(e["at_ms"], e["beat"], e["do"], e["on"], e.get("to"), e.get("text"))
+             for e in events if e["do"] in ("enter", "exit", "move", "label")]
+    errors += layout.check_overlaps(moves, homes, looks, allow, geo)
 
     for a0, b0 in _gaps(changes, duration_ms, MAX_STILL_MS):
         errors.append(f"{a0 / 1000:.1f}-{b0 / 1000:.1f}s: nothing changes on screen for {(b0 - a0) / 1000:.1f}s "
@@ -600,9 +679,11 @@ def compile_timeline(sb: dict, world: dict, script: dict, words: list[Word], rec
         raise StoryboardError(errors)
 
     timeline = {
-        "version": 4,
-        "format": script["meta"]["format"],
+        "version": 5,
+        "format": geo.name,
         "fps": config.FPS, "width": W, "height": H,
+        "safe": list(geo.safe),
+        "captions_mode": geo.captions,
         "duration_ms": duration_ms,
         "draft": draft,
         "world": world,

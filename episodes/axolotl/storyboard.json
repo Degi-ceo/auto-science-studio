@@ -67,6 +67,9 @@
         "x": 0.5,
         "y": 0.45,
         "w": 0.9
+      },
+      "layout": {
+        "allow_overlap": true
       }
     },
     {
@@ -250,6 +253,9 @@
         "x": 0.8,
         "y": 0.14,
         "w": 0.1
+      },
+      "layout": {
+        "allow_overlap": true
       }
     },
     {

@@ -165,6 +165,99 @@
           "$ref": "#/definitions/point"
         }
       }
+    },
+    "position": {
+      "description": "Where an element goes, for any frame format (PLAN_v5 5.1): a named zone of the safe frame, a place relative to the safe frame (fractions 0-1), or beside another element. studio/layout.py fits the element into it keeping its aspect.",
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "zone": {
+          "enum": [
+            "center",
+            "left_half",
+            "right_half",
+            "top_center",
+            "bottom_center",
+            "grid_2x1_a",
+            "grid_2x1_b",
+            "grid_3x1_a",
+            "grid_3x1_b",
+            "grid_3x1_c",
+            "sidebar_right"
+          ]
+        },
+        "rel": {
+          "$ref": "#/definitions/place"
+        },
+        "beside": {
+          "$ref": "#/definitions/id"
+        },
+        "scale": {
+          "type": "number",
+          "minimum": 0.2,
+          "maximum": 1,
+          "description": "share of the zone (or of the default beside width) the element fills; default 1"
+        }
+      },
+      "oneOf": [
+        {
+          "required": [
+            "zone"
+          ]
+        },
+        {
+          "required": [
+            "rel"
+          ]
+        },
+        {
+          "required": [
+            "beside"
+          ]
+        }
+      ]
+    },
+    "layout": {
+      "description": "Placement for any format. Without zone/rel/beside it only carries flags for an element that still has a legacy 'home'.",
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "zone": {
+          "enum": [
+            "center",
+            "left_half",
+            "right_half",
+            "top_center",
+            "bottom_center",
+            "grid_2x1_a",
+            "grid_2x1_b",
+            "grid_3x1_a",
+            "grid_3x1_b",
+            "grid_3x1_c",
+            "sidebar_right"
+          ]
+        },
+        "rel": {
+          "$ref": "#/definitions/place"
+        },
+        "beside": {
+          "$ref": "#/definitions/id"
+        },
+        "scale": {
+          "type": "number",
+          "minimum": 0.2,
+          "maximum": 1
+        },
+        "tilt_deg": {
+          "type": "number",
+          "minimum": -8,
+          "maximum": 8
+        },
+        "allow_overlap": {
+          "type": "boolean",
+          "description": "this element may cover others on purpose (a drop on a tank, a tick on a drawing); otherwise overlapping elements stop the build"
+        }
+      }
     }
   },
   "properties": {
@@ -195,8 +288,7 @@
         "type": "object",
         "required": [
           "id",
-          "kind",
-          "home"
+          "kind"
         ],
         "additionalProperties": false,
         "properties": {
@@ -215,7 +307,11 @@
             ]
           },
           "home": {
-            "$ref": "#/definitions/place"
+            "$ref": "#/definitions/place",
+            "description": "Legacy placement in pixels of the frame as fractions of its width and height (9:16 pilot); new storyboards use 'layout'."
+          },
+          "layout": {
+            "$ref": "#/definitions/layout"
           },
           "hero": {
             "type": "boolean",
@@ -340,6 +436,13 @@
               }
             }
           },
+          "camera_drift": {
+            "enum": [
+              "subtle",
+              "none"
+            ],
+            "description": "slow 1.5% push of the camera through the beat (default subtle); never during a still"
+          },
           "actions": {
             "type": "array",
             "items": {
@@ -373,7 +476,9 @@
                 "on": {
                   "type": "string"
                 },
-                "to": {},
+                "to": {
+                  "description": "move: a position (or a legacy place); state: a figure state; count: a number"
+                },
                 "text": {
                   "$ref": "#/definitions/short_text"
                 },
@@ -422,6 +527,10 @@
                 "why": {
                   "type": "string",
                   "description": "Required (checked by storyboard.py): what in the story makes this happen now."
+                },
+                "freeze_frame": {
+                  "type": "boolean",
+                  "description": "mark on footage: hold the frame while the mark is drawn and 300 ms after (default true for footage)"
                 }
               }
             }

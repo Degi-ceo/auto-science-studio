@@ -1,9 +1,16 @@
 {
-  "version": 4,
-  "format": "short",
+  "version": 5,
+  "format": "short_9x16",
   "fps": 30,
   "width": 1080,
   "height": 1920,
+  "safe": [
+    60,
+    100,
+    1020,
+    1260
+  ],
+  "captions_mode": "burned",
   "duration_ms": 64959,
   "draft": true,
   "world": {
@@ -460,6 +467,11 @@
         {
           "at_ms": 32040,
           "from_ms": 1000,
+          "to_ms": 3660
+        },
+        {
+          "at_ms": 35600,
+          "from_ms": 3660,
           "to_ms": 5200
         },
         {
@@ -545,6 +557,7 @@
       "start_ms": 0,
       "job": "identify",
       "question": "What is this creature?",
+      "camera_drift": "subtle",
       "end_ms": 3040,
       "cut": null
     },
@@ -553,6 +566,7 @@
       "start_ms": 3040,
       "job": "identify",
       "question": "What happened in Paris?",
+      "camera_drift": "subtle",
       "end_ms": 7700,
       "cut": null
     },
@@ -561,6 +575,7 @@
       "start_ms": 7700,
       "job": "identify",
       "question": "Where did they come from?",
+      "camera_drift": "subtle",
       "end_ms": 12540,
       "cut": "time_or_place_jumps"
     },
@@ -569,6 +584,7 @@
       "start_ms": 12540,
       "job": "consequence",
       "question": "So why does a zoo animal matter?",
+      "camera_drift": "subtle",
       "end_ms": 15700,
       "cut": null
     },
@@ -577,6 +593,7 @@
       "start_ms": 15700,
       "job": "identify",
       "question": "Who takes over?",
+      "camera_drift": "subtle",
       "end_ms": 17820,
       "cut": null
     },
@@ -585,6 +602,7 @@
       "start_ms": 17820,
       "job": "prove",
       "question": "Why would gills make it a baby?",
+      "camera_drift": "subtle",
       "end_ms": 23780,
       "cut": null
     },
@@ -593,6 +611,7 @@
       "start_ms": 23780,
       "job": "prove",
       "question": "Wait. How?",
+      "camera_drift": "subtle",
       "end_ms": 27260,
       "cut": null
     },
@@ -601,6 +620,7 @@
       "start_ms": 27260,
       "job": "question",
       "question": "So is it a baby or an adult?",
+      "camera_drift": "subtle",
       "end_ms": 32040,
       "cut": null
     },
@@ -609,6 +629,7 @@
       "start_ms": 32040,
       "job": "prove",
       "question": "What did they do?",
+      "camera_drift": "subtle",
       "end_ms": 38720,
       "cut": "viewer_wants_to_see"
     },
@@ -617,6 +638,7 @@
       "start_ms": 38720,
       "job": "consequence",
       "question": "Why some and not others?",
+      "camera_drift": "subtle",
       "end_ms": 43520,
       "cut": "question_changes"
     },
@@ -625,6 +647,7 @@
       "start_ms": 43520,
       "job": "consequence",
       "question": "Did it work?",
+      "camera_drift": "subtle",
       "end_ms": 47740,
       "cut": null
     },
@@ -633,6 +656,7 @@
       "start_ms": 47740,
       "job": "consequence",
       "question": "What came of the failure?",
+      "camera_drift": "subtle",
       "end_ms": 53120,
       "cut": null
     },
@@ -641,6 +665,7 @@
       "start_ms": 53120,
       "job": "identify",
       "question": "And now?",
+      "camera_drift": "subtle",
       "end_ms": 54820,
       "cut": "time_or_place_jumps"
     },
@@ -649,6 +674,7 @@
       "start_ms": 54820,
       "job": "prove",
       "question": "So what flips the switch?",
+      "camera_drift": "subtle",
       "end_ms": 58120,
       "cut": null
     },
@@ -657,6 +683,7 @@
       "start_ms": 58120,
       "job": "question",
       "question": "And the ones that flipped on their own?",
+      "camera_drift": "subtle",
       "end_ms": 61400,
       "cut": null
     },
@@ -665,6 +692,7 @@
       "start_ms": 61400,
       "job": "identify",
       "question": "So what is the answer?",
+      "camera_drift": "subtle",
       "end_ms": 64959,
       "cut": "return_to_opening"
     }

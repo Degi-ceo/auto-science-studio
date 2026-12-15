@@ -43,6 +43,9 @@ def main() -> None:
     ap.add_argument("--stills", help="comma-separated times in seconds; render PNG frames instead of video")
     ap.add_argument("--animatic", action="store_true",
                     help="one frame per beat with the plan under it, instead of a video")
+    ap.add_argument("--format", choices=sorted(config.FORMATS),
+                    help="frame format to compile for (default: the script's); another format than the "
+                         "default writes output/timeline_<format>.json and keeps timeline.json")
     ap.add_argument("--offline", action="store_true", help="do not contact sources when verifying quotes")
     args = ap.parse_args()
 
@@ -115,16 +118,18 @@ def main() -> None:
     # timeline ---------------------------------------------------------------
     try:
         tl, tl_warnings = storyboard.compile_timeline(board, world, data, words, records, duration,
-                                                      bool(voice), args.draft)
+                                                      bool(voice), args.draft, args.format)
     except storyboard.StoryboardError as e:
         fail("the storyboard does not fit the recorded timing", e.errors)
     storyboard.prepare_audio(tl, ep)
     plan = shotplan.write(tl, words, data["meta"]["title"], ep / "output")
     print(f"[timeline] shot plan: {plan.relative_to(config.ROOT_DIR)}")
     warn(tl_warnings)
-    tl_path = ep / "timeline.json"
+    default_fmt = config.SCRIPT_FORMATS[data["meta"]["format"]]
+    other = tl["format"] != default_fmt  # a trial in another format never replaces the episode's timeline
+    tl_path = ep / "output" / f"timeline_{tl['format']}.json" if other else ep / "timeline.json"
     tl_path.write_text(json.dumps(tl, indent=2, ensure_ascii=False), encoding="utf-8")
-    props = ep / "output" / "props.json"
+    props = ep / "output" / (f"props_{tl['format']}.json" if other else "props.json")
     props.write_text(json.dumps({"timeline": tl}), encoding="utf-8")
     print(f"[timeline] {tl_path.relative_to(config.ROOT_DIR)}")
     if args.stage == "timeline":
@@ -149,7 +154,7 @@ def main() -> None:
             print(f"[animatic] {p.relative_to(config.ROOT_DIR)}")
         return
     if args.stills:
-        stills = ep / "output" / "stills"
+        stills = ep / "output" / (f"stills_{tl['format']}" if other else "stills")
         stills.mkdir(exist_ok=True)
         last = round(duration / 1000 * config.FPS) - 1
         for t in [float(x) for x in args.stills.split(",")]:

@@ -2,7 +2,7 @@ import copy
 
 import pytest
 
-from studio import align, storyboard
+from studio import align, layout, storyboard
 from studio.assets import AssetRecord
 from studio.storyboard import StoryboardError
 
@@ -59,22 +59,25 @@ def _why(board):
     return board
 
 
-def _compile(board):
+def _compile(board, fmt=None):
     board = _why(board)
     world, errors = storyboard.check(board, SCRIPT)
     assert errors == []
     words = align.script_words(SCRIPT)
     duration = align.estimate_words(words)
-    return storyboard.compile_timeline(board, world, SCRIPT, words, {"photo": PHOTO}, duration, False, True)[0]
+    return storyboard.compile_timeline(board, world, SCRIPT, words, {"photo": PHOTO}, duration, False, True,
+                                       fmt)[0]
 
 
 def _errors(board):
     return storyboard.check(_why(board), SCRIPT)[1]
 
 
-def test_valid_board_compiles_to_timeline_v4():
+def test_valid_board_compiles_to_timeline_v5():
     tl = _compile(BOARD)
-    assert tl["version"] == 4
+    assert tl["version"] == 5
+    assert (tl["format"], tl["width"], tl["height"], tl["captions_mode"]) == ("short_9x16", 1080, 1920, "burned")
+    assert all(b["camera_drift"] == "subtle" for b in tl["beats"])
     assert [b["id"] for b in tl["beats"]] == ["hook", "break"]
     assert tl["beats"][0]["start_ms"] == 0
     assert tl["beats"][1]["cut"] == "time_or_place_jumps"
@@ -114,6 +117,15 @@ def test_anchor_picks_the_nth_occurrence():
     (lambda b: b["cast"][0].pop("caption"), "needs a caption"),
     (lambda b: b["cast"][2].update(hero=True), "only one hero"),
     (lambda b: b["world"].update(id="space_station"), "not in worlds/"),
+    (lambda b: b["cast"][2].update(layout={"zone": "center"}), "either 'home' or layout zone"),
+    (lambda b: b["cast"][2].pop("home"), "needs a place"),
+    (lambda b: (b["cast"][2].pop("home"), b["cast"][2].update(layout={"beside": "ghost"})), "beside unknown"),
+    (lambda b: b["cast"][0].update(rotate=2, layout={"tilt_deg": 2}), "keep tilt_deg"),
+    (lambda b: b["beats"][1]["actions"].append({"at": "2:why", "do": "move", "on": "marks",
+                                                "to": {"zone": "middle"}}), "must be a position"),
+    (lambda b: b["beats"][1]["actions"].append({"at": "2:why", "do": "mark", "on": "hero", "shape": "circle",
+                                                "point": {"x": 0.5, "y": 0.5}, "freeze_frame": True}),
+     "freeze_frame only applies"),
 ])
 def test_rules_without_timing(mutate, message):
     board = copy.deepcopy(BOARD)
@@ -256,3 +268,58 @@ def test_a_number_on_screen_needs_a_claim():
     assert _errors(board) == []  # the count to 6 is backed by "Six" written as a word in a claim
     board["cast"][2]["count"] = 35
     assert any("number 35" in e for e in _errors(board))
+
+
+def _zoned(board):
+    """The test board placed by zones, so it can go on any frame."""
+    board = copy.deepcopy(board)
+    zones = {"photo": "center", "hero": "grid_2x1_a", "marks": "grid_2x1_b"}
+    for el in board["cast"]:
+        el.pop("home")
+        el["layout"] = {"zone": zones[el["id"]]}
+    return board
+
+
+@pytest.mark.parametrize("fmt", ["short_9x16", "long_16x9"])
+def test_one_storyboard_compiles_for_a_tall_and_a_wide_frame(fmt):
+    tl = _compile(_zoned(BOARD), fmt)
+    geo = layout.geometry(fmt)
+    assert (tl["width"], tl["height"]) == (geo.width, geo.height)
+    l, t, r, b = tl["safe"]
+    for el in tl["cast"]:
+        x, y, w = el["home"]["x"] * geo.width, el["home"]["y"] * geo.height, el["home"]["w"] * geo.width
+        h = w * el["aspect"]
+        assert l <= x - w / 2 and x + w / 2 <= r and t <= y - h / 2 and y + h / 2 <= b, el["id"]
+    hero, marks = (next(c["home"] for c in tl["cast"] if c["id"] == k) for k in ("hero", "marks"))
+    if fmt == "long_16x9":
+        assert hero["x"] < marks["x"] and tl["captions_mode"] == "srt_only"
+    else:
+        assert hero["y"] < marks["y"]
+
+
+def test_elements_that_collide_do_not_compile():
+    board = _zoned(BOARD)
+    board["cast"][2]["layout"] = {"zone": "grid_2x1_a"}  # the tally onto the hero
+    errors = _compile_errors(board)
+    assert any("'marks' and 'hero' overlap" in e and "beat 'break'" in e for e in errors), errors
+    board["cast"][2]["layout"]["allow_overlap"] = True
+    _compile(board)
+
+
+def test_a_move_can_go_to_a_zone():
+    board = _zoned(BOARD)
+    board["beats"][1]["actions"].append({"at": "2:why", "do": "move", "on": "marks", "to": {"zone": "bottom_center"},
+                                         "dur": 300})
+    tl = _compile(board)
+    move = next(e for e in tl["events"] if e["do"] == "move")
+    assert set(move["to"]) == {"x", "y", "w"} and move["to"]["y"] > 0.5
+
+
+def test_footage_holds_its_frame_while_a_mark_is_drawn():
+    clips = [{"at_ms": 1000, "from_ms": 0, "to_ms": 4000}, {"at_ms": 9000, "from_ms": 20000, "to_ms": 21000}]
+    out = storyboard.freeze_clips(clips, [(2500, 900)])
+    assert out == [{"at_ms": 1000, "from_ms": 0, "to_ms": 1500},
+                   {"at_ms": 3400, "from_ms": 1500, "to_ms": 4000},
+                   {"at_ms": 9000, "from_ms": 20000, "to_ms": 21000}]
+    assert storyboard.freeze_clips(clips, [(6000, 900)]) == clips  # already on its last frame: nothing to hold
+    assert clips[0]["to_ms"] == 4000  # the input is not changed

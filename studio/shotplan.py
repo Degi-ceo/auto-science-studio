@@ -1,6 +1,6 @@
 """Shot plan: the compiled storyboard as a second-by-second table, for reading and approval.
 
-Written from timeline v4, so every time in it is the time the film will use. One section per beat:
+Written from timeline.json (v5), so every time in it is the time the film will use. One section per beat:
 the spoken words, the viewer's question, the cut and its reason, then every change on screen with
 its exact second, the word it lands on, what it means in the vocabulary and why the story needs it.
 """

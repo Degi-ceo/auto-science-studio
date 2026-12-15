@@ -631,7 +631,9 @@ Stan na 2026-12-15: zbudowany system storyboardu (4.4) i pilot z niego. Dalsza k
 Stan na 2026-12-15: przejście na architekturę v5 (`PLAN_v5.md` §7), wdrażana ściśle etapami; wpis w §10.
 - [x] v5 Etap 1: sprzątanie i bugfixy pilota — tryb skryptu usunięty, spacje w napisach, licencja bez łamania,
       CC BY-SA tylko na jawną zgodę odcinka. `pytest` 91 zielonych, `tsc` 0 błędów, klatki pilota sprawdzone.
-- [ ] v5 Etap 2: kontrakt v5, strefy i AABB.
+- [x] v5 Etap 2: kontrakt v5, strefy i AABB — `studio/layout.py` (9:16 i 16:9, strefy, bramka AABB),
+      `schemas/timeline.v5.schema.json` + `npm run gen:types`, `freeze_frame`, `camera_drift`. Ten sam storyboard
+      (strefy) kompiluje się na oba kadry; celowa kolizja zatrzymuje build. Pilot 9:16 bez zmian pozycji.
 - [ ] v5 Etap 3: profile domenowe i wtyczki źródeł.
 - [ ] v5 Etap 4: rozdziały i `assemble.py`.
 - [ ] v5 Etap 5: uniwersalne prymitywy i Foley.
@@ -761,6 +763,26 @@ Stan na 2026-12-15: przejście na architekturę v5 (`PLAN_v5.md` §7), wdrażana
     z `word-spacing`; licencja w pasku źródła nie łamie się (`white-space: nowrap`).
   - `.env.example`: bez Pexels, `WHISPER_MODEL=small`. Usunięte nieaktualne `episodes/axolotl/fact_sheet.md`
     i `docs/axolotl_gemini_voiceover.txt`.
+
+- 2026-12-15 — v5 etap 2 (kontrakt v5, strefy, AABB). Zmiany kontraktów i odstępstwa:
+  - `timeline.json` ma wersję 5: `format` to teraz nazwa kadru (`short_9x16` / `long_16x9`, z `config.FORMATS`;
+    skrypt `short` → `short_9x16`), nowe pola `safe` i `captions_mode`, `camera_drift` w beacie; `home` w obsadzie
+    jest zawsze rozwiązanym miejscem (ułamki szerokości i wysokości kadru). Jedynym źródłem prawdy jest
+    `schemas/timeline.v5.schema.json`; `remotion/src/stage/types.ts` jest z niego generowany, pytest pilnuje obu.
+  - `storyboard.json`: element ma `layout {zone|rel|beside, scale, tilt_deg, allow_overlap}` albo stare `home`
+    (pilot zostaje na `home` do migracji w etapie 5). Siatki `grid_2x1/3x1` i `sidebar_right` idą za orientacją
+    (na 9:16 jedno pod drugim) — decyzja projektowa, żeby jeden storyboard działał na oba kadry.
+  - Odstępstwo od PLAN_v5 4: na 9:16 bezpieczna strefa kończy się na y 1260, nad napisami wypalanymi na y 1290
+    (tak działa obecny render), a nie „dolne 320 px pod napisy”.
+  - Bramka AABB znalazła w pilocie dwa nakładania; oba celowe (34 znaczki w akwarium, kropla hormonu wchodząca
+    w zwierzę), oznaczone `allow_overlap`. Pilot na 16:9 się nie kompiluje (12 kolizji): jego `home` są w pikselach
+    9:16 — to oczekiwane do migracji na strefy w etapie 5.
+  - Pasek źródła trzyma się bezpiecznej strefy (wcześniej całego kadru, 30 px), tak samo w Stage i w `layout.py`.
+  - `freeze_frame` liczony w Pythonie (podział klipu nagrania), bez nowego API Remotion; w pilocie nagranie stoi
+    0,9 s przy strzałce w beacie „twist”. `camera_drift` liczony w `state.ts`: ciągły, wygasa w ruchu kamery,
+    zeruje się po cięciu, nie rośnie w `still`, najwyżej 1,5%.
+  - `build_video.py --format`: próba w innym kadrze zapisuje `output/timeline_<format>.json`, nie nadpisuje
+    `timeline.json`. Plik filmu: `final_<format>[_draft].mp4`.
 
 ## 11. Kiedy wrócić do mocniejszego modelu
 

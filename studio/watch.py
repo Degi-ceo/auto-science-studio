@@ -2,7 +2,7 @@
 frozen stretches, cuts and shot lengths, a loudness curve and integrated loudness (EBU R128).
 Exits with code 1 when a gate in the report fails.
 
-    python -m studio.watch episodes/<slug>/output/final_short_draft.mp4 [--fps 2]
+    python -m studio.watch episodes/<slug>/output/final_short_9x16_draft.mp4 [--fps 2]
 
 Writes <video dir>/watch/sheet_NN.jpg and report.md.
 """
