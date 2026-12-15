@@ -451,7 +451,7 @@
       "start_ms": 0,
       "job": "identify",
       "question": "Who told the story?",
-      "camera_drift": "subtle",
+      "camera_drift": "glide",
       "end_ms": 11440,
       "cut": null
     },
@@ -460,7 +460,7 @@
       "start_ms": 11440,
       "job": "identify",
       "question": "What do the records say?",
-      "camera_drift": "subtle",
+      "camera_drift": "glide",
       "end_ms": 22610,
       "cut": "question_changes"
     },
@@ -469,7 +469,7 @@
       "start_ms": 22610,
       "job": "prove",
       "question": "Was anyone ruined?",
-      "camera_drift": "subtle",
+      "camera_drift": "glide",
       "end_ms": 34120,
       "cut": null
     },
@@ -478,7 +478,7 @@
       "start_ms": 34120,
       "job": "prove",
       "question": "Where do the stories come from?",
-      "camera_drift": "subtle",
+      "camera_drift": "glide",
       "end_ms": 47000,
       "cut": "question_changes"
     },
@@ -487,7 +487,7 @@
       "start_ms": 47000,
       "job": "consequence",
       "question": "What was real?",
-      "camera_drift": "subtle",
+      "camera_drift": "glide",
       "end_ms": 62990,
       "cut": "question_changes"
     },
@@ -496,7 +496,7 @@
       "start_ms": 62990,
       "job": "question",
       "question": "Did the sailor exist?",
-      "camera_drift": "subtle",
+      "camera_drift": "glide",
       "end_ms": 73080,
       "cut": "return_to_opening"
     }
@@ -2456,5 +2456,5 @@
       ]
     }
   ],
-  "input_hash": "242a491048243ff70bae0f5e17c3938dccd641a92abe6ebb567c627ca1595d08"
+  "input_hash": "718ae9875c6ea278689e543b829ec57cb7a4ac89bc75c883926274700beef841"
 }

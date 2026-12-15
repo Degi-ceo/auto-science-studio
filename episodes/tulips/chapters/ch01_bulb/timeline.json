@@ -380,18 +380,6 @@
       "text": "1634",
       "style": "name",
       "home": {
-        "x": 0.725,
-        "y": 0.5,
-        "w": 0.4333
-      },
-      "aspect": 0.14
-    },
-    {
-      "id": "mackay",
-      "kind": "label",
-      "text": "Mackay",
-      "style": "name",
-      "home": {
         "x": 0.275,
         "y": 0.5,
         "w": 0.4333
@@ -509,7 +497,7 @@
       "start_ms": 0,
       "job": "question",
       "question": "What did the sailor eat?",
-      "camera_drift": "subtle",
+      "camera_drift": "glide",
       "end_ms": 16320,
       "cut": null
     },
@@ -518,7 +506,7 @@
       "start_ms": 16320,
       "job": "identify",
       "question": "Where did the tulip come from?",
-      "camera_drift": "subtle",
+      "camera_drift": "glide",
       "end_ms": 28330,
       "cut": "time_or_place_jumps"
     },
@@ -527,7 +515,7 @@
       "start_ms": 28330,
       "job": "prove",
       "question": "Why these tulips?",
-      "camera_drift": "subtle",
+      "camera_drift": "glide",
       "end_ms": 47320,
       "cut": null
     },
@@ -536,7 +524,7 @@
       "start_ms": 47320,
       "job": "prove",
       "question": "How much did one bulb cost?",
-      "camera_drift": "subtle",
+      "camera_drift": "glide",
       "end_ms": 69840,
       "cut": "question_changes"
     },
@@ -545,7 +533,7 @@
       "start_ms": 69840,
       "job": "consequence",
       "question": "What happened next?",
-      "camera_drift": "subtle",
+      "camera_drift": "glide",
       "end_ms": 90640,
       "cut": "time_or_place_jumps"
     }
@@ -560,7 +548,7 @@
       "why": "who the story is about"
     },
     {
-      "at_ms": 5160,
+      "at_ms": 2980,
       "dur_ms": 500,
       "do": "enter",
       "beat": "sailor",
@@ -763,20 +751,20 @@
       "why": "back to the table"
     },
     {
+      "at_ms": 48140,
+      "dur_ms": 500,
+      "do": "enter",
+      "beat": "prices",
+      "on": "bulb",
+      "why": "what was being priced: one bulb"
+    },
+    {
       "at_ms": 49420,
       "dur_ms": 500,
       "do": "enter",
       "beat": "prices",
       "on": "rage",
       "why": "the year of the rage"
-    },
-    {
-      "at_ms": 50600,
-      "dur_ms": 500,
-      "do": "enter",
-      "beat": "prices",
-      "on": "mackay",
-      "why": "who says so"
     },
     {
       "at_ms": 53680,
@@ -788,14 +776,15 @@
     },
     {
       "at_ms": 55300,
-      "dur_ms": 0,
-      "do": "exit",
+      "dur_ms": 500,
+      "do": "label",
       "beat": "prices",
-      "on": "mackay",
-      "why": "the ledger takes over"
+      "on": "bulb",
+      "text": "Viceroy",
+      "why": "the bulb's name, as spoken"
     },
     {
-      "at_ms": 55300,
+      "at_ms": 56000,
       "dur_ms": 500,
       "do": "enter",
       "beat": "prices",
@@ -825,6 +814,14 @@
       "do": "pull",
       "beat": "prices",
       "why": "back out for the sum"
+    },
+    {
+      "at_ms": 66400,
+      "dur_ms": 0,
+      "do": "exit",
+      "beat": "prices",
+      "on": "bulb",
+      "why": "the sum takes its place"
     },
     {
       "at_ms": 66400,
@@ -922,7 +919,7 @@
       "foley": true
     },
     {
-      "at_ms": 5160,
+      "at_ms": 2980,
       "src": "audio/sfx/foley/pencil_2.wav",
       "gain_db": -24,
       "foley": true
@@ -976,13 +973,19 @@
       "foley": true
     },
     {
+      "at_ms": 48140,
+      "src": "audio/sfx/foley/pencil_2.wav",
+      "gain_db": -24,
+      "foley": true
+    },
+    {
       "at_ms": 49420,
       "src": "audio/sfx/foley/pencil_1.wav",
       "gain_db": -24,
       "foley": true
     },
     {
-      "at_ms": 50600,
+      "at_ms": 55300,
       "src": "audio/sfx/foley/pencil_1.wav",
       "gain_db": -24,
       "foley": true
@@ -2727,5 +2730,5 @@
       ]
     }
   ],
-  "input_hash": "eb9a7901529f076a6284d7223ced17173293d7e4a8dc3ce5e0c0acd4457af479"
+  "input_hash": "8f8fd8d9717f7e0df27dbc2f4ca065543d4f48efeaebfb97fefe8a8455eb825f"
 }

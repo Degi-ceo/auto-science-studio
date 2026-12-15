@@ -865,6 +865,11 @@ Stan na 2026-12-15: przejście na architekturę v5 (`PLAN_v5.md` §7), wdrażana
     NIE przechodzi: 19 odcinków zamrożonego obrazu (2,5-9 s). Ten sam błąd po 2 próbach: zatrzymane, pytanie do
     użytkownika. Przyczyna: dryf kamery 1,5% na gładkim papierze nie zmienia pikseli (próg 0,6 średniej zmiany
     na 0,5 s); aksolotl przechodził dzięki fakturze zdjęć. Bramki nie poluzowałem.
+  - Trzecia próba (użytkownik: „keep going”, bez wyboru wariantu; wybrałem wariant bez zmiany bramki).
+    Zmiana kontraktu storyboardu i timeline: `camera_drift` ma nową wartość `glide` — równy najazd 0,6%/s,
+    najwyżej +10%, od nowa po każdym ruchu kamery (`subtle` zostaje domyślne). Pomiar na klatkach 300 px:
+    przy figurze w kadrze 0,4-0,6%/s daje zmianę >= 0,6; sam napis na papierze potrzebowałby 1,2%/s (za dużo).
+    Pilot tulipanów: `glide` we wszystkich bitach, cebulka w scenach z samymi napisami.
 
 ## 11. Kiedy wrócić do mocniejszego modelu
 

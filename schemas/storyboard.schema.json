@@ -548,9 +548,10 @@
           "camera_drift": {
             "enum": [
               "subtle",
+              "glide",
               "none"
             ],
-            "description": "slow 1.5% push of the camera through the beat (default subtle); never during a still"
+            "description": "subtle: slow 1.5% push that settles (default); glide: an even 0.6% a second push, at most +10%, that keeps moving (long shots on plain paper); never during a still"
           },
           "actions": {
             "type": "array",

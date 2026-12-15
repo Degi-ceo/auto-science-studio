@@ -159,7 +159,7 @@ export interface Beat {
   job: 'identify' | 'prove' | 'consequence' | 'question' | 'mood';
   question: string;
   cut: string | null;
-  camera_drift: 'subtle' | 'none';
+  camera_drift: 'subtle' | 'glide' | 'none';
 }
 
 export interface Sfx {

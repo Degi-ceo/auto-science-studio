@@ -388,3 +388,12 @@ def test_an_override_for_one_orientation_still_needs_a_place_in_the_other():
 def test_a_move_can_go_somewhere_else_per_orientation():
     assert storyboard._is_position({"rel": {"x": 0.2, "y": 0.1, "w": 0.3}, "landscape": {"zone": "grid_3x1_a"}})
     assert not storyboard._is_position({"landscape": {"zone": "grid_3x1_a"}})
+
+
+def test_a_beat_can_glide_instead_of_settling():
+    board = copy.deepcopy(BOARD)
+    board["beats"][0]["camera_drift"] = "glide"
+    tl = _compile(board)
+    assert [b["camera_drift"] for b in tl["beats"]] == ["glide", "subtle"]
+    board["beats"][0]["camera_drift"] = "wobble"
+    assert _errors(board)

@@ -17,14 +17,17 @@ type Cam = {x: number; y: number; scale: number};
 // eases back to 1 during a camera move (so the move lands exactly), and stands still during a still.
 const DRIFT = 0.015;
 const DRIFT_MS = 5000;
+// 'glide' keeps moving at an even pace instead of settling, so a long shot on plain paper never stands still
+const GLIDE_PER_MS = 0.006 / 1000;
+const GLIDE_MAX = 0.1;
 
 const overlap = (a0: number, a1: number, b0: number, b1: number) => Math.max(0, Math.min(a1, b1) - Math.max(a0, b0));
 
 // how long, between a and b, a drifting beat was on screen outside the stills
-const drifting = (beats: Beat[], drops: [number, number][], a: number, b: number): number => {
+const drifting = (beats: Beat[], drops: [number, number][], a: number, b: number, mode = 'subtle'): number => {
   let total = 0;
   for (const beat of beats) {
-    if (beat.camera_drift !== 'subtle') continue;
+    if (beat.camera_drift !== mode) continue;
     const s = Math.max(a, beat.start_ms);
     const e = Math.min(b, beat.end_ms);
     if (e <= s) continue;
@@ -42,7 +45,8 @@ export const driftAt = (keys: CameraKey[], beats: Beat[], drops: [number, number
     const moving = !k.cut && k.dur_ms > 0;
     if (moving && t < k.at_ms + k.dur_ms) return lerp(at(k.at_ms, i), 1, smooth(progress(t, k.at_ms, k.dur_ms)));
     const since = moving ? k.at_ms + k.dur_ms : k.at_ms;
-    return 1 + DRIFT * (1 - Math.exp(-drifting(beats, drops, since, t) / DRIFT_MS));
+    const settle = 1 + DRIFT * (1 - Math.exp(-drifting(beats, drops, since, t) / DRIFT_MS));
+    return settle * (1 + Math.min(GLIDE_MAX, GLIDE_PER_MS * drifting(beats, drops, since, t, 'glide')));
   };
   return at(ms, keys.length);
 };

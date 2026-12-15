@@ -206,7 +206,8 @@
           "on": "borrowed",
           "why": "where the sailor came from"
         }
-      ]
+      ],
+      "camera_drift": "glide"
     },
     {
       "id": "archive",
@@ -263,7 +264,8 @@
           "on": "goldgar",
           "why": "her words come next"
         }
-      ]
+      ],
+      "camera_drift": "glide"
     },
     {
       "id": "none",
@@ -311,7 +313,8 @@
           "why": "step back from the myth",
           "dur": 1400
         }
-      ]
+      ],
+      "camera_drift": "glide"
     },
     {
       "id": "sermon",
@@ -368,7 +371,8 @@
           "why": "the whole argument",
           "dur": 1200
         }
-      ]
+      ],
+      "camera_drift": "glide"
     },
     {
       "id": "real",
@@ -452,7 +456,8 @@
           "on": "promises",
           "why": "the point, said and written"
         }
-      ]
+      ],
+      "camera_drift": "glide"
     },
     {
       "id": "back",
@@ -508,7 +513,8 @@
           "do": "still",
           "why": "to the viewer"
         }
-      ]
+      ],
+      "camera_drift": "glide"
     }
   ]
 }

@@ -668,6 +668,7 @@
         "camera_drift": {
           "enum": [
             "subtle",
+            "glide",
             "none"
           ]
         }

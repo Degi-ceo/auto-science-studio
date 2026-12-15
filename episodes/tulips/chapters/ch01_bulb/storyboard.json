@@ -96,15 +96,6 @@
       "text": "1634",
       "style": "name",
       "layout": {
-        "zone": "grid_2x1_b"
-      }
-    },
-    {
-      "id": "mackay",
-      "kind": "label",
-      "text": "Mackay",
-      "style": "name",
-      "layout": {
         "zone": "grid_2x1_a"
       }
     },
@@ -204,7 +195,7 @@
           "why": "who the story is about"
         },
         {
-          "at": "1:thought",
+          "at": "1:Holland",
           "do": "enter",
           "on": "bulb",
           "why": "the thing on the counter"
@@ -243,7 +234,8 @@
           "why": "back to the table",
           "dur": 800
         }
-      ]
+      ],
+      "camera_drift": "glide"
     },
     {
       "id": "flower",
@@ -288,7 +280,8 @@
           "why": "the line travels from Constantinople as the bulbs did",
           "dur": 3000
         }
-      ]
+      ],
+      "camera_drift": "glide"
     },
     {
       "id": "leiden",
@@ -371,7 +364,8 @@
           "zoom": 1,
           "dur": 1400
         }
-      ]
+      ],
+      "camera_drift": "glide"
     },
     {
       "id": "prices",
@@ -404,16 +398,16 @@
           "dur": 600
         },
         {
+          "at": "4:prices",
+          "do": "enter",
+          "on": "bulb",
+          "why": "what was being priced: one bulb"
+        },
+        {
           "at": "4:1634",
           "do": "enter",
           "on": "rage",
           "why": "the year of the rage"
-        },
-        {
-          "at": "4:Mackay",
-          "do": "enter",
-          "on": "mackay",
-          "why": "who says so"
         },
         {
           "at": "4:lists",
@@ -423,13 +417,13 @@
         },
         {
           "at": "4:Viceroy",
-          "do": "exit",
-          "on": "mackay",
-          "why": "the ledger takes over",
-          "dur": 0
+          "do": "label",
+          "on": "bulb",
+          "why": "the bulb's name, as spoken",
+          "text": "Viceroy"
         },
         {
-          "at": "4:Viceroy",
+          "at": "4:traded",
           "do": "enter",
           "on": "goods",
           "why": "the ledger of goods"
@@ -457,11 +451,19 @@
         },
         {
           "at": "4:florins",
+          "do": "exit",
+          "on": "bulb",
+          "why": "the sum takes its place",
+          "dur": 0
+        },
+        {
+          "at": "4:florins",
           "do": "enter",
           "on": "total",
           "why": "the sum lands on its words"
         }
-      ]
+      ],
+      "camera_drift": "glide"
     },
     {
       "id": "crash",
@@ -538,7 +540,8 @@
           "do": "still",
           "why": "the question to the viewer"
         }
-      ]
+      ],
+      "camera_drift": "glide"
     }
   ]
 }
