@@ -85,6 +85,11 @@ Po renderze: `python -m studio.watch --episode <slug> [--chapter <id>] [--draft]
   (widok rozdziału `{meta, sources, blocks}`, który czytają dalsze kroki), `input_hash`, `code_hash`.
 - **`assemble.py`**: `place` (start rozdziału w filmie, przenikanie nakłada), `music_runs`, `film_drops`, `srt`,
   `chapters_yt`, `assemble` (ffmpeg: obraz, dialog, muzyka, głośność).
+- **`package.py`**: `python -m studio.package --episode <slug> [--draft]`: z `.json` filmu, `chapters_yt.txt`,
+  `description.txt`, `shot_plan.md` rozdziałów i bloku `publish` w `episode.json` pisze `output/upload.md`
+  (tytuł, opis, tagi, przypięty komentarz, ustawienia, lista „Not ready”) i `output/editor_notes.md`.
+  Limity YouTube (tytuł 100, opis 5000, tagi 500 znaków) zatrzymują pakiet; mniej niż 3 rozdziały, szkic,
+  `reviewed: false` i bramka `watch` inna niż pass trafiają do „Not ready”.
 - **`domain.py`**: profile domen z `domains/<id>.json` (`schemas/domain.schema.json`): `load_domain` (schemat,
   spójność trybu, istnienie `voice_profile`, lista znanych domen w błędzie), `source_type` (jawne `type` albo
   z `pmcid`/`doi`/`url`, inaczej `manual_citation`), `limits(domain, kadr)`, `licence_policy` (klasy licencji
@@ -277,7 +282,7 @@ Po renderze: `python -m studio.watch --episode <slug> [--chapter <id>] [--draft]
   still, miks, plan scen, `why`, nakładanie zmian, liczby na ekranie z twierdzeniem), `test_script.py`,
   `test_align.py` (dopasowanie słów, cache), `test_captions.py` (strony napisów, mowa, pieczątki, graf miksu),
   `test_license_policy.py` (CC BY-SA tylko na jawną zgodę), `test_domain.py` (profile, history bez Europe PMC, rygory science, klasy licencji), `test_episode.py` (kontrakt odcinka, hash rozdziału, czas filmu, pauzy w wyrównaniu, prawdziwe sklejenie w ffmpeg), `test_verify.py`, `test_sources.py`, `test_http.py`,
-  `test_watch.py`, `test_data_kinds.py` (mapa, oś czasu, karta cytatu, wykres, rozsuwanie dat, nazwy na mapie),
+  `test_watch.py`, `test_package.py` (pakiet publikacji), `test_data_kinds.py` (mapa, oś czasu, karta cytatu, wykres, rozsuwanie dat, nazwy na mapie),
   `test_layout.py` (strefy w obu formatach, dopasowanie, AABB), `test_timeline_contract.py`
   (wynik kompilacji vs schemat v5, `types.ts` vs generator), pojedyncze: wycinanka, autor z Commons. `fixtures/`: próbki odpowiedzi API i skryptu.
   TypeScript: `cd remotion && npx tsc --noEmit`.

@@ -177,6 +177,60 @@
           }
         }
       }
+    },
+    "publish": {
+      "type": "object",
+      "additionalProperties": false,
+      "description": "What studio/package.py needs for output/upload.md. Written by the author; nothing here is guessed.",
+      "required": [
+        "summary",
+        "tags",
+        "synthetic",
+        "altered_content"
+      ],
+      "properties": {
+        "summary": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 400,
+          "description": "First lines of the YouTube description, in the episode's language."
+        },
+        "tags": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "type": "string",
+            "minLength": 1
+          },
+          "description": "YouTube tags; together at most 500 characters."
+        },
+        "synthetic": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "what",
+              "tool"
+            ],
+            "properties": {
+              "what": {
+                "type": "string",
+                "minLength": 1
+              },
+              "tool": {
+                "type": "string",
+                "minLength": 1
+              }
+            }
+          },
+          "description": "Every generated part of the film (voice, music, images), named in the description. Empty list when none."
+        },
+        "altered_content": {
+          "type": "boolean",
+          "description": "Answer for YouTube's 'altered or synthetic content' question (realistic people, places or events made or changed)."
+        }
+      }
     }
   }
 }

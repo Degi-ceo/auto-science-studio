@@ -650,6 +650,10 @@ Stan na 2026-12-15: przejście na architekturę v5 (`PLAN_v5.md` §7), wdrażana
       `ch01` zostaje, sklejenie nowego `final` 5 s; bez zmian cały build 8,5 s.
 - [x] v5 Etap 5: uniwersalne prymitywy i Foley.
 
+Plan v5 zamknięty. Dalej punkty z §12/§13, które nie wymagają kredytów ani decyzji użytkownika:
+- [x] Pakiet publikacji (v3 Etap 6, v4 Etap 8, część bez Gemini): `studio/package.py` -> `output/upload.md`
+      i `output/editor_notes.md`; pilot tulipanów spakowany.
+
 ## 10. Dziennik odstępstw i decyzji
 
 (dopisuj tutaj: data, kamień, co zmieniono względem planu i dlaczego)
@@ -877,6 +881,14 @@ Stan na 2026-12-15: przejście na architekturę v5 (`PLAN_v5.md` §7), wdrażana
   - Otwarte: brak rycin z epoki (Commons 429); rysunki nie mają napisu „Schematic” (brak takiego mechanizmu w Stage,
     dotyczy też aksolotla); muzyka rozdziału 1 to utwór aksolotla; licencję muzyki ElevenLabs potwierdzić przed
     publikacją; pierwsza sekunda filmu to pusta kartka (napis wchodzi na pierwsze słowo).
+
+- 2026-12-15, pakiet publikacji (po zamknięciu v5):
+  - Kontrakt `episode.json`: nowy opcjonalny blok `publish` (`summary`, `tags`, `synthetic` [{what, tool}],
+    `altered_content`). Nie wchodzi do `input_hash` (nie zmienia obrazu); `studio/package.py` bez niego kończy
+    się błędem. Wpisuje go autor odcinka, nic nie jest zgadywane.
+  - Pięć propozycji tytułów i tekstów okładki z v3 Etap 6 pominięte: wymagają wzorców konkurencji (Gemini, Etap 1).
+  - Pilot tulipanów: `upload.md` pokazuje „Not ready”: szkic, `reviewed: false`, oraz tylko 2 rozdziały —
+    YouTube pokazuje rozdziały od 3 znaczników po co najmniej 10 s, więc znaczniki w opisie nie dadzą rozdziałów.
 
 ## 11. Kiedy wrócić do mocniejszego modelu
 
