@@ -67,36 +67,6 @@
           "source_id": "deboth1968",
           "quote": "Heads transplanted to the backs of other axolotls grow rapidly and show many reactions characteristic of normal axolotl heads."
         }
-      ],
-      "visual": {
-        "type": "commons_photo",
-        "target": "File:Ambystoma mexicanum at Vancouver Aquarium.jpg",
-        "motion": "push_in",
-        "job": "identify",
-        "focus": {
-          "x": 0.5,
-          "y": 0.5
-        }
-      },
-      "on_screen_text": "1968",
-      "cues": [
-        {
-          "anchor": "1968",
-          "action": "show_text"
-        },
-        {
-          "anchor": "back of another",
-          "action": "annotate",
-          "shape": "arrow",
-          "x": 0.42,
-          "y": 0.66,
-          "label": "second head goes here"
-        },
-        {
-          "anchor": "extra head",
-          "action": "sfx",
-          "name": "hit"
-        }
       ]
     },
     {
@@ -108,20 +78,6 @@
           "text": "The transplanted heads behaved independently of the host animal.",
           "source_id": "deboth1968",
           "quote": "The behavior of the transplants is independent of that of the host animals."
-        }
-      ],
-      "visual": {
-        "type": "quote_card",
-        "target": "deboth1968",
-        "quote": "The behavior of the transplants is independent of that of the host animals.",
-        "highlight": "independent of that of the host animals",
-        "job": "prove"
-      },
-      "on_screen_text": null,
-      "cues": [
-        {
-          "anchor": "on its own",
-          "action": "reveal"
         }
       ]
     },
@@ -150,41 +106,6 @@
           "source_id": "lazcano2023",
           "quote": "it can be artificially induced by exogenous administration of thyroxine (T4)"
         }
-      ],
-      "visual": {
-        "type": "paper_video",
-        "target": "PMC10364608/Video_1.wmv",
-        "segments": [
-          {
-            "start": 1.0,
-            "end": 9.0
-          },
-          {
-            "start": 25.6,
-            "end": 26.9,
-            "anchor": "unless a lab"
-          }
-        ],
-        "job": "prove"
-      },
-      "on_screen_text": null,
-      "cues": [
-        {
-          "anchor": "keep their gills",
-          "action": "annotate",
-          "shape": "arrow",
-          "x": 0.72,
-          "y": 0.72,
-          "label": "gills"
-        },
-        {
-          "anchor": "thyroid hormone",
-          "action": "annotate",
-          "shape": "arrow",
-          "x": 0.62,
-          "y": 0.76,
-          "label": "gills gone"
-        }
       ]
     },
     {
@@ -196,23 +117,6 @@
           "text": "Axolotls regenerate limbs, brain, spinal cord, heart and tail throughout life.",
           "source_id": "masselink2021",
           "quote": "capable of life-long regeneration of a wide range of complex tissues and structures including its limbs, brain, spinal cord, heart, and tail"
-        }
-      ],
-      "visual": {
-        "type": "cutout",
-        "target": "File:Axolotl-2193331 1280.webp",
-        "job": "identify"
-      },
-      "on_screen_text": "LIFELONG REGENERATION",
-      "cues": [
-        {
-          "anchor": "Limbs",
-          "action": "sfx",
-          "name": "pop"
-        },
-        {
-          "anchor": "whole lives",
-          "action": "show_text"
         }
       ]
     },
@@ -231,26 +135,6 @@
           "source_id": "kragl2009",
           "quote": "using an integrated GFP transgene to track the major limb tissues during limb regeneration"
         }
-      ],
-      "visual": {
-        "type": "scene",
-        "target": "lineage_memory",
-        "job": "prove"
-      },
-      "on_screen_text": "2009",
-      "cues": [
-        {
-          "anchor": "wipe their identity",
-          "action": "reveal"
-        },
-        {
-          "anchor": "2009",
-          "action": "show_text"
-        },
-        {
-          "anchor": "glowing protein",
-          "action": "reveal"
-        }
       ]
     },
     {
@@ -268,20 +152,6 @@
           "source_id": "kragl2009",
           "quote": "Cells keep a memory of their tissue origin during axolotl limb regeneration"
         }
-      ],
-      "visual": {
-        "type": "quote_card",
-        "target": "kragl2009",
-        "quote": "Surprisingly, we find that each tissue produces progenitor cells with restricted potential.",
-        "highlight": "restricted potential",
-        "job": "prove"
-      },
-      "on_screen_text": null,
-      "cues": [
-        {
-          "anchor": "limited set",
-          "action": "reveal"
-        }
       ]
     },
     {
@@ -294,34 +164,6 @@
           "source_id": "nowoshilow2018",
           "quote": "Here we report the sequencing and assembly of the 32-gigabase-pair axolotl genome"
         }
-      ],
-      "visual": {
-        "type": "chart",
-        "chart": {
-          "kind": "stat",
-          "unit": "base pairs of DNA",
-          "source_id": "nowoshilow2018",
-          "points": [
-            {
-              "label": "axolotl genome",
-              "value": 32,
-              "display": "32 billion"
-            }
-          ]
-        },
-        "job": "prove"
-      },
-      "on_screen_text": null,
-      "cues": [
-        {
-          "anchor": "32 billion",
-          "action": "reveal"
-        },
-        {
-          "anchor": "32 billion",
-          "action": "sfx",
-          "name": "hit"
-        }
       ]
     },
     {
@@ -333,18 +175,6 @@
           "text": "The axolotl is critically endangered and endemic to Lake Xochimilco.",
           "source_id": "ramos2025",
           "quote": "a critically endangered aquatic species endemic to Lake Xochimilco"
-        }
-      ],
-      "visual": {
-        "type": "commons_photo",
-        "target": "File:Paisaje del canal y chinampas en Xochimilco.JPG",
-        "job": "identify"
-      },
-      "on_screen_text": "CRITICALLY ENDANGERED",
-      "cues": [
-        {
-          "anchor": "critically endangered",
-          "action": "show_text"
         }
       ]
     }

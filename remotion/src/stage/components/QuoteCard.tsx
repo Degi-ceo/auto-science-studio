@@ -1,13 +1,19 @@
 import React from 'react';
 import {AbsoluteFill, interpolate, spring, useCurrentFrame, useVideoConfig} from 'remotion';
-import {color, font, layout, size} from '../theme';
-import {Visual} from '../types';
+import {color, font, layout, size} from '../../theme';
 
 const SWEEP_FRAMES = 12;
 
+// Kept from the v3 renderer for the Stage `quote_card` kind (PLAN_v5.md 5.2, Etap 5); not used by Stage yet.
+export interface QuoteSpec {
+  text: string;
+  highlight?: string | null;
+  citation: string;
+}
+
 // A sentence quoted from the source, set like a page of the paper and filling the frame.
 // The highlighter sweeps over the key phrase at the cue.
-export const QuoteCard: React.FC<{visual: Visual; revealAt: number}> = ({visual, revealAt}) => {
+export const QuoteCard: React.FC<{quote: QuoteSpec; revealAt: number}> = ({quote, revealAt}) => {
   const frame = useCurrentFrame();
   const {fps} = useVideoConfig();
   const inP = spring({frame, fps, config: {damping: 16, stiffness: 160}, durationInFrames: 12});
@@ -16,7 +22,7 @@ export const QuoteCard: React.FC<{visual: Visual; revealAt: number}> = ({visual,
     extrapolateLeft: 'clamp',
     extrapolateRight: 'clamp',
   });
-  const {text, highlight, citation} = visual.quote!;
+  const {text, highlight, citation} = quote;
   const at = highlight ? text.toLowerCase().indexOf(highlight.toLowerCase()) : -1;
   const before = at >= 0 ? text.slice(0, at) : text;
   const marked = at >= 0 ? text.slice(at, at + highlight!.length) : '';

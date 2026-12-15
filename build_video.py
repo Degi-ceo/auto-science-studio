@@ -11,7 +11,7 @@ import subprocess
 import sys
 from pathlib import Path
 
-from studio import align, animatic, assets, audio, config, credits, lint, mix, script, shotplan, storyboard, timeline, verify
+from studio import align, animatic, assets, audio, config, credits, lint, mix, script, shotplan, storyboard, verify
 
 ANIMATIC_WORKERS = 4  # Remotion stills rendered at once
 STAGES = ["validate", "assets", "align", "timeline", "render"]
@@ -42,7 +42,7 @@ def main() -> None:
     ap.add_argument("--stage", choices=STAGES, default="render", help="stop after this stage")
     ap.add_argument("--stills", help="comma-separated times in seconds; render PNG frames instead of video")
     ap.add_argument("--animatic", action="store_true",
-                    help="storyboard episodes: one frame per beat with the plan under it, instead of a video")
+                    help="one frame per beat with the plan under it, instead of a video")
     ap.add_argument("--offline", action="store_true", help="do not contact sources when verifying quotes")
     args = ap.parse_args()
 
@@ -69,20 +69,21 @@ def main() -> None:
             gate.append("meta.reviewed is false: read review.md, then set it to true yourself")
         if gate:
             fail("the script does not pass the review gate (use --draft for a preview)", gate)
-    board = world = None
-    if (ep / "storyboard.json").exists():
-        try:
-            board, world = storyboard.load_storyboard(ep / "storyboard.json", data)
-        except storyboard.StoryboardError as e:
-            fail("storyboard.json breaks the plan rules", e.errors)
-        print(f"[validate] storyboard: {len(board['beats'])} beats, {len(board['cast'])} elements, "
-              f"world {world['id']}")
+    if not (ep / "storyboard.json").exists():
+        fail("no storyboard.json", [f"{ep.name}/storyboard.json plans what is on screen (PLAN.md 4.4)"])
+    try:
+        board, world = storyboard.load_storyboard(ep / "storyboard.json", data)
+    except storyboard.StoryboardError as e:
+        fail("storyboard.json breaks the plan rules", e.errors)
+    print(f"[validate] storyboard: {len(board['beats'])} beats, {len(board['cast'])} elements, "
+          f"world {world['id']}")
     if args.stage == "validate":
         return
 
     # assets -----------------------------------------------------------------
     try:
-        records = assets.fetch_cast(board["cast"], ep) if board else assets.fetch_all(data, ep)
+        records = assets.fetch_cast(board["cast"], ep,
+                                    allow_share_alike=data["meta"].get("allow_share_alike", config.ALLOW_SHARE_ALIKE))
     except assets.AssetError as e:
         fail("missing assets", e.problems)
     credits.write_credits(records, ep)
@@ -112,20 +113,14 @@ def main() -> None:
         return
 
     # timeline ---------------------------------------------------------------
-    if board:
-        try:
-            tl, tl_warnings = storyboard.compile_timeline(board, world, data, words, records, duration,
-                                                          bool(voice), args.draft)
-        except storyboard.StoryboardError as e:
-            fail("the storyboard does not fit the recorded timing", e.errors)
-        storyboard.prepare_audio(tl, ep)
-        plan = shotplan.write(tl, words, data["meta"]["title"], ep / "output")
-        print(f"[timeline] shot plan: {plan.relative_to(config.ROOT_DIR)}")
-    else:
-        try:
-            tl, tl_warnings = timeline.build(data, records, words, duration, bool(voice), args.draft, ep)
-        except ValueError as e:
-            sys.exit(f"[timeline] {e}")
+    try:
+        tl, tl_warnings = storyboard.compile_timeline(board, world, data, words, records, duration,
+                                                      bool(voice), args.draft)
+    except storyboard.StoryboardError as e:
+        fail("the storyboard does not fit the recorded timing", e.errors)
+    storyboard.prepare_audio(tl, ep)
+    plan = shotplan.write(tl, words, data["meta"]["title"], ep / "output")
+    print(f"[timeline] shot plan: {plan.relative_to(config.ROOT_DIR)}")
     warn(tl_warnings)
     tl_path = ep / "timeline.json"
     tl_path.write_text(json.dumps(tl, indent=2, ensure_ascii=False), encoding="utf-8")
@@ -136,11 +131,9 @@ def main() -> None:
         return
 
     # render -----------------------------------------------------------------
-    comp = "Stage" if tl["version"] == 4 else "Episode"
+    comp = "Stage"
     common = [f"--props={props}", f"--public-dir={ep}"]
     if args.animatic:
-        if not board:
-            fail("--animatic needs a storyboard.json", [])
         frames_dir = ep / "output" / "animatic"
         frames_dir.mkdir(parents=True, exist_ok=True)
         def frame(job: tuple[int, int]) -> Path:

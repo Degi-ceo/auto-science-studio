@@ -628,6 +628,14 @@ Stan na 2026-12-15: zbudowany system storyboardu (4.4) i pilot z niego. Dalsza k
 - [x] v4 Etap 1: transkrypcja Whispera w `audio/voice_transcript.json` (klucz: SHA-256 nagrania, model, język);
       `--stage timeline` bez zmian w nagraniu 6,9 s (zimno 24,8 s); animatyk 16 beatów 32 s (4 klatki naraz).
 
+Stan na 2026-12-15: przejście na architekturę v5 (`PLAN_v5.md` §7), wdrażana ściśle etapami; wpis w §10.
+- [x] v5 Etap 1: sprzątanie i bugfixy pilota — tryb skryptu usunięty, spacje w napisach, licencja bez łamania,
+      CC BY-SA tylko na jawną zgodę odcinka. `pytest` 91 zielonych, `tsc` 0 błędów, klatki pilota sprawdzone.
+- [ ] v5 Etap 2: kontrakt v5, strefy i AABB.
+- [ ] v5 Etap 3: profile domenowe i wtyczki źródeł.
+- [ ] v5 Etap 4: rozdziały i `assemble.py`.
+- [ ] v5 Etap 5: uniwersalne prymitywy i Foley.
+
 ## 10. Dziennik odstępstw i decyzji
 
 (dopisuj tutaj: data, kamień, co zmieniono względem planu i dlaczego)
@@ -733,6 +741,26 @@ Stan na 2026-12-15: zbudowany system storyboardu (4.4) i pilot z niego. Dalsza k
   9 nałożonych par rozdzielonych (np. pull + wejście ryciny, kropla + zmiana bohatera), cięcie przy „A year earlier”,
   zbędny pull po cięciu „today” usunięty, push na zdjęciu Paryża usunięty (pasek źródła wchodził pod napisy).
   Jeden język ruchu już jest (jedna krzywa w `stage/state.ts`); przeniesienie do pliku świata przy drugim świecie (etap 7).
+
+- 2026-12-15 — przejście na architekturę v5 (`PLAN_v5.md`), wdrażana etapami; zrobiony tylko etap 1
+  (sprzątanie i bugfixy pilota). Zmiany kontraktów:
+  - `script.json` (4.1) trzyma tylko narrację, twierdzenia i źródła: pola `visual`, `shots`, `cues`, `on_screen_text`
+    usunięte ze schematu i z pilota (4.1, 4.1a–c nieaktualne; obraz wyłącznie w `storyboard.json`, 4.4).
+    Reguła „liczba na ekranie musi mieć twierdzenie” przeniesiona ze `script.py` do `storyboard.check`.
+  - Timeline v2/v3 i kompozycja `Episode` usunięte; `build_video.py` buduje tylko ze storyboardu (brak pliku = błąd).
+    Usunięte: `studio/timeline.py`, `remotion/src/Episode.tsx`, `types.ts`, `scenes/`, `components/`, `schemas/scenes/`,
+    `assets.fetch_all`/`remove_stale`, `config.MAX_SFX`/`MAX_SHOT_MS` i inne stałe trybu skryptu.
+    Wspólne funkcje napisów przeniesione do `studio/captions.py`; `Captions`, `Grain`, `QuoteCard`, `Chart`
+    do `remotion/src/stage/components/` (dwa ostatnie pod przyszły rodzaj Stage, etap 5).
+  - Licencje: CC BY-SA domyślnie odrzucone (`config.ALLOW_SHARE_ALIKE=False`, także dla plików w cache i w
+    `find_assets`), zgoda tylko jawnie per odcinek: `meta.allow_share_alike: true`. Pilot ją ma, bo
+    `assets/cast_photo.jpg` (Commons, Уткина Дарья) jest na CC BY-SA 4.0.
+    Polityka licencji sprawdzana jest teraz dla każdego pliku (też z prac i z cache); wersja licencji jest opcjonalna,
+    bo Europe PMC podaje samo „CC BY” (wcześniej takie pliki omijały regułę, bo sprawdzano tylko Commons).
+  - Bugfixy: napisy miały sklejone słowa (flex + `columnGap`, kontur 12 px zjadał odstęp) → prawdziwe spacje
+    z `word-spacing`; licencja w pasku źródła nie łamie się (`white-space: nowrap`).
+  - `.env.example`: bez Pexels, `WHISPER_MODEL=small`. Usunięte nieaktualne `episodes/axolotl/fact_sheet.md`
+    i `docs/axolotl_gemini_voiceover.txt`.
 
 ## 11. Kiedy wrócić do mocniejszego modelu
 

@@ -4,7 +4,8 @@
     "title": "The baby that had babies",
     "format": "short",
     "language": "en",
-    "reviewed": false
+    "reviewed": false,
+    "allow_share_alike": true
   },
   "sources": [
     {
@@ -35,47 +36,6 @@
           "source_id": "reiss2022",
           "quote": "The axolotls had reproduced."
         }
-      ],
-      "visual": {
-        "type": "commons_photo",
-        "target": "File:Аксолотль мексиканской амбистомы (Ambystoma mexicanum).jpg",
-        "focus": {
-          "x": 0.5,
-          "y": 0.45,
-          "zoom": 1.2
-        },
-        "motion": "push_in",
-        "job": "identify"
-      },
-      "shots": [
-        {
-          "anchor": "Paris",
-          "type": "commons_photo",
-          "target": "File:Jardin des Plantes. PH13713.jpg",
-          "crop": {
-            "x": 0.11,
-            "y": 0.13,
-            "w": 0.38,
-            "h": 0.74
-          },
-          "focus": {
-            "x": 0.5,
-            "y": 0.5
-          },
-          "motion": "pan_left",
-          "job": "identify",
-          "why": "The narration names Paris; the viewer wants to see where it happened."
-        }
-      ],
-      "on_screen_text": null,
-      "cues": [
-        {
-          "anchor": "Paris",
-          "action": "stamp",
-          "label": "Paris 1865",
-          "x": 0.45,
-          "y": 0.3
-        }
       ]
     },
     {
@@ -92,83 +52,6 @@
           "text": "They were intended for the zoo, not for research.",
           "source_id": "reiss2022",
           "quote": "The axolotls were initially not meant for science but for the zoo."
-        }
-      ],
-      "visual": {
-        "type": "commons_photo",
-        "target": "File:PSM V20 D767 Siredon pisciforme or mexican axolotl.jpg",
-        "motion": "static",
-        "job": "identify"
-      },
-      "shots": [
-        {
-          "anchor": "Mexico City",
-          "type": "commons_photo",
-          "target": "File:En Xochimilco.jpg",
-          "focus": {
-            "x": 0.45,
-            "y": 0.5
-          },
-          "motion": "pan_right",
-          "job": "identify",
-          "why": "The axolotls came from Mexico City; this is their home water."
-        },
-        {
-          "anchor": "For the zoo",
-          "type": "commons_photo",
-          "target": "File:Cham - Charivari - V6d331-b.png",
-          "focus": {
-            "x": 0.42,
-            "y": 0.5,
-            "zoom": 1.12
-          },
-          "motion": "push_in",
-          "job": "consequence",
-          "why": "They were bought for a zoo, so the zoo is shown."
-        },
-        {
-          "type": "scene",
-          "target": "kinetic_headline",
-          "anchor": "Nobody",
-          "params": {
-            "lines": [
-              {
-                "text": "Nobody"
-              },
-              {
-                "text": "was planning any",
-                "size": "m",
-                "tone": "dim"
-              },
-              {
-                "text": "science",
-                "size": "xl",
-                "tone": "accent"
-              }
-            ],
-            "strike": 2
-          },
-          "job": "question",
-          "why": "The words themselves are the point: nobody planned science."
-        }
-      ],
-      "on_screen_text": "34",
-      "cues": [
-        {
-          "anchor": "34",
-          "action": "show_text"
-        },
-        {
-          "anchor": "Nobody",
-          "action": "reveal"
-        },
-        {
-          "anchor": "was planning",
-          "action": "reveal"
-        },
-        {
-          "anchor": "science",
-          "action": "reveal"
         }
       ]
     },
@@ -187,54 +70,6 @@
           "source_id": "reiss2022",
           "quote": "Cuvier, whose judgment of the axolotls as larvae he confirmed"
         }
-      ],
-      "visual": {
-        "type": "commons_photo",
-        "target": "File:Portrait d'Henri André Duméril (1812-1870), (savant, professeur de zoologie), PH49891 (1 of 2).jpg",
-        "focus": {
-          "x": 0.5,
-          "y": 0.3,
-          "zoom": 1.25
-        },
-        "motion": "push_in",
-        "job": "identify"
-      },
-      "shots": [
-        {
-          "anchor": "feathery gills",
-          "type": "commons_photo",
-          "target": "File:Axolot's gills (Ambystoma mexicanum).jpg",
-          "focus": {
-            "x": 0.8,
-            "y": 0.5
-          },
-          "motion": "push_in",
-          "job": "prove",
-          "why": "He judged by the gills, so the gills are shown."
-        },
-        {
-          "anchor": "Larvae",
-          "type": "commons_photo",
-          "target": "File:Erpétologie générale, ou, Histoire naturelle complète des reptiles (Ambystoma mexicanum).jpg",
-          "motion": "static",
-          "job": "prove",
-          "why": "The textbook verdict is shown as a textbook plate."
-        }
-      ],
-      "on_screen_text": "AUGUSTE DUMÉRIL",
-      "cues": [
-        {
-          "anchor": "Duméril",
-          "action": "show_text"
-        },
-        {
-          "anchor": "feathery gills",
-          "action": "annotate",
-          "shape": "circle",
-          "x": 0.8,
-          "y": 0.33,
-          "label": "gills"
-        }
       ]
     },
     {
@@ -252,45 +87,6 @@
           "source_id": "reiss2022",
           "quote": "But larvae do not reproduce, only adult animals do."
         }
-      ],
-      "visual": {
-        "type": "commons_photo",
-        "target": "File:The biology of the amphibia (1931) (20356016846).jpg",
-        "crop": {
-          "x": 0.0,
-          "y": 0.28,
-          "w": 1.0,
-          "h": 0.72
-        },
-        "focus": {
-          "x": 0.5,
-          "y": 0.5
-        },
-        "motion": "push_in",
-        "job": "prove"
-      },
-      "shots": [
-        {
-          "anchor": "Larvae don't",
-          "type": "quote_card",
-          "target": "reiss2022",
-          "quote": "But larvae do not reproduce, only adult animals do.",
-          "highlight": "only adult animals",
-          "job": "prove",
-          "why": "The rule they broke is shown in the source's own words."
-        }
-      ],
-      "on_screen_text": null,
-      "cues": [
-        {
-          "anchor": "had babies",
-          "action": "sfx",
-          "name": "hit"
-        },
-        {
-          "anchor": "Only adults",
-          "action": "reveal"
-        }
       ]
     },
     {
@@ -307,38 +103,6 @@
           "text": "In metamorphosis the external gills are reabsorbed.",
           "source_id": "lazcano2023",
           "quote": "The onset of metamorphosis was determined when reabsorption of the external gills and dorsal fin was observed."
-        }
-      ],
-      "visual": {
-        "type": "paper_video",
-        "target": "PMC10364608/Video_1.wmv",
-        "segments": [
-          {
-            "start": 1.0,
-            "end": 5.2
-          },
-          {
-            "start": 11.0,
-            "end": 12.8,
-            "anchor": "They shrink"
-          },
-          {
-            "start": 25.6,
-            "end": 26.9,
-            "anchor": "onto land"
-          }
-        ],
-        "job": "prove"
-      },
-      "on_screen_text": null,
-      "cues": [
-        {
-          "anchor": "Watch the gills",
-          "action": "annotate",
-          "shape": "arrow",
-          "x": 0.72,
-          "y": 0.72,
-          "label": "gills"
         }
       ]
     },
@@ -362,73 +126,6 @@
           "source_id": "reiss2022",
           "quote": "this had no effect on the animals. But Duméril could conclude that axolotls have enormous regenerative abilities"
         }
-      ],
-      "visual": {
-        "type": "commons_photo",
-        "target": "File:Portrait d'Henri André Duméril (1812-1870), (savant, professeur de zoologie), PH49891 (1 of 2).jpg",
-        "focus": {
-          "x": 0.5,
-          "y": 0.3,
-          "zoom": 1.5
-        },
-        "motion": "push_in",
-        "job": "identify"
-      },
-      "on_screen_text": null,
-      "cues": [
-        {
-          "anchor": "no gills",
-          "action": "reveal"
-        },
-        {
-          "anchor": "no choice",
-          "action": "reveal"
-        },
-        {
-          "anchor": "cut them off",
-          "action": "reveal"
-        },
-        {
-          "anchor": "cut them off",
-          "action": "sfx",
-          "name": "whoosh"
-        },
-        {
-          "anchor": "didn't work",
-          "action": "reveal"
-        },
-        {
-          "anchor": "grew back",
-          "action": "reveal"
-        }
-      ],
-      "shots": [
-        {
-          "type": "scene",
-          "target": "kinetic_headline",
-          "anchor": "no gills",
-          "params": {
-            "lines": [
-              {
-                "text": "No gills",
-                "tone": "dim"
-              },
-              {
-                "text": "No choice",
-                "tone": "accent"
-              }
-            ]
-          },
-          "job": "question",
-          "why": "His guess is a two-part rule; the words carry it."
-        },
-        {
-          "type": "scene",
-          "target": "gill_cut",
-          "anchor": "So he cut",
-          "job": "consequence",
-          "why": "He acted on the guess; the drawing shows the experiment."
-        }
       ]
     },
     {
@@ -446,59 +143,6 @@
           "source_id": "reiss2022",
           "quote": "These first experiments on regeneration in axolotls were not done for studying regeneration."
         }
-      ],
-      "visual": {
-        "type": "commons_photo",
-        "target": "File:Aquatic life (1920) (19125987583).jpg",
-        "crop": {
-          "x": 0.45,
-          "y": 0.0,
-          "w": 0.5,
-          "h": 1.0
-        },
-        "focus": {
-          "x": 0.7,
-          "y": 0.6
-        },
-        "motion": "push_in",
-        "job": "prove"
-      },
-      "shots": [
-        {
-          "anchor": "regeneration",
-          "type": "commons_photo",
-          "target": "File:Axolot's gills (Ambystoma mexicanum).jpg",
-          "focus": {
-            "x": 0.8,
-            "y": 0.5
-          },
-          "motion": "pull_out",
-          "job": "prove",
-          "why": "Regeneration is named; the gills that grow back are shown."
-        },
-        {
-          "anchor": "famous",
-          "type": "commons_photo",
-          "target": "File:Ambystoma mexicanum at Vancouver Aquarium.jpg",
-          "motion": "static",
-          "job": "identify",
-          "why": "Today they are famous; a modern axolotl is shown."
-        }
-      ],
-      "on_screen_text": "THE FIRST PAPER",
-      "cues": [
-        {
-          "anchor": "first scientific paper",
-          "action": "show_text"
-        },
-        {
-          "anchor": "regeneration",
-          "action": "annotate",
-          "shape": "circle",
-          "x": 0.8,
-          "y": 0.5,
-          "label": "grows back"
-        }
       ]
     },
     {
@@ -510,42 +154,6 @@
           "text": "Axolotl metamorphosis can be induced with the thyroid hormone thyroxine.",
           "source_id": "lazcano2023",
           "quote": "it can be artificially induced by exogenous administration of thyroxine (T4)"
-        }
-      ],
-      "visual": {
-        "type": "quote_card",
-        "target": "lazcano2023",
-        "quote": "it can be artificially induced by exogenous administration of thyroxine (T4)",
-        "highlight": "thyroxine (T4)",
-        "job": "prove"
-      },
-      "shots": [
-        {
-          "anchor": "on their own",
-          "type": "commons_photo",
-          "target": "File:Аксолотль мексиканской амбистомы (Ambystoma mexicanum).jpg",
-          "focus": {
-            "x": 0.5,
-            "y": 0.4,
-            "zoom": 1.3
-          },
-          "motion": "pull_out",
-          "job": "question",
-          "why": "The open question returns to the animal from the opening."
-        },
-        {
-          "anchor": "can a baby",
-          "type": "cutout",
-          "target": "File:Axolotl-2193331 1280.webp",
-          "job": "identify",
-          "why": "The final answer lands on an axolotl."
-        }
-      ],
-      "on_screen_text": null,
-      "cues": [
-        {
-          "anchor": "thyroid hormone",
-          "action": "reveal"
         }
       ]
     }

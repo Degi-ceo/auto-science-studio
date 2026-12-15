@@ -22,6 +22,8 @@ def _run() -> None:
     ap.add_argument("query", nargs="?", help="Wikimedia Commons search query")
     ap.add_argument("--n", type=int, default=8)
     ap.add_argument("--figures", metavar="PMCID", help="list figure and video files of an open-access paper")
+    ap.add_argument("--allow-share-alike", action="store_true",
+                    help="also list CC BY-SA files (the episode must then set meta.allow_share_alike)")
     args = ap.parse_args()
 
     if args.figures:
@@ -34,7 +36,7 @@ def _run() -> None:
         return
     if not args.query:
         ap.error("give a search query or --figures PMCID")
-    for f in wikimedia.search(args.query, args.n):
+    for f in wikimedia.search(args.query, args.n, allow_share_alike=args.allow_share_alike):
         print(f"{f.title}\n    {f.license} | {f.author[:60]} | {f.page_url}")
 
 

@@ -2,8 +2,8 @@
 // the camera moves over the table; every change comes from the event list the storyboard compiled.
 import React from 'react';
 import {AbsoluteFill, Freeze, OffthreadVideo, Sequence, interpolate, staticFile, useCurrentFrame, useVideoConfig} from 'remotion';
-import {Captions} from '../components/Captions';
-import {Grain} from '../components/Grain';
+import {Captions} from './components/Captions';
+import {Grain} from './components/Grain';
 import {useFonts} from '../fonts';
 import {font} from '../theme';
 import {AxolotlSide, Drop, Eggs, Ink, Tadpole, Tank} from './figures';
@@ -242,7 +242,12 @@ const Element: React.FC<{el: CastMember; st: ElState; ctx: Ctx}> = ({el, st, ctx
   const dx = st.from === 'left' ? -900 * slide : st.from === 'right' ? 900 * slide : 0;
   const dy = st.from === 'bottom' ? 700 * slide : st.from === 'top' ? -700 * slide : 0;
   const opacity = (st.from === 'fade' ? st.appear : Math.min(1, st.appear * 3)) * (1 - st.leave);
-  const strip = real && (el.caption || el.credit) ? [el.caption, el.credit].filter(Boolean).join(' · ') : null;
+  // credit is "licence" or "author · licence" (studio/storyboard.py short_credit): the licence is the last part
+  // and never breaks across lines (no lone "4.0" on its own line)
+  const creditParts = (el.credit ?? '').split(' · ').filter(Boolean);
+  const licence = creditParts.pop();
+  const stripText = [el.caption, ...creditParts].filter(Boolean).join(' · ');
+  const strip = real && (stripText || licence) ? {text: stripText, licence} : null;
   const stripSize = ctx.world.source_strip.size;
   // the strip and label sit under the element, kept inside the table; small elements get them beside
   const beside = w < 200;
@@ -282,7 +287,10 @@ const Element: React.FC<{el: CastMember; st: ElState; ctx: Ctx}> = ({el, st, ctx
         display: 'flex', flexDirection: 'column', alignItems: beside ? (onRight ? 'flex-end' : 'flex-start') : 'center', gap: 10}}>
         {strip && (
           <div style={{fontFamily: font.body, fontWeight: 500, fontSize: stripSize, color: ctx.set.ink_soft, textAlign: 'center'}}>
-            {strip}
+            {strip.text}
+            {strip.licence && (
+              <span style={{whiteSpace: 'nowrap'}}>{strip.text ? ' · ' : ''}{strip.licence}</span>
+            )}
           </div>
         )}
         {st.label && <Written text={st.label.text} p={st.label.p} ctx={ctx} />}

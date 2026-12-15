@@ -16,6 +16,7 @@ from jsonschema import Draft7Validator
 
 from studio import config
 from studio.align import Word, norm, script_words
+from studio.captions import FILLER, caption_pages, on_a_stamp, speech_spans
 
 SCHEMA_PATH = config.ROOT_DIR / "schemas" / "storyboard.schema.json"
 WORLD_SCHEMA_PATH = config.ROOT_DIR / "schemas" / "world.schema.json"
@@ -77,7 +78,7 @@ LAND_SLACK_MS = 150    # a change may run this far into the next beat
 STACK_MS = 400         # a loud change holds the eye at least this long, or for as long as it moves
 # Changes that pull the eye. Labels, counts, exits and source credits are quiet; a 0 ms swap belongs to its cut.
 LOUD = {"enter", "move", "state", "draw", "stamp", "mark", "push", "pull", "punch"}
-COVER_OVERSCAN = 1.02  # a little extra so no edge pixel of the print shows   # captions that only repeat a stamp's words are dropped while it lands
+COVER_OVERSCAN = 1.02  # a little extra so no edge pixel of the print shows
 
 
 class StoryboardError(Exception):
@@ -134,6 +135,42 @@ def _is_text(t: str) -> list[str]:
         out.append("more than 4 words (names, dates, numbers and labels only, never a sentence)")
     if t.rstrip().endswith("."):
         out.append("ends with a full stop (a label, not a sentence)")
+    return out
+
+
+_NUMBER_WORDS = {w: str(n) for n, w in enumerate(
+    "zero one two three four five six seven eight nine ten eleven twelve thirteen fourteen fifteen sixteen "
+    "seventeen eighteen nineteen twenty".split())}
+
+
+def _claimed_numbers(script: dict) -> set[str]:
+    """Numbers the script's claims back, written as digits or as words (six -> 6)."""
+    from studio.script import numbers
+    out: set[str] = set()
+    for b in script["blocks"]:
+        for c in b.get("claims", []):
+            for t in (c["quote"], c["text"]):
+                out |= numbers(t) | {_NUMBER_WORDS[w] for w in re.findall(r"[a-z]+", t.lower()) if w in _NUMBER_WORDS}
+    return out
+
+
+def _shown_numbers(sb: dict) -> list[tuple[str, str]]:
+    """(where, number) for every number the storyboard puts on screen, credits and source strips aside."""
+    from studio.script import numbers
+    out = []
+    for el in sb["cast"]:
+        if el.get("style") == "source":
+            continue
+        for t in [el.get("text"), el.get("from"), el.get("to"), *el.get("items", [])]:
+            out += [(f"cast '{el['id']}'", n) for n in numbers(t or "")]
+        if el["kind"] == "tally":
+            out.append((f"cast '{el['id']}'", str(el.get("count"))))
+    for beat in sb["beats"]:
+        for a in beat["actions"]:
+            where = f"beat '{beat['id']}' {a['do']}"
+            out += [(where, n) for n in numbers(a.get("text") or "")]
+            if a["do"] == "count":
+                out += [(where, str(a[k])) for k in ("to", "highlight") if isinstance(a.get(k), int) and a[k]]
     return out
 
 
@@ -275,6 +312,10 @@ def check(sb: dict, script: dict) -> tuple[dict, list[str]]:
                 elif not (config.SFX_DIR / f"{a['sound']}.wav").exists():
                     known = sorted(p.stem for p in config.SFX_DIR.glob("*.wav"))
                     errors.append(f"{aw}: no sound '{a['sound']}' (have {', '.join(known)})")
+    claimed = _claimed_numbers(script)
+    for where, n in _shown_numbers(sb):
+        if n not in claimed:
+            errors.append(f"{where}: shows the number {n} on screen, but no claim in script.json backs it")
     if punches > config.MAX_PUNCH:
         errors.append(f"{punches} punch-ins; the surprise gets {config.MAX_PUNCH}")
     if sounds > MAX_SOUNDS:
@@ -357,7 +398,10 @@ def _gaps(spans: list[tuple[int, int]], end: int, limit: int) -> list[tuple[int,
 
 
 def short_credit(rec) -> str:
-    """The on-screen credit under a print: the licence, and the author where the licence asks for one."""
+    """The on-screen credit under a print: the licence, and the author where the licence asks for one.
+
+    The licence is always the last part (after " · "): Stage.tsx keeps it on one line.
+    """
     lic = rec.license
     if rec.type in ("paper_video", "paper_figure"):
         return lic  # the caption already names the paper
@@ -370,7 +414,6 @@ def short_credit(rec) -> str:
 def compile_timeline(sb: dict, world: dict, script: dict, words: list[Word], records: dict, duration_ms: int,
                      has_voice: bool, draft: bool) -> tuple[dict, list[str]]:
     """Storyboard + timed words -> timeline v4. Raises StoryboardError for every broken timing rule."""
-    from studio.timeline import FILLER, caption_pages, speech_spans, _on_a_stamp
 
     errors: list[str] = []
     cast = {el["id"]: el for el in sb["cast"]}
@@ -572,13 +615,13 @@ def compile_timeline(sb: dict, world: dict, script: dict, words: list[Word], rec
             "cut": b["cut"]["why"] if b["cut"] else None} for b in beats],
         "events": events,
         "sfx": sfx,
-        "captions": [p for p in caption_pages(words) if not _on_a_stamp(p, stamps)],
+        "captions": [p for p in caption_pages(words) if not on_a_stamp(p, stamps)],
     }
     return timeline, []
 
 
 def prepare_audio(tl: dict, ep_dir: Path) -> None:
-    """Copy the sound effects the timeline uses and add the episode's music, as timeline.build does."""
+    """Copy the sound effects the timeline uses and add the episode's music."""
     import shutil
     from studio import audio
 

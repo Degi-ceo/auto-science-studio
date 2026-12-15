@@ -1,7 +1,21 @@
 import React from 'react';
 import {AbsoluteFill, interpolate, useCurrentFrame} from 'remotion';
-import {color, font, layout, size} from '../theme';
-import {Visual} from '../types';
+import {color, font, layout, size} from '../../theme';
+
+// Kept from the v3 renderer for the Stage `chart` kind (PLAN_v5.md 5.2, Etap 5); not used by Stage yet.
+export interface ChartPoint {
+  label: string;
+  value: number;
+  display?: string;
+}
+
+export interface ChartSpec {
+  kind: 'bar' | 'line' | 'stat';
+  title?: string | null;
+  unit?: string | null;
+  points: ChartPoint[];
+  source: string;
+}
 
 const clamp = {extrapolateLeft: 'clamp', extrapolateRight: 'clamp'} as const;
 const fmt = (v: number) => (Number.isInteger(v) ? v.toLocaleString('en-US') : String(v));
@@ -12,9 +26,9 @@ const Source: React.FC<{text: string}> = ({text}) => (
   </div>
 );
 
-export const Chart: React.FC<{visual: Visual; revealAt: number; frames: number}> = ({visual, revealAt, frames}) => {
+export const Chart: React.FC<{chart: ChartSpec; revealAt: number; frames: number}> = ({chart, revealAt, frames}) => {
   const frame = useCurrentFrame();
-  const c = visual.chart!;
+  const c = chart;
   const t = frame - revealAt;
   const max = Math.max(...c.points.map((p) => p.value), 1);
 

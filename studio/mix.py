@@ -33,10 +33,7 @@ DROP_RAMP_S = 0.35
 
 
 def sfx_events(timeline: dict) -> list[tuple[int, str]]:
-    if "sfx" in timeline:  # timeline v4 (storyboard)
-        return [(e["at_ms"], e["src"]) for e in timeline["sfx"]]
-    return [(e["at_ms"], e["src"]) for b in timeline["blocks"] for e in b["events"]
-            if e["action"] == "sfx" and e.get("src")]
+    return [(e["at_ms"], e["src"]) for e in timeline["sfx"]]
 
 
 def drop_gain(drops: list[list[int]]) -> str | None:

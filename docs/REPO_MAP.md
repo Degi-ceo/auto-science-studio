@@ -1,4 +1,4 @@
-# Mapa repozytorium auto-science-studio (stan 2026-12-15, gałąź `claude/v2-plan`, PR #1)
+# Mapa repozytorium auto-science-studio (stan 2026-12-15 po etapie 1 planu v5, gałąź `claude/v2-plan`, PR #1)
 
 Dokument dla recenzenta (człowieka lub agenta). Opisuje każdy plik w repo, co robi i jak działa,
 oraz przepływ danych między nimi. Źródłem prawdy o celach i decyzjach jest `PLAN.md`
@@ -16,22 +16,16 @@ głosu robi pionowy film popularnonaukowy (YouTube Shorts, angielski, 1080×1920
 - ffmpeg: miks dźwięku po renderze, pomiar głośności, kontrola gotowego filmu.
 
 Twarde zasady, które kod egzekwuje (błąd = kod wyjścia ≠ 0, nigdy cichy zamiennik):
-każde twierdzenie ma źródło i cytat; każdy obraz ma licencję i autora (dozwolone: PD/CC0, CC BY, CC BY-SA);
+każde twierdzenie ma źródło i cytat; każdy obraz ma licencję i autora (dozwolone: PD/CC0, CC BY; CC BY-SA tylko z jawnym `meta.allow_share_alike` w odcinku);
 brak assetu zatrzymuje build; obraz i napisy są przypięte do słów nagrania, nie do sekund;
 żadnego generowanego wideo/obrazu do treści faktograficznej.
 
-## 2. Dwa tryby budowania (ważne dla recenzji)
+## 2. Jeden tryb budowania
 
-| | Tryb „skrypt” (starszy, timeline v2/v3) | Tryb „storyboard” (bieżący, timeline v4) |
-|---|---|---|
-| Kiedy | brak `episodes/<slug>/storyboard.json` | jest `storyboard.json` |
-| Plan obrazu | pola `visual` / `shots` w każdym bloku `script.json` | osobny `storyboard.json`: świat, obsada, beaty, akcje |
-| Kompilator | `studio/timeline.py` | `studio/storyboard.py` |
-| Kompozycja Remotion | `Episode` (`remotion/src/Episode.tsx` + `components/`, `scenes/`) | `Stage` (`remotion/src/stage/`) |
-| Wygląd | pełnoekranowe ujęcia cięte co blok | jeden ciągły „stół przyrodnika”, kamera jeździ po nim |
-
-Pilot `episodes/axolotl` używa trybu storyboard. Tryb skryptu zostaje, bo `script.json` nadal niesie narrację,
-twierdzenia i źródła (w trybie storyboard jego pola `visual` są pomijane).
+Od etapu 1 planu v5 (`PLAN_v5.md`) jest jeden tryb: storyboard → timeline v4 → kompozycja `Stage`.
+Stary tryb „skrypt” (pola `visual`/`shots`/`cues` w `script.json`, `studio/timeline.py`, kompozycja `Episode`,
+`remotion/src/components/`, `remotion/src/scenes/`, `schemas/scenes/`) został usunięty. `script.json` trzyma tylko
+narrację, twierdzenia i źródła; co widać na ekranie, mówi `storyboard.json`. Odcinek bez storyboardu nie buduje się.
 
 ## 3. Przepływ `build_video.py`
 
@@ -42,16 +36,16 @@ python build_video.py --episode <slug> [--draft] [--offline] [--stage validate|a
 
 1. **validate**: `script.load_script` (JSON Schema + reguły), `lint.lint_script` (styl narracji),
    `verify.verify_script` (czy cytaty są w tekstach prac) → `review.md`. Bez `--draft` wymaga
-   `meta.reviewed: true` (ustawia tylko człowiek) i braku problemów. Jeśli jest storyboard: `storyboard.load_storyboard`
-   (schemat + reguły bez czasu).
-2. **assets**: `assets.fetch_cast` (storyboard) albo `assets.fetch_all` (skrypt) → `assets/`, `credits.json`,
+   `meta.reviewed: true` (ustawia tylko człowiek) i braku problemów. Potem `storyboard.load_storyboard`
+   (schemat + reguły bez czasu); brak `storyboard.json` to błąd.
+2. **assets**: `assets.fetch_cast` (z polityką licencji, `meta.allow_share_alike`) → `assets/`, `credits.json`,
    `output/description.txt`.
 3. **align**: `audio.normalize_voice` (−14 LUFS, 48 kHz) → `align.align` (Whisper `small`, wynik w cache
    `audio/voice_transcript.json` kluczowanym sha256 nagrania + model + język) → czas każdego słowa skryptu.
    Bez nagrania w `--draft`: czasy szacowane (165 słów/min), film niemy.
 4. **timeline**: `storyboard.compile_timeline` + `prepare_audio` + `shotplan.write` (→ `output/shot_plan.md`)
-   albo `timeline.build`; zapis `timeline.json` i `output/props.json`.
-5. **render**: `npx remotion render … Stage|Episode` z `--muted`, potem `mix.mix` łączy obraz z dźwiękiem
+   ; zapis `timeline.json` i `output/props.json`.
+5. **render**: `npx remotion render … Stage` z `--muted`, potem `mix.mix` łączy obraz z dźwiękiem
    → `output/final_short[_draft].mp4`. `--stills` renderuje pojedyncze klatki, `--animatic` klatkę na koniec
    każdego beatu (4 równolegle) i składa plansze `output/animatic_N.png`.
 
@@ -75,18 +69,17 @@ Po renderze (ręcznie): `python -m studio.watch <mp4> [--continuous]` i przeglą
 
 ### Konfiguracja i wspólne
 - **`config.py`**: ścieżki (`ROOT_DIR`, `EPISODES_DIR`, `SFX_DIR`, schemat skryptu), `FPS=30`, format `short`
-  1080×1920, limity skryptu (110–230 słów, 5–12 bloków, `MAX_SFX=3`, `MAX_PUNCH=1`, strefa i długość pieczątki,
-  `MAX_SHOT_MS=3500` dla trybu skryptu), parametry wyrównania (`WHISPER_MODEL`, min. pokrycie 0,85, `EST_WPM=165`),
+  1080×1920, limity skryptu (110–230 słów, 5–12 bloków, `MAX_PUNCH=1`, długość pieczątki), parametry wyrównania (`WHISPER_MODEL`, min. pokrycie 0,85, `EST_WPM=165`),
   User-Agent, przeglądarka do renderu (`STUDIO_BROWSER`, domyślnie `/opt/pw-browsers/chromium_headless_shell`),
-  polityka licencji `license_rank` (0 = PD/CC0, 1 = CC BY, 2 = CC BY-SA, reszta odrzucona), `episode_dir`.
+  polityka licencji `license_rank` (0 = PD/CC0, 1 = CC BY, 2 = CC BY-SA, reszta odrzucona), `SHARE_ALIKE_RANK`
+  i `ALLOW_SHARE_ALIKE=False` (CC BY-SA odrzucone, chyba że odcinek ustawi `meta.allow_share_alike`), `episode_dir`.
 
 ### Skrypt i jego kontrola
-- **`script.py`**: wczytuje `script.json`, sprawdza `schemas/script.schema.json` i reguły spoza schematu
-  (`check_script` zwraca błędy i ostrzeżenia, wszystkie naraz). Sprawdza m.in.: liczby słów/bloków, czy każda
-  liczba w narracji ma twierdzenie, czy źródła istnieją, poprawność `visual`/`shots` (typ, kotwice słów, `crop`,
-  segmenty wideo, parametry scen wg `schemas/scenes/*.json` i listy scen z `remotion/src/scenes/index.ts`),
-  plan ujęcia (`_check_plan`: każde ujęcie ma zadanie, powód cięcia, ruch tylko z znaczeniem). `block_shots` zwraca
-  ujęcia bloku jako (kotwica, visual). `load_script` rzuca `ScriptError` z listą.
+- **`script.py`**: wczytuje `script.json` (tylko narracja, twierdzenia i źródła; obraz jest w `storyboard.json`),
+  sprawdza `schemas/script.schema.json` i reguły spoza schematu (`check_script` zwraca błędy i ostrzeżenia naraz):
+  liczby słów/bloków, id bloków 1..n, unikalne id źródeł, każde twierdzenie ma istniejące źródło albo blok ma
+  `no_claim_reason`, cytat `TODO` (ostrzeżenie w wersji roboczej). `load_script` rzuca `ScriptError` z listą.
+  Reguła „liczba na ekranie musi mieć twierdzenie” jest teraz w `storyboard.check`.
 - **`lint.py`**: lint głosu narracji wg `prompts/voice_profile.md`: frazy typowe dla modeli, brak pytania /
   „you” / pierwszej osoby, nienazwane autorytety, narracja skopiowana z cytatu (`echoes`, n-gramy).
 - **`verify.py`**: dla każdego twierdzenia pobiera pełny tekst pracy (Europe PMC) albo abstrakt (po DOI) i sprawdza,
@@ -109,7 +102,8 @@ Po renderze (ręcznie): `python -m studio.watch <mp4> [--continuous]` i przeglą
   wycinankę (`make_cutout`: `rembg` z modelem `u2net`, zostawia największy kształt), rycinę z pracy (`_fetch_figure`),
   nagranie z pracy (`_fetch_paper_video` → `transcode_video` do niemego H.264 30 fps, kontrola segmentów),
   plik ręczny z `manual/` (wymaga autora i licencji). `fetch_visual` z cache, `fetch_cast` dla storyboardu
-  (pliki `assets/cast_<id>.*`), `fetch_all` dla skryptu (`bNN`, `bNNsM`), `remove_stale` usuwa nieużywane `b*`.
+  (pliki `assets/cast_<id>.*`). `check_license` odrzuca licencje spoza polityki, a CC BY-SA bez
+  `allow_share_alike` (dotyczy też plików już w cache).
 - **`find_assets.py`**: CLI dla autora skryptu: kandydaci z Commons z licencjami, ryciny pracy po PMCID.
 - **`credits.py`**: `credits.json` (autor/licencja każdego pliku) i tekst opisu filmu ze źródłami.
 
@@ -127,10 +121,8 @@ Po renderze (ręcznie): `python -m studio.watch <mp4> [--continuous]` i przeglą
 - **`align.py`**: `script_words` (słowa narracji do wyświetlania, interpunkcja dołączona do słowa), `transcribe`
   (faster-whisper, znaczniki słów), `transcript_cached`, `align_words` (dopasowanie słów skryptu do słów transkrypcji,
   zwraca pokrycie; poniżej 0,85 = `AlignError`), `estimate_words` (czasy bez nagrania), `norm`, `worst_gaps`.
-- **`timeline.py`** (tryb skryptu): czasy bloków i ujęć z kotwic, segmenty wideo dopasowane prędkością
-  (min. 0,4×), strony napisów (`caption_pages`: 1–3 słowa, ≤18 znaków; używane też przez storyboard),
-  `speech_spans` (odcinki ciągłej mowy, do przyciszania muzyki), `_on_a_stamp` (napis powtarzający pieczątkę jest
-  pomijany), `build` → timeline v2/v3.
+- **`captions.py`**: strony napisów (`caption_pages`: 1–3 słowa, ≤18 znaków), `speech_spans` (odcinki ciągłej
+  mowy, do przyciszania muzyki), `on_a_stamp` (napis powtarzający pieczątkę jest pomijany), `FILLER`.
 
 ### Storyboard (tryb bieżący)
 - **`storyboard.py`**: kontrakt `storyboard.json` → timeline v4. Elementy:
@@ -169,14 +161,13 @@ Po renderze (ręcznie): `python -m studio.watch <mp4> [--continuous]` i przeglą
 
 ## 6. `schemas/`
 - **`script.schema.json`**: kontrakt `script.json` (PLAN §4.1): `meta` (slug, tytuł, format, `reviewed`), `sources`
-  (DOI/PMCID/licencja), `blocks` (id, `narration`, `claims` z `quote` i `source`, `visual` lub `shots`, kotwice,
-  `cue`, adnotacje, `scene` z `params`).
+  (DOI/PMCID/licencja), `blocks` (id, `narration`, `claims` z `quote` i `source`, `no_claim_reason`); `meta.allow_share_alike`.
+  Bez pól obrazu: plan obrazu jest w `storyboard.json`.
 - **`storyboard.schema.json`**: kontrakt `storyboard.json` (PLAN §4.4): `version`, `world`, `opening`, `cast`
   (rodzaje print/footage/drawing/tally/route/chain/label, `home {x,y,w}`, `source`, `segments`, `caption`, `hero`…),
   `beats` (`at`, `question`, `job`, `cut {why, set, camera}`, `actions`). Wymóg `why` w akcjach jest sprawdzany
   w Pythonie (lepszy komunikat), schemat go opisuje.
 - **`world.schema.json`**: plik świata (plany, kolory, odbitka, etykiety, pasek źródła).
-- **`scenes/dot_count.json`, `scenes/kinetic_headline.json`**: parametry scen rysowanych trybu skryptu.
 
 ## 7. `worlds/`
 - **`naturalist_table.json`**: jedyny świat: jasny stół papieru (`light`) i ciemny plan „dziś” (`dark`), akcent
@@ -187,13 +178,13 @@ Po renderze (ręcznie): `python -m studio.watch <mp4> [--continuous]` i przeglą
 
 - **`package.json`**: wszystkie pakiety `remotion` i `@remotion/*` w wersji 4.0.549 (przypięte); fonty Fontsource.
   `remotion.config.ts`: klatki JPEG, nadpisywanie wyjścia.
-- **`src/index.ts`**, **`src/Root.tsx`**: rejestracja kompozycji `Episode` (timeline v2/v3) i `Stage` (v4);
+- **`src/index.ts`**, **`src/Root.tsx`**: rejestracja jedynej kompozycji `Stage` (timeline v4);
   długość z `timeline.duration_ms`, propsy z `output/props.json`.
 - **`src/fonts.ts`**: ładuje kroje i wstrzymuje render, aż wszystkie są gotowe (bez zastępczych fontów).
-- **`src/theme.ts`**, **`src/types.ts`**: stałe wyglądu i typy timeline v2/v3 (tryb skryptu).
+- **`src/theme.ts`**: stałe wyglądu.
 
 ### `src/stage/` (tryb storyboard)
-- **`types.ts`**: typy timeline v4 (lustro wyjścia `storyboard.py`; zmieniać razem).
+- **`types.ts`**: typy timeline v4 i napisów (lustro wyjścia `storyboard.py`; zmieniać razem).
 - **`state.ts`**: stan w danej chwili z listy zdarzeń: `cameraAt` (interpolacja klatek kluczowych kamery, skala
   w logarytmie, cięcie = skok), `beatAt`, `elementAt` (składa enter/exit/move/label/stamp/mark/count/state/draw:
   widoczność, miejsce, etykieta, postęp rysowania itd.), wspólna krzywa ruchu `Easing.inOut(cubic)` / `out(cubic)`.
@@ -204,15 +195,11 @@ Po renderze (ręcznie): `python -m studio.watch <mp4> [--continuous]` i przeglą
 - **`figures.tsx`**: figury rysowane w kodzie w manierze ryciny: aksolotl z boku (stany, skrzela, animacja cięcia),
   kijanka, jaja, akwarium, kropla.
 
-### `src/Episode.tsx`, `src/components/`, `src/scenes/` (tryb skryptu)
-- `Episode.tsx`: sekwencje ujęć z timeline v3, przejścia, muzyka/efekty (wzmocnienia pod głosem), światło na cięciach.
-- `components/`: `Photo` (pełny kadr wokół `focus` z adnotacjami), `Video`, `PaperFigure` (rycina jako dokument),
-  `QuoteCard` (cytat jak strona pracy z zakreślaczem), `Cutout`, `Chart`, `Annotation` (odręczne kółka/strzałki),
-  `Captions` (1–3 słowa, sprężyna, aktywne słowo w akcencie; używane też przez Stage), `Stamp`, `Headline`, `TitleCard`,
-  `CreditLine`, `Grain`, `LightLeak`, `Background`.
-- `scenes/`: sceny rysowane z parametrami (`index.ts` = rejestr czytany przez `script.py`): `KineticHeadline`,
-  `DotCount`, `GillCut` (eksperyment Duméril z góry), `LineageMemory` (komórki w kikucie); `parts/Axolotl.tsx`
-  (aksolotl z góry), `parts/plate.tsx` (wspólny styl ryciny).
+### `src/stage/components/`
+- `Captions` (1–3 słowa, sprężyna, aktywne słowo w akcencie; spacje jako prawdziwe odstępy z `word-spacing`,
+  bo kontur 12 px zjadał odstęp kolumn), `Grain` (ziarno).
+- `QuoteCard`, `Chart`: zachowane z renderera v3 pod przyszły rodzaj `quote_card`/`chart` Stage (PLAN_v5 5.2,
+  etap 5); Stage ich jeszcze nie używa.
 
 ## 9. `episodes/axolotl/` (pilot)
 | Plik | Rola |
@@ -222,7 +209,6 @@ Po renderze (ręcznie): `python -m studio.watch <mp4> [--continuous]` i przeglą
 | `timeline.json` | Wynik kompilacji (v4), commitowany jako podgląd tego, co dostaje Remotion. |
 | `review.md` | Tabela twierdzeń: narracja, cytat, źródło, status cytatu, werdykt człowieka. |
 | `credits.json` | Autor i licencja każdego pliku. |
-| `fact_sheet.md` | **Nieaktualny względem skryptu**: opisuje przeszczep głowy z 1968 i inne fakty, nie historię Paryża 1865. |
 | `manual/music.mp3` | Muzyka (ElevenLabs Music, za zgodą użytkownika). |
 | `assets/`, `audio/`, `output/` | Nie w repo (`.gitignore`): pobrane materiały, głos i cache transkrypcji, render, plan scen, animatyk. |
 
@@ -231,32 +217,30 @@ Po renderze (ręcznie): `python -m studio.watch <mp4> [--continuous]` i przeglą
   `voice_profile.md` (10 reguł głosu kanału), `review_claims.md` (werdykty w `review.md`),
   `owner_notes_template.md` (notatki właściciela kanału).
 - **`docs/`**: `design_spec.md` (specyfikacja wyglądu trybu skryptu; akcent `#F59E0B` różni się od świata storyboardu),
-  `format_notes.md` (notatki o formacie obcego kanału, tylko referencja), `axolotl_gemini_voiceover.txt` (stary
-  tekst innej wersji pilota), `fact_sheets/` (dwa fact sheety przyszłych tematów), ten plik.
+  `format_notes.md` (notatki o formacie obcego kanału, tylko referencja), `fact_sheets/` (dwa fact sheety przyszłych tematów), ten plik.
 - **`.claude/agents/gemini.md`**: subagent wołający `agy -p` na komputerze użytkownika (Remote Control).
 - **`.claude/skills/review-video/SKILL.md`**: procedura przeglądu wyrenderowanego filmu (arkusze klatek, liczby,
   lista „AI slop”). **`gemini-review/SKILL.md`**: przegląd przez Gemini (obraz + dźwięk).
-- **`tests/`** (114 testów, `.venv/bin/python -m pytest -q`): `test_storyboard.py` (17: reguły, kompilacja,
-  kamera, still, miks, plan scen, `why`, nakładanie zmian), `test_script.py` (30), `test_align.py` (12, w tym cache),
-  `test_verify.py` (8), `test_sources.py` (7), `test_http.py` (6), `test_timeline.py` (6), `test_watch.py` (3),
-  pojedyncze: wycinanka, `remove_stale`, autor z Commons. `fixtures/`: próbki odpowiedzi API i skryptu.
+- **`tests/`** (91 testów, `.venv/bin/python -m pytest -q`): `test_storyboard.py` (reguły, kompilacja, kamera,
+  still, miks, plan scen, `why`, nakładanie zmian, liczby na ekranie z twierdzeniem), `test_script.py`,
+  `test_align.py` (dopasowanie słów, cache), `test_captions.py` (strony napisów, mowa, pieczątki, graf miksu),
+  `test_license_policy.py` (CC BY-SA tylko na jawną zgodę), `test_verify.py`, `test_sources.py`, `test_http.py`,
+  `test_watch.py`, pojedyncze: wycinanka, autor z Commons. `fixtures/`: próbki odpowiedzi API i skryptu.
   TypeScript: `cd remotion && npx tsc --noEmit`.
 
 ## 11. Co warto sprawdzić w pierwszej kolejności (znane słabe miejsca)
 
-1. **Dwa równoległe tryby** (skrypt v3 i storyboard v4): dużo kodu trybu skryptu (`timeline.py`, `Episode.tsx`,
-   `components/`, `scenes/`) nie jest używany przez pilota. Pytanie: co usunąć, co współdzielić.
+1. ~~Dwa równoległe tryby~~: rozwiązane w etapie 1 v5 (tryb skryptu usunięty, zostaje tylko storyboard → Stage).
 2. **Rejestr figur zduplikowany** w `storyboard.py` (`FIGURES`) i `stage/figures.tsx`; nic nie pilnuje zgodności
    (plan: `worlds/figures.json` + test, etap 2 w PLAN §13).
-3. **Limity zduplikowane i niespójne**: `config.MAX_SFX=3` (tryb skryptu) vs `storyboard.MAX_SOUNDS=5`; akcent
-   w `design_spec.md`/`theme.ts` vs świat.
+3. **Akcent niespójny** w `design_spec.md`/`theme.ts` vs świat (`MAX_SFX` usunięty w etapie 1).
 4. **Typy timeline v4** ręcznie zsynchronizowane między `storyboard.py` i `stage/types.ts` (np. pola `why`, `sound`
    w zdarzeniach nie są w typach TS); brak testu kontraktu.
 5. **Reguła „jedna zmiana naraz”** (`compile_timeline`): definicja „głośnej” akcji i progi (400 ms, ciche paski źródeł)
    to decyzja projektowa; sprawdzić, czy nie przepuszcza nałożeń przez akcje z `dur: 0` poza cięciem.
-6. **Pliki nieaktualne**: `.env.example`, `episodes/axolotl/fact_sheet.md`, `docs/axolotl_gemini_voiceover.txt`.
+6. ~~Pliki nieaktualne~~: poprawione/usunięte w etapie 1.
 7. **Render**: `build_video.py` wymusza `--browser-executable` (środowisko bez sieci do pobrania przeglądarki
    Remotion), co odbiega od zaleceń skilla `remotion-render`.
 8. **Weryfikacja cytatów** dopasowuje tekst po normalizacji; cytaty z prac bez otwartego pełnego tekstu zostają
    UNVERIFIED i wymagają człowieka (bramka nie-draft to wymusza przez `meta.reviewed`).
-9. **Licencje**: CC BY-SA dopuszczone; decyzja o użyciu w filmach z monetyzacją jest otwarta (PLAN §13, etap 0).
+9. **Licencje**: CC BY-SA domyślnie odrzucone; pilot ma jawne `meta.allow_share_alike` dla `cast_photo.jpg`.

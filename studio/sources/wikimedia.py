@@ -100,7 +100,7 @@ def lookup(title: str) -> CommonsFile:
     return f
 
 
-def search(query: str, limit: int = 8) -> list[CommonsFile]:
+def search(query: str, limit: int = 8, allow_share_alike: bool = config.ALLOW_SHARE_ALIKE) -> list[CommonsFile]:
     """Candidates for a search query, best licence first. Used by find_assets only."""
     pages = _query({
         "generator": "search", "gsrsearch": f"filetype:bitmap {query}",
@@ -113,6 +113,8 @@ def search(query: str, limit: int = 8) -> list[CommonsFile]:
         except FetchError:
             continue
         if f.license_rank is None or not f.author:
+            continue
+        if f.license_rank == config.SHARE_ALIKE_RANK and not allow_share_alike:
             continue
         original_width = page["imageinfo"][0].get("width", 0)
         if original_width < config.MIN_IMAGE_WIDTH:

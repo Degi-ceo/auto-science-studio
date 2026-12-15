@@ -37,7 +37,10 @@ Hosty sieciowe, których potrzebuje pipeline: `commons.wikimedia.org`, `thumb.wi
 3. **Twoje notatki (5 minut).** Skopiuj `prompts/owner_notes_template.md` do `episodes/<slug>/owner_notes.md` i wpisz,
    co cię zdziwiło, w co nie wierzysz, z czym ci się kojarzy. Skrypt bierze z nich reakcje; bez pliku pisze je model,
    a ty je zatwierdzasz w recenzji.
-3a. **Skrypt.** `prompts/voice_profile.md` (zasady głosu) i `prompts/script_generator.md` → `episodes/<slug>/script.json` (format: `schemas/script.schema.json`).
+3a. **Skrypt.** `prompts/voice_profile.md` (zasady głosu) i `prompts/script_generator.md` → `episodes/<slug>/script.json`
+    (format: `schemas/script.schema.json`; tylko narracja, twierdzenia i źródła).
+3b. **Storyboard.** Co widać na ekranie: `episodes/<slug>/storyboard.json` (PLAN.md 4.4). Plan co do sekundy:
+    `output/shot_plan.md`, animatyk: `--draft --animatic`.
 4. **Podgląd bez głosu.**
    ```bash
    .venv/bin/python build_video.py --episode <slug> --draft --stills 1,10,20   # klatki PNG
@@ -63,14 +66,18 @@ tekstów źródeł przy weryfikacji cytatów.
 | `build_video.py` | jedyne polecenie |
 | `studio/script.py`, `lint.py`, `verify.py` | walidacja skryptu, styl, zgodność cytatów ze źródłami |
 | `studio/sources/`, `assets.py`, `credits.py` | pobieranie obrazów i rycin, licencje, podpisy |
-| `studio/align.py`, `audio.py`, `timeline.py` | głos → czasy słów → `timeline.json` |
-| `remotion/src/` | rysowanie kadrów z `timeline.json` |
+| `studio/align.py`, `audio.py`, `captions.py` | głos → czasy słów, napisy, odcinki mowy |
+| `studio/storyboard.py`, `shotplan.py`, `animatic.py` | storyboard → `timeline.json`, plan scen, animatyk |
+| `studio/mix.py`, `watch.py` | miks dźwięku po renderze, kontrola gotowego filmu |
+| `remotion/src/stage/` | rysowanie kadrów z `timeline.json` (kompozycja `Stage`) |
 | `episodes/<slug>/` | wejścia i wyniki jednego odcinka |
 | `tests/` | `.venv/bin/python -m pytest -q` |
 
 ## Licencje obrazów
 
-Dozwolone: domena publiczna, CC0, CC BY, CC BY-SA (w tej kolejności preferencji). Pozostałe są odrzucane.
+Dozwolone: domena publiczna, CC0, CC BY (w tej kolejności preferencji). CC BY-SA jest domyślnie odrzucane
+(ryzyko przy monetyzacji); odcinek może je jawnie dopuścić polem `meta.allow_share_alike: true` w `script.json`.
+Pozostałe licencje są odrzucane.
 CC BY i CC BY-SA wymagają podania autora i licencji: pipeline pokazuje podpis w kadrze i wypisuje pełną listę
 w `description.txt`, którą trzeba wkleić do opisu filmu. Skutki klauzuli „na tych samych warunkach" (BY-SA) dla
 całego filmu nie są jednoznaczne; to nie jest porada prawna, więc tam, gdzie się da, wybieraj CC0 i CC BY.

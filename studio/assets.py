@@ -1,4 +1,5 @@
-"""Fetch every visual asset a script needs. A missing asset is an error, never a placeholder."""
+"""Fetch the real material of a storyboard's cast. A missing asset or a licence the policy does not allow
+is an error, never a placeholder."""
 import io
 import json
 import shutil
@@ -11,7 +12,6 @@ from PIL import Image
 
 from studio import config
 from studio.sources import europepmc, wikimedia
-from studio.script import block_shots
 from studio.sources.http import FetchError
 
 MAX_SIDE = 2400
@@ -39,7 +39,7 @@ class AssetRecord:
     credit: str        # short line shown on screen
     citation: str = ""  # paper figures and videos only
     duration_ms: int = 0  # videos only
-    shot: int = 1       # which shot of the block (1 = the block's `visual`)
+    shot: int = 1       # position of the element in the storyboard's cast (1-based)
 
 
 def credit_line(author: str, license_name: str, limit: int = 60) -> str:
@@ -195,13 +195,21 @@ def _manual(block_id: int, visual: dict, ep_dir: Path, assets_dir: Path, stem: s
                        credit_line(visual["credit"], visual["license"]), duration_ms=dur)
 
 
-def shot_stem(block_id: int, shot: int) -> str:
-    """File name stem: b03 for a block's first shot, b03s2 for its second."""
-    return f"b{block_id:02d}" if shot == 1 else f"b{block_id:02d}s{shot}"
+
+def check_license(rec: AssetRecord, allow_share_alike: bool) -> None:
+    """The licence policy, applied to every file, fetched or cached. Raises FetchError."""
+    rank = config.license_rank(rec.license)
+    if rank is None:
+        raise FetchError(f"{rec.target}: licence '{rec.license}' is not allowed by the licence policy")
+    if rank == config.SHARE_ALIKE_RANK and not allow_share_alike:
+        raise FetchError(f"{rec.target}: licence '{rec.license}' is share-alike, which is off by default "
+                         "(risk in monetised videos); allow it for this episode with "
+                         "meta.allow_share_alike in script.json")
 
 
-def fetch_visual(block_id: int, v: dict, ep_dir: Path, stem: str, cache: dict) -> AssetRecord:
-    """Fetch one visual (or reuse it from `cache`, which is updated). Raises FetchError."""
+def fetch_visual(block_id: int, v: dict, ep_dir: Path, stem: str, cache: dict,
+                 allow_share_alike: bool = config.ALLOW_SHARE_ALIKE) -> AssetRecord:
+    """Fetch one file (or reuse it from `cache`, which is updated). Raises FetchError."""
     assets_dir = ep_dir / "assets"
     vt = v["type"]
     crop = v.get("crop")
@@ -210,7 +218,9 @@ def fetch_visual(block_id: int, v: dict, ep_dir: Path, stem: str, cache: dict) -
         key += "|" + json.dumps(v["segments"], sort_keys=True)
     hit = cache.get(key)
     if hit and (ep_dir / hit["path"]).exists():
-        return AssetRecord(**hit)
+        rec = AssetRecord(**hit)
+        check_license(rec, allow_share_alike)
+        return rec
     print(f"[assets] {stem} {vt}: {v['target']}")
     if vt in ("commons_photo", "cutout"):
         rec = _fetch_commons(block_id, vt, v["target"], assets_dir, crop, stem)
@@ -220,11 +230,13 @@ def fetch_visual(block_id: int, v: dict, ep_dir: Path, stem: str, cache: dict) -
         rec = _fetch_paper_video(block_id, v, assets_dir, stem)
     else:
         rec = _manual(block_id, v, ep_dir, assets_dir, stem)
+    check_license(rec, allow_share_alike)
     cache[key] = asdict(rec)
     return rec
 
 
-def fetch_cast(cast: list[dict], ep_dir: Path) -> dict[str, AssetRecord]:
+def fetch_cast(cast: list[dict], ep_dir: Path,
+               allow_share_alike: bool = config.ALLOW_SHARE_ALIKE) -> dict[str, AssetRecord]:
     """Assets of a storyboard's cast (prints and footage), keyed by element id. Files are cast_<id>.*"""
     assets_dir = ep_dir / "assets"
     assets_dir.mkdir(exist_ok=True)
@@ -239,7 +251,7 @@ def fetch_cast(cast: list[dict], ep_dir: Path) -> dict[str, AssetRecord]:
         if el.get("segments"):
             v["segments"] = [{"start": s["start"], "end": s["end"]} for s in el["segments"]]
         try:
-            rec = fetch_visual(0, v, ep_dir, f"cast_{el['id']}", cache)
+            rec = fetch_visual(0, v, ep_dir, f"cast_{el['id']}", cache, allow_share_alike)
         except FetchError as e:
             problems.append(f"cast '{el['id']}': {e}")
             continue
@@ -249,41 +261,3 @@ def fetch_cast(cast: list[dict], ep_dir: Path) -> dict[str, AssetRecord]:
     if problems:
         raise AssetError(problems)
     return records
-
-
-def fetch_all(script: dict, ep_dir: Path) -> dict[tuple[int, int], AssetRecord]:
-    """Fetch (or reuse) the asset of every shot that needs one. Keys are (block id, shot number)."""
-    assets_dir = ep_dir / "assets"
-    assets_dir.mkdir(exist_ok=True)
-    meta_path = assets_dir / "_meta.json"
-    cache = json.loads(meta_path.read_text()) if meta_path.exists() else {}
-
-    records: dict[tuple[int, int], AssetRecord] = {}
-    problems: list[str] = []
-    for b in script["blocks"]:
-        for n, (_, v) in enumerate(block_shots(b), start=1):
-            if v["type"] not in ("commons_photo", "cutout", "paper_figure", "paper_video", "manual"):
-                continue
-            try:
-                rec = fetch_visual(b["id"], v, ep_dir, shot_stem(b["id"], n), cache)
-            except FetchError as e:
-                problems.append(f"block {b['id']} shot {n}: {e}")
-                continue
-            rec.shot = n
-            records[(b["id"], n)] = rec
-            meta_path.write_text(json.dumps(cache, indent=2, ensure_ascii=False))
-
-    if problems:
-        raise AssetError(problems)
-    remove_stale(assets_dir, {Path(r.path).name for r in records.values()})
-    return records
-
-
-def remove_stale(assets_dir: Path, keep: set[str]) -> list[str]:
-    """Delete asset files no block uses any more (left over after a script edit)."""
-    gone = []
-    for f in assets_dir.iterdir():
-        if f.is_file() and f.name[:1] == "b" and f.name not in keep and "_raw" not in f.name:
-            f.unlink()
-            gone.append(f.name)
-    return sorted(gone)

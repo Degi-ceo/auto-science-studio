@@ -10,8 +10,10 @@ SCRIPT = {
     "meta": {"format": "short"},
     "sources": [],
     "blocks": [
-        {"id": 1, "narration": "Can a baby have babies? In Paris, in 1865, it happened."},
-        {"id": 2, "narration": "Six months later, his larvae had babies. Nobody knew why."},
+        {"id": 1, "narration": "Can a baby have babies? In Paris, in 1865, it happened.",
+         "claims": [{"text": "34 axolotls reached Paris; they bred there in 1865.", "source_id": "s", "quote": "q"}]},
+        {"id": 2, "narration": "Six months later, his larvae had babies. Nobody knew why.",
+         "claims": [{"text": "Six of them went to Duméril.", "source_id": "s", "quote": "q"}]},
     ],
 }
 
@@ -244,3 +246,13 @@ def test_shot_plan_lists_every_change_with_its_second_and_reason():
     assert "the photo settles onto the table" in text
     assert "“1865,”" in text and "PARIS 1865" in text
     assert text.count("\n| ") == len(tl["events"]) + len(tl["beats"])  # one row per change + a header per beat
+
+
+def test_a_number_on_screen_needs_a_claim():
+    board = copy.deepcopy(BOARD)
+    board["beats"][1]["actions"][2]["text"] = "1866"
+    assert any("number 1866" in e and "no claim" in e for e in _errors(board))
+    board["beats"][1]["actions"][2]["text"] = "LARVA"
+    assert _errors(board) == []  # the count to 6 is backed by "Six" written as a word in a claim
+    board["cast"][2]["count"] = 35
+    assert any("number 35" in e for e in _errors(board))

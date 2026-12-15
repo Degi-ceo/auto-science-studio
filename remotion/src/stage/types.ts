@@ -1,5 +1,16 @@
 // Mirrors timeline.json version 4 (PLAN.md 4.4, studio/storyboard.py). Change both together.
-import {CaptionPage} from '../types';
+
+export interface CaptionWord {
+  text: string;
+  start_ms: number;
+  end_ms: number;
+}
+
+export interface CaptionPage {
+  start_ms: number;
+  end_ms: number;
+  words: CaptionWord[];
+}
 
 export interface WorldSet {
   surface: string;
