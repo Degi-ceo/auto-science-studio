@@ -1,7 +1,14 @@
-"""Check that every claim's quote really is in its source, and write review.md (PLAN.md M5)."""
+"""Check claims against their sources, as the episode's domain asks, and write review.md (PLAN.md M5).
+
+strict_quote (science): every quote is looked up in the Europe PMC full text or abstract; a quote
+missing from an open full text blocks the build. source_required (history) and editorial (essay):
+no network; each claim's source is listed in review.md for a person to check. In every mode a
+number said in the narration needs a claim behind it when the domain says so.
+"""
 import re
 from pathlib import Path
 
+from studio import domain as domains
 from studio.script import numbers
 from studio.sources import europepmc
 from studio.sources.http import FetchError, get, get_json
@@ -10,6 +17,10 @@ OK_FULLTEXT = "QUOTE_IN_FULLTEXT"
 OK_ABSTRACT = "QUOTE_IN_ABSTRACT"
 UNVERIFIED = "UNVERIFIED_QUOTE"
 NOT_FOUND = "QUOTE_NOT_IN_SOURCE"
+NOT_CHECKED = "SOURCE_NOT_CHECKED"   # source_required / editorial: a person checks the source
+NO_QUOTE = "NO_QUOTE"                # a claim without a quote; a person checks the source
+MISSING_FILE = "SOURCE_FILE_MISSING"
+NEEDS_PERSON = (UNVERIFIED, NOT_CHECKED, NO_QUOTE)
 
 
 def squash(s: str) -> str:
@@ -45,16 +56,20 @@ def unsupported_numbers(block: dict, script: dict | None = None) -> list[str]:
     backed = set()
     for b in (script["blocks"] if script else [block]):
         for c in b["claims"]:
-            backed |= numbers(c["quote"]) | numbers(c["text"])
+            backed |= numbers(c.get("quote", "")) | numbers(c["text"])
     return sorted(numbers(block["narration"]) - backed)
 
 
-def verify_script(script: dict, offline: bool = False) -> tuple[list[dict], list[str]]:
-    """Returns (rows for review.md, blocking problems)."""
+def verify_script(script: dict, domain: dict, offline: bool = False,
+                  ep_dir: Path | None = None) -> tuple[list[dict], list[str]]:
+    """Returns (rows for review.md, blocking problems). Contacts Europe PMC only in strict_quote mode."""
+    v = domain["verification"]
     texts: dict[str, tuple[str | None, str | None]] = {}
+    missing: set[str] = set()
     for s in script["sources"]:
         full = abstract = None
-        if not offline:
+        kind = domains.source_type(s)
+        if v["require_quote_match"] and not offline and kind in ("europepmc", "doi"):
             try:
                 if s.get("pmcid"):
                     full = europepmc.fulltext(s["pmcid"])
@@ -62,20 +77,31 @@ def verify_script(script: dict, offline: bool = False) -> tuple[list[dict], list
                     abstract = abstract_for_doi(s["doi"])
             except FetchError as e:
                 print(f"[verify] {s['id']}: {e}")
+        if kind == "local_pdf" and ep_dir is not None and not (ep_dir / s.get("path", "")).is_file():
+            missing.add(s["id"])
         texts[s["id"]] = (full, abstract)
 
     rows, problems = [], []
+    for sid in sorted(missing):
+        problems.append(f"source {sid}: local_pdf file is not in the episode folder")
     for b in script["blocks"]:
-        for n in unsupported_numbers(b, script):
-            problems.append(f"block {b['id']}: number '{n}' in the narration has no claim behind it")
+        if v["require_claim_for_numbers"]:
+            for n in unsupported_numbers(b, script):
+                problems.append(f"block {b['id']}: number '{n}' in the narration has no claim behind it")
         for c in b["claims"]:
-            full, abstract = texts.get(c["source_id"], (None, None))
-            status = quote_status(c["quote"], full, abstract)
+            quote = c.get("quote", "")
+            if c["source_id"] in missing:
+                status = MISSING_FILE
+            elif v["require_quote_match"]:
+                full, abstract = texts.get(c["source_id"], (None, None))
+                status = quote_status(quote, full, abstract)
+            else:
+                status = NOT_CHECKED if quote.strip() else NO_QUOTE
             if status == NOT_FOUND:
                 problems.append(f"block {b['id']}: quote is not in the full text of '{c['source_id']}': "
-                                f"{c['quote'][:70]}")
+                                f"{quote[:70]}")
             rows.append({"block": b["id"], "narration": b["narration"], "claim": c["text"],
-                         "quote": c["quote"], "source": c["source_id"], "status": status})
+                         "quote": quote, "source": c["source_id"], "status": status})
     return rows, problems
 
 
@@ -106,7 +132,8 @@ def write_review(rows: list[dict], lint: list[str], problems: list[str], ep_dir:
     lines = ["# Review", "",
              "Verdict per row: `OK`, `OVERSTATED`, `CONTRADICTS` or `UNSUPPORTED` "
              "(does the narration say more than, or something different from, the quote?).",
-             "Rows marked `UNVERIFIED_QUOTE` must be checked against the source by a person.", "",
+             f"Rows marked {', '.join(f'`{x}`' for x in NEEDS_PERSON)} must be checked against the source "
+             "by a person.", "",
              "| Block | Narration | Claim | Quote | Source | Quote check | Verdict |",
              "|---|---|---|---|---|---|---|"]
     for r in rows:

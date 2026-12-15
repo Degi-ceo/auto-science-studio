@@ -196,11 +196,18 @@ def _manual(block_id: int, visual: dict, ep_dir: Path, assets_dir: Path, stem: s
 
 
 
-def check_license(rec: AssetRecord, allow_share_alike: bool) -> None:
-    """The licence policy, applied to every file, fetched or cached. Raises FetchError."""
+def check_license(rec: AssetRecord, allow_share_alike: bool, allowed: frozenset[str] | None = None) -> None:
+    """The licence policy, applied to every file, fetched or cached. Raises FetchError.
+
+    `allowed` is the domain's set of licence classes (studio/domain.py); share-alike is governed by
+    `allow_share_alike` alone, since a domain lists only the classes it takes without asking."""
     rank = config.license_rank(rec.license)
     if rank is None:
         raise FetchError(f"{rec.target}: licence '{rec.license}' is not allowed by the licence policy")
+    cls = config.license_class(rec.license)
+    if allowed is not None and rank != config.SHARE_ALIKE_RANK and cls not in allowed:
+        raise FetchError(f"{rec.target}: licence '{rec.license}' ({cls}) is not allowed in this domain "
+                         f"(allows {', '.join(sorted(allowed))})")
     if rank == config.SHARE_ALIKE_RANK and not allow_share_alike:
         raise FetchError(f"{rec.target}: licence '{rec.license}' is share-alike, which is off by default "
                          "(risk in monetised videos); allow it for this episode with "
@@ -208,7 +215,8 @@ def check_license(rec: AssetRecord, allow_share_alike: bool) -> None:
 
 
 def fetch_visual(block_id: int, v: dict, ep_dir: Path, stem: str, cache: dict,
-                 allow_share_alike: bool = config.ALLOW_SHARE_ALIKE) -> AssetRecord:
+                 allow_share_alike: bool = config.ALLOW_SHARE_ALIKE,
+                 allowed: frozenset[str] | None = None) -> AssetRecord:
     """Fetch one file (or reuse it from `cache`, which is updated). Raises FetchError."""
     assets_dir = ep_dir / "assets"
     vt = v["type"]
@@ -219,7 +227,7 @@ def fetch_visual(block_id: int, v: dict, ep_dir: Path, stem: str, cache: dict,
     hit = cache.get(key)
     if hit and (ep_dir / hit["path"]).exists():
         rec = AssetRecord(**hit)
-        check_license(rec, allow_share_alike)
+        check_license(rec, allow_share_alike, allowed)
         return rec
     print(f"[assets] {stem} {vt}: {v['target']}")
     if vt in ("commons_photo", "cutout"):
@@ -230,13 +238,14 @@ def fetch_visual(block_id: int, v: dict, ep_dir: Path, stem: str, cache: dict,
         rec = _fetch_paper_video(block_id, v, assets_dir, stem)
     else:
         rec = _manual(block_id, v, ep_dir, assets_dir, stem)
-    check_license(rec, allow_share_alike)
+    check_license(rec, allow_share_alike, allowed)
     cache[key] = asdict(rec)
     return rec
 
 
 def fetch_cast(cast: list[dict], ep_dir: Path,
-               allow_share_alike: bool = config.ALLOW_SHARE_ALIKE) -> dict[str, AssetRecord]:
+               allow_share_alike: bool = config.ALLOW_SHARE_ALIKE,
+               allowed: frozenset[str] | None = None) -> dict[str, AssetRecord]:
     """Assets of a storyboard's cast (prints and footage), keyed by element id. Files are cast_<id>.*"""
     assets_dir = ep_dir / "assets"
     assets_dir.mkdir(exist_ok=True)
@@ -251,7 +260,7 @@ def fetch_cast(cast: list[dict], ep_dir: Path,
         if el.get("segments"):
             v["segments"] = [{"start": s["start"], "end": s["end"]} for s in el["segments"]]
         try:
-            rec = fetch_visual(0, v, ep_dir, f"cast_{el['id']}", cache, allow_share_alike)
+            rec = fetch_visual(0, v, ep_dir, f"cast_{el['id']}", cache, allow_share_alike, allowed)
         except FetchError as e:
             problems.append(f"cast '{el['id']}': {e}")
             continue

@@ -11,7 +11,7 @@ import subprocess
 import sys
 from pathlib import Path
 
-from studio import align, animatic, assets, audio, config, credits, lint, mix, script, shotplan, storyboard, verify
+from studio import align, animatic, assets, audio, config, credits, domain, lint, mix, script, shotplan, storyboard, verify
 
 ANIMATIC_WORKERS = 4  # Remotion stills rendered at once
 STAGES = ["validate", "assets", "align", "timeline", "render"]
@@ -58,17 +58,18 @@ def main() -> None:
     except script.ScriptError as e:
         fail("script.json is not valid", e.errors)
     warn(warnings)
+    dom = domain.load_domain(data["meta"]["domain"])  # check_script already proved it loads
     lint_problems = lint.lint_script(data)
-    rows, problems = verify.verify_script(data, offline=args.offline)
+    rows, problems = verify.verify_script(data, dom, offline=args.offline, ep_dir=ep)
     review = verify.write_review(rows, lint_problems, problems, ep)
-    unverified = sum(r["status"] == verify.UNVERIFIED for r in rows)
-    print(f"[validate] {len(data['blocks'])} blocks, {len(rows)} claims, "
-          f"{unverified} quotes need a human check -> {review.relative_to(config.ROOT_DIR)}")
+    unverified = sum(r["status"] in verify.NEEDS_PERSON for r in rows)
+    print(f"[validate] domain {dom['id']} ({dom['verification']['mode']}): {len(data['blocks'])} blocks, "
+          f"{len(rows)} claims, {unverified} need a human check -> {review.relative_to(config.ROOT_DIR)}")
     if args.draft:
         warn(lint_problems + problems)
     else:
         gate = lint_problems + problems
-        if not data["meta"]["reviewed"]:
+        if dom["verification"]["require_human_review_for_release"] and not data["meta"]["reviewed"]:
             gate.append("meta.reviewed is false: read review.md, then set it to true yourself")
         if gate:
             fail("the script does not pass the review gate (use --draft for a preview)", gate)
@@ -85,8 +86,9 @@ def main() -> None:
 
     # assets -----------------------------------------------------------------
     try:
-        records = assets.fetch_cast(board["cast"], ep,
-                                    allow_share_alike=data["meta"].get("allow_share_alike", config.ALLOW_SHARE_ALIKE))
+        policy = domain.licence_policy(dom, data["meta"])
+        records = assets.fetch_cast(board["cast"], ep, allow_share_alike=policy.allow_share_alike,
+                                    allowed=policy.allowed)
     except assets.AssetError as e:
         fail("missing assets", e.problems)
     credits.write_credits(records, ep)

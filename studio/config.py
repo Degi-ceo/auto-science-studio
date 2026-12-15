@@ -23,9 +23,7 @@ FORMATS = {
 }
 SCRIPT_FORMATS = {"short": "short_9x16"}  # script.json meta.format -> frame format
 
-# Short-form limits (PLAN.md 4.1)
-SHORT_WORDS = (110, 230)
-SHORT_BLOCKS = (5, 12)
+# Script length limits live in domains/<id>.json (PLAN_v5 3).
 STAMP_MAX_CHARS = 12
 MAX_PUNCH = 1  # the hard punch-in is kept for the one surprise of an episode
 VIDEO_EXTENSIONS = (".mp4", ".mov", ".webm", ".m4v", ".wmv", ".avi", ".ogv")
@@ -68,6 +66,14 @@ def license_rank(short_name: str | None) -> int | None:
         if rx.match(name):
             return rank
     return None
+
+
+def license_class(short_name: str | None) -> str | None:
+    """The class a domain profile names a licence by: "PD", "CC0", "CC BY", "CC BY-SA", or None."""
+    rank = license_rank(short_name)
+    if rank == 0:
+        return "CC0" if short_name.strip().lower().startswith("cc0") else "PD"
+    return {1: "CC BY", SHARE_ALIKE_RANK: "CC BY-SA"}.get(rank)
 
 
 def episode_dir(slug: str) -> Path:

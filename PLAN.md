@@ -634,7 +634,10 @@ Stan na 2026-12-15: przejście na architekturę v5 (`PLAN_v5.md` §7), wdrażana
 - [x] v5 Etap 2: kontrakt v5, strefy i AABB — `studio/layout.py` (9:16 i 16:9, strefy, bramka AABB),
       `schemas/timeline.v5.schema.json` + `npm run gen:types`, `freeze_frame`, `camera_drift`. Ten sam storyboard
       (strefy) kompiluje się na oba kadry; celowa kolizja zatrzymuje build. Pilot 9:16 bez zmian pozycji.
-- [ ] v5 Etap 3: profile domenowe i wtyczki źródeł.
+- [x] v5 Etap 3: profile domenowe — `domains/science|history|essay.json` (`schemas/domain.schema.json`,
+      `studio/domain.py`); `script.py` i `verify.py` biorą tryb weryfikacji, akceptowane źródła, limity i licencje
+      z domeny. Odcinek `history` przechodzi walidację bez Europe PMC (test z siecią, która rzuca błąd);
+      `science` zachowuje rygory (cytat wymagany i sprawdzany w pełnym tekście, liczby z twierdzeniem).
 - [ ] v5 Etap 4: rozdziały i `assemble.py`.
 - [ ] v5 Etap 5: uniwersalne prymitywy i Foley.
 
@@ -783,6 +786,24 @@ Stan na 2026-12-15: przejście na architekturę v5 (`PLAN_v5.md` §7), wdrażana
     zeruje się po cięciu, nie rośnie w `still`, najwyżej 1,5%.
   - `build_video.py --format`: próba w innym kadrze zapisuje `output/timeline_<format>.json`, nie nadpisuje
     `timeline.json`. Plik filmu: `final_<format>[_draft].mp4`.
+- 2026-12-15 — v5 etap 3 (profile domenowe). Zmiany kontraktów i odstępstwa:
+  - `script.json` v4: wymagane `meta.domain` (plik w `domains/`; bez domeny domyślnej), źródło ma opcjonalne
+    `type` (`europepmc`, `doi`, `url`, `web_archive`, `local_pdf`, `manual_citation`, `wikimedia`; bez pola —
+    z `pmcid`/`doi`/`url`, inaczej `manual_citation`) i `path` dla `local_pdf`. `quote` w twierdzeniu jest
+    w schemacie opcjonalny; wymaga go kod, gdy domena ma `require_quote_match` (tylko `strict_quote`).
+  - Tryby: `strict_quote` (science) — jak dotąd, Europe PMC, brak cytatu w pełnym tekście blokuje;
+    `source_required` (history) — bez sieci, każde twierdzenie z akceptowanym źródłem, w `review.md` statusy
+    `SOURCE_NOT_CHECKED` / `NO_QUOTE` do sprawdzenia przez człowieka; `editorial` (essay) — blok może stać bez
+    twierdzeń. Liczba w narracji wymaga twierdzenia we wszystkich trzech (`require_claim_for_numbers`).
+  - Limity słów i bloków przeniesione z `config.SHORT_WORDS/SHORT_BLOCKS` do `limits.<kadr>` domeny (na razie
+    tylko `short_9x16`, te same 110–230 słów, 5–12 bloków). Limity storyboardu zostają w `config.py`.
+  - Licencje: domena podaje klasy (`PD`, `CC0`, `CC BY`) i domyślne share-alike; `meta.allow_share_alike`
+    odcinka ma pierwszeństwo. Bramka `meta.reviewed` zależy od `require_human_review_for_release` (wszystkie
+    trzy domeny: tak).
+  - Odstępstwo od PLAN_v5: „wtyczki źródeł” to na razie tylko typy i reguły; pobieranie dla `web_archive`,
+    `wikimedia` i `local_pdf` (poza sprawdzeniem, że plik istnieje) nie jest zrobione — history/essay opierają
+    się na przeglądzie człowieka. Wszystkie domeny wskazują ten sam `prompts/voice_profile.md`.
+  - `review.md` pilota przebudowany online: 15/15 cytatów w pełnym tekście (poprzednia wersja była z `--offline`).
 
 ## 11. Kiedy wrócić do mocniejszego modelu
 

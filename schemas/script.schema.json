@@ -1,6 +1,6 @@
 {
   "$schema": "http://json-schema.org/draft-07/schema#",
-  "title": "AutoScienceScript v3 (narration, claims and sources; the picture is in storyboard.json)",
+  "title": "AutoScienceScript v4 (narration, claims and sources; the picture is in storyboard.json; rules from domains/<meta.domain>.json)",
   "type": "object",
   "additionalProperties": false,
   "required": [
@@ -16,6 +16,7 @@
         "slug",
         "title",
         "format",
+        "domain",
         "language",
         "reviewed"
       ],
@@ -33,6 +34,11 @@
             "short"
           ]
         },
+        "domain": {
+          "type": "string",
+          "pattern": "^[a-z0-9_-]+$",
+          "description": "Profile in domains/<domain>.json: verification mode, accepted sources, licences, limits."
+        },
         "language": {
           "type": "string",
           "minLength": 2,
@@ -43,7 +49,7 @@
         },
         "allow_share_alike": {
           "type": "boolean",
-          "description": "Allow CC BY-SA files in this episode (off by default: risk in monetised videos)."
+          "description": "Override the domain's share-alike default for this episode (CC BY-SA is a risk in monetised videos)."
         }
       }
     },
@@ -87,6 +93,23 @@
           },
           "open_access": {
             "type": "boolean"
+          },
+          "type": {
+            "enum": [
+              "europepmc",
+              "doi",
+              "url",
+              "web_archive",
+              "local_pdf",
+              "manual_citation",
+              "wikimedia"
+            ],
+            "description": "Kind of source; inferred when absent (pmcid -> europepmc, doi -> doi, url -> url, else manual_citation)."
+          },
+          "path": {
+            "type": "string",
+            "minLength": 1,
+            "description": "local_pdf: file path relative to the episode folder."
           }
         }
       }
@@ -123,8 +146,7 @@
               "additionalProperties": false,
               "required": [
                 "text",
-                "source_id",
-                "quote"
+                "source_id"
               ],
               "properties": {
                 "text": {
@@ -136,7 +158,8 @@
                 },
                 "quote": {
                   "type": "string",
-                  "minLength": 1
+                  "minLength": 1,
+                  "description": "Verbatim words from the source; required by domains in strict_quote mode."
                 }
               }
             }

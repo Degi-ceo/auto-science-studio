@@ -1,0 +1,45 @@
+{
+  "id": "essay",
+  "description": "Essay and commentary: an argument in the narrator's voice. Sources are optional, except for every number said, which needs a claim with a source.",
+  "verification": {
+    "mode": "editorial",
+    "providers": [
+      "wikimedia",
+      "europepmc",
+      "doi",
+      "url",
+      "web_archive",
+      "local_pdf",
+      "manual_citation"
+    ],
+    "require_quote_match": false,
+    "require_claim_for_numbers": true,
+    "require_human_review_for_release": true
+  },
+  "licensing": {
+    "allowed": [
+      "PD",
+      "CC0",
+      "CC BY"
+    ],
+    "allow_share_alike": false
+  },
+  "visual_policy": {
+    "allow_generated_illustrations": false,
+    "allow_stock_broll": true,
+    "credit_placement": "caption_and_description"
+  },
+  "limits": {
+    "short_9x16": {
+      "words": [
+        110,
+        230
+      ],
+      "blocks": [
+        5,
+        12
+      ]
+    }
+  },
+  "voice_profile": "prompts/voice_profile.md"
+}

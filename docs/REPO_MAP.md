@@ -72,19 +72,27 @@ Po renderze (ręcznie): `python -m studio.watch <mp4> [--continuous]` i przeglą
   1080×1920, limity skryptu (110–230 słów, 5–12 bloków, `MAX_PUNCH=1`, długość pieczątki), parametry wyrównania (`WHISPER_MODEL`, min. pokrycie 0,85, `EST_WPM=165`),
   User-Agent, przeglądarka do renderu (`STUDIO_BROWSER`, domyślnie `/opt/pw-browsers/chromium_headless_shell`),
   polityka licencji `license_rank` (0 = PD/CC0, 1 = CC BY, 2 = CC BY-SA, reszta odrzucona), `SHARE_ALIKE_RANK`
-  i `ALLOW_SHARE_ALIKE=False` (CC BY-SA odrzucone, chyba że odcinek ustawi `meta.allow_share_alike`), `episode_dir`.
+  i `ALLOW_SHARE_ALIKE=False` (CC BY-SA odrzucone, chyba że odcinek ustawi `meta.allow_share_alike`), `license_class`
+  (klasa licencji jak w profilu domeny), `episode_dir`. Limity długości skryptu są w `domains/`.
 
 ### Skrypt i jego kontrola
+- **`domain.py`**: profile domen z `domains/<id>.json` (`schemas/domain.schema.json`): `load_domain` (schemat,
+  spójność trybu, istnienie `voice_profile`, lista znanych domen w błędzie), `source_type` (jawne `type` albo
+  z `pmcid`/`doi`/`url`, inaczej `manual_citation`), `limits(domain, kadr)`, `licence_policy` (klasy licencji
+  domeny + `meta.allow_share_alike` odcinka).
 - **`script.py`**: wczytuje `script.json` (tylko narracja, twierdzenia i źródła; obraz jest w `storyboard.json`),
-  sprawdza `schemas/script.schema.json` i reguły spoza schematu (`check_script` zwraca błędy i ostrzeżenia naraz):
-  liczby słów/bloków, id bloków 1..n, unikalne id źródeł, każde twierdzenie ma istniejące źródło albo blok ma
-  `no_claim_reason`, cytat `TODO` (ostrzeżenie w wersji roboczej). `load_script` rzuca `ScriptError` z listą.
-  Reguła „liczba na ekranie musi mieć twierdzenie” jest teraz w `storyboard.check`.
+  sprawdza `schemas/script.schema.json` i reguły domeny z `meta.domain` (`check_script` zwraca błędy i ostrzeżenia
+  naraz): typ źródła akceptowany przez domenę, `local_pdf` z `path`, limity słów/bloków z domeny dla kadru, id
+  bloków 1..n, unikalne id źródeł, twierdzenie z istniejącym źródłem albo `no_claim_reason` (poza `editorial`),
+  cytat wymagany w `strict_quote`, cytat `TODO` (ostrzeżenie w wersji roboczej). `load_script` rzuca `ScriptError`.
+  Reguła „liczba na ekranie musi mieć twierdzenie” jest w `storyboard.check`.
 - **`lint.py`**: lint głosu narracji wg `prompts/voice_profile.md`: frazy typowe dla modeli, brak pytania /
   „you” / pierwszej osoby, nienazwane autorytety, narracja skopiowana z cytatu (`echoes`, n-gramy).
-- **`verify.py`**: dla każdego twierdzenia pobiera pełny tekst pracy (Europe PMC) albo abstrakt (po DOI) i sprawdza,
-  czy cytat w nim jest (`quote_status`, porównanie po „zgnieceniu” białych znaków i interpunkcji); liczby
-  bez pokrycia (`unsupported_numbers`); zapisuje `review.md`, zachowując werdykty wpisane wcześniej przez człowieka
+- **`verify.py`**: `verify_script(script, domain, offline, ep_dir)`. Tryb `strict_quote` (science): pobiera pełny
+  tekst pracy (Europe PMC) albo abstrakt (po DOI) i sprawdza, czy cytat w nim jest (`quote_status`); cytatu brak
+  w pełnym tekście → blokada. `source_required` / `editorial`: bez sieci, statusy `SOURCE_NOT_CHECKED` / `NO_QUOTE`
+  do sprawdzenia przez człowieka; `local_pdf` musi istnieć w folderze odcinka. Liczby bez pokrycia
+  (`unsupported_numbers`), gdy domena tego wymaga. Zapisuje `review.md`, zachowując werdykty człowieka
   (`previous_verdicts`). `--offline` pomija sieć (status UNVERIFIED).
 
 ### Źródła (`studio/sources/`)
@@ -167,8 +175,11 @@ Po renderze (ręcznie): `python -m studio.watch <mp4> [--continuous]` i przeglą
   `--continuous` wyłącza bramkę „cięcie co ≤6 s” dla filmów ze storyboardu (ciągły stół zamiast cięć).
 
 ## 6. `schemas/`
-- **`script.schema.json`**: kontrakt `script.json` (PLAN §4.1): `meta` (slug, tytuł, format, `reviewed`), `sources`
-  (DOI/PMCID/licencja), `blocks` (id, `narration`, `claims` z `quote` i `source`, `no_claim_reason`); `meta.allow_share_alike`.
+- **`script.schema.json`**: kontrakt `script.json` (PLAN §4.1): `meta` (slug, tytuł, format, `domain`, `reviewed`),
+  `sources` (DOI/PMCID/URL, opcjonalne `type` i `path`), `blocks` (id, `narration`, `claims` z `source_id`
+  i opcjonalnym `quote`, `no_claim_reason`); `meta.allow_share_alike`.
+- **`domain.schema.json`**: profil domeny: `verification` (tryb, akceptowane typy źródeł, wymogi cytatu, liczb
+  i przeglądu), `licensing`, `visual_policy`, `limits` per kadr, `voice_profile`.
   Bez pól obrazu: plan obrazu jest w `storyboard.json`.
 - **`storyboard.schema.json`**: kontrakt `storyboard.json` (PLAN §4.4, PLAN_v5 5.1/5.3): `version`, `world`, `opening`,
   `cast` (rodzaje print/footage/drawing/tally/route/chain/label, `layout {zone|rel|beside, scale, tilt_deg,
@@ -179,6 +190,11 @@ Po renderze (ręcznie): `python -m studio.watch <mp4> [--continuous]` i przeglą
 - **`world.schema.json`**: plik świata (plany, kolory, odbitka, etykiety, pasek źródła).
 - **`timeline.v5.schema.json`**: jedyne źródło prawdy kontraktu Python ↔ Remotion; wynik kompilacji jest
   sprawdzany w pytest, a z niego generowane są typy TS.
+
+## 6a. `domains/`
+- **`science.json`** (`strict_quote`, tylko Europe PMC/DOI), **`history.json`** (`source_required`, wszystkie typy
+  źródeł, bez sieci), **`essay.json`** (`editorial`, blok może być bez twierdzeń). Wszystkie: PD/CC0/CC BY,
+  CC BY-SA tylko na zgodę odcinka, 110–230 słów i 5–12 bloków na `short_9x16`, przegląd człowieka przed wydaniem.
 
 ## 7. `worlds/`
 - **`naturalist_table.json`**: jedyny świat: jasny stół papieru (`light`) i ciemny plan „dziś” (`dark`), akcent
@@ -232,10 +248,10 @@ Po renderze (ręcznie): `python -m studio.watch <mp4> [--continuous]` i przeglą
 - **`.claude/agents/gemini.md`**: subagent wołający `agy -p` na komputerze użytkownika (Remote Control).
 - **`.claude/skills/review-video/SKILL.md`**: procedura przeglądu wyrenderowanego filmu (arkusze klatek, liczby,
   lista „AI slop”). **`gemini-review/SKILL.md`**: przegląd przez Gemini (obraz + dźwięk).
-- **`tests/`** (142 testy, `.venv/bin/python -m pytest -q`): `test_storyboard.py` (reguły, kompilacja, kamera,
+- **`tests/`** (161 testów, `.venv/bin/python -m pytest -q`): `test_storyboard.py` (reguły, kompilacja, kamera,
   still, miks, plan scen, `why`, nakładanie zmian, liczby na ekranie z twierdzeniem), `test_script.py`,
   `test_align.py` (dopasowanie słów, cache), `test_captions.py` (strony napisów, mowa, pieczątki, graf miksu),
-  `test_license_policy.py` (CC BY-SA tylko na jawną zgodę), `test_verify.py`, `test_sources.py`, `test_http.py`,
+  `test_license_policy.py` (CC BY-SA tylko na jawną zgodę), `test_domain.py` (profile, history bez Europe PMC, rygory science, klasy licencji), `test_verify.py`, `test_sources.py`, `test_http.py`,
   `test_watch.py`, `test_layout.py` (strefy w obu formatach, dopasowanie, AABB), `test_timeline_contract.py`
   (wynik kompilacji vs schemat v5, `types.ts` vs generator), pojedyncze: wycinanka, autor z Commons. `fixtures/`: próbki odpowiedzi API i skryptu.
   TypeScript: `cd remotion && npx tsc --noEmit`.

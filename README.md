@@ -69,7 +69,8 @@ tekstów źródeł przy weryfikacji cytatów.
 | Ścieżka | Rola |
 |---|---|
 | `build_video.py` | jedyne polecenie |
-| `studio/script.py`, `lint.py`, `verify.py` | walidacja skryptu, styl, zgodność cytatów ze źródłami |
+| `domains/`, `studio/domain.py` | profile domen (science / history / essay): co jest dowodem, źródła, licencje, limity |
+| `studio/script.py`, `lint.py`, `verify.py` | walidacja skryptu według domeny, styl, zgodność cytatów ze źródłami |
 | `studio/sources/`, `assets.py`, `credits.py` | pobieranie obrazów i rycin, licencje, podpisy |
 | `studio/align.py`, `audio.py`, `captions.py` | głos → czasy słów, napisy, odcinki mowy |
 | `studio/storyboard.py`, `shotplan.py`, `animatic.py` | storyboard → `timeline.json`, plan scen, animatyk |
