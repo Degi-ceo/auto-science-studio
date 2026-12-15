@@ -1,0 +1,390 @@
+{
+  "version": 1,
+  "world": {
+    "id": "naturalist_table",
+    "why": "A historian's desk: notes, a map and a ledger of prices on one table."
+  },
+  "opening": {
+    "set": "light",
+    "camera": {
+      "on": "table",
+      "fit": "whole"
+    }
+  },
+  "cast": [
+    {
+      "id": "price",
+      "kind": "label",
+      "text": "3000 florins",
+      "style": "name",
+      "layout": {
+        "zone": "center"
+      }
+    },
+    {
+      "id": "onion",
+      "kind": "label",
+      "text": "an onion?",
+      "style": "tick",
+      "layout": {
+        "zone": "bottom_center"
+      }
+    },
+    {
+      "id": "map",
+      "kind": "map_route",
+      "layout": {
+        "zone": "center"
+      },
+      "stops": [
+        {
+          "place": "Constantinople",
+          "lon": 28.98,
+          "lat": 41.01
+        },
+        {
+          "place": "Augsburg",
+          "lon": 10.9,
+          "lat": 48.37
+        },
+        {
+          "place": "Leiden",
+          "lon": 4.49,
+          "lat": 52.16
+        }
+      ]
+    },
+    {
+      "id": "gesner",
+      "kind": "label",
+      "text": "Gesner, Augsburg, 1559",
+      "style": "name",
+      "layout": {
+        "zone": "top_center"
+      }
+    },
+    {
+      "id": "clusius",
+      "kind": "label",
+      "text": "Clusius, Leiden",
+      "style": "name",
+      "layout": {
+        "zone": "top_center"
+      }
+    },
+    {
+      "id": "virus",
+      "kind": "label",
+      "text": "stripes = a virus",
+      "style": "tick",
+      "layout": {
+        "zone": "bottom_center"
+      }
+    },
+    {
+      "id": "goods",
+      "kind": "chart",
+      "layout": {
+        "zone": "center"
+      },
+      "chart": {
+        "type": "bar",
+        "unit": "florins",
+        "points": [
+          {
+            "label": "4 oxen",
+            "value": 480
+          },
+          {
+            "label": "8 swine",
+            "value": 240
+          },
+          {
+            "label": "12 sheep",
+            "value": 120
+          },
+          {
+            "label": "a bed",
+            "value": 100
+          }
+        ]
+      }
+    },
+    {
+      "id": "total",
+      "kind": "label",
+      "text": "2500 florins",
+      "style": "name",
+      "layout": {
+        "zone": "top_center"
+      }
+    },
+    {
+      "id": "years",
+      "kind": "timeline_bar",
+      "layout": {
+        "zone": "top_center"
+      },
+      "dates": [
+        {
+          "year": 1559,
+          "text": "Augsburg"
+        },
+        {
+          "year": 1634,
+          "text": "the rage"
+        },
+        {
+          "year": 1636,
+          "text": "exchanges"
+        },
+        {
+          "year": 1637,
+          "text": "the crash"
+        }
+      ]
+    },
+    {
+      "id": "sweeps",
+      "kind": "quote_card",
+      "source_id": "mackay1841",
+      "layout": {
+        "zone": "bottom_center"
+      },
+      "quote": "Nobles, citizens, farmers, mechanics, sea-men, footmen, maid-servants, even chimney-sweeps and old clothes-women, dabbled in tulips."
+    }
+  ],
+  "beats": [
+    {
+      "id": "sailor",
+      "at": "1:Have",
+      "question": "What did the sailor eat?",
+      "job": "question",
+      "actions": [
+        {
+          "at": "1:Holland",
+          "do": "enter",
+          "on": "onion",
+          "why": "the story's object, named as the sailor saw it"
+        },
+        {
+          "at": "1:worth",
+          "do": "exit",
+          "on": "onion",
+          "why": "the onion was a tulip",
+          "dur": 0
+        },
+        {
+          "at": "1:worth",
+          "do": "enter",
+          "on": "price",
+          "why": "the price lands on the word"
+        },
+        {
+          "at": "1:loved",
+          "do": "push",
+          "why": "close in on the price as I react",
+          "dur": 1500,
+          "on": "price"
+        },
+        {
+          "at": "1:I'm",
+          "do": "pull",
+          "why": "doubt: step back",
+          "dur": 1200,
+          "on": "price"
+        }
+      ]
+    },
+    {
+      "id": "flower",
+      "at": "2:Start",
+      "question": "Where did the tulip come from?",
+      "job": "identify",
+      "cut": {
+        "why": "time_or_place_jumps",
+        "note": "back to 1559"
+      },
+      "actions": [
+        {
+          "at": "2:Start",
+          "do": "exit",
+          "on": "price",
+          "why": "new question",
+          "dur": 0
+        },
+        {
+          "at": "2:Start",
+          "do": "enter",
+          "on": "map",
+          "why": "the flower's road starts on the map"
+        },
+        {
+          "at": "2:1559",
+          "do": "enter",
+          "on": "gesner",
+          "why": "name, place and year as spoken"
+        },
+        {
+          "at": "2:sent",
+          "do": "draw",
+          "on": "map",
+          "why": "the line travels from Constantinople as the words do",
+          "dur": 3000
+        }
+      ]
+    },
+    {
+      "id": "leiden",
+      "at": "3:By",
+      "question": "Why these tulips?",
+      "job": "prove",
+      "actions": [
+        {
+          "at": "3:By",
+          "do": "exit",
+          "on": "gesner",
+          "why": "next stop",
+          "dur": 0
+        },
+        {
+          "at": "3:Carolus",
+          "do": "enter",
+          "on": "clusius",
+          "why": "the man in Leiden"
+        },
+        {
+          "at": "3:striped",
+          "do": "push",
+          "why": "look closer at what made them wanted",
+          "dur": 1500,
+          "on": "virus"
+        },
+        {
+          "at": "3:virus",
+          "do": "enter",
+          "on": "virus",
+          "why": "the twist, said and written together"
+        },
+        {
+          "at": "3:prettiest",
+          "do": "pull",
+          "why": "let it sink in",
+          "dur": 1200,
+          "on": "virus"
+        }
+      ]
+    },
+    {
+      "id": "prices",
+      "at": "4:Then",
+      "question": "How much did one bulb cost?",
+      "job": "prove",
+      "cut": {
+        "why": "question_changes",
+        "note": "from flower to price"
+      },
+      "actions": [
+        {
+          "at": "4:Then",
+          "do": "exit",
+          "on": "map",
+          "why": "new question",
+          "dur": 0
+        },
+        {
+          "at": "4:Then",
+          "do": "exit",
+          "on": "clusius",
+          "why": "new question",
+          "dur": 0
+        },
+        {
+          "at": "4:Then",
+          "do": "exit",
+          "on": "virus",
+          "why": "new question",
+          "dur": 0
+        },
+        {
+          "at": "4:Then",
+          "do": "enter",
+          "on": "goods",
+          "why": "the ledger of goods"
+        },
+        {
+          "at": "4:four",
+          "do": "draw",
+          "on": "goods",
+          "why": "the bars grow while the goods are listed",
+          "dur": 2800
+        },
+        {
+          "at": "4:Two",
+          "do": "enter",
+          "on": "total",
+          "why": "the sum lands on its words"
+        }
+      ]
+    },
+    {
+      "id": "crash",
+      "at": "5:By",
+      "question": "What happened next?",
+      "job": "consequence",
+      "cut": {
+        "why": "time_or_place_jumps",
+        "note": "to 1636-37"
+      },
+      "actions": [
+        {
+          "at": "5:By",
+          "do": "exit",
+          "on": "goods",
+          "why": "new question",
+          "dur": 0
+        },
+        {
+          "at": "5:By",
+          "do": "exit",
+          "on": "total",
+          "why": "new question",
+          "dur": 0
+        },
+        {
+          "at": "5:By",
+          "do": "enter",
+          "on": "years",
+          "why": "the years in order"
+        },
+        {
+          "at": "5:By",
+          "do": "draw",
+          "on": "years",
+          "why": "the bar runs to the crash",
+          "dur": 2600
+        },
+        {
+          "at": "5:everyone",
+          "do": "enter",
+          "on": "sweeps",
+          "why": "Mackay's own list"
+        },
+        {
+          "at": "5:nobles",
+          "do": "draw",
+          "on": "sweeps",
+          "why": "highlight while the list is spoken",
+          "dur": 2400
+        },
+        {
+          "at": "5:So",
+          "do": "push",
+          "why": "the question to the viewer",
+          "dur": 1500,
+          "on": "sweeps"
+        }
+      ]
+    }
+  ]
+}

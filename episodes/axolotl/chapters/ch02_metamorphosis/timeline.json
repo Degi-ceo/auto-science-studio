@@ -190,12 +190,12 @@
     {
       "id": "photo",
       "kind": "print",
+      "caption": "Axolotl · modern photo",
       "home": {
         "x": 0.5,
         "y": 0.36,
         "w": 0.62
       },
-      "caption": "Axolotl · modern photo",
       "rotate": -1.5,
       "aspect": 1.0453,
       "src": "assets/cast_photo.jpg",
@@ -206,12 +206,12 @@
     {
       "id": "dumeril",
       "kind": "print",
+      "caption": "Auguste Duméril (1812–1870)",
       "home": {
         "x": 0.21,
         "y": 0.15,
         "w": 0.3
       },
-      "caption": "Auguste Duméril (1812–1870)",
       "rotate": -2,
       "aspect": 1.5957,
       "src": "assets/cast_dumeril.jpg",
@@ -247,12 +247,12 @@
     {
       "id": "footage",
       "kind": "footage",
+      "caption": "Same species, filmed 2023 · Lazcano et al.",
       "home": {
         "x": 0.5,
         "y": 0.36,
         "w": 0.96
       },
-      "caption": "Same species, filmed 2023 · Lazcano et al.",
       "aspect": 0.6667,
       "src": "assets/cast_footage.mp4",
       "width": 720,
@@ -310,12 +310,12 @@
     {
       "id": "modern",
       "kind": "print",
+      "caption": "Axolotl today · Vancouver Aquarium",
       "home": {
         "x": 0.5,
         "y": 0.36,
         "w": 0.82
       },
-      "caption": "Axolotl today · Vancouver Aquarium",
       "aspect": 0.6844,
       "src": "assets/cast_modern.jpg",
       "width": 1920,
@@ -718,8 +718,104 @@
   ],
   "sfx": [
     {
+      "at_ms": 0,
+      "src": "audio/sfx/foley/paper_slide_2.wav",
+      "gain_db": -24,
+      "foley": true
+    },
+    {
+      "at_ms": 6950,
+      "src": "audio/sfx/foley/pencil_2.wav",
+      "gain_db": -24,
+      "foley": true
+    },
+    {
+      "at_ms": 7460,
+      "src": "audio/sfx/foley/pencil_2.wav",
+      "gain_db": -24,
+      "foley": true
+    },
+    {
+      "at_ms": 8360,
+      "src": "audio/sfx/foley/paper_slide_1.wav",
+      "gain_db": -24,
+      "foley": true
+    },
+    {
+      "at_ms": 9650,
+      "src": "audio/sfx/foley/pencil_1.wav",
+      "gain_db": -24,
+      "foley": true
+    },
+    {
       "at_ms": 12300,
       "src": "audio/sfx/whoosh.wav"
+    },
+    {
+      "at_ms": 15870,
+      "src": "audio/sfx/foley/paper_slide_2.wav",
+      "gain_db": -24,
+      "foley": true
+    },
+    {
+      "at_ms": 17640,
+      "src": "audio/sfx/foley/pencil_1.wav",
+      "gain_db": -24,
+      "foley": true
+    },
+    {
+      "at_ms": 17960,
+      "src": "audio/sfx/foley/pencil_1.wav",
+      "gain_db": -24,
+      "foley": true
+    },
+    {
+      "at_ms": 21300,
+      "src": "audio/sfx/foley/paper_slide_2.wav",
+      "gain_db": -24,
+      "foley": true
+    },
+    {
+      "at_ms": 23480,
+      "src": "audio/sfx/foley/paper_slide_1.wav",
+      "gain_db": -24,
+      "foley": true
+    },
+    {
+      "at_ms": 23480,
+      "src": "audio/sfx/foley/pencil_2.wav",
+      "gain_db": -24,
+      "foley": true
+    },
+    {
+      "at_ms": 24260,
+      "src": "audio/sfx/foley/pencil_2.wav",
+      "gain_db": -24,
+      "foley": true
+    },
+    {
+      "at_ms": 24740,
+      "src": "audio/sfx/foley/pencil_2.wav",
+      "gain_db": -24,
+      "foley": true
+    },
+    {
+      "at_ms": 24740,
+      "src": "audio/sfx/foley/pencil_1.wav",
+      "gain_db": -24,
+      "foley": true
+    },
+    {
+      "at_ms": 27380,
+      "src": "audio/sfx/foley/pencil_1.wav",
+      "gain_db": -24,
+      "foley": true
+    },
+    {
+      "at_ms": 29560,
+      "src": "audio/sfx/foley/paper_slide_1.wav",
+      "gain_db": -24,
+      "foley": true
     }
   ],
   "captions": [
@@ -1366,5 +1462,5 @@
       ]
     }
   ],
-  "input_hash": "67c32667af9a043d60ba3b478711524fc82852644ae31c0e2261fd852847a226"
+  "input_hash": "2d05ca238df31532f1712b21bf8e21ab71e2090de2ec890c5c5bd8e0493a2ab1"
 }

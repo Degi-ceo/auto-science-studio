@@ -1,0 +1,31 @@
+{
+  "version": 5,
+  "meta": {
+    "slug": "tulips",
+    "title": "The tulip crash that wasn't",
+    "format": "long_16x9",
+    "domain": "history",
+    "language": "en",
+    "reviewed": false
+  },
+  "audio": {
+    "target_lufs": -14.0,
+    "music_tracks": {"main": "manual/music.mp3"}
+  },
+  "sources": {
+    "mackay1841": {
+      "citation": "Mackay, Extraordinary Popular Delusions and the Madness of Crowds (1841)",
+      "url": "https://www.gutenberg.org/ebooks/24518",
+      "type": "url"
+    },
+    "smithsonian2017": {
+      "citation": "Boissoneault, Smithsonian Magazine (2017)",
+      "url": "https://www.smithsonianmag.com/history/there-never-was-real-tulip-fever-180964915/",
+      "type": "url"
+    }
+  },
+  "chapters": [
+    {"id": "ch01_bulb", "title": "The onion that cost a fortune", "music": "main", "transition_in": "none"},
+    {"id": "ch02_archives", "title": "What the archives say", "music": "main", "transition_in": "crossfade_600ms"}
+  ]
+}

@@ -39,6 +39,16 @@
         5,
         12
       ]
+    },
+    "long_16x9": {
+      "words": [
+        300,
+        2500
+      ],
+      "blocks": [
+        6,
+        150
+      ]
     }
   },
   "voice_profile": "prompts/voice_profile.md"

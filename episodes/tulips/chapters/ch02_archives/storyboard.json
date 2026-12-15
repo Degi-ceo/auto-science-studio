@@ -1,0 +1,406 @@
+{
+  "version": 1,
+  "world": {
+    "id": "naturalist_table",
+    "why": "The same desk: now the archive notes against the famous book."
+  },
+  "opening": {
+    "set": "light",
+    "camera": {
+      "on": "table",
+      "fit": "whole"
+    }
+  },
+  "cast": [
+    {
+      "id": "gap",
+      "kind": "timeline_bar",
+      "layout": {
+        "zone": "center"
+      },
+      "dates": [
+        {
+          "year": 1637,
+          "text": "the crash"
+        },
+        {
+          "year": 1841,
+          "text": "Mackay writes"
+        }
+      ]
+    },
+    {
+      "id": "mackay",
+      "kind": "label",
+      "text": "Charles Mackay",
+      "style": "name",
+      "layout": {
+        "zone": "top_center"
+      }
+    },
+    {
+      "id": "borrowed",
+      "kind": "label",
+      "text": "Blainville's Travels",
+      "style": "source",
+      "layout": {
+        "zone": "bottom_center"
+      }
+    },
+    {
+      "id": "goldgar",
+      "kind": "label",
+      "text": "Anne Goldgar",
+      "style": "name",
+      "layout": {
+        "zone": "top_center"
+      }
+    },
+    {
+      "id": "kcl",
+      "kind": "label",
+      "text": "King's College London",
+      "style": "source",
+      "layout": {
+        "zone": "bottom_center"
+      }
+    },
+    {
+      "id": "bankrupt",
+      "kind": "quote_card",
+      "source_id": "smithsonian2017",
+      "layout": {
+        "zone": "center"
+      },
+      "quote": "I couldn't find anybody that went bankrupt."
+    },
+    {
+      "id": "minor",
+      "kind": "label",
+      "text": "pretty minor",
+      "style": "tick",
+      "layout": {
+        "zone": "bottom_center"
+      }
+    },
+    {
+      "id": "pamphlets",
+      "kind": "label",
+      "text": "Calvinist pamphlets",
+      "style": "name",
+      "layout": {
+        "zone": "top_center"
+      }
+    },
+    {
+      "id": "sermon",
+      "kind": "chain",
+      "items": [
+        "new money",
+        "ungodly",
+        "a sermon"
+      ],
+      "layout": {
+        "zone": "center"
+      }
+    },
+    {
+      "id": "feb",
+      "kind": "label",
+      "text": "February 1637",
+      "style": "name",
+      "layout": {
+        "zone": "top_center"
+      }
+    },
+    {
+      "id": "courts",
+      "kind": "quote_card",
+      "source_id": "smithsonian2017",
+      "layout": {
+        "zone": "center"
+      },
+      "quote": "the courts were unwilling to get involved"
+    },
+    {
+      "id": "q",
+      "kind": "label",
+      "text": "a sailor?",
+      "style": "tick",
+      "layout": {
+        "zone": "center"
+      }
+    }
+  ],
+  "beats": [
+    {
+      "id": "writer",
+      "at": "1:Start",
+      "question": "Who told the story?",
+      "job": "identify",
+      "actions": [
+        {
+          "at": "1:Start",
+          "do": "enter",
+          "on": "mackay",
+          "why": "the storyteller, named"
+        },
+        {
+          "at": "1:1841",
+          "do": "enter",
+          "on": "gap",
+          "why": "the gap in years"
+        },
+        {
+          "at": "1:1841",
+          "do": "draw",
+          "on": "gap",
+          "why": "two centuries pass along the bar",
+          "dur": 2000
+        },
+        {
+          "at": "1:older",
+          "do": "enter",
+          "on": "borrowed",
+          "why": "where the sailor came from"
+        }
+      ]
+    },
+    {
+      "id": "archive",
+      "at": "2:Anne",
+      "question": "What do the records say?",
+      "job": "identify",
+      "cut": {
+        "why": "question_changes",
+        "note": "from the book to the archives"
+      },
+      "actions": [
+        {
+          "at": "2:Anne",
+          "do": "exit",
+          "on": "mackay",
+          "why": "new person",
+          "dur": 0
+        },
+        {
+          "at": "2:Anne",
+          "do": "exit",
+          "on": "gap",
+          "why": "new question",
+          "dur": 0
+        },
+        {
+          "at": "2:Anne",
+          "do": "exit",
+          "on": "borrowed",
+          "why": "new question",
+          "dur": 0
+        },
+        {
+          "at": "2:Anne",
+          "do": "enter",
+          "on": "goldgar",
+          "why": "the historian, named"
+        },
+        {
+          "at": "2:King's",
+          "do": "enter",
+          "on": "kcl",
+          "why": "where she works"
+        },
+        {
+          "at": "2:Look",
+          "do": "push",
+          "on": "goldgar",
+          "why": "point at the screen",
+          "dur": 1200
+        }
+      ]
+    },
+    {
+      "id": "none",
+      "at": "3:Not",
+      "question": "Was anyone ruined?",
+      "job": "prove",
+      "actions": [
+        {
+          "at": "3:Not",
+          "do": "exit",
+          "on": "kcl",
+          "why": "make room for the quote",
+          "dur": 0
+        },
+        {
+          "at": "3:Not",
+          "do": "enter",
+          "on": "bankrupt",
+          "why": "her own words"
+        },
+        {
+          "at": "3:Not",
+          "do": "draw",
+          "on": "bankrupt",
+          "why": "highlight as it is said",
+          "dur": 2000
+        },
+        {
+          "at": "3:pretty",
+          "do": "enter",
+          "on": "minor",
+          "why": "her words on the economy"
+        },
+        {
+          "at": "3:No",
+          "do": "pull",
+          "on": "bankrupt",
+          "why": "step back from the myth",
+          "dur": 1500
+        }
+      ]
+    },
+    {
+      "id": "sermon",
+      "at": "4:So",
+      "question": "Where do the stories come from?",
+      "job": "prove",
+      "cut": {
+        "why": "question_changes",
+        "note": "who made the stories"
+      },
+      "actions": [
+        {
+          "at": "4:So",
+          "do": "exit",
+          "on": "goldgar",
+          "why": "new question",
+          "dur": 0
+        },
+        {
+          "at": "4:So",
+          "do": "exit",
+          "on": "bankrupt",
+          "why": "new question",
+          "dur": 0
+        },
+        {
+          "at": "4:So",
+          "do": "exit",
+          "on": "minor",
+          "why": "new question",
+          "dur": 0
+        },
+        {
+          "at": "4:pamphlets",
+          "do": "enter",
+          "on": "pamphlets",
+          "why": "the source of the myth"
+        },
+        {
+          "at": "4:worried",
+          "do": "enter",
+          "on": "sermon",
+          "why": "the argument as a chain"
+        },
+        {
+          "at": "4:worried",
+          "do": "draw",
+          "on": "sermon",
+          "why": "the chain runs as it is said",
+          "dur": 2600
+        }
+      ]
+    },
+    {
+      "id": "real",
+      "at": "5:Some",
+      "question": "What was real?",
+      "job": "consequence",
+      "cut": {
+        "why": "question_changes",
+        "note": "what did happen"
+      },
+      "actions": [
+        {
+          "at": "5:Some",
+          "do": "exit",
+          "on": "pamphlets",
+          "why": "new question",
+          "dur": 0
+        },
+        {
+          "at": "5:Some",
+          "do": "exit",
+          "on": "sermon",
+          "why": "new question",
+          "dur": 0
+        },
+        {
+          "at": "5:February",
+          "do": "enter",
+          "on": "feb",
+          "why": "the date of the crash"
+        },
+        {
+          "at": "5:court",
+          "do": "enter",
+          "on": "courts",
+          "why": "why buyers could walk away"
+        },
+        {
+          "at": "5:court",
+          "do": "draw",
+          "on": "courts",
+          "why": "highlight",
+          "dur": 1800
+        },
+        {
+          "at": "5:Broken",
+          "do": "push",
+          "on": "courts",
+          "why": "the point",
+          "dur": 1200
+        }
+      ]
+    },
+    {
+      "id": "back",
+      "at": "6:So",
+      "question": "Did the sailor exist?",
+      "job": "question",
+      "cut": {
+        "why": "return_to_opening",
+        "note": "back to the sailor"
+      },
+      "actions": [
+        {
+          "at": "6:So",
+          "do": "exit",
+          "on": "feb",
+          "why": "last question",
+          "dur": 0
+        },
+        {
+          "at": "6:So",
+          "do": "exit",
+          "on": "courts",
+          "why": "last question",
+          "dur": 0
+        },
+        {
+          "at": "6:sailor",
+          "do": "enter",
+          "on": "q",
+          "why": "the opening story, now a question"
+        },
+        {
+          "at": "6:bet",
+          "do": "push",
+          "on": "q",
+          "why": "to the viewer",
+          "dur": 1500
+        }
+      ]
+    }
+  ]
+}

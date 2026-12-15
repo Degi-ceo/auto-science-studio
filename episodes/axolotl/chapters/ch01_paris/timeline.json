@@ -186,12 +186,12 @@
     {
       "id": "photo",
       "kind": "print",
+      "caption": "Axolotl · modern photo",
       "home": {
         "x": 0.5,
         "y": 0.36,
         "w": 0.62
       },
-      "caption": "Axolotl · modern photo",
       "rotate": -1.5,
       "aspect": 1.0453,
       "src": "assets/cast_photo.jpg",
@@ -202,12 +202,12 @@
     {
       "id": "paris",
       "kind": "print",
+      "caption": "Jardin des Plantes, Paris · period photo",
       "home": {
         "x": 0.63,
         "y": 0.45,
         "w": 0.58
       },
-      "caption": "Jardin des Plantes, Paris · period photo",
       "rotate": 2,
       "aspect": 0.9877,
       "src": "assets/cast_paris.jpg",
@@ -252,12 +252,12 @@
     {
       "id": "dumeril",
       "kind": "print",
+      "caption": "Auguste Duméril (1812–1870)",
       "home": {
         "x": 0.21,
         "y": 0.15,
         "w": 0.3
       },
-      "caption": "Auguste Duméril (1812–1870)",
       "rotate": -2,
       "aspect": 1.5957,
       "src": "assets/cast_dumeril.jpg",
@@ -268,12 +268,12 @@
     {
       "id": "plate",
       "kind": "print",
+      "caption": "The textbook: Erpétologie générale, Duméril & Bibron",
       "home": {
         "x": 0.5,
         "y": 0.16,
         "w": 0.86
       },
-      "caption": "The textbook: Erpétologie générale, Duméril & Bibron",
       "rotate": 1,
       "aspect": 0.324,
       "src": "assets/cast_plate.jpg",
@@ -284,12 +284,12 @@
     {
       "id": "eggs",
       "kind": "print",
+      "caption": "Axolotl eggs hatching · drawing, 1931",
       "home": {
         "x": 0.5,
         "y": 0.165,
         "w": 0.5
       },
-      "caption": "Axolotl eggs hatching · drawing, 1931",
       "rotate": -1,
       "aspect": 0.7198,
       "src": "assets/cast_eggs.jpg",
@@ -747,12 +747,138 @@
   ],
   "sfx": [
     {
+      "at_ms": 0,
+      "src": "audio/sfx/foley/paper_slide_1.wav",
+      "gain_db": -24,
+      "foley": true
+    },
+    {
+      "at_ms": 2620,
+      "src": "audio/sfx/foley/paper_slide_1.wav",
+      "gain_db": -24,
+      "foley": true
+    },
+    {
+      "at_ms": 3380,
+      "src": "audio/sfx/foley/paper_slide_2.wav",
+      "gain_db": -24,
+      "foley": true
+    },
+    {
       "at_ms": 4200,
       "src": "audio/sfx/pop.wav"
     },
     {
+      "at_ms": 7750,
+      "src": "audio/sfx/foley/paper_slide_2.wav",
+      "gain_db": -24,
+      "foley": true
+    },
+    {
+      "at_ms": 7750,
+      "src": "audio/sfx/foley/paper_slide_1.wav",
+      "gain_db": -24,
+      "foley": true
+    },
+    {
+      "at_ms": 8820,
+      "src": "audio/sfx/foley/tick.wav",
+      "gain_db": -24,
+      "foley": true
+    },
+    {
+      "at_ms": 10600,
+      "src": "audio/sfx/foley/pencil_1.wav",
+      "gain_db": -24,
+      "foley": true
+    },
+    {
+      "at_ms": 12560,
+      "src": "audio/sfx/foley/pencil_2.wav",
+      "gain_db": -24,
+      "foley": true
+    },
+    {
+      "at_ms": 12800,
+      "src": "audio/sfx/foley/pencil_1.wav",
+      "gain_db": -24,
+      "foley": true
+    },
+    {
+      "at_ms": 15650,
+      "src": "audio/sfx/foley/tick.wav",
+      "gain_db": -24,
+      "foley": true
+    },
+    {
+      "at_ms": 16400,
+      "src": "audio/sfx/foley/paper_slide_1.wav",
+      "gain_db": -24,
+      "foley": true
+    },
+    {
+      "at_ms": 17900,
+      "src": "audio/sfx/foley/paper_slide_2.wav",
+      "gain_db": -24,
+      "foley": true
+    },
+    {
+      "at_ms": 18000,
+      "src": "audio/sfx/foley/pencil_2.wav",
+      "gain_db": -24,
+      "foley": true
+    },
+    {
+      "at_ms": 20360,
+      "src": "audio/sfx/foley/paper_slide_2.wav",
+      "gain_db": -24,
+      "foley": true
+    },
+    {
+      "at_ms": 21360,
+      "src": "audio/sfx/foley/pencil_2.wav",
+      "gain_db": -24,
+      "foley": true
+    },
+    {
+      "at_ms": 22440,
+      "src": "audio/sfx/foley/pencil_2.wav",
+      "gain_db": -24,
+      "foley": true
+    },
+    {
+      "at_ms": 23860,
+      "src": "audio/sfx/foley/paper_slide_1.wav",
+      "gain_db": -24,
+      "foley": true
+    },
+    {
+      "at_ms": 24100,
+      "src": "audio/sfx/foley/pencil_1.wav",
+      "gain_db": -24,
+      "foley": true
+    },
+    {
+      "at_ms": 25980,
+      "src": "audio/sfx/foley/paper_slide_1.wav",
+      "gain_db": -24,
+      "foley": true
+    },
+    {
       "at_ms": 26120,
       "src": "audio/sfx/hit.wav"
+    },
+    {
+      "at_ms": 27740,
+      "src": "audio/sfx/foley/pencil_1.wav",
+      "gain_db": -24,
+      "foley": true
+    },
+    {
+      "at_ms": 28960,
+      "src": "audio/sfx/foley/pencil_1.wav",
+      "gain_db": -24,
+      "foley": true
     }
   ],
   "captions": [
@@ -1320,5 +1446,5 @@
       ]
     }
   ],
-  "input_hash": "a6899dbc4cc081f9be9baa07dfb15721f2f65eb0876d75ddc3ed268cf6e7ed33"
+  "input_hash": "0225f4839e08bb61495b15f9b4814b7994bb48d889f00d4d9e06bb33c1fbf31c"
 }

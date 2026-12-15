@@ -843,6 +843,17 @@ Stan na 2026-12-15: przejście na architekturę v5 (`PLAN_v5.md` §7), wdrażana
     Muzyka jedna (`main`), przejście `none` (to i tak było cięcie). Głosy rozdziałów są w `.gitignore`.
   - `animatic.py` nie jest osobnym poleceniem: `--animatic --chapter <id>` w `build_video.py` robi animatyk
     rozdziału. `--stills` bez `--chapter` przyjmuje czasy w filmie, z `--chapter` — w rozdziale.
+- 2026-12-15, Etap 5 v5 (w toku):
+  - Domeny `history`, `essay`, `science` dostały limity `long_16x9`: 300–2500 słów, 6–150 bloków
+    (wcześniej tylko `short_9x16`; bez tego odcinek 16:9 nie przechodził walidacji).
+  - Pilot 16:9 `episodes/tulips` (history, en, 2 rozdziały, 426 słów): skrypt ze źródeł Mackay 1841
+    (Gutenberg 24518) i Smithsonian 2017 (kopia z web.archive.org); 22 cytaty sprawdzone dosłownie z tekstem źródeł.
+    Storyboardy przechodzą reguły statyczne; animatyk na szacowanym czasie łamie reguły czasu (puste 4,5–10 s,
+    za dużo tekstu, nakładanie w 16:9), bo brak rycin: API Commons zwraca 429. Czeka na: ryciny, zgodę na głos
+    ElevenLabs, drugi utwór muzyczny (plik muzyki nie jest jeszcze ustawiony w `manual/`).
+  - Regresja 9:16 aksolotla: pełny draft 65,0 s, -14,1 LUFS, -2,0 dBTP; `watch --continuous` przechodzi.
+    `timeline.json` obu rozdziałów przebudowane (wpisy foley).
+  - Context7 nie sprawdzony (limit zapytań); kod Remotion używa tylko API już obecnych w repo.
 
 ## 11. Kiedy wrócić do mocniejszego modelu
 
