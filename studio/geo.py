@@ -123,6 +123,7 @@ LABEL_EM = 1000 / 24   # label size in box units: Stage.tsx MapRoute writes name
 LABEL_GAP = 0.6       # em between a stop and its name (Stage.tsx MapRoute)
 CHAR_W = 0.72          # upper-case serif with letter spacing, in em per character
 SIDES = ("above", "below", "right", "left")
+OUT_WEIGHT = 20  # a name cut off by the map's edge is worse than a name over the route line
 
 
 def _label_box(x: float, y: float, text: str, side: str) -> tuple[float, float, float, float]:
@@ -157,7 +158,7 @@ def place_labels(stops: list[dict], height: float) -> list[str]:
         over = sum(max(0, min(b[2], o[2]) - max(b[0], o[0])) * max(0, min(b[3], o[3]) - max(b[1], o[1]))
                    for o in taken + dots)
         out = max(0, -b[0]) + max(0, b[2] - BOX_W) + max(0, -b[1]) + max(0, b[3] - height)
-        return over + out * LABEL_EM
+        return over + out * LABEL_EM * OUT_WEIGHT
     for s in stops:
         boxes = {side: _label_box(s["x"], s["y"], s["place"], side) for side in SIDES}
         side = min(SIDES, key=lambda k: (cost(boxes[k]) > 0, cost(boxes[k]), SIDES.index(k)))

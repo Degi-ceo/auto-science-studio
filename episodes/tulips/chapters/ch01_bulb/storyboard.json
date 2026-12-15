@@ -13,12 +13,21 @@
   },
   "cast": [
     {
-      "id": "price",
+      "id": "sailor",
       "kind": "label",
-      "text": "3000 florins",
+      "text": "the sailor",
       "style": "name",
       "layout": {
-        "zone": "center"
+        "zone": "grid_2x1_a"
+      }
+    },
+    {
+      "id": "holland",
+      "kind": "label",
+      "text": "Holland",
+      "style": "name",
+      "layout": {
+        "zone": "grid_2x1_b"
       }
     },
     {
@@ -27,14 +36,32 @@
       "text": "an onion?",
       "style": "tick",
       "layout": {
-        "zone": "bottom_center"
+        "zone": "grid_2x1_b"
+      }
+    },
+    {
+      "id": "price",
+      "kind": "label",
+      "text": "3000 florins",
+      "style": "name",
+      "layout": {
+        "zone": "grid_2x1_a"
+      }
+    },
+    {
+      "id": "doubt",
+      "kind": "label",
+      "text": "really?",
+      "style": "tick",
+      "layout": {
+        "zone": "grid_2x1_b"
       }
     },
     {
       "id": "map",
       "kind": "map_route",
       "layout": {
-        "zone": "center"
+        "zone": "grid_2x1_a"
       },
       "stops": [
         {
@@ -60,7 +87,7 @@
       "text": "Gesner, Augsburg, 1559",
       "style": "name",
       "layout": {
-        "zone": "top_center"
+        "zone": "grid_2x1_b"
       }
     },
     {
@@ -69,7 +96,16 @@
       "text": "Clusius, Leiden",
       "style": "name",
       "layout": {
-        "zone": "top_center"
+        "zone": "grid_2x1_b"
+      }
+    },
+    {
+      "id": "broken",
+      "kind": "label",
+      "text": "broken tulips",
+      "style": "name",
+      "layout": {
+        "zone": "grid_2x1_a"
       }
     },
     {
@@ -78,14 +114,32 @@
       "text": "stripes = a virus",
       "style": "tick",
       "layout": {
-        "zone": "bottom_center"
+        "zone": "grid_2x1_b"
+      }
+    },
+    {
+      "id": "rage",
+      "kind": "label",
+      "text": "1634",
+      "style": "name",
+      "layout": {
+        "zone": "grid_2x1_b"
+      }
+    },
+    {
+      "id": "mackay",
+      "kind": "label",
+      "text": "Mackay",
+      "style": "name",
+      "layout": {
+        "zone": "grid_2x1_a"
       }
     },
     {
       "id": "goods",
       "kind": "chart",
       "layout": {
-        "zone": "center"
+        "zone": "grid_2x1_a"
       },
       "chart": {
         "type": "bar",
@@ -116,7 +170,7 @@
       "text": "2500 florins",
       "style": "name",
       "layout": {
-        "zone": "top_center"
+        "zone": "grid_2x1_b"
       }
     },
     {
@@ -162,37 +216,55 @@
       "job": "question",
       "actions": [
         {
-          "at": "1:Holland",
+          "at": "1:sailor",
           "do": "enter",
-          "on": "onion",
-          "why": "the story's object, named as the sailor saw it"
+          "on": "sailor",
+          "why": "who the story is about"
         },
         {
-          "at": "1:worth",
+          "at": "1:Holland",
+          "do": "enter",
+          "on": "holland",
+          "why": "where"
+        },
+        {
+          "at": "1:onion",
+          "do": "exit",
+          "on": "holland",
+          "why": "the place gives way to the object",
+          "dur": 0
+        },
+        {
+          "at": "1:onion",
+          "do": "enter",
+          "on": "onion",
+          "why": "the bulb, as the sailor saw it"
+        },
+        {
+          "at": "1:florins",
+          "do": "exit",
+          "on": "sailor",
+          "why": "the price takes the table",
+          "dur": 0
+        },
+        {
+          "at": "1:florins",
           "do": "exit",
           "on": "onion",
           "why": "the onion was a tulip",
           "dur": 0
         },
         {
-          "at": "1:worth",
+          "at": "1:florins",
           "do": "enter",
           "on": "price",
           "why": "the price lands on the word"
         },
         {
-          "at": "1:loved",
-          "do": "push",
-          "why": "close in on the price as I react",
-          "dur": 1500,
-          "on": "price"
-        },
-        {
           "at": "1:I'm",
-          "do": "pull",
-          "why": "doubt: step back",
-          "dur": 1200,
-          "on": "price"
+          "do": "enter",
+          "on": "doubt",
+          "why": "my doubt, written next to the price"
         }
       ]
     },
@@ -215,6 +287,13 @@
         },
         {
           "at": "2:Start",
+          "do": "exit",
+          "on": "doubt",
+          "why": "new question",
+          "dur": 0
+        },
+        {
+          "at": "2:Start",
           "do": "enter",
           "on": "map",
           "why": "the flower's road starts on the map"
@@ -226,10 +305,10 @@
           "why": "name, place and year as spoken"
         },
         {
-          "at": "2:sent",
+          "at": "2:grown",
           "do": "draw",
           "on": "map",
-          "why": "the line travels from Constantinople as the words do",
+          "why": "the line travels from Constantinople as the bulbs did",
           "dur": 3000
         }
       ]
@@ -254,24 +333,50 @@
           "why": "the man in Leiden"
         },
         {
-          "at": "3:striped",
+          "at": "3:Leiden",
           "do": "push",
-          "why": "look closer at what made them wanted",
-          "dur": 1500,
-          "on": "virus"
+          "on": "map",
+          "why": "look at the road's end",
+          "zoom": 1,
+          "dur": 1200
         },
         {
-          "at": "3:virus",
+          "at": "3:The ones",
+          "do": "exit",
+          "on": "map",
+          "why": "the map has done its job",
+          "dur": 0
+        },
+        {
+          "at": "3:The ones",
+          "do": "exit",
+          "on": "clusius",
+          "why": "on to the flower itself",
+          "dur": 0
+        },
+        {
+          "at": "3:The ones",
+          "do": "pull",
+          "why": "back to the whole table",
+          "dur": 1000
+        },
+        {
+          "at": "3:broken",
+          "do": "enter",
+          "on": "broken",
+          "why": "the ones everybody wanted"
+        },
+        {
+          "at": "3:stripes",
           "do": "enter",
           "on": "virus",
           "why": "the twist, said and written together"
         },
         {
           "at": "3:prettiest",
-          "do": "pull",
-          "why": "let it sink in",
-          "dur": 1200,
-          "on": "virus"
+          "do": "exit",
+          "on": "broken",
+          "why": "only the virus stays"
         }
       ]
     },
@@ -288,26 +393,37 @@
         {
           "at": "4:Then",
           "do": "exit",
-          "on": "map",
-          "why": "new question",
-          "dur": 0
-        },
-        {
-          "at": "4:Then",
-          "do": "exit",
-          "on": "clusius",
-          "why": "new question",
-          "dur": 0
-        },
-        {
-          "at": "4:Then",
-          "do": "exit",
           "on": "virus",
           "why": "new question",
           "dur": 0
         },
         {
-          "at": "4:Then",
+          "at": "4:1634",
+          "do": "enter",
+          "on": "rage",
+          "why": "the year of the rage"
+        },
+        {
+          "at": "4:Mackay",
+          "do": "enter",
+          "on": "mackay",
+          "why": "who says so"
+        },
+        {
+          "at": "4:lists",
+          "do": "exit",
+          "on": "rage",
+          "why": "on to his list"
+        },
+        {
+          "at": "4:Viceroy",
+          "do": "exit",
+          "on": "mackay",
+          "why": "the ledger takes over",
+          "dur": 0
+        },
+        {
+          "at": "4:Viceroy",
           "do": "enter",
           "on": "goods",
           "why": "the ledger of goods"
@@ -317,10 +433,24 @@
           "do": "draw",
           "on": "goods",
           "why": "the bars grow while the goods are listed",
-          "dur": 2800
+          "dur": 3800
+        },
+        {
+          "at": "4:wheat",
+          "do": "push",
+          "on": "goods",
+          "why": "and the list goes on",
+          "zoom": 1,
+          "dur": 1300
         },
         {
           "at": "4:Two",
+          "do": "pull",
+          "why": "back out for the sum",
+          "dur": 900
+        },
+        {
+          "at": "4:florins",
           "do": "enter",
           "on": "total",
           "why": "the sum lands on its words"
@@ -358,11 +488,11 @@
           "why": "the years in order"
         },
         {
-          "at": "5:By",
+          "at": "5:1636",
           "do": "draw",
           "on": "years",
           "why": "the bar runs to the crash",
-          "dur": 2600
+          "dur": 2400
         },
         {
           "at": "5:everyone",
@@ -375,14 +505,32 @@
           "do": "draw",
           "on": "sweeps",
           "why": "highlight while the list is spoken",
-          "dur": 2400
+          "dur": 1800
+        },
+        {
+          "at": "5:February",
+          "do": "push",
+          "on": "years",
+          "why": "the crash on the bar",
+          "zoom": 1,
+          "dur": 1300
+        },
+        {
+          "at": "5:stopped",
+          "do": "pull",
+          "why": "the whole story",
+          "dur": 1200
+        },
+        {
+          "at": "5:That's",
+          "do": "exit",
+          "on": "sweeps",
+          "why": "the version you know is over"
         },
         {
           "at": "5:So",
-          "do": "push",
-          "why": "the question to the viewer",
-          "dur": 1500,
-          "on": "sweeps"
+          "do": "still",
+          "why": "the question to the viewer"
         }
       ]
     }

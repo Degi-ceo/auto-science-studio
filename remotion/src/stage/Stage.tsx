@@ -270,8 +270,16 @@ const TimelineBar: React.FC<{el: CastMember; st: ElState; w: number; h: number; 
   const x0 = w * 0.06;
   const x1 = w * 0.94;
   const y = h * 0.42;
-  const size = Math.min(ctx.world.label.size * 0.8, (w / Math.max(dates.length, 2)) / 9);
-  const yearSize = size * 1.35;
+  // names sit under their dots (the first starts at its dot, the last ends at it, the rest are centred):
+  // two neighbours must share the gap between them; spaced capitals take about 0.95 em a letter
+  const n = dates.length;
+  const reach = (i: number) => (i === 0 || i === n - 1 ? 1 : 0.5);
+  const pairs = dates.slice(1).map((d, k) => ({gap: (d.at - dates[k].at) * (x1 - x0),
+    letters: dates[k].text.length * reach(k) + d.text.length * reach(k + 1),
+    digits: 4 * reach(k) + 4 * reach(k + 1)}));
+  const size = Math.min(ctx.world.label.size * 0.8, (w / Math.max(n, 2)) / 9,
+    ...pairs.map((q) => (q.gap * 0.9) / (q.letters * 0.95)));
+  const yearSize = Math.min(size * 1.35, ...pairs.map((q) => (q.gap * 0.9) / (q.digits * 0.62)));
   return (
     <>
       <svg width={w} height={h} style={{position: 'absolute', left: 0, top: 0, overflow: 'visible'}}>
@@ -302,8 +310,17 @@ const TimelineBar: React.FC<{el: CastMember; st: ElState; w: number; h: number; 
 
 const QuoteCard: React.FC<{el: CastMember; st: ElState; w: number; h: number; ctx: Ctx}> = ({el, st, w, h, ctx}) => {
   const text = el.quote ?? '';
-  // as large as the card allows: about 0.5 em per character over the lines that fit
-  const size = Math.min(ctx.world.label.size * 1.7, Math.sqrt(((w * 0.84) * (h * 0.6)) / (Math.max(text.length, 20) * 0.5 * 1.35)));
+  // the largest size at which the wrapped quote and its citation fit inside the card's padding
+  // (italic serif: about 0.5 em per character, 15% lost to wrapping at word ends)
+  const fits = (s: number) => {
+    const inner = w * 0.84;
+    const lines = Math.ceil((text.length * 0.5 * s * 1.15) / inner);
+    const cite = Math.max(ctx.world.source_strip.size, s * 0.5);
+    const citeLines = Math.ceil(((el.citation ?? '').length + 2) * 0.62 * cite / inner);
+    return lines * 1.35 * s + s * 0.7 + citeLines * 1.25 * cite <= h * 0.8;
+  };
+  let size = ctx.world.label.size * 1.7;
+  while (size > 8 && !fits(size)) size -= 1;
   return (
     <div style={{position: 'absolute', inset: 0, background: ctx.world.print.border_color, boxShadow: ctx.world.print.shadow,
       padding: `${h * 0.1}px ${w * 0.08}px`, boxSizing: 'border-box', display: 'flex', flexDirection: 'column', justifyContent: 'center'}}>

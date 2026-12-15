@@ -134,3 +134,21 @@ def test_draw_works_on_the_new_kinds_only_where_it_means_something():
     board["beats"][0]["actions"][1]["to"] = 6
     with pytest.raises((StoryboardError, AssertionError)):
         _compile(board)
+
+
+def test_dates_close_in_time_are_pushed_apart_on_the_bar():
+    from studio.storyboard import DATE_MIN_GAP, date_positions
+    at = date_positions([1559, 1634, 1636, 1637])
+    assert at[0] == 0 and at[-1] == 1
+    gap = DATE_MIN_GAP / 3
+    assert all(b - a >= gap - 1e-3 for a, b in zip(at, at[1:]))
+    assert date_positions([1600, 1700, 1800]) == [0, 0.5, 1]  # far apart: in proportion to time
+
+
+def test_a_map_name_stays_inside_the_map_rather_than_avoid_the_route():
+    from studio import geo
+    stops = [{"place": "Leiden", "x": 100, "y": 80}, {"place": "Augsburg", "x": 350, "y": 250},
+             {"place": "Constantinople", "x": 900, "y": 520}]
+    for s, side in zip(stops, geo.place_labels(stops, 600)):
+        x0, y0, x1, y1 = geo._label_box(s["x"], s["y"], s["place"], side)
+        assert x0 >= 0 and x1 <= geo.BOX_W and y0 >= 0 and y1 <= 600, (s["place"], side)

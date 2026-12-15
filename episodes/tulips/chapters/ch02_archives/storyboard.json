@@ -13,10 +13,19 @@
   },
   "cast": [
     {
+      "id": "mackay",
+      "kind": "label",
+      "text": "Charles Mackay",
+      "style": "name",
+      "layout": {
+        "zone": "grid_2x1_a"
+      }
+    },
+    {
       "id": "gap",
       "kind": "timeline_bar",
       "layout": {
-        "zone": "center"
+        "zone": "grid_2x1_b"
       },
       "dates": [
         {
@@ -30,21 +39,12 @@
       ]
     },
     {
-      "id": "mackay",
-      "kind": "label",
-      "text": "Charles Mackay",
-      "style": "name",
-      "layout": {
-        "zone": "top_center"
-      }
-    },
-    {
       "id": "borrowed",
       "kind": "label",
       "text": "Blainville's Travels",
       "style": "source",
       "layout": {
-        "zone": "bottom_center"
+        "zone": "grid_2x1_b"
       }
     },
     {
@@ -53,7 +53,7 @@
       "text": "Anne Goldgar",
       "style": "name",
       "layout": {
-        "zone": "top_center"
+        "zone": "grid_2x1_a"
       }
     },
     {
@@ -62,7 +62,16 @@
       "text": "King's College London",
       "style": "source",
       "layout": {
-        "zone": "bottom_center"
+        "zone": "grid_2x1_b"
+      }
+    },
+    {
+      "id": "archives",
+      "kind": "label",
+      "text": "Dutch archives",
+      "style": "name",
+      "layout": {
+        "zone": "grid_2x1_b"
       }
     },
     {
@@ -70,7 +79,7 @@
       "kind": "quote_card",
       "source_id": "smithsonian2017",
       "layout": {
-        "zone": "center"
+        "zone": "grid_2x1_a"
       },
       "quote": "I couldn't find anybody that went bankrupt."
     },
@@ -80,7 +89,7 @@
       "text": "pretty minor",
       "style": "tick",
       "layout": {
-        "zone": "bottom_center"
+        "zone": "grid_2x1_b"
       }
     },
     {
@@ -101,7 +110,16 @@
         "a sermon"
       ],
       "layout": {
-        "zone": "center"
+        "zone": "bottom_center"
+      }
+    },
+    {
+      "id": "prices",
+      "kind": "label",
+      "text": "wild prices",
+      "style": "name",
+      "layout": {
+        "zone": "grid_2x1_a"
       }
     },
     {
@@ -110,7 +128,7 @@
       "text": "February 1637",
       "style": "name",
       "layout": {
-        "zone": "top_center"
+        "zone": "grid_2x1_b"
       }
     },
     {
@@ -118,9 +136,18 @@
       "kind": "quote_card",
       "source_id": "smithsonian2017",
       "layout": {
-        "zone": "center"
+        "zone": "grid_2x1_a"
       },
       "quote": "the courts were unwilling to get involved"
+    },
+    {
+      "id": "promises",
+      "kind": "label",
+      "text": "broken promises",
+      "style": "tick",
+      "layout": {
+        "zone": "grid_2x1_b"
+      }
     },
     {
       "id": "q",
@@ -128,7 +155,16 @@
       "text": "a sailor?",
       "style": "tick",
       "layout": {
-        "zone": "center"
+        "zone": "grid_2x1_a"
+      }
+    },
+    {
+      "id": "semper",
+      "kind": "label",
+      "text": "Semper Augustus",
+      "style": "name",
+      "layout": {
+        "zone": "grid_2x1_b"
       }
     }
   ],
@@ -140,7 +176,7 @@
       "job": "identify",
       "actions": [
         {
-          "at": "1:Start",
+          "at": "1:Mackay",
           "do": "enter",
           "on": "mackay",
           "why": "the storyteller, named"
@@ -152,11 +188,17 @@
           "why": "the gap in years"
         },
         {
-          "at": "1:1841",
+          "at": "1:two centuries",
           "do": "draw",
           "on": "gap",
           "why": "two centuries pass along the bar",
           "dur": 2000
+        },
+        {
+          "at": "1:sailor",
+          "do": "exit",
+          "on": "gap",
+          "why": "the years have made their point"
         },
         {
           "at": "1:older",
@@ -186,13 +228,6 @@
         {
           "at": "2:Anne",
           "do": "exit",
-          "on": "gap",
-          "why": "new question",
-          "dur": 0
-        },
-        {
-          "at": "2:Anne",
-          "do": "exit",
           "on": "borrowed",
           "why": "new question",
           "dur": 0
@@ -210,11 +245,23 @@
           "why": "where she works"
         },
         {
+          "at": "2:archives",
+          "do": "exit",
+          "on": "kcl",
+          "why": "from where she works to where she looked",
+          "dur": 0
+        },
+        {
+          "at": "2:archives",
+          "do": "enter",
+          "on": "archives",
+          "why": "where she looked"
+        },
+        {
           "at": "2:Look",
-          "do": "push",
+          "do": "exit",
           "on": "goldgar",
-          "why": "point at the screen",
-          "dur": 1200
+          "why": "her words come next"
         }
       ]
     },
@@ -227,7 +274,7 @@
         {
           "at": "3:Not",
           "do": "exit",
-          "on": "kcl",
+          "on": "archives",
           "why": "make room for the quote",
           "dur": 0
         },
@@ -238,11 +285,19 @@
           "why": "her own words"
         },
         {
-          "at": "3:Not",
+          "at": "3:one",
           "do": "draw",
           "on": "bankrupt",
           "why": "highlight as it is said",
-          "dur": 2000
+          "dur": 1500
+        },
+        {
+          "at": "3:damage",
+          "do": "push",
+          "on": "bankrupt",
+          "why": "look at the economy",
+          "dur": 1300,
+          "zoom": 1
         },
         {
           "at": "3:pretty",
@@ -251,11 +306,10 @@
           "why": "her words on the economy"
         },
         {
-          "at": "3:No",
+          "at": "3:collapse",
           "do": "pull",
-          "on": "bankrupt",
           "why": "step back from the myth",
-          "dur": 1500
+          "dur": 1400
         }
       ]
     },
@@ -272,23 +326,14 @@
         {
           "at": "4:So",
           "do": "exit",
-          "on": "goldgar",
-          "why": "new question",
-          "dur": 0
-        },
-        {
-          "at": "4:So",
-          "do": "exit",
           "on": "bankrupt",
-          "why": "new question",
-          "dur": 0
+          "why": "new question"
         },
         {
           "at": "4:So",
           "do": "exit",
           "on": "minor",
-          "why": "new question",
-          "dur": 0
+          "why": "new question"
         },
         {
           "at": "4:pamphlets",
@@ -303,11 +348,25 @@
           "why": "the argument as a chain"
         },
         {
-          "at": "4:worried",
+          "at": "4:new money",
           "do": "draw",
           "on": "sermon",
           "why": "the chain runs as it is said",
-          "dur": 2600
+          "dur": 2000
+        },
+        {
+          "at": "4:prison",
+          "do": "push",
+          "on": "sermon",
+          "why": "the man in prison",
+          "dur": 1300,
+          "zoom": 1
+        },
+        {
+          "at": "4:good sermon",
+          "do": "pull",
+          "why": "the whole argument",
+          "dur": 1200
         }
       ]
     },
@@ -336,10 +395,22 @@
           "dur": 0
         },
         {
+          "at": "5:Prices",
+          "do": "enter",
+          "on": "prices",
+          "why": "what was real"
+        },
+        {
           "at": "5:February",
           "do": "enter",
           "on": "feb",
           "why": "the date of the crash"
+        },
+        {
+          "at": "5:walk",
+          "do": "exit",
+          "on": "prices",
+          "why": "buyers walk away"
         },
         {
           "at": "5:court",
@@ -348,18 +419,38 @@
           "why": "why buyers could walk away"
         },
         {
-          "at": "5:court",
+          "at": "5:would",
           "do": "draw",
           "on": "courts",
           "why": "highlight",
-          "dur": 1800
+          "dur": 1500
+        },
+        {
+          "at": "5:crisis",
+          "do": "push",
+          "on": "courts",
+          "why": "that was the crisis",
+          "dur": 1000,
+          "zoom": 1
+        },
+        {
+          "at": "5:Not ruin",
+          "do": "pull",
+          "why": "back out for the point",
+          "dur": 900
         },
         {
           "at": "5:Broken",
-          "do": "push",
-          "on": "courts",
-          "why": "the point",
-          "dur": 1200
+          "do": "exit",
+          "on": "feb",
+          "why": "the date gives way to the point",
+          "dur": 0
+        },
+        {
+          "at": "5:promises",
+          "do": "enter",
+          "on": "promises",
+          "why": "the point, said and written"
         }
       ]
     },
@@ -376,14 +467,14 @@
         {
           "at": "6:So",
           "do": "exit",
-          "on": "feb",
+          "on": "courts",
           "why": "last question",
           "dur": 0
         },
         {
           "at": "6:So",
           "do": "exit",
-          "on": "courts",
+          "on": "promises",
           "why": "last question",
           "dur": 0
         },
@@ -394,11 +485,21 @@
           "why": "the opening story, now a question"
         },
         {
+          "at": "6:Semper",
+          "do": "enter",
+          "on": "semper",
+          "why": "the famous bulb, named"
+        },
+        {
+          "at": "6:nobody",
+          "do": "exit",
+          "on": "semper",
+          "why": "no proof of it"
+        },
+        {
           "at": "6:bet",
-          "do": "push",
-          "on": "q",
-          "why": "to the viewer",
-          "dur": 1500
+          "do": "still",
+          "why": "to the viewer"
         }
       ]
     }

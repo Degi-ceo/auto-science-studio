@@ -543,14 +543,31 @@ def freeze_clips(clips: list[dict], holds: list[tuple[int, int]]) -> list[dict]:
     return out
 
 
+DATE_MIN_GAP = 0.8  # share of an even spacing that two dates on a timeline_bar keep at least, so names never collide
+
+
+def date_positions(years: list[int]) -> list[float]:
+    """Places along the bar, 0..1: in proportion to time, but dates close in time are pushed apart
+    to at least DATE_MIN_GAP of an even spacing (1634, 1636 and 1637 after 1559 stay readable)."""
+    y0, y1 = years[0], years[-1]
+    at = [(y - y0) / (y1 - y0) for y in years]
+    gap = DATE_MIN_GAP / (len(years) - 1)
+    for i in range(1, len(at)):
+        at[i] = max(at[i], at[i - 1] + gap)
+    at[-1] = 1.0
+    for i in range(len(at) - 2, -1, -1):
+        at[i] = min(at[i], at[i + 1] - gap)
+    at[0] = 0.0
+    return [round(a, 4) for a in at]
+
+
 def _figure(el: dict, aspect: float, script: dict) -> dict:
     """What Stage.tsx needs to draw a data kind, worked out here so the picture only draws."""
     k = el["kind"]
     if k == "map_route":
         return geo.map_figure(el["stops"], aspect, el.get("region"))
     if k == "timeline_bar":
-        y0, y1 = el["dates"][0]["year"], el["dates"][-1]["year"]
-        return {"dates": [{**d, "at": round((d["year"] - y0) / (y1 - y0), 4)} for d in el["dates"]]}
+        return {"dates": [{**d, "at": a} for d, a in zip(el["dates"], date_positions([d["year"] for d in el["dates"]]))]}
     if k == "quote_card":
         src = next(s for s in script["sources"] if s["id"] == el["source_id"])
         return {"citation": src.get("citation") or el["source_id"]}
