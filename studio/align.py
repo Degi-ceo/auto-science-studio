@@ -4,6 +4,8 @@
 every script word. `transcribe` is the only part that needs the speech model.
 """
 import re
+import hashlib
+import json
 from dataclasses import dataclass
 from difflib import SequenceMatcher
 import subprocess
@@ -145,9 +147,24 @@ def transcribe(wav: Path, language: str) -> list[dict]:
     return out
 
 
+def transcript_cached(wav: Path, language: str) -> list[dict]:
+    """Whisper's words for this exact recording. The transcript depends only on the audio, the model and the
+    language, so it is kept next to the recording and reused; script edits are matched against it again."""
+    digest = hashlib.sha256(wav.read_bytes()).hexdigest()
+    key = f"{digest}|{config.WHISPER_MODEL}|{language}"
+    cache = wav.with_name(wav.stem + "_transcript.json")
+    if cache.exists():
+        data = json.loads(cache.read_text(encoding="utf-8"))
+        if data.get("key") == key:
+            return data["words"]
+    spoken = transcribe(wav, language)
+    cache.write_text(json.dumps({"key": key, "words": spoken}, ensure_ascii=False), encoding="utf-8")
+    return spoken
+
+
 def align(script: dict, wav: Path) -> tuple[list[Word], float]:
     words = script_words(script)
-    coverage = align_words(words, transcribe(wav, script["meta"]["language"]))
+    coverage = align_words(words, transcript_cached(wav, script["meta"]["language"]))
     if coverage < config.MIN_ALIGN_COVERAGE:
         holes = "\n  ".join(worst_gaps(words))
         raise AlignError(

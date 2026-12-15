@@ -106,3 +106,17 @@ def test_shot_times_cut_on_anchors():
     block["shots"].append({"type": "title_card", "anchor": "months"})
     with pytest.raises(ValueError, match="months"):
         shot_times(block, words, 0, 3000)
+
+
+def test_transcript_is_cached_per_recording(tmp_path, monkeypatch):
+    from studio import align as al
+    calls = []
+    monkeypatch.setattr(al, "transcribe", lambda wav, lang: calls.append(1) or [{"word": "hi", "start": 0, "end": 0.2}])
+    wav = tmp_path / "voice.wav"
+    wav.write_bytes(b"one")
+    assert al.transcript_cached(wav, "en") == [{"word": "hi", "start": 0, "end": 0.2}]
+    al.transcript_cached(wav, "en")
+    assert len(calls) == 1
+    wav.write_bytes(b"two")  # a new recording is transcribed again
+    al.transcript_cached(wav, "en")
+    assert len(calls) == 2

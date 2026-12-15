@@ -312,7 +312,9 @@ Jedna ścieżka dla każdego źródła głosu (własne nagranie albo TTS):
 7. `start_ms` bloku = start jego pierwszego słowa minus 80 ms (nie wcześniej niż koniec poprzedniego słowa);
    pierwszy blok zaczyna się w 0.
 8. `cue.anchor` → indeks pierwszego słowa kotwicy w bloku → `at_ms` = start tego słowa.
-9. Brak pliku głosu: estymator (ok. 150 słów/min, pauza 250 ms między blokami), `draft=true`, `audio.voice=null`.
+9. Transkrypcja jest zapisywana obok nagrania (`audio/voice_transcript.json`, klucz: SHA-256 pliku, model, język)
+   i używana ponownie; zmiana skryptu dopasowuje się do niej od nowa bez Whispera.
+10. Brak pliku głosu: estymator (ok. 150 słów/min, pauza 250 ms między blokami), `draft=true`, `audio.voice=null`.
 
 Test jednostkowy bez Whispera: funkcja dopasowująca przyjmuje gotową listę `{word,start,end}` — testuj ją
 na ręcznie zbudowanych danych (pominięte słowo, liczba słownie, powtórzone zdanie).
@@ -612,6 +614,8 @@ Stan planu v3 (§12) na 2026-12-10:
 - [ ] Etap 8 porządki w dokumentach.
 
 Stan na 2026-12-15: zbudowany system storyboardu (4.4) i pilot z niego. Dalsza kolejność prac: §13 (plan v4).
+- [x] v4 Etap 1: transkrypcja Whispera w `audio/voice_transcript.json` (klucz: SHA-256 nagrania, model, język);
+      `--stage timeline` bez zmian w nagraniu 6,9 s (zimno 24,8 s); animatyk 16 beatów 32 s (4 klatki naraz).
 
 ## 10. Dziennik odstępstw i decyzji
 

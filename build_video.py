@@ -5,6 +5,7 @@
     python build_video.py --episode axolotl --draft --stills 0,3.5,12
 """
 import argparse
+from concurrent.futures import ThreadPoolExecutor
 import json
 import subprocess
 import sys
@@ -12,6 +13,7 @@ from pathlib import Path
 
 from studio import align, animatic, assets, audio, config, credits, lint, mix, script, storyboard, timeline, verify
 
+ANIMATIC_WORKERS = 4  # Remotion stills rendered at once
 STAGES = ["validate", "assets", "align", "timeline", "render"]
 
 
@@ -139,12 +141,15 @@ def main() -> None:
             fail("--animatic needs a storyboard.json", [])
         frames_dir = ep / "output" / "animatic"
         frames_dir.mkdir(parents=True, exist_ok=True)
-        stills = []
-        for n, ms in enumerate(animatic.frame_times(tl), start=1):
+        def frame(job: tuple[int, int]) -> Path:
+            n, ms = job
             out = frames_dir / f"beat{n:02d}.png"
             remotion(["still", "src/index.ts", comp, str(out), f"--frame={round(ms / 1000 * config.FPS)}",
                       "--scale=0.5", *common])
-            stills.append(out)
+            return out
+
+        with ThreadPoolExecutor(ANIMATIC_WORKERS) as pool:
+            stills = list(pool.map(frame, enumerate(animatic.frame_times(tl), start=1)))
         for p in animatic.sheets(stills, tl, board, words, ep / "output"):
             print(f"[animatic] {p.relative_to(config.ROOT_DIR)}")
         return
