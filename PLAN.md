@@ -854,6 +854,11 @@ Stan na 2026-12-15: przejście na architekturę v5 (`PLAN_v5.md` §7), wdrażana
   - Regresja 9:16 aksolotla: pełny draft 65,0 s, -14,1 LUFS, -2,0 dBTP; `watch --continuous` przechodzi.
     `timeline.json` obu rozdziałów przebudowane (wpisy foley).
   - Context7 nie sprawdzony (limit zapytań); kod Remotion używa tylko API już obecnych w repo.
+  - Głos pilota tulipanów (zgoda użytkownika): Will, `eleven_v4`, 2 wywołania, 2342 znaki, 90,7 s + 73,1 s.
+    Pełny draft 16:9: 163,1 s, -14,0 LUFS, -1,9 dBTP, `subtitles.srt` i `chapters_yt.txt` są.
+    `watch --continuous` NIE przechodzi: 14 odcinków zamrożonego obrazu (do 20 s). Przyczyna: sam tekst na pustym
+    papierze, napisy 16:9 za małe, wejścia napisów zmieniają za mało pikseli. Bramki nie poluzowałem.
+    Potrzebne ryciny (Commons nadal 429) albo rysowane figury; muzyka wciąż zastępcza (jeden utwór).
 
 ## 11. Kiedy wrócić do mocniejszego modelu
 
