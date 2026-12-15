@@ -6,7 +6,7 @@ import {Captions} from './components/Captions';
 import {Grain} from './components/Grain';
 import {useFonts} from '../fonts';
 import {font} from '../theme';
-import {AxolotlSide, Drop, Eggs, Ink, Tadpole, Tank} from './figures';
+import {AxolotlSide, Bulb, Drop, Eggs, Ink, Tadpole, Tank, Tulip} from './figures';
 import {ElState, beatAt, cameraAt, driftAt, elementAt} from './state';
 import {CastMember, StageTimeline, World, WorldSet} from './types';
 
@@ -44,6 +44,11 @@ const Written: React.FC<{text: string; p: number; ctx: Ctx; size?: number; color
     {cased(ctx.world, text)}
   </div>
 );
+
+// a label fills its box (the layout gave it room), never smaller than the world's label size:
+// spaced capitals take about 0.78 em a letter, the letters about 0.75 of the box height
+const labelSize = (text: string, w: number, h: number, ctx: Ctx) =>
+  Math.min(ctx.world.label.size * 2.2, Math.max(ctx.world.label.size, Math.min(h * 0.75, (w * 0.9) / (text.length * 0.78))));
 
 const StampMark: React.FC<{text: string; sinceMs: number; ctx: Ctx; w: number}> = ({text, sinceMs, ctx, w}) => {
   const f = (sinceMs / 1000) * ctx.fps;
@@ -398,6 +403,11 @@ const Figure: React.FC<{el: CastMember; st: ElState; ctx: Ctx}> = ({el, st, ctx}
     const s = st.state ?? {from: 'gilled', to: 'gilled', p: 1};
     return <AxolotlSide from={s.from} to={s.to} p={s.p} ink={ctx.ink} />;
   }
+  if (el.figure === 'tulip') {
+    const s = st.state ?? {from: 'plain', to: 'plain', p: 1};
+    return <Tulip from={s.from} to={s.to} p={s.p} ink={ctx.ink} />;
+  }
+  if (el.figure === 'bulb') return <Bulb ink={ctx.ink} />;
   if (el.figure === 'tadpole') return <Tadpole ink={ctx.ink} />;
   if (el.figure === 'eggs') return <Eggs ink={ctx.ink} />;
   if (el.figure === 'tank') return <Tank ink={ctx.ink} />;
@@ -451,7 +461,7 @@ const Element: React.FC<{el: CastMember; st: ElState; ctx: Ctx}> = ({el, st, ctx
           {el.kind === 'chart' && <Chart el={el} st={st} w={w} h={h} ctx={ctx} />}
           {el.kind === 'label' && (
             <div style={{position: 'absolute', inset: 0, display: 'flex', alignItems: 'center', justifyContent: 'center'}}>
-              <Written text={el.text!} p={st.appear} ctx={ctx} size={el.style === 'source' ? stripSize : undefined}
+              <Written text={el.text!} p={st.appear} ctx={ctx} size={el.style === 'source' ? stripSize : labelSize(el.text!, w, h, ctx)}
                 color={el.style === 'source' ? ctx.set.ink_soft : undefined} />
             </div>
           )}

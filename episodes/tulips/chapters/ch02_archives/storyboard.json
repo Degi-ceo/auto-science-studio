@@ -159,10 +159,10 @@
       }
     },
     {
-      "id": "semper",
-      "kind": "label",
-      "text": "Semper Augustus",
-      "style": "name",
+      "id": "tulip",
+      "kind": "drawing",
+      "figure": "tulip",
+      "state": "broken",
       "layout": {
         "zone": "grid_2x1_b"
       }
@@ -487,14 +487,21 @@
         {
           "at": "6:Semper",
           "do": "enter",
-          "on": "semper",
-          "why": "the famous bulb, named"
+          "on": "tulip",
+          "why": "the famous bulb's flower"
+        },
+        {
+          "at": "6:herring",
+          "do": "label",
+          "on": "tulip",
+          "text": "Semper Augustus",
+          "why": "named as it is spoken"
         },
         {
           "at": "6:nobody",
           "do": "exit",
-          "on": "semper",
-          "why": "no proof of it"
+          "on": "q",
+          "why": "no proof of the sailor"
         },
         {
           "at": "6:bet",

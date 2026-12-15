@@ -62,6 +62,8 @@ FIGURES: dict[str, dict] = {
     "eggs": {"states": [], "aspect": 0.6},
     "tank": {"states": [], "aspect": 0.62},
     "drop": {"states": [], "aspect": 1.3},
+    "tulip": {"states": ["plain", "broken"], "aspect": 1.5},
+    "bulb": {"states": [], "aspect": 0.9},
 }
 KIND_ASPECT = {"tally": 0.55, "route": 0.4, "chain": 0.3, "label": 0.14,
                "map_route": 0.6, "timeline_bar": 0.24, "quote_card": 0.46, "chart": 0.6}

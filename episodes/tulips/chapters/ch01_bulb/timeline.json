@@ -190,6 +190,22 @@
       "scale": 1.0
     },
     {
+      "at_ms": 14150,
+      "dur_ms": 900,
+      "cut": false,
+      "x": 1392.0,
+      "y": 540.0,
+      "scale": 1.6585
+    },
+    {
+      "at_ms": 15160,
+      "dur_ms": 800,
+      "cut": false,
+      "x": 960.0,
+      "y": 540.0,
+      "scale": 1.0
+    },
+    {
       "at_ms": 31840,
       "dur_ms": 1200,
       "cut": false,
@@ -199,7 +215,23 @@
     },
     {
       "at_ms": 34720,
-      "dur_ms": 1000,
+      "dur_ms": 600,
+      "cut": false,
+      "x": 960.0,
+      "y": 540.0,
+      "scale": 1.0
+    },
+    {
+      "at_ms": 44180,
+      "dur_ms": 1400,
+      "cut": false,
+      "x": 528.0,
+      "y": 540.0,
+      "scale": 1.0991
+    },
+    {
+      "at_ms": 47320,
+      "dur_ms": 600,
       "cut": false,
       "x": 960.0,
       "y": 540.0,
@@ -252,28 +284,15 @@
       "aspect": 0.14
     },
     {
-      "id": "holland",
-      "kind": "label",
-      "text": "Holland",
-      "style": "name",
+      "id": "bulb",
+      "kind": "drawing",
+      "figure": "bulb",
       "home": {
         "x": 0.725,
         "y": 0.5,
-        "w": 0.4333
+        "w": 0.3467
       },
-      "aspect": 0.14
-    },
-    {
-      "id": "onion",
-      "kind": "label",
-      "text": "an onion?",
-      "style": "tick",
-      "home": {
-        "x": 0.725,
-        "y": 0.5,
-        "w": 0.4333
-      },
-      "aspect": 0.14
+      "aspect": 0.9
     },
     {
       "id": "price",
@@ -282,18 +301,6 @@
       "style": "name",
       "home": {
         "x": 0.275,
-        "y": 0.5,
-        "w": 0.4333
-      },
-      "aspect": 0.14
-    },
-    {
-      "id": "doubt",
-      "kind": "label",
-      "text": "really?",
-      "style": "tick",
-      "home": {
-        "x": 0.725,
         "y": 0.5,
         "w": 0.4333
       },
@@ -360,18 +367,6 @@
       "kind": "label",
       "text": "broken tulips",
       "style": "name",
-      "home": {
-        "x": 0.275,
-        "y": 0.5,
-        "w": 0.4333
-      },
-      "aspect": 0.14
-    },
-    {
-      "id": "virus",
-      "kind": "label",
-      "text": "stripes = a virus",
-      "style": "tick",
       "home": {
         "x": 0.725,
         "y": 0.5,
@@ -494,6 +489,18 @@
         "w": 0.4937
       },
       "aspect": 0.46
+    },
+    {
+      "id": "tulip",
+      "kind": "drawing",
+      "figure": "tulip",
+      "state": "plain",
+      "home": {
+        "x": 0.275,
+        "y": 0.5,
+        "w": 0.3139
+      },
+      "aspect": 1.5
     }
   ],
   "beats": [
@@ -553,28 +560,21 @@
       "why": "who the story is about"
     },
     {
-      "at_ms": 2980,
+      "at_ms": 5160,
       "dur_ms": 500,
       "do": "enter",
       "beat": "sailor",
-      "on": "holland",
-      "why": "where"
-    },
-    {
-      "at_ms": 6700,
-      "dur_ms": 0,
-      "do": "exit",
-      "beat": "sailor",
-      "on": "holland",
-      "why": "the place gives way to the object"
+      "on": "bulb",
+      "why": "the thing on the counter"
     },
     {
       "at_ms": 6700,
       "dur_ms": 500,
-      "do": "enter",
+      "do": "label",
       "beat": "sailor",
-      "on": "onion",
-      "why": "the bulb, as the sailor saw it"
+      "on": "bulb",
+      "text": "an onion?",
+      "why": "what the sailor took it for"
     },
     {
       "at_ms": 10160,
@@ -582,15 +582,7 @@
       "do": "exit",
       "beat": "sailor",
       "on": "sailor",
-      "why": "the price takes the table"
-    },
-    {
-      "at_ms": 10160,
-      "dur_ms": 0,
-      "do": "exit",
-      "beat": "sailor",
-      "on": "onion",
-      "why": "the onion was a tulip"
+      "why": "the price takes his place"
     },
     {
       "at_ms": 10160,
@@ -602,11 +594,27 @@
     },
     {
       "at_ms": 14150,
-      "dur_ms": 500,
-      "do": "enter",
+      "dur_ms": 900,
+      "do": "push",
       "beat": "sailor",
-      "on": "doubt",
-      "why": "my doubt, written next to the price"
+      "on": "bulb",
+      "zoom": 1,
+      "why": "my doubt: look at the bulb again"
+    },
+    {
+      "at_ms": 15160,
+      "dur_ms": 800,
+      "do": "pull",
+      "beat": "sailor",
+      "why": "back to the table"
+    },
+    {
+      "at_ms": 16320,
+      "dur_ms": 0,
+      "do": "exit",
+      "beat": "flower",
+      "on": "bulb",
+      "why": "from the bulb to its flower's road"
     },
     {
       "at_ms": 16320,
@@ -614,14 +622,6 @@
       "do": "exit",
       "beat": "flower",
       "on": "price",
-      "why": "new question"
-    },
-    {
-      "at_ms": 16320,
-      "dur_ms": 0,
-      "do": "exit",
-      "beat": "flower",
-      "on": "doubt",
       "why": "new question"
     },
     {
@@ -691,10 +691,27 @@
     },
     {
       "at_ms": 34720,
-      "dur_ms": 1000,
+      "dur_ms": 600,
       "do": "pull",
       "beat": "leiden",
       "why": "back to the whole table"
+    },
+    {
+      "at_ms": 35480,
+      "dur_ms": 500,
+      "do": "enter",
+      "beat": "leiden",
+      "on": "tulip",
+      "why": "the flower everybody wanted"
+    },
+    {
+      "at_ms": 36160,
+      "dur_ms": 700,
+      "do": "state",
+      "beat": "leiden",
+      "on": "tulip",
+      "to": "broken",
+      "why": "the stripes appear as they are named"
     },
     {
       "at_ms": 37520,
@@ -702,31 +719,48 @@
       "do": "enter",
       "beat": "leiden",
       "on": "broken",
-      "why": "the ones everybody wanted"
+      "why": "what they were called"
     },
     {
       "at_ms": 41520,
       "dur_ms": 500,
-      "do": "enter",
+      "do": "label",
       "beat": "leiden",
-      "on": "virus",
-      "why": "the twist, said and written together"
+      "on": "tulip",
+      "text": "a virus",
+      "why": "the twist, said and written on the flower"
     },
     {
       "at_ms": 44180,
-      "dur_ms": 400,
-      "do": "exit",
+      "dur_ms": 1400,
+      "do": "push",
       "beat": "leiden",
-      "on": "broken",
-      "why": "only the virus stays"
+      "on": "tulip",
+      "zoom": 1,
+      "why": "the prettiest were the sick ones"
     },
     {
       "at_ms": 47320,
       "dur_ms": 0,
       "do": "exit",
       "beat": "prices",
-      "on": "virus",
+      "on": "tulip",
       "why": "new question"
+    },
+    {
+      "at_ms": 47320,
+      "dur_ms": 0,
+      "do": "exit",
+      "beat": "prices",
+      "on": "broken",
+      "why": "new question"
+    },
+    {
+      "at_ms": 47320,
+      "dur_ms": 600,
+      "do": "pull",
+      "beat": "prices",
+      "why": "back to the table"
     },
     {
       "at_ms": 49420,
@@ -888,8 +922,8 @@
       "foley": true
     },
     {
-      "at_ms": 2980,
-      "src": "audio/sfx/foley/pencil_1.wav",
+      "at_ms": 5160,
+      "src": "audio/sfx/foley/pencil_2.wav",
       "gain_db": -24,
       "foley": true
     },
@@ -901,12 +935,6 @@
     },
     {
       "at_ms": 10160,
-      "src": "audio/sfx/foley/pencil_1.wav",
-      "gain_db": -24,
-      "foley": true
-    },
-    {
-      "at_ms": 14150,
       "src": "audio/sfx/foley/pencil_1.wav",
       "gain_db": -24,
       "foley": true
@@ -930,6 +958,12 @@
       "foley": true
     },
     {
+      "at_ms": 35480,
+      "src": "audio/sfx/foley/pencil_2.wav",
+      "gain_db": -24,
+      "foley": true
+    },
+    {
       "at_ms": 37520,
       "src": "audio/sfx/foley/pencil_1.wav",
       "gain_db": -24,
@@ -937,7 +971,7 @@
     },
     {
       "at_ms": 41520,
-      "src": "audio/sfx/foley/pencil_1.wav",
+      "src": "audio/sfx/foley/pencil_2.wav",
       "gain_db": -24,
       "foley": true
     },
@@ -2693,5 +2727,5 @@
       ]
     }
   ],
-  "input_hash": "1c0beff448043ba45a1726e7a5921f2c74d3187ea4d0f5da772508abccb0c951"
+  "input_hash": "eb9a7901529f076a6284d7223ced17173293d7e4a8dc3ce5e0c0acd4457af479"
 }

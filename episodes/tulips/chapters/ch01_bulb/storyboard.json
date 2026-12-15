@@ -22,21 +22,12 @@
       }
     },
     {
-      "id": "holland",
-      "kind": "label",
-      "text": "Holland",
-      "style": "name",
+      "id": "bulb",
+      "kind": "drawing",
+      "figure": "bulb",
       "layout": {
-        "zone": "grid_2x1_b"
-      }
-    },
-    {
-      "id": "onion",
-      "kind": "label",
-      "text": "an onion?",
-      "style": "tick",
-      "layout": {
-        "zone": "grid_2x1_b"
+        "zone": "grid_2x1_b",
+        "scale": 0.8
       }
     },
     {
@@ -46,15 +37,6 @@
       "style": "name",
       "layout": {
         "zone": "grid_2x1_a"
-      }
-    },
-    {
-      "id": "doubt",
-      "kind": "label",
-      "text": "really?",
-      "style": "tick",
-      "layout": {
-        "zone": "grid_2x1_b"
       }
     },
     {
@@ -104,15 +86,6 @@
       "kind": "label",
       "text": "broken tulips",
       "style": "name",
-      "layout": {
-        "zone": "grid_2x1_a"
-      }
-    },
-    {
-      "id": "virus",
-      "kind": "label",
-      "text": "stripes = a virus",
-      "style": "tick",
       "layout": {
         "zone": "grid_2x1_b"
       }
@@ -206,6 +179,15 @@
         "zone": "bottom_center"
       },
       "quote": "Nobles, citizens, farmers, mechanics, sea-men, footmen, maid-servants, even chimney-sweeps and old clothes-women, dabbled in tulips."
+    },
+    {
+      "id": "tulip",
+      "kind": "drawing",
+      "figure": "tulip",
+      "state": "plain",
+      "layout": {
+        "zone": "grid_2x1_a"
+      }
     }
   ],
   "beats": [
@@ -222,36 +204,23 @@
           "why": "who the story is about"
         },
         {
-          "at": "1:Holland",
+          "at": "1:thought",
           "do": "enter",
-          "on": "holland",
-          "why": "where"
+          "on": "bulb",
+          "why": "the thing on the counter"
         },
         {
           "at": "1:onion",
-          "do": "exit",
-          "on": "holland",
-          "why": "the place gives way to the object",
-          "dur": 0
-        },
-        {
-          "at": "1:onion",
-          "do": "enter",
-          "on": "onion",
-          "why": "the bulb, as the sailor saw it"
+          "do": "label",
+          "on": "bulb",
+          "why": "what the sailor took it for",
+          "text": "an onion?"
         },
         {
           "at": "1:florins",
           "do": "exit",
           "on": "sailor",
-          "why": "the price takes the table",
-          "dur": 0
-        },
-        {
-          "at": "1:florins",
-          "do": "exit",
-          "on": "onion",
-          "why": "the onion was a tulip",
+          "why": "the price takes his place",
           "dur": 0
         },
         {
@@ -262,9 +231,17 @@
         },
         {
           "at": "1:I'm",
-          "do": "enter",
-          "on": "doubt",
-          "why": "my doubt, written next to the price"
+          "do": "push",
+          "on": "bulb",
+          "why": "my doubt: look at the bulb again",
+          "zoom": 1,
+          "dur": 900
+        },
+        {
+          "at": "1:now",
+          "do": "pull",
+          "why": "back to the table",
+          "dur": 800
         }
       ]
     },
@@ -281,14 +258,14 @@
         {
           "at": "2:Start",
           "do": "exit",
-          "on": "price",
-          "why": "new question",
+          "on": "bulb",
+          "why": "from the bulb to its flower's road",
           "dur": 0
         },
         {
           "at": "2:Start",
           "do": "exit",
-          "on": "doubt",
+          "on": "price",
           "why": "new question",
           "dur": 0
         },
@@ -358,25 +335,41 @@
           "at": "3:The ones",
           "do": "pull",
           "why": "back to the whole table",
-          "dur": 1000
+          "dur": 600
+        },
+        {
+          "at": "3:wanted",
+          "do": "enter",
+          "on": "tulip",
+          "why": "the flower everybody wanted"
+        },
+        {
+          "at": "3:striped",
+          "do": "state",
+          "on": "tulip",
+          "why": "the stripes appear as they are named",
+          "to": "broken"
         },
         {
           "at": "3:broken",
           "do": "enter",
           "on": "broken",
-          "why": "the ones everybody wanted"
+          "why": "what they were called"
         },
         {
           "at": "3:stripes",
-          "do": "enter",
-          "on": "virus",
-          "why": "the twist, said and written together"
+          "do": "label",
+          "on": "tulip",
+          "why": "the twist, said and written on the flower",
+          "text": "a virus"
         },
         {
           "at": "3:prettiest",
-          "do": "exit",
-          "on": "broken",
-          "why": "only the virus stays"
+          "do": "push",
+          "on": "tulip",
+          "why": "the prettiest were the sick ones",
+          "zoom": 1,
+          "dur": 1400
         }
       ]
     },
@@ -393,9 +386,22 @@
         {
           "at": "4:Then",
           "do": "exit",
-          "on": "virus",
+          "on": "tulip",
           "why": "new question",
           "dur": 0
+        },
+        {
+          "at": "4:Then",
+          "do": "exit",
+          "on": "broken",
+          "why": "new question",
+          "dur": 0
+        },
+        {
+          "at": "4:Then",
+          "do": "pull",
+          "why": "back to the table",
+          "dur": 600
         },
         {
           "at": "4:1634",

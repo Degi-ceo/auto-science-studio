@@ -433,16 +433,16 @@
       "aspect": 0.14
     },
     {
-      "id": "semper",
-      "kind": "label",
-      "text": "Semper Augustus",
-      "style": "name",
+      "id": "tulip",
+      "kind": "drawing",
+      "figure": "tulip",
+      "state": "broken",
       "home": {
         "x": 0.725,
         "y": 0.5,
-        "w": 0.4333
+        "w": 0.3139
       },
-      "aspect": 0.14
+      "aspect": 1.5
     }
   ],
   "beats": [
@@ -819,16 +819,25 @@
       "dur_ms": 500,
       "do": "enter",
       "beat": "back",
-      "on": "semper",
-      "why": "the famous bulb, named"
+      "on": "tulip",
+      "why": "the famous bulb's flower"
+    },
+    {
+      "at_ms": 65820,
+      "dur_ms": 500,
+      "do": "label",
+      "beat": "back",
+      "on": "tulip",
+      "text": "Semper Augustus",
+      "why": "named as it is spoken"
     },
     {
       "at_ms": 68600,
       "dur_ms": 400,
       "do": "exit",
       "beat": "back",
-      "on": "semper",
-      "why": "no proof of it"
+      "on": "q",
+      "why": "no proof of the sailor"
     },
     {
       "at_ms": 70840,
@@ -931,6 +940,12 @@
     },
     {
       "at_ms": 64660,
+      "src": "audio/sfx/foley/pencil_2.wav",
+      "gain_db": -24,
+      "foley": true
+    },
+    {
+      "at_ms": 65820,
       "src": "audio/sfx/foley/pencil_1.wav",
       "gain_db": -24,
       "foley": true
@@ -2441,5 +2456,5 @@
       ]
     }
   ],
-  "input_hash": "56136560c06632dd75765edec21fd637efd529b57642138334bce38ef064e4a3"
+  "input_hash": "242a491048243ff70bae0f5e17c3938dccd641a92abe6ebb567c627ca1595d08"
 }

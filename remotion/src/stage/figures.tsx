@@ -199,3 +199,78 @@ export const Drop: React.FC<{ink: Ink; accent: string}> = ({ink, accent}) => (
       fill="none" stroke={ink.ink} strokeWidth={12} filter="url(#fink)" />
   </svg>
 );
+
+// --- tulip, with the state change plain -> broken (red petals turn cream with red flames: the virus) ----------
+
+const RED = '#B33A2E';
+const CREAM = '#F1E4C8';
+const LEAF = '#6F7D4C';
+const PETALS = [
+  'M 470 610 C 320 605 280 470 292 340 C 300 268 326 226 360 206 C 382 330 420 480 470 610 Z',
+  'M 530 610 C 680 605 720 470 708 340 C 700 268 674 226 640 206 C 618 330 580 480 530 610 Z',
+  'M 500 612 C 372 608 352 420 396 262 C 424 184 466 150 500 138 C 534 150 576 184 604 262 C 648 420 628 608 500 612 Z',
+];
+// flames: feathered strokes from the petal tips down the middle, as on the striped tulips of the 1630s
+const FLAMES = [
+  'M 500 150 C 480 260 470 380 488 520 C 494 420 500 300 512 210 C 520 320 516 430 506 560 C 530 420 536 280 500 150 Z',
+  'M 420 250 C 404 330 404 420 430 520 C 430 440 434 360 446 300 Z',
+  'M 580 250 C 596 330 596 420 570 520 C 570 440 566 360 554 300 Z',
+  'M 350 240 C 330 320 340 420 380 520 C 372 430 370 340 376 290 Z',
+  'M 650 240 C 670 320 660 420 620 520 C 628 430 630 340 624 290 Z',
+];
+
+const blend = (a: string, b: string, p: number) => {
+  const c = (s: string, i: number) => parseInt(s.slice(1 + i * 2, 3 + i * 2), 16);
+  return '#' + [0, 1, 2].map((i) => Math.round(c(a, i) + (c(b, i) - c(a, i)) * p).toString(16).padStart(2, '0')).join('');
+};
+
+export const Tulip: React.FC<{from: string; to: string; p: number; ink: Ink}> = ({from, to, p, ink}) => {
+  const broken = (s: string) => (s === 'broken' ? 1 : 0);
+  const b = broken(from) + (broken(to) - broken(from)) * p;
+  const petal = blend(RED, CREAM, b);
+  return (
+    <svg viewBox="0 0 1000 1500" width="100%" height="100%" style={{overflow: 'visible'}}>
+      <Defs />
+      <path d="M 500 1490 C 492 1200 512 900 500 610" stroke={LEAF} strokeWidth={22} fill="none" filter="url(#fwash)" />
+      <path d="M 500 1490 C 492 1200 512 900 500 610" stroke={ink.ink} strokeWidth={4} fill="none" filter="url(#fink)" />
+      {['M 496 1400 C 360 1300 300 1080 340 880 C 400 1040 460 1200 496 1330 Z',
+        'M 504 1300 C 640 1220 700 1040 690 860 C 620 1000 560 1140 504 1240 Z'].map((d, i) => (
+        <g key={i}>
+          <path d={d} fill={LEAF} opacity={0.75} filter="url(#fwash)" />
+          <path d={d} fill="none" stroke={ink.ink} strokeWidth={4} filter="url(#fink)" />
+        </g>
+      ))}
+      {PETALS.map((d, i) => (
+        <g key={i}>
+          <path d={d} fill={petal} filter="url(#fwash)" />
+          <path d={d} fill="none" stroke={ink.ink} strokeWidth={5} strokeLinejoin="round" filter="url(#fink)" />
+        </g>
+      ))}
+      <g opacity={b}>
+        {FLAMES.map((d, i) => (
+          <path key={i} d={d} fill={RED} opacity={0.85} filter="url(#fwash)" />
+        ))}
+      </g>
+    </svg>
+  );
+};
+
+// --- a tulip bulb: to a sailor, an onion ---------------------------------------------------------------------
+
+export const Bulb: React.FC<{ink: Ink}> = ({ink}) => {
+  const body = 'M 500 110 C 520 210 700 300 760 470 C 820 640 700 790 500 800 C 300 790 180 640 240 470 C 300 300 480 210 500 110 Z';
+  return (
+    <svg viewBox="0 0 1000 900" width="100%" height="100%" style={{overflow: 'visible'}}>
+      <Defs />
+      <path d={body} fill="#C9A77A" filter="url(#fwash)" />
+      <path d="M 500 130 C 470 300 420 560 470 790" stroke={ink.ink} strokeWidth={3} opacity={0.35} fill="none" />
+      <path d="M 500 130 C 560 320 620 560 560 790" stroke={ink.ink} strokeWidth={3} opacity={0.35} fill="none" />
+      <path d="M 500 130 C 380 330 300 560 360 760" stroke={ink.ink} strokeWidth={3} opacity={0.3} fill="none" />
+      <path d={body} fill="none" stroke={ink.ink} strokeWidth={6} strokeLinejoin="round" filter="url(#fink)" />
+      <path d="M 500 110 C 496 70 506 40 520 18" stroke={ink.ink} strokeWidth={5} fill="none" filter="url(#fink)" />
+      {[-140, -80, -30, 20, 70, 130].map((dx, i) => (
+        <path key={i} d={`M ${500 + dx * 0.6} 800 q ${dx * 0.3} 50 ${dx * 0.5} 90`} stroke={ink.soft} strokeWidth={4} fill="none" filter="url(#fink)" />
+      ))}
+    </svg>
+  );
+};
