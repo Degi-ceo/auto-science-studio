@@ -167,9 +167,9 @@
       }
     },
     "position": {
-      "description": "Where an element goes, for any frame format (PLAN_v5 5.1): a named zone of the safe frame, a place relative to the safe frame (fractions 0-1), or beside another element. studio/layout.py fits the element into it keeping its aspect.",
       "type": "object",
       "additionalProperties": false,
+      "description": "A place in one orientation: zone, rel or beside, and a scale.",
       "properties": {
         "zone": {
           "enum": [
@@ -195,30 +195,12 @@
         "scale": {
           "type": "number",
           "minimum": 0.2,
-          "maximum": 1,
-          "description": "share of the zone (or of the default beside width) the element fills; default 1"
+          "maximum": 1
         }
-      },
-      "oneOf": [
-        {
-          "required": [
-            "zone"
-          ]
-        },
-        {
-          "required": [
-            "rel"
-          ]
-        },
-        {
-          "required": [
-            "beside"
-          ]
-        }
-      ]
+      }
     },
     "layout": {
-      "description": "Placement for any format. Without zone/rel/beside it only carries flags for an element that still has a legacy 'home'.",
+      "description": "Placement for any format: zone, rel or beside (grids flip with the orientation), optionally overridden per orientation. Without a position it only carries flags for an element that still has a legacy 'home'.",
       "type": "object",
       "additionalProperties": false,
       "properties": {
@@ -256,6 +238,14 @@
         "allow_overlap": {
           "type": "boolean",
           "description": "this element may cover others on purpose (a drop on a tank, a tick on a drawing); otherwise overlapping elements stop the build"
+        },
+        "portrait": {
+          "$ref": "#/definitions/position",
+          "description": "Overrides zone/rel/beside/scale in 9:16 (portrait) frames."
+        },
+        "landscape": {
+          "$ref": "#/definitions/position",
+          "description": "Overrides zone/rel/beside/scale in 16:9 (landscape) frames: for a composition the flipping grids do not give."
         }
       }
     }

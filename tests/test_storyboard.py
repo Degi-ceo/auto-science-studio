@@ -157,7 +157,7 @@ def test_anchor_picks_the_nth_occurrence():
     (lambda b: b["cast"][2].update(hero=True), "only one hero"),
     (lambda b: b["world"].update(id="space_station"), "not in worlds/"),
     (lambda b: b["cast"][2].update(layout={"zone": "center"}), "either 'home' or layout zone"),
-    (lambda b: b["cast"][2].pop("home"), "needs a place"),
+    (lambda b: b["cast"][2].pop("home"), "needs one place in portrait"),
     (lambda b: (b["cast"][2].pop("home"), b["cast"][2].update(layout={"beside": "ghost"})), "beside unknown"),
     (lambda b: b["cast"][0].update(rotate=2, layout={"tilt_deg": 2}), "keep tilt_deg"),
     (lambda b: b["beats"][1]["actions"].append({"at": "2:why", "do": "move", "on": "marks",
@@ -363,3 +363,28 @@ def test_footage_holds_its_frame_while_a_mark_is_drawn():
                    {"at_ms": 9000, "from_ms": 20000, "to_ms": 21000}]
     assert storyboard.freeze_clips(clips, [(6000, 900)]) == clips  # already on its last frame: nothing to hold
     assert clips[0]["to_ms"] == 4000  # the input is not changed
+
+
+def test_a_layout_can_be_set_apart_for_one_orientation():
+    board = _zoned(BOARD)
+    board["cast"][2]["layout"] = {"zone": "grid_2x1_b", "landscape": {"zone": "sidebar_right", "scale": 0.8}}
+    tl9, tl16 = _compile(board, "short_9x16"), _compile(board, "long_16x9")
+    marks9 = next(c for c in tl9["cast"] if c["id"] == "marks")["home"]
+    marks16 = next(c for c in tl16["cast"] if c["id"] == "marks")["home"]
+    zoned16 = next(c for c in _compile(_zoned(BOARD), "long_16x9")["cast"] if c["id"] == "marks")["home"]
+    assert marks9["y"] > 0.5 and marks9["x"] == 0.5     # the shared zone: the lower half of the tall frame
+    assert marks16["x"] > zoned16["x"] and marks16["w"] < zoned16["w"]  # the sidebar, smaller
+
+
+def test_an_override_for_one_orientation_still_needs_a_place_in_the_other():
+    board = copy.deepcopy(BOARD)
+    board["cast"][2].pop("home")
+    board["cast"][2]["layout"] = {"landscape": {"zone": "sidebar_right"}}
+    errors = _errors(board)
+    assert any("needs one place in portrait" in e for e in errors)
+    assert not any("needs one place in landscape" in e for e in errors)
+
+
+def test_a_move_can_go_somewhere_else_per_orientation():
+    assert storyboard._is_position({"rel": {"x": 0.2, "y": 0.1, "w": 0.3}, "landscape": {"zone": "grid_3x1_a"}})
+    assert not storyboard._is_position({"landscape": {"zone": "grid_3x1_a"}})

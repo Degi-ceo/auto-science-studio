@@ -280,12 +280,16 @@ def check(sb: dict, script: dict) -> tuple[dict, list[str]]:
         if el.get("hero") and k != "drawing" and k != "print":
             errors.append(f"{where}: the hero is a drawing or a print")
         lay = el.get("layout", {})
-        positioned = [k for k in ("zone", "rel", "beside") if k in lay]
+        positioned = [k for k in ("zone", "rel", "beside", *layout.ORIENTATIONS) if k in lay]
         if "home" in el and positioned:
             errors.append(f"{where}: a place is either 'home' or layout {positioned[0]}, not both")
-        elif "home" not in el and len(positioned) != 1:
-            errors.append(f"{where}: needs a place: layout zone, rel or beside (or a legacy 'home')")
-        if lay.get("beside") == el["id"]:
+        elif "home" not in el:
+            for o in layout.ORIENTATIONS:
+                here = [k for k in ("zone", "rel", "beside") if k in layout.for_orientation(lay, o)]
+                if len(here) != 1:
+                    errors.append(f"{where}: needs one place in {o}: layout zone, rel or beside "
+                                  f"(or a '{o}' override, or a legacy 'home')")
+        if any(layout.for_orientation(lay, o).get("beside") == el["id"] for o in layout.ORIENTATIONS):
             errors.append(f"{where}: cannot sit beside itself")
         if "rotate" in el and "tilt_deg" in lay:
             errors.append(f"{where}: rotate and layout tilt_deg say the same thing; keep tilt_deg")
@@ -306,11 +310,12 @@ def check(sb: dict, script: dict) -> tuple[dict, list[str]]:
             if n > 0 and "at" not in seg:
                 errors.append(f"{where}: segment {n + 1} needs 'at' (the word it cuts in on)")
     for el in sb["cast"]:
-        b = el.get("layout", {}).get("beside")
-        if b and b not in cast:
-            errors.append(f"cast '{el['id']}': beside unknown element '{b}'")
-        elif b and "beside" in cast[b].get("layout", {}):
-            errors.append(f"cast '{el['id']}': beside '{b}', which is itself placed beside something")
+        for o in layout.ORIENTATIONS:
+            b = layout.for_orientation(el.get("layout", {}), o).get("beside")
+            if b and b not in cast:
+                errors.append(f"cast '{el['id']}': beside unknown element '{b}'")
+            elif b and "beside" in layout.for_orientation(cast[b].get("layout", {}), o):
+                errors.append(f"cast '{el['id']}': beside '{b}', which is itself placed beside something in {o}")
     heroes = [el["id"] for el in sb["cast"] if el.get("hero")]
     if len(heroes) > 1:
         errors.append(f"only one hero per film, found {', '.join(heroes)}")
@@ -421,6 +426,9 @@ def _is_position(to) -> bool:
         return False
     if {"x", "y", "w"} == set(to):
         return True
+    if set(to) & set(layout.ORIENTATIONS):
+        return set(to) <= set(layout.POSITION_KEYS + layout.ORIENTATIONS) and all(
+            _is_position(layout.for_orientation(to, o)) for o in layout.ORIENTATIONS)
     keys = [k for k in ("zone", "rel", "beside") if k in to]
     return len(keys) == 1 and set(to) <= {"zone", "rel", "beside", "scale"} and (
         to.get("zone") in layout.ZONES["portrait"] if "zone" in to else True)
@@ -620,7 +628,8 @@ def compile_timeline(sb: dict, world: dict, script: dict, words: list[Word], rec
                               strip_text(el, records.get(cid)), world["source_strip"]["size"], world["label"]["size"])
              for cid, el in cast.items()}
     homes: dict[str, dict] = {}
-    for cid, el in sorted(cast.items(), key=lambda kv: "beside" in kv[1].get("layout", {})):  # beside comes last
+    for cid, el in sorted(cast.items(),  # beside comes last
+                          key=lambda kv: "beside" in layout.for_orientation(kv[1].get("layout", {}), geo.orientation)):
         homes[cid] = layout.resolve(el.get("home") or el["layout"], looks[cid], geo, homes)
     rects = {cid: _rect(homes[cid], looks[cid].aspect, geo, border[cid]) for cid in cast}
     places = dict(homes)  # where each element is now, as the film goes

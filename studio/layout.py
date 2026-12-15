@@ -142,9 +142,24 @@ def _place(cx: float, cy: float, w: float, geo: Geometry) -> dict:
     return {"x": round(cx / geo.width, 4), "y": round(cy / geo.height, 4), "w": round(w / geo.width, 4)}
 
 
+POSITION_KEYS = ("zone", "rel", "beside", "scale")
+ORIENTATIONS = ("portrait", "landscape")
+
+
+def for_orientation(spec: dict, orientation: str) -> dict:
+    """The position a layout (or a move's `to`) gives in one orientation: its `portrait` or `landscape`
+    override when it has one (flags like allow_overlap stay), otherwise its own zone / rel / beside."""
+    if orientation in spec:
+        flags = {k: v for k, v in spec.items() if k not in POSITION_KEYS + ORIENTATIONS}
+        return {**flags, **spec[orientation]}
+    return {k: v for k, v in spec.items() if k not in ORIENTATIONS}
+
+
 def resolve(spec: dict, look: Look, geo: Geometry, placed: dict[str, dict] | None = None,
             label: str | None = None) -> dict:
-    """A position (zone / rel / beside) or a legacy place -> place {x, y, w} as fractions of the frame."""
+    """A position (zone / rel / beside, or per orientation) or a legacy place -> place {x, y, w} as
+    fractions of the frame."""
+    spec = for_orientation(spec, geo.orientation)
     if {"x", "y", "w"} <= set(spec):  # legacy home / move target: already in frame fractions
         return {"x": spec["x"], "y": spec["y"], "w": spec["w"]}
     scale = spec.get("scale", 1.0)

@@ -15,32 +15,47 @@
     {
       "id": "photo",
       "kind": "print",
-      "home": {
-        "x": 0.5,
-        "y": 0.36,
-        "w": 0.62
-      },
       "source": {
         "type": "commons_photo",
         "target": "File:Аксолотль мексиканской амбистомы (Ambystoma mexicanum).jpg"
       },
       "caption": "Axolotl · modern photo",
-      "rotate": -1.5
+      "layout": {
+        "rel": {
+          "x": 0.5,
+          "y": 0.5097,
+          "w": 0.6975
+        },
+        "tilt_deg": -1.5,
+        "landscape": {
+          "zone": "center",
+          "scale": 0.8
+        }
+      }
     },
     {
       "id": "dumeril",
       "kind": "print",
-      "home": {
-        "x": 0.21,
-        "y": 0.15,
-        "w": 0.3
-      },
       "source": {
         "type": "commons_photo",
         "target": "File:Portrait d'Henri André Duméril (1812-1870), (savant, professeur de zoologie), PH49891 (1 of 2).jpg"
       },
       "caption": "Auguste Duméril (1812–1870)",
-      "rotate": -2
+      "layout": {
+        "rel": {
+          "x": 0.1737,
+          "y": 0.1621,
+          "w": 0.3375
+        },
+        "tilt_deg": -2,
+        "landscape": {
+          "rel": {
+            "x": 0.17,
+            "y": 0.72,
+            "w": 0.16
+          }
+        }
+      }
     },
     {
       "id": "hero",
@@ -48,10 +63,15 @@
       "figure": "axolotl",
       "state": "gilled",
       "hero": true,
-      "home": {
-        "x": 0.5,
-        "y": 0.42,
-        "w": 0.86
+      "layout": {
+        "rel": {
+          "x": 0.5,
+          "y": 0.609,
+          "w": 0.9675
+        },
+        "landscape": {
+          "zone": "grid_3x1_b"
+        }
       }
     },
     {
@@ -59,20 +79,20 @@
       "kind": "label",
       "text": "Source: Reiß 2022",
       "style": "source",
-      "home": {
-        "x": 0.5,
-        "y": 0.61,
-        "w": 0.6
+      "layout": {
+        "rel": {
+          "x": 0.5,
+          "y": 0.9234,
+          "w": 0.675
+        },
+        "landscape": {
+          "zone": "grid_3x1_c"
+        }
       }
     },
     {
       "id": "footage",
       "kind": "footage",
-      "home": {
-        "x": 0.5,
-        "y": 0.36,
-        "w": 0.96
-      },
       "source": {
         "type": "paper_video",
         "target": "PMC10364608/Video_1.wmv"
@@ -93,17 +113,36 @@
           "at": "1:onto land"
         }
       ],
-      "caption": "Same species, filmed 2023 · Lazcano et al."
+      "caption": "Same species, filmed 2023 · Lazcano et al.",
+      "layout": {
+        "rel": {
+          "x": 0.5,
+          "y": 0.5097,
+          "w": 1.08
+        },
+        "landscape": {
+          "zone": "center"
+        }
+      }
     },
     {
       "id": "land",
       "kind": "drawing",
       "figure": "axolotl",
       "state": "land",
-      "home": {
-        "x": 0.76,
-        "y": 0.17,
-        "w": 0.4
+      "layout": {
+        "rel": {
+          "x": 0.7925,
+          "y": 0.1952,
+          "w": 0.45
+        },
+        "landscape": {
+          "rel": {
+            "x": 0.17,
+            "y": 0.25,
+            "w": 0.28
+          }
+        }
       }
     },
     {
@@ -113,37 +152,55 @@
         "no gills",
         "no choice"
       ],
-      "home": {
-        "x": 0.5,
-        "y": 0.61,
-        "w": 0.86
+      "layout": {
+        "rel": {
+          "x": 0.5,
+          "y": 0.9234,
+          "w": 0.9675
+        },
+        "landscape": {
+          "zone": "grid_3x1_c"
+        }
       }
     },
     {
       "id": "modern",
       "kind": "print",
-      "home": {
-        "x": 0.5,
-        "y": 0.36,
-        "w": 0.82
-      },
       "source": {
         "type": "commons_photo",
         "target": "File:Ambystoma mexicanum at Vancouver Aquarium.jpg"
       },
-      "caption": "Axolotl today · Vancouver Aquarium"
+      "caption": "Axolotl today · Vancouver Aquarium",
+      "layout": {
+        "rel": {
+          "x": 0.5,
+          "y": 0.5097,
+          "w": 0.9225
+        },
+        "landscape": {
+          "zone": "center",
+          "scale": 0.85
+        }
+      }
     },
     {
       "id": "drop",
       "kind": "drawing",
       "figure": "drop",
-      "home": {
-        "x": 0.8,
-        "y": 0.14,
-        "w": 0.1
-      },
       "layout": {
-        "allow_overlap": true
+        "rel": {
+          "x": 0.8375,
+          "y": 0.1455,
+          "w": 0.1125
+        },
+        "allow_overlap": true,
+        "landscape": {
+          "rel": {
+            "x": 0.6,
+            "y": 0.1,
+            "w": 0.04
+          }
+        }
       }
     },
     {
@@ -151,10 +208,15 @@
       "kind": "label",
       "text": "Lazcano et al. 2023",
       "style": "source",
-      "home": {
-        "x": 0.5,
-        "y": 0.61,
-        "w": 0.6
+      "layout": {
+        "rel": {
+          "x": 0.5,
+          "y": 0.9234,
+          "w": 0.675
+        },
+        "landscape": {
+          "zone": "grid_3x1_c"
+        }
       }
     }
   ],
@@ -389,9 +451,18 @@
           "do": "move",
           "on": "drop",
           "to": {
-            "x": 0.8,
-            "y": 0.29,
-            "w": 0.06
+            "rel": {
+              "x": 0.8375,
+              "y": 0.3938,
+              "w": 0.0675
+            },
+            "landscape": {
+              "rel": {
+                "x": 0.6,
+                "y": 0.33,
+                "w": 0.03
+              }
+            }
           },
           "dur": 400,
           "why": "the hormone goes into the animal"

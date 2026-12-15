@@ -12,9 +12,9 @@ from studio.align import Word
 from studio.storyboard import CUT_REASONS, JOBS, VOCAB
 
 FONT_DIR = Path("/usr/share/fonts/truetype/dejavu")
-CELL_W, IMG_H = 420, 747
 TEXT_H = 560
-COLS, ROWS = 4, 2
+ROWS = 2
+CARD = {"portrait": (420, 747, 4), "landscape": (640, 360, 3)}  # card width, picture height, cards per row
 SETTLE_MS = 350  # the frame is taken this long before the beat ends, once its actions have played
 
 
@@ -32,7 +32,12 @@ def spoken(words: list[Word], a: int, b: int) -> str:
     return " ".join(w.text for w in words if a <= w.start_ms < b)
 
 
+def _card_size(img: Image.Image) -> tuple[int, int, int]:
+    return CARD["landscape" if img.width > img.height else "portrait"]
+
+
 def card(img: Image.Image, beat: dict, board_beat: dict, words: list[Word]) -> Image.Image:
+    CELL_W, IMG_H, _ = _card_size(img)  # the frame keeps its shape: 9:16 or 16:9
     out = Image.new("RGB", (CELL_W, IMG_H + TEXT_H), "#FBF8F1")
     out.paste(img.resize((CELL_W, IMG_H)), (0, 0))
     d = ImageDraw.Draw(out)
@@ -67,8 +72,9 @@ def card(img: Image.Image, beat: dict, board_beat: dict, words: list[Word]) -> I
 
 
 def sheets(stills: list[Path], tl: dict, board: dict, words: list[Word], out_dir: Path) -> list[Path]:
-    cards = [card(Image.open(p).convert("RGB"), b, bb, words)
-             for p, b, bb in zip(stills, tl["beats"], board["beats"])]
+    imgs = [Image.open(p).convert("RGB") for p in stills]
+    cards = [card(img, b, bb, words) for img, b, bb in zip(imgs, tl["beats"], board["beats"])]
+    CELL_W, IMG_H, COLS = _card_size(imgs[0])
     per = COLS * ROWS
     paths = []
     for page in range(0, len(cards), per):

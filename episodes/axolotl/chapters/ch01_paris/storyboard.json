@@ -15,26 +15,27 @@
     {
       "id": "photo",
       "kind": "print",
-      "home": {
-        "x": 0.5,
-        "y": 0.36,
-        "w": 0.62
-      },
       "source": {
         "type": "commons_photo",
         "target": "File:Аксолотль мексиканской амбистомы (Ambystoma mexicanum).jpg"
       },
       "caption": "Axolotl · modern photo",
-      "rotate": -1.5
+      "layout": {
+        "rel": {
+          "x": 0.5,
+          "y": 0.5097,
+          "w": 0.6975
+        },
+        "tilt_deg": -1.5,
+        "landscape": {
+          "zone": "center",
+          "scale": 0.8
+        }
+      }
     },
     {
       "id": "paris",
       "kind": "print",
-      "home": {
-        "x": 0.63,
-        "y": 0.45,
-        "w": 0.58
-      },
       "source": {
         "type": "commons_photo",
         "target": "File:Jardin des Plantes. PH13713.jpg",
@@ -46,80 +47,114 @@
         }
       },
       "caption": "Jardin des Plantes, Paris · period photo",
-      "rotate": 2
+      "layout": {
+        "rel": {
+          "x": 0.6462,
+          "y": 0.6586,
+          "w": 0.6525
+        },
+        "tilt_deg": 2,
+        "landscape": {
+          "zone": "grid_2x1_b"
+        }
+      }
     },
     {
       "id": "route",
       "kind": "route",
       "from": "Mexico City",
       "to": "Paris",
-      "home": {
-        "x": 0.5,
-        "y": 0.2,
-        "w": 0.86
+      "layout": {
+        "rel": {
+          "x": 0.5,
+          "y": 0.2448,
+          "w": 0.9675
+        },
+        "landscape": {
+          "zone": "top_center"
+        }
       }
     },
     {
       "id": "tank",
       "kind": "drawing",
       "figure": "tank",
-      "home": {
-        "x": 0.5,
-        "y": 0.45,
-        "w": 0.9
-      },
       "layout": {
-        "allow_overlap": true
+        "rel": {
+          "x": 0.5,
+          "y": 0.6586,
+          "w": 1.0125
+        },
+        "allow_overlap": true,
+        "landscape": {
+          "zone": "bottom_center"
+        }
       }
     },
     {
       "id": "marks",
       "kind": "tally",
       "count": 34,
-      "home": {
-        "x": 0.5,
-        "y": 0.44,
-        "w": 0.78
+      "layout": {
+        "rel": {
+          "x": 0.5,
+          "y": 0.6421,
+          "w": 0.8775
+        },
+        "landscape": {
+          "zone": "bottom_center",
+          "scale": 0.8
+        }
       }
     },
     {
       "id": "dumeril",
       "kind": "print",
-      "home": {
-        "x": 0.21,
-        "y": 0.15,
-        "w": 0.3
-      },
       "source": {
         "type": "commons_photo",
         "target": "File:Portrait d'Henri André Duméril (1812-1870), (savant, professeur de zoologie), PH49891 (1 of 2).jpg"
       },
       "caption": "Auguste Duméril (1812–1870)",
-      "rotate": -2
+      "layout": {
+        "rel": {
+          "x": 0.1737,
+          "y": 0.1621,
+          "w": 0.3375
+        },
+        "tilt_deg": -2,
+        "landscape": {
+          "zone": "grid_3x1_a",
+          "scale": 0.8
+        }
+      }
     },
     {
       "id": "plate",
       "kind": "print",
-      "home": {
-        "x": 0.5,
-        "y": 0.16,
-        "w": 0.86
-      },
       "source": {
         "type": "commons_photo",
         "target": "File:Erpétologie générale, ou, Histoire naturelle complète des reptiles (Ambystoma mexicanum).jpg"
       },
       "caption": "The textbook: Erpétologie générale, Duméril & Bibron",
-      "rotate": 1
+      "layout": {
+        "rel": {
+          "x": 0.5,
+          "y": 0.1786,
+          "w": 0.9675
+        },
+        "tilt_deg": 1,
+        "landscape": {
+          "rel": {
+            "x": 0.19,
+            "y": 0.78,
+            "w": 0.3
+          }
+        }
+      }
     },
     {
       "id": "eggs",
       "kind": "print",
-      "home": {
-        "x": 0.5,
-        "y": 0.165,
-        "w": 0.5
-      },
       "source": {
         "type": "commons_photo",
         "target": "File:The biology of the amphibia (1931) (20356016846).jpg",
@@ -131,7 +166,18 @@
         }
       },
       "caption": "Axolotl eggs hatching · drawing, 1931",
-      "rotate": -1
+      "layout": {
+        "rel": {
+          "x": 0.5,
+          "y": 0.1869,
+          "w": 0.5625
+        },
+        "tilt_deg": -1,
+        "landscape": {
+          "zone": "grid_3x1_a",
+          "scale": 0.85
+        }
+      }
     },
     {
       "id": "hero",
@@ -139,20 +185,31 @@
       "figure": "axolotl",
       "state": "gilled",
       "hero": true,
-      "home": {
-        "x": 0.5,
-        "y": 0.42,
-        "w": 0.86
+      "layout": {
+        "rel": {
+          "x": 0.5,
+          "y": 0.609,
+          "w": 0.9675
+        },
+        "landscape": {
+          "zone": "grid_3x1_b"
+        }
       }
     },
     {
       "id": "tadpole",
       "kind": "drawing",
       "figure": "tadpole",
-      "home": {
-        "x": 0.76,
-        "y": 0.6,
-        "w": 0.32
+      "layout": {
+        "rel": {
+          "x": 0.7925,
+          "y": 0.9069,
+          "w": 0.36
+        },
+        "landscape": {
+          "zone": "grid_3x1_c",
+          "scale": 0.7
+        }
       }
     },
     {
@@ -160,10 +217,15 @@
       "kind": "label",
       "text": "+6 months",
       "style": "tick",
-      "home": {
-        "x": 0.5,
-        "y": 0.6,
-        "w": 0.6
+      "layout": {
+        "rel": {
+          "x": 0.5,
+          "y": 0.9069,
+          "w": 0.675
+        },
+        "landscape": {
+          "zone": "grid_3x1_c"
+        }
       }
     },
     {
@@ -171,10 +233,15 @@
       "kind": "label",
       "text": "Source: Reiß 2022",
       "style": "source",
-      "home": {
-        "x": 0.5,
-        "y": 0.61,
-        "w": 0.6
+      "layout": {
+        "rel": {
+          "x": 0.5,
+          "y": 0.9234,
+          "w": 0.675
+        },
+        "landscape": {
+          "zone": "grid_3x1_c"
+        }
       }
     }
   ],
@@ -204,9 +271,15 @@
           "do": "move",
           "on": "photo",
           "to": {
-            "x": 0.25,
-            "y": 0.13,
-            "w": 0.34
+            "rel": {
+              "x": 0.2188,
+              "y": 0.129,
+              "w": 0.3825
+            },
+            "landscape": {
+              "zone": "grid_2x1_a",
+              "scale": 0.8
+            }
           },
           "dur": 450,
           "why": "the photo steps aside to make room for where the story happened"
