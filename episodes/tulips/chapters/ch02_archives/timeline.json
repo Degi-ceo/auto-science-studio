@@ -198,7 +198,23 @@
       "scale": 2.1232
     },
     {
-      "at_ms": 10300,
+      "at_ms": 6320,
+      "dur_ms": 1000,
+      "cut": false,
+      "x": 960.0,
+      "y": 540.0,
+      "scale": 1.0
+    },
+    {
+      "at_ms": 13760,
+      "dur_ms": 1100,
+      "cut": false,
+      "x": 1392.0,
+      "y": 540.0,
+      "scale": 2.1232
+    },
+    {
+      "at_ms": 14860,
       "dur_ms": 900,
       "cut": false,
       "x": 960.0,
@@ -254,15 +270,15 @@
       "scale": 1.0
     },
     {
-      "at_ms": 43340,
-      "dur_ms": 1300,
+      "at_ms": 39880,
+      "dur_ms": 1200,
       "cut": false,
       "x": 960.0,
       "y": 774.0,
       "scale": 1.7581
     },
     {
-      "at_ms": 45580,
+      "at_ms": 43340,
       "dur_ms": 1000,
       "cut": false,
       "x": 960.0,
@@ -327,9 +343,9 @@
       "text": "Blainville's Travels",
       "style": "source",
       "home": {
-        "x": 0.725,
-        "y": 0.5,
-        "w": 0.4333
+        "x": 0.5,
+        "y": 0.7167,
+        "w": 0.5233
       },
       "aspect": 0.14
     },
@@ -340,18 +356,6 @@
       "style": "name",
       "home": {
         "x": 0.275,
-        "y": 0.5,
-        "w": 0.4333
-      },
-      "aspect": 0.14
-    },
-    {
-      "id": "kcl",
-      "kind": "label",
-      "text": "King's College London",
-      "style": "source",
-      "home": {
-        "x": 0.725,
         "y": 0.5,
         "w": 0.4333
       },
@@ -595,12 +599,11 @@
       "why": "two hundred years between them"
     },
     {
-      "at_ms": 6760,
-      "dur_ms": 400,
-      "do": "exit",
+      "at_ms": 6320,
+      "dur_ms": 1000,
+      "do": "pull",
       "beat": "writer",
-      "on": "gap",
-      "why": "the years have made their point"
+      "why": "back out: the sailor is not his"
     },
     {
       "at_ms": 8720,
@@ -612,10 +615,11 @@
     },
     {
       "at_ms": 10300,
-      "dur_ms": 900,
-      "do": "pull",
+      "dur_ms": 400,
+      "do": "exit",
       "beat": "writer",
-      "why": "he says so himself"
+      "on": "gap",
+      "why": "the years have made their point"
     },
     {
       "at_ms": 11440,
@@ -642,28 +646,28 @@
       "why": "the historian, named"
     },
     {
-      "at_ms": 13140,
-      "dur_ms": 500,
-      "do": "enter",
-      "beat": "archive",
-      "on": "kcl",
-      "why": "where she works"
-    },
-    {
-      "at_ms": 14860,
-      "dur_ms": 0,
-      "do": "exit",
-      "beat": "archive",
-      "on": "kcl",
-      "why": "what she did takes its place"
-    },
-    {
-      "at_ms": 14860,
+      "at_ms": 12500,
       "dur_ms": 500,
       "do": "enter",
       "beat": "archive",
       "on": "dug",
       "why": "what she did"
+    },
+    {
+      "at_ms": 13760,
+      "dur_ms": 1100,
+      "do": "push",
+      "beat": "archive",
+      "on": "dug",
+      "zoom": 1,
+      "why": "read it"
+    },
+    {
+      "at_ms": 14860,
+      "dur_ms": 900,
+      "do": "pull",
+      "beat": "archive",
+      "why": "back out"
     },
     {
       "at_ms": 16800,
@@ -794,7 +798,7 @@
       "why": "the source of the myth"
     },
     {
-      "at_ms": 39880,
+      "at_ms": 38830,
       "dur_ms": 500,
       "do": "enter",
       "beat": "sermon",
@@ -802,28 +806,28 @@
       "why": "the argument as a chain"
     },
     {
-      "at_ms": 40800,
-      "dur_ms": 2000,
+      "at_ms": 39080,
+      "dur_ms": 700,
       "do": "draw",
       "beat": "sermon",
       "on": "sermon",
       "why": "the chain runs as it is said"
     },
     {
-      "at_ms": 43340,
-      "dur_ms": 1300,
+      "at_ms": 39880,
+      "dur_ms": 1200,
       "do": "push",
       "beat": "sermon",
       "on": "sermon",
       "zoom": 1,
-      "why": "the man in prison"
+      "why": "new money"
     },
     {
-      "at_ms": 45580,
+      "at_ms": 43340,
       "dur_ms": 1000,
       "do": "pull",
       "beat": "sermon",
-      "why": "the whole argument"
+      "why": "the man in prison, the whole argument"
     },
     {
       "at_ms": 47000,
@@ -996,12 +1000,6 @@
       "foley": true
     },
     {
-      "at_ms": 13140,
-      "src": "audio/sfx/foley/pencil_1.wav",
-      "gain_db": -24,
-      "foley": true
-    },
-    {
       "at_ms": 22880,
       "src": "audio/sfx/foley/pencil_2.wav",
       "gain_db": -24,
@@ -1026,7 +1024,7 @@
       "foley": true
     },
     {
-      "at_ms": 40800,
+      "at_ms": 39080,
       "src": "audio/sfx/foley/pencil_1.wav",
       "gain_db": -24,
       "foley": true
@@ -2579,5 +2577,5 @@
       ]
     }
   ],
-  "input_hash": "1b88fb5b41aa9da57fba56835d7fabe6a681f1681246c5990b3398c37dc8794b"
+  "input_hash": "536fe06c4c54905c691d3199e4cbc05f275081ddfac4168cbf5d2f0db10d64e3"
 }

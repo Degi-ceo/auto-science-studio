@@ -44,7 +44,7 @@
       "text": "Blainville's Travels",
       "style": "source",
       "layout": {
-        "zone": "grid_2x1_b"
+        "zone": "bottom_center"
       }
     },
     {
@@ -54,15 +54,6 @@
       "style": "name",
       "layout": {
         "zone": "grid_2x1_a"
-      }
-    },
-    {
-      "id": "kcl",
-      "kind": "label",
-      "text": "King's College London",
-      "style": "source",
-      "layout": {
-        "zone": "grid_2x1_b"
       }
     },
     {
@@ -212,7 +203,13 @@
           "dur": 1100
         },
         {
-          "at": "1:isn't",
+          "at": "1:sailor",
+          "do": "pull",
+          "why": "back out: the sailor is not his",
+          "dur": 1000
+        },
+        {
+          "at": "1:says so",
           "do": "exit",
           "on": "gap",
           "why": "the years have made their point"
@@ -222,12 +219,6 @@
           "do": "enter",
           "on": "borrowed",
           "why": "where the sailor came from"
-        },
-        {
-          "at": "1:says so",
-          "do": "pull",
-          "why": "he says so himself",
-          "dur": 900
         }
       ],
       "camera_drift": "glide"
@@ -263,23 +254,24 @@
           "why": "the historian, named"
         },
         {
-          "at": "2:King's",
-          "do": "enter",
-          "on": "kcl",
-          "why": "where she works"
-        },
-        {
-          "at": "2:boring",
-          "do": "exit",
-          "on": "kcl",
-          "why": "what she did takes its place",
-          "dur": 0
-        },
-        {
-          "at": "2:boring",
+          "at": "2:historian",
           "do": "enter",
           "on": "dug",
           "why": "what she did"
+        },
+        {
+          "at": "2:London",
+          "do": "push",
+          "on": "dug",
+          "why": "read it",
+          "zoom": 1,
+          "dur": 1100
+        },
+        {
+          "at": "2:boring",
+          "do": "pull",
+          "why": "back out",
+          "dur": 900
         },
         {
           "at": "2:Dutch",
@@ -408,30 +400,30 @@
           "why": "the source of the myth"
         },
         {
-          "at": "4:worried",
+          "at": "4:Dutch Calvinists",
           "do": "enter",
           "on": "sermon",
           "why": "the argument as a chain"
         },
         {
-          "at": "4:new money",
+          "at": "4:Calvinists",
           "do": "draw",
           "on": "sermon",
           "why": "the chain runs as it is said",
-          "dur": 2000
+          "dur": 700
+        },
+        {
+          "at": "4:worried",
+          "do": "push",
+          "on": "sermon",
+          "why": "new money",
+          "zoom": 1,
+          "dur": 1200
         },
         {
           "at": "4:prison",
-          "do": "push",
-          "on": "sermon",
-          "why": "the man in prison",
-          "zoom": 1,
-          "dur": 1300
-        },
-        {
-          "at": "4:good sermon",
           "do": "pull",
-          "why": "the whole argument",
+          "why": "the man in prison, the whole argument",
           "dur": 1000
         }
       ],
