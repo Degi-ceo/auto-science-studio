@@ -10,7 +10,7 @@ import subprocess
 import sys
 from pathlib import Path
 
-from studio import align, assets, audio, config, credits, lint, mix, script, timeline, verify
+from studio import align, assets, audio, config, credits, lint, mix, script, storyboard, timeline, verify
 
 STAGES = ["validate", "assets", "align", "timeline", "render"]
 
@@ -65,12 +65,20 @@ def main() -> None:
             gate.append("meta.reviewed is false: read review.md, then set it to true yourself")
         if gate:
             fail("the script does not pass the review gate (use --draft for a preview)", gate)
+    board = world = None
+    if (ep / "storyboard.json").exists():
+        try:
+            board, world = storyboard.load_storyboard(ep / "storyboard.json", data)
+        except storyboard.StoryboardError as e:
+            fail("storyboard.json breaks the plan rules", e.errors)
+        print(f"[validate] storyboard: {len(board['beats'])} beats, {len(board['cast'])} elements, "
+              f"world {world['id']}")
     if args.stage == "validate":
         return
 
     # assets -----------------------------------------------------------------
     try:
-        records = assets.fetch_all(data, ep)
+        records = assets.fetch_cast(board["cast"], ep) if board else assets.fetch_all(data, ep)
     except assets.AssetError as e:
         fail("missing assets", e.problems)
     credits.write_credits(records, ep)
@@ -100,10 +108,18 @@ def main() -> None:
         return
 
     # timeline ---------------------------------------------------------------
-    try:
-        tl, tl_warnings = timeline.build(data, records, words, duration, bool(voice), args.draft, ep)
-    except ValueError as e:
-        sys.exit(f"[timeline] {e}")
+    if board:
+        try:
+            tl, tl_warnings = storyboard.compile_timeline(board, world, data, words, records, duration,
+                                                          bool(voice), args.draft)
+        except storyboard.StoryboardError as e:
+            fail("the storyboard does not fit the recorded timing", e.errors)
+        storyboard.prepare_audio(tl, ep)
+    else:
+        try:
+            tl, tl_warnings = timeline.build(data, records, words, duration, bool(voice), args.draft, ep)
+        except ValueError as e:
+            sys.exit(f"[timeline] {e}")
     warn(tl_warnings)
     tl_path = ep / "timeline.json"
     tl_path.write_text(json.dumps(tl, indent=2, ensure_ascii=False), encoding="utf-8")
@@ -114,6 +130,7 @@ def main() -> None:
         return
 
     # render -----------------------------------------------------------------
+    comp = "Stage" if tl["version"] == 4 else "Episode"
     common = [f"--props={props}", f"--public-dir={ep}"]
     if args.stills:
         stills = ep / "output" / "stills"
@@ -122,17 +139,17 @@ def main() -> None:
         for t in [float(x) for x in args.stills.split(",")]:
             frame = min(max(round(t * config.FPS), 0), last)
             out = stills / f"t{t:06.2f}.png"
-            remotion(["still", "src/index.ts", "Episode", str(out), f"--frame={frame}", *common])
+            remotion(["still", "src/index.ts", comp, str(out), f"--frame={frame}", *common])
             print(f"[still] {out.relative_to(config.ROOT_DIR)}")
         return
     out = ep / "output" / f"final_{tl['format']}{'_draft' if args.draft else ''}.mp4"
     if not tl["audio"]["voice"]:
-        remotion(["render", "src/index.ts", "Episode", str(out), *common])
+        remotion(["render", "src/index.ts", comp, str(out), *common])
         print(f"[render] {out.relative_to(config.ROOT_DIR)} (silent draft)")
         return
     # the picture is rendered silent; the sound is mixed afterwards (studio/mix.py)
     silent = out.with_suffix(".silent.mp4")
-    remotion(["render", "src/index.ts", "Episode", str(silent), "--muted", *common])
+    remotion(["render", "src/index.ts", comp, str(silent), "--muted", *common])
     try:
         mix.mix(tl, ep, silent, out)
     except audio.AudioError as e:

@@ -200,6 +200,57 @@ def shot_stem(block_id: int, shot: int) -> str:
     return f"b{block_id:02d}" if shot == 1 else f"b{block_id:02d}s{shot}"
 
 
+def fetch_visual(block_id: int, v: dict, ep_dir: Path, stem: str, cache: dict) -> AssetRecord:
+    """Fetch one visual (or reuse it from `cache`, which is updated). Raises FetchError."""
+    assets_dir = ep_dir / "assets"
+    vt = v["type"]
+    crop = v.get("crop")
+    key = f"{stem}|{vt}|{v['target']}|{json.dumps(crop, sort_keys=True)}"
+    if "segments" in v:
+        key += "|" + json.dumps(v["segments"], sort_keys=True)
+    hit = cache.get(key)
+    if hit and (ep_dir / hit["path"]).exists():
+        return AssetRecord(**hit)
+    print(f"[assets] {stem} {vt}: {v['target']}")
+    if vt in ("commons_photo", "cutout"):
+        rec = _fetch_commons(block_id, vt, v["target"], assets_dir, crop, stem)
+    elif vt == "paper_figure":
+        rec = _fetch_figure(block_id, v["target"], assets_dir, crop, stem)
+    elif vt == "paper_video":
+        rec = _fetch_paper_video(block_id, v, assets_dir, stem)
+    else:
+        rec = _manual(block_id, v, ep_dir, assets_dir, stem)
+    cache[key] = asdict(rec)
+    return rec
+
+
+def fetch_cast(cast: list[dict], ep_dir: Path) -> dict[str, AssetRecord]:
+    """Assets of a storyboard's cast (prints and footage), keyed by element id. Files are cast_<id>.*"""
+    assets_dir = ep_dir / "assets"
+    assets_dir.mkdir(exist_ok=True)
+    meta_path = assets_dir / "_meta.json"
+    cache = json.loads(meta_path.read_text()) if meta_path.exists() else {}
+    records: dict[str, AssetRecord] = {}
+    problems: list[str] = []
+    for i, el in enumerate(cast, start=1):
+        if "source" not in el:
+            continue
+        v = dict(el["source"])
+        if el.get("segments"):
+            v["segments"] = [{"start": s["start"], "end": s["end"]} for s in el["segments"]]
+        try:
+            rec = fetch_visual(0, v, ep_dir, f"cast_{el['id']}", cache)
+        except FetchError as e:
+            problems.append(f"cast '{el['id']}': {e}")
+            continue
+        rec.shot = i
+        records[el["id"]] = rec
+        meta_path.write_text(json.dumps(cache, indent=2, ensure_ascii=False))
+    if problems:
+        raise AssetError(problems)
+    return records
+
+
 def fetch_all(script: dict, ep_dir: Path) -> dict[tuple[int, int], AssetRecord]:
     """Fetch (or reuse) the asset of every shot that needs one. Keys are (block id, shot number)."""
     assets_dir = ep_dir / "assets"
@@ -211,34 +262,15 @@ def fetch_all(script: dict, ep_dir: Path) -> dict[tuple[int, int], AssetRecord]:
     problems: list[str] = []
     for b in script["blocks"]:
         for n, (_, v) in enumerate(block_shots(b), start=1):
-            vt = v["type"]
-            if vt not in ("commons_photo", "cutout", "paper_figure", "paper_video", "manual"):
+            if v["type"] not in ("commons_photo", "cutout", "paper_figure", "paper_video", "manual"):
                 continue
-            stem = shot_stem(b["id"], n)
-            crop = v.get("crop")
-            key = f"{stem}|{vt}|{v['target']}|{json.dumps(crop, sort_keys=True)}"
-            if "segments" in v:
-                key += "|" + json.dumps(v["segments"], sort_keys=True)
-            hit = cache.get(key)
-            if hit and (ep_dir / hit["path"]).exists():
-                records[(b["id"], n)] = AssetRecord(**hit)
-                continue
-            print(f"[assets] {stem} {vt}: {v['target']}")
             try:
-                if vt in ("commons_photo", "cutout"):
-                    rec = _fetch_commons(b["id"], vt, v["target"], assets_dir, crop, stem)
-                elif vt == "paper_figure":
-                    rec = _fetch_figure(b["id"], v["target"], assets_dir, crop, stem)
-                elif vt == "paper_video":
-                    rec = _fetch_paper_video(b["id"], v, assets_dir, stem)
-                else:
-                    rec = _manual(b["id"], v, ep_dir, assets_dir, stem)
+                rec = fetch_visual(b["id"], v, ep_dir, shot_stem(b["id"], n), cache)
             except FetchError as e:
                 problems.append(f"block {b['id']} shot {n}: {e}")
                 continue
             rec.shot = n
             records[(b["id"], n)] = rec
-            cache[key] = asdict(rec)
             meta_path.write_text(json.dumps(cache, indent=2, ensure_ascii=False))
 
     if problems:

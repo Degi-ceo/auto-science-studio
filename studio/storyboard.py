@@ -1,0 +1,541 @@
+"""storyboard.json: the plan of what is on screen, compiled to timeline v4 (PLAN.md 4.4).
+
+The script says what is spoken and proves it. The storyboard says what the viewer sees: one world,
+a cast of elements with a home on the table, and beats anchored on spoken words. Every beat names
+the viewer's question and the picture's job; every cut names its reason; every effect comes from
+one closed vocabulary in which it has exactly one meaning. A storyboard that breaks a rule does not
+compile.
+"""
+import json
+import re
+from dataclasses import dataclass, field
+from pathlib import Path
+
+from jsonschema import Draft7Validator
+
+from studio import config
+from studio.align import Word, norm, script_words
+
+SCHEMA_PATH = config.ROOT_DIR / "schemas" / "storyboard.schema.json"
+WORLD_SCHEMA_PATH = config.ROOT_DIR / "schemas" / "world.schema.json"
+WORLDS_DIR = config.ROOT_DIR / "worlds"
+
+W, H = 1080, 1920
+
+# The effect vocabulary. One meaning each; the animatic prints the meaning next to every use.
+VOCAB: dict[str, dict] = {
+    "enter": {"means": "a new thing is put on the table", "kinds": "*", "dur": 500, "sound": True},
+    "exit": {"means": "it has done its job and leaves", "kinds": "*", "dur": 400, "sound": True},
+    "move": {"means": "it changes place in the story", "kinds": "*", "dur": 700, "sound": True, "need": ["to"]},
+    "state": {"means": "the subject itself changed", "kinds": ["drawing"], "dur": 700, "sound": True, "need": ["to"]},
+    "draw": {"means": "a journey or a chain of reasoning", "kinds": ["route", "chain"], "dur": 1400, "sound": True},
+    "stamp": {"means": "fixed fact: place and date", "kinds": ["print"], "dur": 250, "sound": True, "need": ["text"]},
+    "mark": {"means": "this mark is the evidence", "kinds": ["print", "footage", "drawing"], "dur": 600,
+             "need": ["shape", "point"]},
+    "label": {"means": "a name, date or number", "kinds": ["print", "footage", "drawing", "tally"], "dur": 500,
+              "need": ["text"]},
+    "count": {"means": "a number to keep", "kinds": ["tally"], "dur": 900, "sound": True, "need": ["to"]},
+    "push": {"means": "look closer at this detail", "kinds": "*", "dur": 1400, "need": ["on"]},
+    "pull": {"means": "here is the context", "kinds": "*", "dur": 1400},
+    "punch": {"means": "this is the surprise", "kinds": "*", "dur": 160, "sound": True, "need": ["on"]},
+    "still": {"means": "this is the question (music drops)", "kinds": [], "dur": 1800},
+}
+JOBS = {
+    "identify": "show what is being named",
+    "prove": "show the evidence for what is said",
+    "consequence": "show what follows",
+    "question": "hold the question open",
+    "mood": "set a feeling (at most 1 beat in 6, never in the first 10 s)",
+}
+CUT_REASONS = {
+    "question_changes": "the viewer's question changes",
+    "viewer_wants_to_see": "the words made the viewer want to see it",
+    "time_or_place_jumps": "time or place jumps",
+    "return_to_opening": "back to the opening picture with a new meaning",
+}
+
+# Drawn figures the renderer knows. aspect = height / width.
+FIGURES: dict[str, dict] = {
+    "axolotl": {"states": ["gilled", "small_gills", "land", "cut"], "aspect": 0.42},
+    "tadpole": {"states": [], "aspect": 0.45},
+    "eggs": {"states": [], "aspect": 0.6},
+    "tank": {"states": [], "aspect": 0.62},
+    "drop": {"states": [], "aspect": 1.3},
+}
+KIND_ASPECT = {"tally": 0.55, "route": 0.4, "chain": 0.3, "label": 0.14}
+TEXT_KINDS = ("label", "route", "chain")  # kinds that are on-screen text by themselves
+MAX_TEXTS = 2          # on-screen texts at once, besides captions and source strips
+MAX_STILL_MS = 4000    # longest stretch with nothing changing on screen
+MAX_SOUNDS = 5         # sound effects per film
+MOOD_SHARE = 6         # at most one mood beat in this many
+NO_MOOD_MS = 10_000
+FIT_MARGIN = 0.92
+STAMP_HOLD_MS = 1200   # captions that only repeat a stamp's words are dropped while it lands
+
+
+class StoryboardError(Exception):
+    def __init__(self, errors: list[str]):
+        super().__init__("\n".join(errors))
+        self.errors = errors
+
+
+# --- loading ------------------------------------------------------------------------------------
+
+def load_world(world_id: str) -> dict:
+    path = WORLDS_DIR / f"{world_id}.json"
+    if not path.exists():
+        known = sorted(p.stem for p in WORLDS_DIR.glob("*.json"))
+        raise StoryboardError([f"world '{world_id}' is not in worlds/ (known: {', '.join(known)})"])
+    world = json.loads(path.read_text(encoding="utf-8"))
+    errs = [f"worlds/{world_id}.json {'/'.join(map(str, e.path))}: {e.message}"
+            for e in Draft7Validator(json.loads(WORLD_SCHEMA_PATH.read_text())).iter_errors(world)]
+    if errs:
+        raise StoryboardError(errs)
+    return world
+
+
+def parse_anchor(anchor: str) -> tuple[int, list[str], int]:
+    block, rest = anchor.split(":", 1)
+    nth = 1
+    if "#" in rest:
+        rest, n = rest.rsplit("#", 1)
+        nth = int(n)
+    return int(block), [norm(t) for t in rest.replace("—", " ").split() if norm(t)], nth
+
+
+def find_anchor(anchor: str, words: list[Word]) -> int | None:
+    """Index into `words` of the first word of the anchor, or None."""
+    block, want, nth = parse_anchor(anchor)
+    if not want:
+        return None
+    idx = [i for i, w in enumerate(words) if w.block_id == block]
+    have = [norm(words[i].text) for i in idx]
+    seen = 0
+    for i in range(len(have) - len(want) + 1):
+        win = have[i:i + len(want)]
+        if win[:-1] == want[:-1] and win[-1].startswith(want[-1]) and (len(want) > 1 or win[0] == want[0]
+                                                                        or win[0].startswith(want[0])):
+            seen += 1
+            if seen == nth:
+                return idx[i]
+    return None
+
+
+def _is_text(t: str) -> list[str]:
+    out = []
+    if len(t.split()) > 4:
+        out.append("more than 4 words (names, dates, numbers and labels only, never a sentence)")
+    if t.rstrip().endswith("."):
+        out.append("ends with a full stop (a label, not a sentence)")
+    return out
+
+
+def check(sb: dict, script: dict) -> tuple[dict, list[str]]:
+    """Rules that need no timing. Returns (world, errors)."""
+    errors = [f"{'/'.join(map(str, e.path)) or '(root)'}: {e.message}"
+              for e in Draft7Validator(json.loads(SCHEMA_PATH.read_text())).iter_errors(sb)]
+    if errors:
+        return {}, errors
+    try:
+        world = load_world(sb["world"]["id"])
+    except StoryboardError as e:
+        return {}, e.errors
+
+    words = script_words(script)
+    cast = {}
+    for el in sb["cast"]:
+        where = f"cast '{el['id']}'"
+        if el["id"] in cast:
+            errors.append(f"{where}: id used twice")
+        cast[el["id"]] = el
+        k = el["kind"]
+        need = {"print": ["source"], "footage": ["source", "segments"], "drawing": ["figure"], "tally": ["count"],
+                "route": ["from", "to"], "chain": ["items"], "label": ["text"]}[k]
+        errors += [f"{where}: a {k} needs '{n}'" for n in need if n not in el]
+        if k == "footage" and el.get("source", {}).get("type") not in (None, "paper_video", "manual"):
+            errors.append(f"{where}: footage comes from paper_video or manual")
+        if k == "print" and el.get("source", {}).get("type") == "paper_video":
+            errors.append(f"{where}: a paper_video is footage, not a print")
+        if el.get("source", {}).get("type") == "manual" and not {"credit", "license"} <= set(el["source"]):
+            errors.append(f"{where}: a manual source needs credit and license")
+        if k in ("print", "footage") and not el.get("caption"):
+            errors.append(f"{where}: real material needs a caption saying what it is and when")
+        if el.get("hero") and k != "drawing" and k != "print":
+            errors.append(f"{where}: the hero is a drawing or a print")
+        if abs(el.get("rotate", 0)) > world["print"]["max_rotate"]:
+            errors.append(f"{where}: rotate is beyond the world's {world['print']['max_rotate']} degrees")
+        if k == "drawing" and "figure" in el:
+            fig = FIGURES.get(el["figure"])
+            if not fig:
+                errors.append(f"{where}: unknown figure '{el['figure']}' (known: {', '.join(FIGURES)})")
+            elif fig["states"] and el.get("state", fig["states"][0]) not in fig["states"]:
+                errors.append(f"{where}: unknown state '{el['state']}' for {el['figure']}")
+        for t in [el.get("text"), el.get("from"), el.get("to"), *el.get("items", [])]:
+            if t:
+                errors += [f"{where}: '{t}' {p}" for p in _is_text(t)]
+        for n, seg in enumerate(el.get("segments", [])):
+            if seg["end"] <= seg["start"]:
+                errors.append(f"{where}: segment {n + 1} ends before it starts")
+            if n > 0 and "at" not in seg:
+                errors.append(f"{where}: segment {n + 1} needs 'at' (the word it cuts in on)")
+    heroes = [el["id"] for el in sb["cast"] if el.get("hero")]
+    if len(heroes) > 1:
+        errors.append(f"only one hero per film, found {', '.join(heroes)}")
+
+    sets = world["sets"]
+
+    def camera_ok(cam: dict, where: str) -> None:
+        if cam["on"] != "table" and cam["on"] not in cast:
+            errors.append(f"{where}: camera on unknown element '{cam['on']}'")
+
+    def anchor_ok(a: str, where: str) -> None:
+        if not any(b["id"] == int(a.split(":")[0]) for b in script["blocks"]):
+            errors.append(f"{where}: anchor '{a}' names a block that does not exist")
+        elif find_anchor(a, words) is None:
+            errors.append(f"{where}: anchor '{a}' is not in that block's narration")
+
+    camera_ok(sb["opening"]["camera"], "opening")
+    if sb["opening"].get("set", "light") not in sets:
+        errors.append(f"opening: set '{sb['opening']['set']}' is not in the world (has {', '.join(sets)})")
+    for el in sb["cast"]:
+        for seg in el.get("segments", []):
+            if "at" in seg:
+                anchor_ok(seg["at"], f"cast '{el['id']}'")
+
+    ids = set()
+    punches = sounds = moods = 0
+    for i, beat in enumerate(sb["beats"]):
+        where = f"beat '{beat['id']}'"
+        if beat["id"] in ids:
+            errors.append(f"{where}: id used twice")
+        ids.add(beat["id"])
+        anchor_ok(beat["at"], where)
+        if i == 0 and beat["job"] == "mood":
+            errors.append(f"{where}: the first beat cannot be mood; it is the hook")
+        moods += beat["job"] == "mood"
+        if i == 0 and "cut" in beat:
+            errors.append(f"{where}: the first beat has no cut; its picture is the opening")
+        cut = beat.get("cut")
+        if cut:
+            if cut.get("camera"):
+                camera_ok(cut["camera"], where)
+            if cut.get("set") and cut["set"] not in sets:
+                errors.append(f"{where}: set '{cut['set']}' is not in the world")
+        for j, a in enumerate(beat["actions"]):
+            aw = f"{where} action {j + 1} ({a['do']})"
+            anchor_ok(a["at"], aw)
+            spec = VOCAB[a["do"]]
+            for n in spec.get("need", []):
+                if n not in a:
+                    errors.append(f"{aw}: needs '{n}'")
+            on = a.get("on")
+            if a["do"] == "still":
+                if on:
+                    errors.append(f"{aw}: still holds the whole picture, it takes no 'on'")
+            elif a["do"] == "pull" and on in (None, "table"):
+                pass
+            elif on not in cast:
+                errors.append(f"{aw}: 'on' must name a cast element, got {on!r}")
+            else:
+                el = cast[on]
+                if spec["kinds"] != "*" and el["kind"] not in spec["kinds"]:
+                    errors.append(f"{aw}: {a['do']} works on {', '.join(spec['kinds'])}, not on a {el['kind']}")
+                if a["do"] == "move" and el.get("hero"):
+                    errors.append(f"{aw}: the hero keeps its place; change its state instead")
+                if a["do"] == "state" and el["kind"] == "drawing":
+                    states = FIGURES.get(el.get("figure"), {}).get("states", [])
+                    if a.get("to") not in states:
+                        errors.append(f"{aw}: {el.get('figure')} has states {states}, not {a.get('to')!r}")
+                if a["do"] == "count" and not (isinstance(a.get("to"), int) and 0 < a["to"] <= el.get("count", 0)):
+                    errors.append(f"{aw}: 'to' must be a whole number from 1 to the tally's {el.get('count')}")
+                if a["do"] == "count" and a.get("highlight", 0) > (a.get("to") or 0):
+                    errors.append(f"{aw}: highlight is larger than the count")
+                if a["do"] == "move" and not (isinstance(a.get("to"), dict) and {"x", "y", "w"} <= set(a["to"])):
+                    errors.append(f"{aw}: 'to' must be a place {{x, y, w}}")
+                if a["do"] == "mark" and el["kind"] == "drawing" and not el.get("hero"):
+                    errors.append(f"{aw}: evidence marks go on real material or on the hero only")
+            if a["do"] == "stamp" and len(a.get("text", "")) > config.STAMP_MAX_CHARS:
+                errors.append(f"{aw}: stamp text over {config.STAMP_MAX_CHARS} characters")
+            if a.get("text"):
+                errors += [f"{aw}: '{a['text']}' {p}" for p in _is_text(a["text"])]
+            punches += a["do"] == "punch"
+            if a.get("sound"):
+                sounds += 1
+                if not spec.get("sound"):
+                    errors.append(f"{aw}: sound follows a visible change; {a['do']} takes no sound")
+                elif not (config.SFX_DIR / f"{a['sound']}.wav").exists():
+                    known = sorted(p.stem for p in config.SFX_DIR.glob("*.wav"))
+                    errors.append(f"{aw}: no sound '{a['sound']}' (have {', '.join(known)})")
+    if punches > config.MAX_PUNCH:
+        errors.append(f"{punches} punch-ins; the surprise gets {config.MAX_PUNCH}")
+    if sounds > MAX_SOUNDS:
+        errors.append(f"{sounds} sound effects; at most {MAX_SOUNDS} per film, only on visible changes")
+    if moods * MOOD_SHARE > len(sb["beats"]):
+        errors.append(f"{moods} mood beats in {len(sb['beats'])}; at most one in {MOOD_SHARE}")
+    return world, errors
+
+
+def load_storyboard(path: Path, script: dict) -> tuple[dict, dict]:
+    """Read and check. Raises StoryboardError listing every problem at once."""
+    try:
+        sb = json.loads(path.read_text(encoding="utf-8"))
+    except json.JSONDecodeError as e:
+        raise StoryboardError([f"{path.name} is not valid JSON: {e}"])
+    world, errors = check(sb, script)
+    if errors:
+        raise StoryboardError(errors)
+    return sb, world
+
+
+# --- compiling ----------------------------------------------------------------------------------
+
+@dataclass
+class Timed:
+    t: int
+    beat: int
+    a: dict
+    dur: int = 0
+    extra: dict = field(default_factory=dict)
+
+
+def _aspect(el: dict, rec) -> float:
+    if rec is not None and rec.width:
+        return rec.height / rec.width
+    if el["kind"] == "drawing":
+        return FIGURES[el["figure"]]["aspect"]
+    return KIND_ASPECT.get(el["kind"], 0.6)
+
+
+def _rect(place: dict, aspect: float) -> tuple[float, float, float, float]:
+    w = place["w"] * W
+    return place["x"] * W, place["y"] * H, w, w * aspect
+
+
+def _camera(cam: dict, rects: dict, zoom: float = 1.0) -> dict:
+    if cam["on"] == "table":
+        return {"x": W / 2, "y": H / 2, "scale": 1.0}
+    x, y, w, h = rects[cam["on"]]
+    fit = cam.get("fit", "whole")
+    if fit == "cover":
+        s = max(W / w, H / h)
+    elif fit == "width":
+        s = FIT_MARGIN * W / w
+    else:
+        s = FIT_MARGIN * min(W / w, H / h)
+    f = cam.get("focus")
+    if f:
+        x, y = x - w / 2 + f["x"] * w, y - h / 2 + f["y"] * h
+    return {"x": round(x, 1), "y": round(y, 1), "scale": round(s * zoom, 4)}
+
+
+def _gaps(spans: list[tuple[int, int]], end: int, limit: int) -> list[tuple[int, int]]:
+    out, reach = [], 0
+    for a, b in sorted(spans):
+        if a - reach > limit:
+            out.append((reach, a))
+        reach = max(reach, b)
+    if end - reach > limit:
+        out.append((reach, end))
+    return out
+
+
+def compile_timeline(sb: dict, world: dict, script: dict, words: list[Word], records: dict, duration_ms: int,
+                     has_voice: bool, draft: bool) -> tuple[dict, list[str]]:
+    """Storyboard + timed words -> timeline v4. Raises StoryboardError for every broken timing rule."""
+    from studio.timeline import FILLER, caption_pages, speech_spans, _on_a_stamp
+
+    errors: list[str] = []
+    cast = {el["id"]: el for el in sb["cast"]}
+
+    def at(anchor: str) -> int:
+        i = find_anchor(anchor, words)
+        return words[i].start_ms
+
+    beats = []
+    for i, beat in enumerate(sb["beats"]):
+        start = 0 if i == 0 else at(beat["at"])
+        beats.append({"id": beat["id"], "start_ms": start, "job": beat["job"], "question": beat["question"],
+                      "cut": beat.get("cut")})
+    for i, b in enumerate(beats):
+        b["end_ms"] = beats[i + 1]["start_ms"] if i + 1 < len(beats) else duration_ms
+        if b["end_ms"] <= b["start_ms"]:
+            errors.append(f"beat '{b['id']}' starts at {b['start_ms'] / 1000:.2f}s, not after the beat before it")
+        if b["job"] == "mood" and b["start_ms"] < NO_MOOD_MS:
+            errors.append(f"beat '{b['id']}': mood in the first {NO_MOOD_MS // 1000} s")
+
+    timed: list[Timed] = []
+    for i, beat in enumerate(sb["beats"]):
+        for a in beat["actions"]:
+            t = at(a["at"])
+            if i == 0 and t == words[0].start_ms:
+                t = 0
+            if not beats[i]["start_ms"] <= t < beats[i]["end_ms"]:
+                errors.append(f"beat '{beat['id']}' {a['do']} at '{a['at']}' ({t / 1000:.2f}s) falls outside "
+                              f"its beat ({beats[i]['start_ms'] / 1000:.2f}-{beats[i]['end_ms'] / 1000:.2f}s)")
+            timed.append(Timed(t, i, a, a.get("dur", VOCAB[a["do"]]["dur"])))
+    timed.sort(key=lambda x: (x.t, x.beat))
+
+    rects = {cid: _rect(el["home"], _aspect(el, records.get(cid))) for cid, el in cast.items()}
+    home_rects = dict(rects)
+    visible: set[str] = set()
+    entered_at: dict[str, int] = {}
+    texts: list[tuple[int, int, str]] = []   # (from, to, what)
+    open_text: dict[str, tuple[int, str]] = {}  # element id or label key -> (since, what)
+    stamps: list[tuple[int, int, set[str]]] = []
+    camera = [{"at_ms": 0, "dur_ms": 0, "cut": True, **_camera(sb["opening"]["camera"], rects)}]
+    sets = [{"at_ms": 0, "set": sb["opening"].get("set", "light")}]
+    events, sfx, drops, changes = [], [], [], []
+    still_until = -1
+
+    def close_text(key: str, t: int) -> None:
+        if key in open_text:
+            since, what = open_text.pop(key)
+            texts.append((since, t, what))
+
+    cut_beats = {i for i, b in enumerate(beats) if b["cut"]}
+    pending_cuts = sorted(cut_beats)
+
+    def do_cut(i: int) -> None:
+        b, cut = beats[i], beats[i]["cut"]
+        if cut.get("set"):
+            sets.append({"at_ms": b["start_ms"], "set": cut["set"]})
+        cam = cut.get("camera")
+        if cam:
+            if cam["on"] != "table" and cam["on"] not in visible:
+                errors.append(f"beat '{b['id']}': the cut frames '{cam['on']}', which is not on the table then")
+            else:
+                camera.append({"at_ms": b["start_ms"], "dur_ms": 0, "cut": True, **_camera(cam, rects)})
+        changes.append((b["start_ms"], b["start_ms"] + 1))
+
+    for x in timed:
+        while pending_cuts and beats[pending_cuts[0]]["start_ms"] <= x.t:
+            do_cut(pending_cuts.pop(0))
+        a, t, do, on = x.a, x.t, x.a["do"], x.a.get("on")
+        where = f"beat '{beats[x.beat]['id']}' {do}" + (f" on '{on}'" if on else "") + f" at {t / 1000:.2f}s"
+        if t < still_until:
+            errors.append(f"{where}: happens during a still; the question must hold")
+        ev = {"at_ms": t, "dur_ms": x.dur, "do": do, "beat": beats[x.beat]["id"]}
+        if on:
+            ev["on"] = on
+        for k in ("to", "text", "shape", "point", "focus", "zoom", "highlight", "from"):
+            if k in a:
+                ev[k] = a[k]
+        if do == "enter":
+            if on in visible:
+                errors.append(f"{where}: already on the table")
+            visible.add(on)
+            entered_at.setdefault(on, t)
+            el = cast[on]
+            if el["kind"] in TEXT_KINDS:
+                open_text[on] = (t, el.get("text") or el["kind"])
+        elif do == "still":
+            still_until = t + x.dur
+            drops.append([t, t + x.dur])
+        elif do == "pull" and on in (None, "table"):
+            pass
+        elif on not in visible:
+            errors.append(f"{where}: '{on}' is not on the table (enter it first)")
+        if do == "exit":
+            visible.discard(on)
+            for key in [k for k in open_text if k == on or k.startswith(on + "/")]:
+                close_text(key, t)
+        elif do == "move":
+            rects[on] = _rect(a["to"], _aspect(cast[on], records.get(on)))
+        elif do == "label":
+            close_text(f"{on}/label", t)
+            open_text[f"{on}/label"] = (t, a["text"])
+        elif do == "stamp":
+            open_text[f"{on}/stamp"] = (t, a["text"])
+            stamps.append((t, beats[x.beat]["end_ms"], {norm(w) for w in a["text"].split()} | FILLER))
+        elif do == "count":
+            close_text(f"{on}/count", t)
+            open_text[f"{on}/count"] = (t, str(a["to"]))
+        elif do in ("push", "punch"):
+            zoom = a.get("zoom", 1.6 if do == "push" else 1.5)
+            camera.append({"at_ms": t, "dur_ms": x.dur, "cut": False,
+                           **_camera({"on": on, "fit": "whole", "focus": a.get("focus")}, rects, zoom)})
+        elif do == "pull":
+            camera.append({"at_ms": t, "dur_ms": x.dur, "cut": False,
+                           **_camera({"on": on or "table", "fit": "whole"}, rects)})
+        if a.get("sound"):
+            sfx.append({"at_ms": t, "src": f"audio/sfx/{a['sound']}.wav"})
+        events.append(ev)
+        changes.append((t, t + max(x.dur, 1)))
+    for i in pending_cuts:
+        do_cut(i)
+    for key in list(open_text):
+        close_text(key, duration_ms)
+
+    # footage plays its segments: the first when it enters, the others on their words
+    cast_out = []
+    for cid, el in cast.items():
+        rec = records.get(cid)
+        out = {k: v for k, v in el.items() if k not in ("source", "segments")}
+        out["aspect"] = round(_aspect(el, rec), 4)
+        if rec is not None:
+            out.update(src=rec.path, width=rec.width, height=rec.height, credit=rec.credit)
+        if el["kind"] == "footage" and el.get("segments"):
+            if cid not in entered_at:
+                errors.append(f"cast '{cid}': footage that never enters")
+            else:
+                clips = []
+                for n, seg in enumerate(el["segments"]):
+                    start = entered_at[cid] if n == 0 else at(seg["at"])
+                    if clips and start <= clips[-1]["at_ms"]:
+                        errors.append(f"cast '{cid}': segment {n + 1} starts before segment {n}")
+                    clips.append({"at_ms": start, "from_ms": round(seg["start"] * 1000),
+                                  "to_ms": round(seg["end"] * 1000)})
+                    changes.append((start, start + round((seg["end"] - seg["start"]) * 1000)))
+                out["clips"] = clips
+        cast_out.append(out)
+    if not entered_at:
+        errors.append("nothing ever enters the table")
+    for cid in cast:
+        if cid not in entered_at:
+            errors.append(f"cast '{cid}' never enters; remove it or use it")
+
+    for a0, b0 in _gaps(changes, duration_ms, MAX_STILL_MS):
+        errors.append(f"{a0 / 1000:.1f}-{b0 / 1000:.1f}s: nothing changes on screen for {(b0 - a0) / 1000:.1f}s "
+                      f"(limit {MAX_STILL_MS / 1000:.0f}s); add an action or a still")
+    for t0 in sorted({a0 for a0, _, _ in texts}):
+        now = [w for a0, b0, w in texts if a0 <= t0 < b0]
+        if len(now) > MAX_TEXTS:
+            errors.append(f"{t0 / 1000:.2f}s: {len(now)} texts on screen at once ({', '.join(now)}); "
+                          f"at most {MAX_TEXTS} besides captions")
+    if errors:
+        raise StoryboardError(errors)
+
+    timeline = {
+        "version": 4,
+        "format": script["meta"]["format"],
+        "fps": config.FPS, "width": W, "height": H,
+        "duration_ms": duration_ms,
+        "draft": draft,
+        "world": world,
+        "audio": {"voice": "audio/voice.wav" if has_voice else None, "music": None,
+                  "speech": speech_spans(words), "drops": drops},
+        "sets": sets,
+        "camera": camera,
+        "cast": cast_out,
+        "beats": [{k: v for k, v in b.items() if k != "cut"} | {
+            "cut": b["cut"]["why"] if b["cut"] else None} for b in beats],
+        "events": events,
+        "sfx": sfx,
+        "captions": [p for p in caption_pages(words) if not _on_a_stamp(p, stamps)],
+    }
+    return timeline, []
+
+
+def prepare_audio(tl: dict, ep_dir: Path) -> None:
+    """Copy the sound effects the timeline uses and add the episode's music, as timeline.build does."""
+    import shutil
+    from studio import audio
+
+    sfx_dir = ep_dir / "audio" / "sfx"
+    sfx_dir.mkdir(parents=True, exist_ok=True)
+    for name in {Path(e["src"]).name for e in tl["sfx"]}:
+        shutil.copyfile(config.SFX_DIR / name, sfx_dir / name)
+    music = ep_dir / "manual" / "music.mp3"
+    if music.exists():
+        audio.normalize_music(music, ep_dir / "audio" / "music.wav")
+        tl["audio"]["music"] = "audio/music.wav"

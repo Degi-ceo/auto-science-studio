@@ -1,0 +1,448 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "title": "storyboard.json: what the viewer sees, beat by beat (PLAN.md 4.4)",
+  "description": "The script says what is spoken and proves it; the storyboard says what is on screen, where, when and why. Every time is an anchor on a spoken word, never a number of seconds.",
+  "type": "object",
+  "required": [
+    "version",
+    "world",
+    "opening",
+    "cast",
+    "beats"
+  ],
+  "additionalProperties": false,
+  "definitions": {
+    "anchor": {
+      "description": "Block id, colon, the spoken words (first occurrence in that block; add #2 for the second).",
+      "type": "string",
+      "pattern": "^[1-9][0-9]*:[^#]+(#[1-9])?$"
+    },
+    "id": {
+      "type": "string",
+      "pattern": "^[a-z][a-z0-9_]{0,23}$"
+    },
+    "unit": {
+      "type": "number",
+      "minimum": 0,
+      "maximum": 1
+    },
+    "place": {
+      "description": "Where on the table: centre x, centre y and width, as fractions of the frame.",
+      "type": "object",
+      "required": [
+        "x",
+        "y",
+        "w"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "x": {
+          "$ref": "#/definitions/unit"
+        },
+        "y": {
+          "$ref": "#/definitions/unit"
+        },
+        "w": {
+          "type": "number",
+          "exclusiveMinimum": 0,
+          "maximum": 1.2
+        }
+      }
+    },
+    "point": {
+      "description": "A point inside an element, as fractions of its width and height.",
+      "type": "object",
+      "required": [
+        "x",
+        "y"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "x": {
+          "$ref": "#/definitions/unit"
+        },
+        "y": {
+          "$ref": "#/definitions/unit"
+        }
+      }
+    },
+    "short_text": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 24
+    },
+    "source": {
+      "type": "object",
+      "required": [
+        "type",
+        "target"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "type": {
+          "enum": [
+            "commons_photo",
+            "paper_figure",
+            "paper_video",
+            "manual"
+          ]
+        },
+        "target": {
+          "type": "string",
+          "minLength": 3
+        },
+        "crop": {
+          "type": "object",
+          "required": [
+            "x",
+            "y",
+            "w",
+            "h"
+          ],
+          "additionalProperties": false,
+          "properties": {
+            "x": {
+              "$ref": "#/definitions/unit"
+            },
+            "y": {
+              "$ref": "#/definitions/unit"
+            },
+            "w": {
+              "$ref": "#/definitions/unit"
+            },
+            "h": {
+              "$ref": "#/definitions/unit"
+            }
+          }
+        },
+        "credit": {
+          "type": "string"
+        },
+        "license": {
+          "type": "string"
+        }
+      }
+    },
+    "segment": {
+      "type": "object",
+      "required": [
+        "start",
+        "end"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "start": {
+          "type": "number",
+          "minimum": 0
+        },
+        "end": {
+          "type": "number",
+          "exclusiveMinimum": 0
+        },
+        "at": {
+          "$ref": "#/definitions/anchor"
+        }
+      }
+    },
+    "camera": {
+      "type": "object",
+      "required": [
+        "on"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "on": {
+          "type": "string"
+        },
+        "fit": {
+          "enum": [
+            "cover",
+            "width",
+            "whole"
+          ]
+        },
+        "focus": {
+          "$ref": "#/definitions/point"
+        }
+      }
+    }
+  },
+  "properties": {
+    "version": {
+      "const": 1
+    },
+    "world": {
+      "type": "object",
+      "required": [
+        "id"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "id": {
+          "type": "string"
+        },
+        "why": {
+          "type": "string",
+          "minLength": 10
+        }
+      }
+    },
+    "cast": {
+      "description": "Everything that can appear. An element keeps its look for the whole film.",
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "required": [
+          "id",
+          "kind",
+          "home"
+        ],
+        "additionalProperties": false,
+        "properties": {
+          "id": {
+            "$ref": "#/definitions/id"
+          },
+          "kind": {
+            "enum": [
+              "print",
+              "footage",
+              "drawing",
+              "tally",
+              "route",
+              "chain",
+              "label"
+            ]
+          },
+          "home": {
+            "$ref": "#/definitions/place"
+          },
+          "hero": {
+            "type": "boolean",
+            "description": "The one subject whose state tells the story. It never moves from home."
+          },
+          "source": {
+            "$ref": "#/definitions/source"
+          },
+          "segments": {
+            "type": "array",
+            "minItems": 1,
+            "items": {
+              "$ref": "#/definitions/segment"
+            }
+          },
+          "caption": {
+            "type": "string",
+            "maxLength": 60,
+            "description": "What it is and when: shown small under a print or footage."
+          },
+          "rotate": {
+            "type": "number",
+            "minimum": -8,
+            "maximum": 8
+          },
+          "figure": {
+            "type": "string"
+          },
+          "state": {
+            "type": "string"
+          },
+          "count": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 60
+          },
+          "from": {
+            "$ref": "#/definitions/short_text"
+          },
+          "to": {
+            "$ref": "#/definitions/short_text"
+          },
+          "items": {
+            "type": "array",
+            "minItems": 2,
+            "maxItems": 4,
+            "items": {
+              "$ref": "#/definitions/short_text"
+            }
+          },
+          "text": {
+            "$ref": "#/definitions/short_text"
+          },
+          "style": {
+            "enum": [
+              "name",
+              "tick",
+              "source"
+            ]
+          }
+        }
+      }
+    },
+    "beats": {
+      "description": "One row per narration clause: the viewer's question, the picture's job and what changes.",
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "required": [
+          "id",
+          "at",
+          "question",
+          "job",
+          "actions"
+        ],
+        "additionalProperties": false,
+        "properties": {
+          "id": {
+            "$ref": "#/definitions/id"
+          },
+          "at": {
+            "$ref": "#/definitions/anchor"
+          },
+          "question": {
+            "type": "string",
+            "minLength": 4,
+            "maxLength": 80
+          },
+          "job": {
+            "enum": [
+              "identify",
+              "prove",
+              "consequence",
+              "question",
+              "mood"
+            ]
+          },
+          "cut": {
+            "type": "object",
+            "required": [
+              "why"
+            ],
+            "additionalProperties": false,
+            "properties": {
+              "why": {
+                "enum": [
+                  "question_changes",
+                  "viewer_wants_to_see",
+                  "time_or_place_jumps",
+                  "return_to_opening"
+                ]
+              },
+              "note": {
+                "type": "string"
+              },
+              "set": {
+                "type": "string"
+              },
+              "camera": {
+                "$ref": "#/definitions/camera"
+              }
+            }
+          },
+          "actions": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "required": [
+                "at",
+                "do"
+              ],
+              "additionalProperties": false,
+              "properties": {
+                "at": {
+                  "$ref": "#/definitions/anchor"
+                },
+                "do": {
+                  "enum": [
+                    "enter",
+                    "exit",
+                    "move",
+                    "state",
+                    "draw",
+                    "stamp",
+                    "mark",
+                    "label",
+                    "count",
+                    "push",
+                    "pull",
+                    "punch",
+                    "still"
+                  ]
+                },
+                "on": {
+                  "type": "string"
+                },
+                "to": {},
+                "text": {
+                  "$ref": "#/definitions/short_text"
+                },
+                "shape": {
+                  "enum": [
+                    "circle",
+                    "arrow",
+                    "underline",
+                    "cross"
+                  ]
+                },
+                "point": {
+                  "$ref": "#/definitions/point"
+                },
+                "focus": {
+                  "$ref": "#/definitions/point"
+                },
+                "zoom": {
+                  "type": "number",
+                  "minimum": 1,
+                  "maximum": 4
+                },
+                "highlight": {
+                  "type": "integer",
+                  "minimum": 0,
+                  "maximum": 60
+                },
+                "from": {
+                  "enum": [
+                    "left",
+                    "right",
+                    "top",
+                    "bottom",
+                    "fade"
+                  ]
+                },
+                "dur": {
+                  "type": "integer",
+                  "minimum": 0,
+                  "maximum": 6000,
+                  "description": "milliseconds"
+                },
+                "sound": {
+                  "type": "string"
+                },
+                "why": {
+                  "type": "string"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "opening": {
+      "description": "The first frame: which set and what the camera shows. The last frame should show the same thing.",
+      "type": "object",
+      "required": [
+        "camera"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "set": {
+          "type": "string"
+        },
+        "camera": {
+          "$ref": "#/definitions/camera"
+        }
+      }
+    }
+  }
+}

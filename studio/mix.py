@@ -28,9 +28,27 @@ def _summary(log: str) -> dict:
     return {"i": float(i.group(1)), "tp": float(tp.group(1))}
 
 
+DROP_DEPTH = 0.75   # a still takes the music down by this share (about -12 dB)
+DROP_RAMP_S = 0.35
+
+
 def sfx_events(timeline: dict) -> list[tuple[int, str]]:
+    if "sfx" in timeline:  # timeline v4 (storyboard)
+        return [(e["at_ms"], e["src"]) for e in timeline["sfx"]]
     return [(e["at_ms"], e["src"]) for b in timeline["blocks"] for e in b["events"]
             if e["action"] == "sfx" and e.get("src")]
+
+
+def drop_gain(drops: list[list[int]]) -> str | None:
+    """ffmpeg volume expression: 1 normally, lower inside each still, with short ramps."""
+    if not drops:
+        return None
+    r = DROP_RAMP_S
+    ramps = [f"clip(min((t-{a / 1000:.3f}+{r})/{r}\\,({b / 1000:.3f}+{r}-t)/{r})\\,0\\,1)" for a, b in drops]
+    expr = ramps[0]
+    for x in ramps[1:]:
+        expr = f"max({expr}\\,{x})"
+    return f"volume='1-{DROP_DEPTH}*{expr}':eval=frame"
 
 
 def filter_graph(timeline: dict) -> tuple[list[str], str]:
@@ -45,7 +63,8 @@ def filter_graph(timeline: dict) -> tuple[list[str], str]:
     if music:
         inputs.append(music)
         parts.append(f"[{len(inputs) - 1}:a]{FORMAT},aloop=loop=-1:size=2e9,atrim=0:{dur:.3f},volume={MUSIC_DB}dB,"
-                     f"afade=t=in:d=0.4,afade=t=out:st={max(0, dur - FADE_OUT_S):.3f}:d={FADE_OUT_S}[music]")
+                     f"afade=t=in:d=0.4,afade=t=out:st={max(0, dur - FADE_OUT_S):.3f}:d={FADE_OUT_S}"
+                     + (f",{g}" if (g := drop_gain(timeline["audio"].get("drops", []))) else "") + "[music]")
         parts.append(f"[music][sc]{DUCK}[duck]")
         mixed.append("[duck]")
     else:

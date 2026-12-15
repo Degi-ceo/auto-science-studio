@@ -317,6 +317,53 @@ Jedna ścieżka dla każdego źródła głosu (własne nagranie albo TTS):
 Test jednostkowy bez Whispera: funkcja dopasowująca przyjmuje gotową listę `{word,start,end}` — testuj ją
 na ręcznie zbudowanych danych (pominięte słowo, liczba słownie, powtórzone zdanie).
 
+### 4.4 `storyboard.json` — plan obrazu (timeline v4)
+
+Skrypt mówi, **co** jest powiedziane i czym to udowodnić. Storyboard mówi, **co widz widzi**: gdzie, kiedy i po co.
+Gdy w katalogu odcinka jest `storyboard.json`, `build_video.py` buduje film z niego (wizualia ze skryptu są wtedy
+pomijane, narracja, twierdzenia i źródła zostają w skrypcie). Schemat: `schemas/storyboard.schema.json`,
+reguły i kompilator: `studio/storyboard.py`, testy: `tests/test_storyboard.py`.
+
+- `world` — jeden wygląd na cały film, z biblioteki `worlds/<id>.json` (schemat `schemas/world.schema.json`):
+  plany (`sets`, np. jasny stół i ciemny „dziś”), akcent, kolor pieczątki, styl odbitki, etykiet i paska źródła.
+  Nowy kanał (nie tylko nauka) = nowy plik świata, bez zmian w kodzie.
+- `opening` — pierwszy kadr: plan i kamera. Ostatni kadr ma do niego wrócić (cięcie `return_to_opening`).
+- `cast` — wszystko, co może się pojawić, z miejscem na stole (`home: {x, y, w}` jako ułamki kadru):
+  `print` (prawdziwe zdjęcie/rycina/rysunek z pracy jako odbitka, z podpisem „co i kiedy”), `footage` (nagranie,
+  `segments` z kotwicami), `drawing` (figura rysowana w kodzie z rejestru `FIGURES`, ze stanami), `tally`
+  (znaczniki i licznik), `route` (trasa skąd–dokąd), `chain` (łańcuch rozumowania, 2–4 hasła), `label`.
+  Najwyżej jeden `hero`: nie zmienia miejsca, historię opowiadają zmiany jego stanu.
+- `beats` — jeden wiersz na zdanie lub frazę: `at` (kotwica), `question` (pytanie widza), `job`
+  (identify / prove / consequence / question / mood), opcjonalne `cut` z powodem i `actions`.
+- Kotwica to zawsze słowo, nigdy liczba sekund: `"4:had babies"` = pierwsze wystąpienie w bloku 4, `"8:babies#2"` = drugie.
+- Słownik efektów jest zamknięty; każdy ma jedno znaczenie (`VOCAB` w `storyboard.py`, animatyk je drukuje):
+
+| `do` | znaczenie | na czym |
+|---|---|---|
+| enter / exit | nowa rzecz kładzie się na stole / zrobiła swoje i schodzi | wszystko |
+| move | zmienia miejsce w historii | wszystko poza bohaterem |
+| state | zmienił się sam obiekt | `drawing` ze stanami |
+| draw | podróż albo łańcuch rozumowania | `route`, `chain` |
+| stamp | ustalony fakt: miejsce i data | `print` |
+| mark (koło, strzałka, podkreślenie, krzyżyk) | ten znak to dowód | prawdziwy materiał albo bohater |
+| label | imię, data, liczba | `print`, `footage`, `drawing`, `tally` |
+| count | liczba do zapamiętania | `tally` |
+| push / pull | przyjrzyj się szczegółowi / oto kontekst | kamera |
+| punch | to jest zaskoczenie (raz na film) | kamera |
+| still | to jest pytanie: nic się nie rusza, muzyka opada | cały kadr |
+
+- Cięcia mają powód z listy: `question_changes`, `viewer_wants_to_see`, `time_or_place_jumps`, `return_to_opening`.
+  Tylko cięcie zmienia plan (`set`) albo przestawia kamerę skokiem; poza cięciem kamera rusza się wyłącznie przez push/pull/punch.
+- Reguły, których złamanie blokuje kompilację: schemat; tekst na ekranie to najwyżej 4 słowa bez kropki;
+  prawdziwy materiał ma podpis; pierwszy beat nie jest `mood`, `mood` najwyżej 1 na 6 i nie w pierwszych 10 s;
+  najwyżej 1 punch; najwyżej 5 efektów dźwiękowych i tylko na widocznej zmianie; akcja tylko na elemencie, który
+  jest na stole; akcja w oknie swojego beatu; nic nie dzieje się w trakcie `still`; najwyżej 4 s bez żadnej zmiany
+  na ekranie (nagranie, które gra, to zmiana); najwyżej 2 teksty naraz poza napisami i paskami źródeł.
+- `timeline.json` v4: `world`, `sets` (zmiany planu), `camera` (klatki kluczowe: punkt stołu w środku kadru i skala;
+  `cut` = skok), `cast` (z plikami, proporcjami, `clips` nagrań), `beats`, `events` (akcje z czasami),
+  `sfx`, `audio.drops` (okna `still`; `mix.py` ścisza tam muzykę o ok. 12 dB), `captions`.
+  Remotion: kompozycja `Stage` liczy stan każdego elementu w danej klatce z listy zdarzeń.
+
 ## 5. Ustalenia techniczne z tej sesji (sprawdzone na żywo, 2026-12-09)
 
 Środowisko: Python 3.13, Node 22, npm 10, ffmpeg 6.1, 4 CPU, 15 GB RAM. Sieć jest na liście dozwolonych hostów.
@@ -641,7 +688,13 @@ Stan planu v3 (§12) na 2026-12-10:
 
 - 2026-12-15 — po raporcie `reports/Visual direction for science shorts.md` i ocenie użytkownika („wygląda jak AI slop"):
   plan ujęć jako wymagane pola (4.1c), koniec automatycznego zoomu na każdym zdjęciu i najazdu na każdym cięciu.
-  Decyzja użytkownika: budujemy system storyboardu (scene builder zależny od odcinka i fabuły), opis w 4.3.
+  Decyzja użytkownika: budujemy system storyboardu (scene builder zależny od odcinka i fabuły), opis w 4.4.
+
+- 2026-12-15, storyboard: na prośbę użytkownika („scene builder zależny od odcinka i fabuły, storyboard, który planuje
+  ujęcia, co się dzieje per scena, jaki efekt”) dodano kontrakt `storyboard.json` i timeline v4 (sekcja 4.4).
+  Wizualia skryptu (4.1, 4.1b, 4.1c) zostają dla starszych odcinków; odcinek ze storyboardem bierze obraz z niego.
+  Reguły z raportu `reports/Visual direction for science shorts.md` są teraz sprawdzane przy kompilacji.
+  Limit „4 s bez zmiany” zastępuje dla storyboardu `MAX_SHOT_MS` (to decyzja projektowa, nie dane).
 
 ## 11. Kiedy wrócić do mocniejszego modelu
 

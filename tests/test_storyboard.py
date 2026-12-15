@@ -1,0 +1,174 @@
+import copy
+
+import pytest
+
+from studio import align, storyboard
+from studio.assets import AssetRecord
+from studio.storyboard import StoryboardError
+
+SCRIPT = {
+    "meta": {"format": "short"},
+    "sources": [],
+    "blocks": [
+        {"id": 1, "narration": "Can a baby have babies? In Paris, in 1865, it happened."},
+        {"id": 2, "narration": "Six months later, his larvae had babies. Nobody knew why."},
+    ],
+}
+
+BOARD = {
+    "version": 1,
+    "world": {"id": "naturalist_table"},
+    "opening": {"camera": {"on": "photo", "fit": "cover"}},
+    "cast": [
+        {"id": "photo", "kind": "print", "home": {"x": 0.5, "y": 0.4, "w": 0.7},
+         "source": {"type": "commons_photo", "target": "File:Axolotl.jpg"}, "caption": "Axolotl, 2010"},
+        {"id": "hero", "kind": "drawing", "figure": "axolotl", "hero": True, "home": {"x": 0.5, "y": 0.4, "w": 0.8}},
+        {"id": "marks", "kind": "tally", "count": 34, "home": {"x": 0.5, "y": 0.75, "w": 0.8}},
+    ],
+    "beats": [
+        {"id": "hook", "at": "1:Can", "question": "What is this?", "job": "identify", "actions": [
+            {"at": "1:Can", "do": "enter", "on": "photo", "dur": 0},
+            {"at": "1:Paris", "do": "pull", "on": "table"},
+            {"at": "1:1865", "do": "stamp", "on": "photo", "text": "PARIS 1865", "sound": "hit"},
+        ]},
+        {"id": "break", "at": "2:Six", "question": "How?", "job": "prove",
+         "cut": {"why": "time_or_place_jumps", "camera": {"on": "table"}},
+         "actions": [
+             {"at": "2:Six", "do": "exit", "on": "photo"},
+             {"at": "2:Six", "do": "enter", "on": "hero"},
+             {"at": "2:larvae", "do": "label", "on": "hero", "text": "LARVA"},
+             {"at": "2:babies", "do": "punch", "on": "hero", "focus": {"x": 0.3, "y": 0.4}},
+             {"at": "2:Nobody", "do": "enter", "on": "marks"},
+             {"at": "2:knew", "do": "count", "on": "marks", "to": 6},
+         ]},
+    ],
+}
+
+PHOTO = AssetRecord(0, "commons_photo", "File:Axolotl.jpg", "assets/cast_photo.jpg", 1600, 1200,
+                    "A", "CC BY 4.0", "", "", "A / CC BY 4.0")
+
+
+def _compile(board):
+    world, errors = storyboard.check(board, SCRIPT)
+    assert errors == []
+    words = align.script_words(SCRIPT)
+    duration = align.estimate_words(words)
+    return storyboard.compile_timeline(board, world, SCRIPT, words, {"photo": PHOTO}, duration, False, True)[0]
+
+
+def _errors(board):
+    return storyboard.check(board, SCRIPT)[1]
+
+
+def test_valid_board_compiles_to_timeline_v4():
+    tl = _compile(BOARD)
+    assert tl["version"] == 4
+    assert [b["id"] for b in tl["beats"]] == ["hook", "break"]
+    assert tl["beats"][0]["start_ms"] == 0
+    assert tl["beats"][1]["cut"] == "time_or_place_jumps"
+    # opening frames the photo edge to edge, the pull goes back to the whole table
+    assert tl["camera"][0]["scale"] > 1.5 and tl["camera"][0]["cut"]
+    pull = next(c for c in tl["camera"] if not c["cut"])
+    assert pull["scale"] == 1.0
+    assert tl["sfx"] == [{"at_ms": tl["events"][2]["at_ms"], "src": "audio/sfx/hit.wav"}]
+    photo = next(c for c in tl["cast"] if c["id"] == "photo")
+    assert photo["src"] == "assets/cast_photo.jpg" and photo["aspect"] == 0.75
+
+
+def test_anchor_picks_the_nth_occurrence():
+    words = align.script_words(SCRIPT)
+    first = storyboard.find_anchor("1:babies", words)
+    assert words[first].text.startswith("babies")
+    assert storyboard.find_anchor("2:babies", words) > first
+    assert storyboard.find_anchor("1:babies#2", words) is None
+    assert storyboard.find_anchor("2:had babies", words) == storyboard.find_anchor("2:had", words)
+
+
+@pytest.mark.parametrize("mutate, message", [
+    (lambda b: b["beats"][1]["actions"].append({"at": "2:why", "do": "punch", "on": "hero"}), "punch-ins"),
+    (lambda b: b["beats"][1]["cut"].update(why="because"), "cut/why"),
+    (lambda b: b["beats"][1]["actions"].append({"at": "2:why", "do": "zoom", "on": "hero"}), "do"),
+    (lambda b: b["beats"][1]["actions"].append({"at": "2:why", "do": "move", "on": "hero",
+                                                "to": {"x": 0.2, "y": 0.2, "w": 0.3}}), "hero keeps its place"),
+    (lambda b: b["beats"][1]["actions"].append({"at": "2:why", "do": "mark", "on": "marks", "shape": "circle",
+                                                "point": {"x": 0.5, "y": 0.5}}), "mark works on"),
+    (lambda b: b["beats"][1]["actions"].append({"at": "2:why", "do": "state", "on": "hero", "to": "dead"}),
+     "has states"),
+    (lambda b: b["beats"][1]["actions"].append({"at": "2:unicorn", "do": "exit", "on": "hero"}), "not in that"),
+    (lambda b: b["beats"][0].update(job="mood"), "first beat cannot be mood"),
+    (lambda b: b["beats"][1]["actions"][2].update(text="It is a larva."), "not a sentence"),
+    (lambda b: b["beats"][1]["actions"][2].update(sound="hit"), "takes no sound"),
+    (lambda b: b["beats"][1]["actions"][1].update(sound="trumpet"), "no sound 'trumpet'"),
+    (lambda b: b["cast"][0].pop("caption"), "needs a caption"),
+    (lambda b: b["cast"][2].update(hero=True), "only one hero"),
+    (lambda b: b["world"].update(id="space_station"), "not in worlds/"),
+])
+def test_rules_without_timing(mutate, message):
+    board = copy.deepcopy(BOARD)
+    mutate(board)
+    assert any(message in e for e in _errors(board)), _errors(board)
+
+
+def _compile_errors(board):
+    with pytest.raises(StoryboardError) as e:
+        _compile(board)
+    return e.value.errors
+
+
+def test_action_on_an_element_not_on_the_table():
+    board = copy.deepcopy(BOARD)
+    board["beats"][1]["actions"].insert(0, {"at": "2:Six", "do": "label", "on": "photo", "text": "X"})
+    board["beats"][1]["actions"][1]["at"] = "2:months"  # photo exits later than the label is fine...
+    board["beats"][1]["actions"][3]["on"] = "photo"   # ...but labelling it after it left is not
+    board["beats"][1]["actions"][3]["at"] = "2:later"
+    errs = _compile_errors(board)
+    assert any("'photo' is not on the table" in e for e in errs), errs
+
+
+def test_action_outside_its_beat():
+    board = copy.deepcopy(BOARD)
+    board["beats"][0]["actions"].append({"at": "2:Nobody", "do": "pull", "on": "table"})
+    assert any("falls outside its beat" in e for e in _compile_errors(board))
+
+
+def test_nothing_happening_for_too_long_is_an_error(monkeypatch):
+    monkeypatch.setattr(storyboard, "MAX_STILL_MS", 1500)
+    board = copy.deepcopy(BOARD)
+    board["beats"][1]["actions"] = board["beats"][1]["actions"][:2]
+    board["cast"].pop()  # the tally would never enter
+    errs = _compile_errors(board)
+    assert any("nothing changes on screen" in e for e in errs), errs
+
+
+def test_too_many_texts_at_once():
+    board = copy.deepcopy(BOARD)
+    board["cast"].append({"id": "where", "kind": "label", "text": "MEXICO CITY", "home": {"x": 0.5, "y": 0.9, "w": 0.5}})
+    board["beats"][1]["actions"][0]["do"] = "label"   # the photo stays, labelled, with its stamp
+    board["beats"][1]["actions"][0]["text"] = "1865"
+    board["beats"][1]["actions"].append({"at": "2:why", "do": "enter", "on": "where"})
+    errs = _compile_errors(board)
+    assert any("texts on screen at once" in e for e in errs), errs
+
+
+def test_action_during_a_still_is_an_error():
+    board = copy.deepcopy(BOARD)
+    board["beats"][1]["actions"].insert(4, {"at": "2:babies", "do": "still", "dur": 3000})
+    errs = _compile_errors(board)
+    assert any("during a still" in e for e in errs), errs
+
+
+def test_still_drops_the_music():
+    board = copy.deepcopy(BOARD)
+    board["beats"][1]["actions"][-1]["at"] = "2:Nobody"
+    board["beats"][1]["actions"].append({"at": "2:knew", "do": "still", "dur": 800})
+    tl = _compile(board)
+    assert len(tl["audio"]["drops"]) == 1
+
+
+def test_mix_lowers_music_during_stills():
+    from studio import mix
+    tl = {"duration_ms": 5000, "sfx": [{"at_ms": 100, "src": "audio/sfx/hit.wav"}],
+          "audio": {"voice": "audio/voice.wav", "music": "audio/music.wav", "drops": [[1000, 2000]]}}
+    inputs, graph = mix.filter_graph(tl)
+    assert inputs == ["audio/voice.wav", "audio/music.wav", "audio/sfx/hit.wav"]
+    assert "volume='1-0.75*clip(" in graph and "adelay=100" in graph

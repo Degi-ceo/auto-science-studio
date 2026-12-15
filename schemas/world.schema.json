@@ -1,0 +1,51 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "title": "A world: the one look an episode lives in (PLAN.md 4.4)",
+  "type": "object",
+  "required": ["id", "description", "sets", "accent", "stamp", "print", "label", "source_strip", "light_from"],
+  "additionalProperties": false,
+  "definitions": {
+    "color": {"type": "string", "pattern": "^#[0-9A-Fa-f]{6}$"},
+    "set": {
+      "type": "object",
+      "required": ["surface", "surface_edge", "ink", "ink_soft", "grain"],
+      "additionalProperties": false,
+      "properties": {
+        "surface": {"$ref": "#/definitions/color"},
+        "surface_edge": {"$ref": "#/definitions/color"},
+        "ink": {"$ref": "#/definitions/color"},
+        "ink_soft": {"$ref": "#/definitions/color"},
+        "grain": {"type": "number", "minimum": 0, "maximum": 0.2}
+      }
+    }
+  },
+  "properties": {
+    "id": {"type": "string", "pattern": "^[a-z][a-z0-9_]*$"},
+    "description": {"type": "string", "minLength": 10},
+    "sets": {"type": "object", "minProperties": 1, "additionalProperties": {"$ref": "#/definitions/set"}},
+    "accent": {"$ref": "#/definitions/color"},
+    "stamp": {"$ref": "#/definitions/color"},
+    "print": {
+      "type": "object", "required": ["border", "border_color", "shadow", "max_rotate"], "additionalProperties": false,
+      "properties": {
+        "border": {"type": "integer", "minimum": 0, "maximum": 40},
+        "border_color": {"$ref": "#/definitions/color"},
+        "shadow": {"type": "string"},
+        "max_rotate": {"type": "number", "minimum": 0, "maximum": 8}
+      }
+    },
+    "label": {
+      "type": "object", "required": ["font", "size", "case"], "additionalProperties": false,
+      "properties": {
+        "font": {"enum": ["serif", "sans"]},
+        "size": {"type": "integer", "minimum": 30, "maximum": 90},
+        "case": {"enum": ["upper", "as_written"]}
+      }
+    },
+    "source_strip": {
+      "type": "object", "required": ["size"], "additionalProperties": false,
+      "properties": {"size": {"type": "integer", "minimum": 20, "maximum": 40}}
+    },
+    "light_from": {"enum": ["left", "right", "top"]}
+  }
+}
