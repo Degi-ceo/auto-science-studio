@@ -859,6 +859,12 @@ Stan na 2026-12-15: przejście na architekturę v5 (`PLAN_v5.md` §7), wdrażana
     `watch --continuous` NIE przechodzi: 14 odcinków zamrożonego obrazu (do 20 s). Przyczyna: sam tekst na pustym
     papierze, napisy 16:9 za małe, wejścia napisów zmieniają za mało pikseli. Bramki nie poluzowałem.
     Potrzebne ryciny (Commons nadal 429) albo rysowane figury; muzyka wciąż zastępcza (jeden utwór).
+  - Druga próba (zgoda użytkownika na muzykę: ElevenLabs Music, 75 s, rozdział 2 `archives`): rysowane figury
+    `tulip` (stan plain -> broken) i `bulb`, napisy rosną do swojego pola (min. rozmiar świata, maks. 2,2x; 9:16
+    bez zmian). Render: 163,1 s, -14,0 LUFS, -2,0 dBTP, dwie muzyki z przejściem. `watch --continuous` nadal
+    NIE przechodzi: 19 odcinków zamrożonego obrazu (2,5-9 s). Ten sam błąd po 2 próbach: zatrzymane, pytanie do
+    użytkownika. Przyczyna: dryf kamery 1,5% na gładkim papierze nie zmienia pikseli (próg 0,6 średniej zmiany
+    na 0,5 s); aksolotl przechodził dzięki fakturze zdjęć. Bramki nie poluzowałem.
 
 ## 11. Kiedy wrócić do mocniejszego modelu
 
