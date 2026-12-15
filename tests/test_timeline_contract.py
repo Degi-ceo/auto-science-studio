@@ -24,9 +24,12 @@ def test_compiled_timelines_fit_the_schema(board, fmt):
     assert _problems(_compile(board, fmt)) == []
 
 
-def test_the_pilot_timeline_fits_the_schema():
-    tl = json.loads((config.EPISODES_DIR / "axolotl" / "timeline.json").read_text(encoding="utf-8"))
+@pytest.mark.parametrize("chapter", ["ch01_paris", "ch02_metamorphosis"])
+def test_the_pilot_timelines_fit_the_schema(chapter):
+    path = config.EPISODES_DIR / "axolotl" / "chapters" / chapter / "timeline.json"
+    tl = json.loads(path.read_text(encoding="utf-8"))
     assert _problems(tl) == []
+    assert len(tl["input_hash"]) == 64
 
 
 def test_the_schema_catches_a_field_the_renderer_does_not_know():

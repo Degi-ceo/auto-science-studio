@@ -1,14 +1,18 @@
 {
   "$schema": "http://json-schema.org/draft-07/schema#",
-  "title": "AutoScienceScript v4 (narration, claims and sources; the picture is in storyboard.json; rules from domains/<meta.domain>.json)",
+  "title": "Episode manifest v5 (PLAN_v5 4): meta, sources shared by every chapter, chapter order",
   "type": "object",
   "additionalProperties": false,
   "required": [
+    "version",
     "meta",
     "sources",
-    "blocks"
+    "chapters"
   ],
   "properties": {
+    "version": {
+      "const": 5
+    },
     "meta": {
       "type": "object",
       "additionalProperties": false,
@@ -31,8 +35,10 @@
         },
         "format": {
           "enum": [
-            "short"
-          ]
+            "short_9x16",
+            "long_16x9"
+          ],
+          "description": "Frame format (config.FORMATS): size, safe frame, captions burned or .srt."
         },
         "domain": {
           "type": "string",
@@ -53,21 +59,42 @@
         }
       }
     },
+    "audio": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "target_lufs": {
+          "type": "number",
+          "minimum": -24,
+          "maximum": -9,
+          "description": "Loudness of the assembled film (default -14)."
+        },
+        "music_tracks": {
+          "type": "object",
+          "description": "Music by name; a chapter's `music` picks one. Paths relative to the episode folder.",
+          "propertyNames": {
+            "pattern": "^[a-z0-9_-]+$"
+          },
+          "additionalProperties": {
+            "type": "string",
+            "minLength": 1
+          }
+        }
+      }
+    },
     "sources": {
-      "type": "array",
-      "minItems": 1,
-      "items": {
+      "type": "object",
+      "minProperties": 1,
+      "propertyNames": {
+        "pattern": "^[a-z0-9_-]+$"
+      },
+      "additionalProperties": {
         "type": "object",
         "additionalProperties": false,
         "required": [
-          "id",
           "citation"
         ],
         "properties": {
-          "id": {
-            "type": "string",
-            "pattern": "^[a-z0-9_-]+$"
-          },
           "citation": {
             "type": "string",
             "minLength": 5
@@ -114,7 +141,7 @@
         }
       }
     },
-    "blocks": {
+    "chapters": {
       "type": "array",
       "minItems": 1,
       "items": {
@@ -122,58 +149,31 @@
         "additionalProperties": false,
         "required": [
           "id",
-          "chapter",
-          "narration",
-          "claims"
+          "title"
         ],
         "properties": {
           "id": {
-            "type": "integer",
-            "minimum": 1
-          },
-          "chapter": {
             "type": "string",
-            "minLength": 1
+            "pattern": "^ch[0-9]{2}(_[a-z0-9_]+)?$",
+            "description": "Folder under chapters/."
           },
-          "narration": {
+          "title": {
             "type": "string",
-            "minLength": 3
+            "minLength": 1,
+            "description": "Shown in chapters_yt.txt."
           },
-          "claims": {
-            "type": "array",
-            "items": {
-              "type": "object",
-              "additionalProperties": false,
-              "required": [
-                "text",
-                "source_id"
-              ],
-              "properties": {
-                "text": {
-                  "type": "string",
-                  "minLength": 3
-                },
-                "source_id": {
-                  "type": "string"
-                },
-                "quote": {
-                  "type": "string",
-                  "minLength": 1,
-                  "description": "Verbatim words from the source; required by domains in strict_quote mode."
-                }
-              }
-            }
+          "music": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "A key of audio.music_tracks; null or absent: no music."
           },
-          "no_claim_reason": {
-            "enum": [
-              "transition",
-              "joke",
-              "question",
-              "reaction",
-              "opinion",
-              "analogy",
-              "owner_anecdote"
-            ]
+          "transition_in": {
+            "type": "string",
+            "pattern": "^(none|crossfade_[0-9]{2,4}ms)$",
+            "default": "none",
+            "description": "How this chapter joins the one before it (the first chapter's is ignored)."
           }
         }
       }

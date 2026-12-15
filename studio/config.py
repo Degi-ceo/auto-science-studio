@@ -5,7 +5,8 @@ from pathlib import Path
 
 ROOT_DIR = Path(__file__).resolve().parent.parent
 EPISODES_DIR = ROOT_DIR / "episodes"
-SCHEMA_PATH = ROOT_DIR / "schemas" / "script.schema.json"
+CHAPTER_SCHEMA_PATH = ROOT_DIR / "schemas" / "chapter_script.schema.json"
+EPISODE_SCHEMA_PATH = ROOT_DIR / "schemas" / "episode.schema.json"
 REMOTION_DIR = ROOT_DIR / "remotion"
 CACHE_DIR = ROOT_DIR / ".cache"
 SFX_DIR = Path(__file__).resolve().parent / "sfx"
@@ -21,7 +22,6 @@ FORMATS = {
     "long_16x9": {"width": 1920, "height": 1080, "captions": "srt_only",
                   "safe": [96, 72, 1824, 1008], "picture_y": 540},
 }
-SCRIPT_FORMATS = {"short": "short_9x16"}  # script.json meta.format -> frame format
 
 # Script length limits live in domains/<id>.json (PLAN_v5 3).
 STAMP_MAX_CHARS = 12
@@ -46,7 +46,7 @@ BROWSER = os.getenv("STUDIO_BROWSER", "/opt/pw-browsers/chromium_headless_shell"
 
 # Licence policy: lower rank is preferred. Anything not matched is rejected.
 # Share-alike (CC BY-SA) is recognised but off by default: an episode turns it on with
-# meta.allow_share_alike in its script.json (PLAN_v5.md section 3).
+# meta.allow_share_alike in its episode.json (PLAN_v5.md section 3).
 SHARE_ALIKE_RANK = 2
 ALLOW_SHARE_ALIKE = False
 _LICENSE_RULES = [

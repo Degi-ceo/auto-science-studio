@@ -468,13 +468,15 @@ def strip_text(el: dict, rec) -> str:
 
 
 def compile_timeline(sb: dict, world: dict, script: dict, words: list[Word], records: dict, duration_ms: int,
-                     has_voice: bool, draft: bool, fmt: str | None = None) -> tuple[dict, list[str]]:
+                     voice: str | None, draft: bool, fmt: str | None = None) -> tuple[dict, list[str]]:
     """Storyboard + timed words -> timeline v5 for one frame format (default: the script's).
+
+    `voice` is the recording's path inside the render's public folder (the episode folder), or None.
 
     Raises StoryboardError for every broken timing or layout rule.
     """
     errors: list[str] = []
-    geo = layout.geometry(fmt or config.SCRIPT_FORMATS[script["meta"]["format"]])
+    geo = layout.geometry(fmt or script["meta"]["format"])
     W, H, PICTURE_Y = geo.width, geo.height, geo.picture_y
     cast = {el["id"]: el for el in sb["cast"]}
 
@@ -687,7 +689,7 @@ def compile_timeline(sb: dict, world: dict, script: dict, words: list[Word], rec
         "duration_ms": duration_ms,
         "draft": draft,
         "world": world,
-        "audio": {"voice": "audio/voice.wav" if has_voice else None, "music": None,
+        "audio": {"voice": voice, "music": None,
                   "speech": speech_spans(words), "drops": drops},
         "sets": sets,
         "camera": camera,
@@ -702,15 +704,10 @@ def compile_timeline(sb: dict, world: dict, script: dict, words: list[Word], rec
 
 
 def prepare_audio(tl: dict, ep_dir: Path) -> None:
-    """Copy the sound effects the timeline uses and add the episode's music."""
+    """Copy the sound effects the timeline uses into the episode's audio/sfx (music is added by assemble.py)."""
     import shutil
-    from studio import audio
 
     sfx_dir = ep_dir / "audio" / "sfx"
     sfx_dir.mkdir(parents=True, exist_ok=True)
     for name in {Path(e["src"]).name for e in tl["sfx"]}:
         shutil.copyfile(config.SFX_DIR / name, sfx_dir / name)
-    music = ep_dir / "manual" / "music.mp3"
-    if music.exists():
-        audio.normalize_music(music, ep_dir / "audio" / "music.wav")
-        tl["audio"]["music"] = "audio/music.wav"

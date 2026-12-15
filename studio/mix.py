@@ -1,7 +1,8 @@
-"""Sound mix after the render: voice, music that ducks under it, effects, then loudness to target.
+"""Sound after the render, in two steps (PLAN_v5 6.4).
 
-The picture is rendered silent; this step builds the sound from the timeline and joins the two
-without re-encoding the picture, so music or levels can change without a new render.
+A chapter's picture is rendered silent; `chapter_sound` lays its voice and effects under it
+(chapter.wav for the assembly, and a preview mp4). Music, which runs on across chapters, and the
+loudness of the whole film are added when the chapters are joined (studio/assemble.py, `music_graph`).
 """
 import re
 from pathlib import Path
@@ -14,7 +15,6 @@ SFX_DB = -18
 # threshold about -30 dBFS so ordinary speech triggers it; slow release so pauses inside a sentence do not pump
 DUCK = "sidechaincompress=threshold=0.03:ratio=3:attack=20:release=500:makeup=1"
 FADE_OUT_S = 1.2
-TARGET_I = -14.0
 CEILING = 0.79  # about -2 dBFS, leaves room for the peaks AAC encoding adds
 
 
@@ -48,24 +48,14 @@ def drop_gain(drops: list[list[int]]) -> str | None:
     return f"volume='1-{DROP_DEPTH}*{expr}':eval=frame"
 
 
-def filter_graph(timeline: dict) -> tuple[list[str], str]:
-    """Input files (relative to the episode folder) and the ffmpeg filter graph of the premix."""
-    voice, music = timeline["audio"]["voice"], timeline["audio"]["music"]
-    if not voice:
-        raise AudioError("the timeline has no voice; nothing to mix")
+def chapter_graph(timeline: dict) -> tuple[list[str], str]:
+    """Input files (relative to the episode folder) and the ffmpeg graph of a chapter's dialogue:
+    the voice and the effects, no music, trimmed to the chapter. A silent draft gets silence."""
     dur = timeline["duration_ms"] / 1000
-    inputs = [voice]
-    parts = [f"[0:a]{FORMAT},asplit=2[sc][vox]"]
+    voice = timeline["audio"]["voice"]
+    inputs = [voice] if voice else []
+    parts = [f"[0:a]{FORMAT}[vox]" if voice else f"anullsrc=r={SR}:cl=stereo,atrim=0:{dur:.3f}[vox]"]
     mixed = ["[vox]"]
-    if music:
-        inputs.append(music)
-        parts.append(f"[{len(inputs) - 1}:a]{FORMAT},aloop=loop=-1:size=2e9,atrim=0:{dur:.3f},volume={MUSIC_DB}dB,"
-                     f"afade=t=in:d=0.4,afade=t=out:st={max(0, dur - FADE_OUT_S):.3f}:d={FADE_OUT_S}"
-                     + (f",{g}" if (g := drop_gain(timeline["audio"].get("drops", []))) else "") + "[music]")
-        parts.append(f"[music][sc]{DUCK}[duck]")
-        mixed.append("[duck]")
-    else:
-        parts.append("[sc]anullsink")
     for at_ms, src in sfx_events(timeline):
         inputs.append(src)
         n = len(inputs) - 1
@@ -76,30 +66,84 @@ def filter_graph(timeline: dict) -> tuple[list[str], str]:
     return inputs, ";".join(parts)
 
 
-def mix(timeline: dict, ep_dir: Path, silent_video: Path, dest: Path) -> dict:
-    """Premix, bring to the target loudness and join with the silent picture. Returns the measurements."""
-    inputs, graph = filter_graph(timeline)
-    premix = dest.with_suffix(".premix.wav")
+def music_graph(runs: list[tuple[int, float, float, bool, bool]], dur: float, drops: list[list[int]],
+                fade_s: float) -> str:
+    """The ffmpeg graph that lays music under the dialogue of the whole film.
+
+    Input 0 is the dialogue (voice and effects); each run is (input index, start s, end s, fades in,
+    fades out): one track playing on over consecutive chapters that chose it, crossfading `fade_s`
+    into the next. The music dips at stills (`drops`, in film time) and ducks under the dialogue."""
+    parts = [f"[0:a]{FORMAT},asplit=2[sc][dlg]"]
+    if not runs:
+        parts.append("[sc]anullsink")
+        parts.append(f"[dlg]alimiter=limit=0.84:attack=2:release=50:level=false[pre]")
+        return ";".join(parts)
+    labels = []
+    for n, (idx, a, b, fade_in, fade_out) in enumerate(runs):
+        length = b - a
+        fi = (0.4 if a == 0 else fade_s) if fade_in else 0
+        fo = (FADE_OUT_S if b >= dur else fade_s) if fade_out else 0
+        chain = f"[{idx}:a]{FORMAT},aloop=loop=-1:size=2e9,atrim=0:{length:.3f},volume={MUSIC_DB}dB"
+        if fi:
+            chain += f",afade=t=in:d={fi:.3f}"
+        if fo:
+            chain += f",afade=t=out:st={max(0.0, length - fo):.3f}:d={fo:.3f}"
+        chain += f",adelay={round(a * 1000)}:all=1[m{n}]"
+        parts.append(chain)
+        labels.append(f"[m{n}]")
+    bed = f"{''.join(labels)}amix=inputs={len(labels)}:normalize=0,apad,atrim=0:{dur:.3f}"
+    if g := drop_gain(drops):
+        bed += f",{g}"
+    parts.append(bed + "[music]")
+    parts.append(f"[music][sc]{DUCK}[duck]")
+    parts.append(f"[dlg][duck]amix=inputs=2:normalize=0:duration=first,"
+                 "alimiter=limit=0.84:attack=2:release=50:level=false[pre]")
+    return ";".join(parts)
+
+
+def _probe_duration(path: Path) -> float:
+    p = _run(["ffprobe", "-v", "error", "-select_streams", "v:0", "-show_entries", "stream=duration",
+              "-of", "default=nw=1:nk=1", str(path)])
+    return float(p.stdout.strip())
+
+
+def chapter_sound(timeline: dict, ep_dir: Path, silent_video: Path, dest: Path) -> Path:
+    """Dialogue of one chapter as `dest` with .wav (lossless, for the assembly) and `dest` itself: the
+    picture with that sound, a preview to watch. The sound is cut to the picture's exact length."""
+    inputs, graph = chapter_graph(timeline)
     cmd = ["ffmpeg", "-hide_banner", "-nostats", "-y"]
     for src in inputs:
         if not (ep_dir / src).exists():
             raise AudioError(f"missing sound file: {src}")
         cmd += ["-i", str(ep_dir / src)]
-    _run([*cmd, "-filter_complex", graph, "-map", "[pre]", "-c:a", "pcm_s24le", str(premix)])
-    first = _run(["ffmpeg", "-hide_banner", "-nostats", "-i", str(premix), "-af",
-                  "ebur128=peak=true", "-f", "null", "-"])
-    before = _summary(first.stderr)
-    # One fixed gain to the target, then a limiter for the few peaks the gain pushes over the ceiling.
+    length = _probe_duration(silent_video)
+    wav = dest.with_suffix(".wav")
+    _run([*cmd, "-filter_complex", graph + f";[pre]apad,atrim=0:{length:.3f}[out]", "-map", "[out]",
+          "-c:a", "pcm_s24le", str(wav)])
+    _run(["ffmpeg", "-hide_banner", "-nostats", "-y", "-i", str(silent_video), "-i", str(wav),
+          "-map", "0:v:0", "-map", "1:a:0", "-c:v", "copy", "-c:a", "aac", "-b:a", "192k",
+          "-movflags", "+faststart", str(dest)])
+    return wav
+
+
+def loudness(path: Path) -> dict:
+    """Integrated loudness and true peak of a file."""
+    return _summary(_run(["ffmpeg", "-hide_banner", "-nostats", "-i", str(path), "-af",
+                          "ebur128=peak=true", "-f", "null", "-"]).stderr)
+
+
+def finish(premix: Path, picture: Path, dest: Path, target_i: float) -> dict:
+    """One gain to the target loudness, a limiter for the peaks it pushes over, joined with the picture
+    without re-encoding it. Raises AudioError when the result misses the target. Returns measurements."""
+    before = loudness(premix)
     # (loudnorm's second pass silently turns into a compressor when a single peak is in the way.)
-    gain = TARGET_I - before["i"]
-    _run(["ffmpeg", "-hide_banner", "-nostats", "-y", "-i", str(silent_video), "-i", str(premix),
+    gain = target_i - before["i"]
+    _run(["ffmpeg", "-hide_banner", "-nostats", "-y", "-i", str(picture), "-i", str(premix),
           "-af", f"volume={gain:.2f}dB,alimiter=limit={CEILING}:attack=2:release=50:level=false",
           "-map", "0:v:0", "-map", "1:a:0", "-c:v", "copy", "-ar", str(SR),
           "-c:a", "aac", "-b:a", "192k", "-movflags", "+faststart", "-shortest", str(dest)])
-    premix.unlink()
-    after = _summary(_run(["ffmpeg", "-hide_banner", "-nostats", "-i", str(dest), "-af",
-                           "ebur128=peak=true", "-f", "null", "-"]).stderr)
-    if abs(after["i"] - TARGET_I) > 1.0 or after["tp"] > -1.0:
+    after = loudness(dest)
+    if abs(after["i"] - target_i) > 1.0 or after["tp"] > -1.0:
         raise AudioError(f"final sound is {after['i']} LUFS, true peak {after['tp']} dBTP "
-                         f"(target {TARGET_I} ± 1 LUFS, peak at most -1 dBTP)")
+                         f"(target {target_i} ± 1 LUFS, peak at most -1 dBTP)")
     return {"premix": before, "final": after, "gain_db": round(gain, 2)}

@@ -86,6 +86,7 @@ def shot_plan(tl: dict, words: list[Word], title: str) -> str:
 
 
 def write(tl: dict, words: list[Word], title: str, out_dir: Path) -> Path:
+    out_dir.mkdir(parents=True, exist_ok=True)
     path = out_dir / "shot_plan.md"
     path.write_text(shot_plan(tl, words, title), encoding="utf-8")
     return path

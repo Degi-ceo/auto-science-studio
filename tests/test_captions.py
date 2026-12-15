@@ -28,12 +28,28 @@ def test_a_page_that_repeats_a_stamp_is_dropped():
     assert not on_a_stamp({"start_ms": 1000, "words": [{"text": "Paris"}, {"text": "fell"}]}, stamp)
 
 
-def test_mix_graph_ducks_music_and_places_effects():
+def test_chapter_sound_is_voice_and_effects_only():
     from studio import mix
-    tl = {"duration_ms": 5000, "audio": {"voice": "audio/voice.wav", "music": "audio/music.wav", "drops": []},
+    tl = {"duration_ms": 5000, "audio": {"voice": "chapters/ch01/audio/voice.wav", "music": None, "drops": []},
           "sfx": [{"at_ms": 1200, "src": "audio/sfx/hit.wav"}]}
-    inputs, graph = mix.filter_graph(tl)
-    assert inputs == ["audio/voice.wav", "audio/music.wav", "audio/sfx/hit.wav"]
-    assert "[music][sc]sidechaincompress" in graph      # the voice is the key, the music is what gets turned down
-    assert "adelay=1200:all=1" in graph
-    assert "amix=inputs=3:normalize=0" in graph
+    inputs, graph = mix.chapter_graph(tl)
+    assert inputs == ["chapters/ch01/audio/voice.wav", "audio/sfx/hit.wav"]
+    assert "adelay=1200:all=1" in graph and "amix=inputs=2:normalize=0" in graph
+    assert "sidechaincompress" not in graph  # music is laid under the whole film, not a chapter
+
+
+def test_silent_draft_chapter_gets_silence():
+    from studio import mix
+    inputs, graph = mix.chapter_graph({"duration_ms": 2000, "sfx": [], "audio": {"voice": None, "drops": []}})
+    assert inputs == [] and graph.startswith("anullsrc=") and "atrim=0:2.000" in graph
+
+
+def test_music_ducks_under_the_dialogue_and_crossfades():
+    from studio import mix
+    graph = mix.music_graph([(1, 0.0, 30.5, True, True), (2, 29.5, 60.0, True, True)], 60.0, [[1000, 2000]], 1.0)
+    assert "[music][sc]sidechaincompress" in graph      # the dialogue is the key, the music is what gets turned down
+    assert "adelay=29500:all=1" in graph and "afade=t=in:d=1.000" in graph
+    assert "volume='1-0.75*clip(" in graph
+    assert "[dlg][duck]amix=inputs=2" in graph
+    no_music = mix.music_graph([], 10.0, [], 1.0)
+    assert "anullsink" in no_music and "[pre]" in no_music

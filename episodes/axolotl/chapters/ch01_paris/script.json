@@ -1,0 +1,67 @@
+{
+  "blocks": [
+    {
+      "id": 1,
+      "chapter": "Question",
+      "narration": "Can a baby have babies? I'm asking because in Paris, in 1865, that's pretty much what happened.",
+      "claims": [
+        {
+          "text": "In 1865 the Paris axolotls, until then judged to be larvae, reproduced.",
+          "source_id": "reiss2022",
+          "quote": "The axolotls had reproduced."
+        }
+      ]
+    },
+    {
+      "id": 2,
+      "chapter": "Paris",
+      "narration": "A year earlier, 34 live axolotls came over from Mexico City. For the zoo. Nobody was planning any science.",
+      "claims": [
+        {
+          "text": "In 1864, 34 living axolotls were brought from Mexico City to Paris.",
+          "source_id": "reiss2022",
+          "quote": "In 1864, the first 34 living Mexican axolotls were brought from Mexico City to Paris"
+        },
+        {
+          "text": "They were intended for the zoo, not for research.",
+          "source_id": "reiss2022",
+          "quote": "The axolotls were initially not meant for science but for the zoo."
+        }
+      ]
+    },
+    {
+      "id": 3,
+      "chapter": "Paris",
+      "narration": "Six went to Auguste Duméril. He looked at those feathery gills and agreed with the textbooks. Larvae. Think tadpoles.",
+      "claims": [
+        {
+          "text": "Duméril worked with six of the animals.",
+          "source_id": "reiss2022",
+          "quote": "But Duméril would use his six animals to investigate a question that he had inherited from his father"
+        },
+        {
+          "text": "In his first report he confirmed Cuvier's judgment that axolotls are larvae.",
+          "source_id": "reiss2022",
+          "quote": "Cuvier, whose judgment of the axolotls as larvae he confirmed"
+        }
+      ]
+    },
+    {
+      "id": 4,
+      "chapter": "The problem",
+      "narration": "Six months later, his larvae had babies. You see the problem, right? Larvae don't breed. Only adults do.",
+      "claims": [
+        {
+          "text": "About six months after the first report, the axolotls had reproduced.",
+          "source_id": "reiss2022",
+          "quote": "Six months later, things had already become more complicated."
+        },
+        {
+          "text": "Larvae do not reproduce; only adults do.",
+          "source_id": "reiss2022",
+          "quote": "But larvae do not reproduce, only adult animals do."
+        }
+      ]
+    }
+  ]
+}

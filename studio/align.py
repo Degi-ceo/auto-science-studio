@@ -162,9 +162,69 @@ def transcript_cached(wav: Path, language: str) -> list[dict]:
     return spoken
 
 
+SILENCE_RMS = 0.01        # about -40 dBFS on the normalised voice
+SILENCE_MIN_MS = 250
+SNAP_WINDOW_MS = 1000
+SENTENCE_END = (".", "?", "!", ",", ";", ":", "—")
+
+
+def silences(wav: Path, frame_ms: int = 10) -> list[tuple[int, int]]:
+    """Pauses in a recording: (start, end) in ms of every stretch quieter than SILENCE_RMS for SILENCE_MIN_MS."""
+    raw = subprocess.run(["ffmpeg", "-v", "error", "-i", str(wav), "-f", "f32le", "-ac", "1", "-ar", "16000", "-"],
+                         check=True, capture_output=True).stdout
+    x = np.frombuffer(raw, dtype=np.float32)
+    n = 16 * frame_ms
+    frames = x[: len(x) // n * n].reshape(-1, n)
+    quiet = np.sqrt((frames ** 2).mean(axis=1)) < SILENCE_RMS
+    out, start = [], None
+    for i, q in enumerate(np.append(quiet, False)):
+        if q and start is None:
+            start = i
+        elif not q and start is not None:
+            if (i - start) * frame_ms >= SILENCE_MIN_MS:
+                out.append((start * frame_ms, i * frame_ms))
+            start = None
+    return out
+
+
+def snap_to_pauses(words: list[Word], pauses: list[tuple[int, int]]) -> int:
+    """Whisper sometimes starts the word after a pause inside the pause, or before it. A word that follows
+    the end of a sentence or clause starts where a pause ends, when one ends within SNAP_WINDOW_MS of
+    Whisper's time; the nearest word-pause pairs are taken first, each word and pause once. Returns how many words moved."""
+    candidates = []  # (distance, word index, pause end)
+    for i in range(1, len(words)):
+        prev, w = words[i - 1], words[i]
+        if not prev.text.rstrip("\"'”’)").endswith(SENTENCE_END):
+            continue
+        for a, b in pauses:
+            d = abs(b - w.start_ms)
+            if a >= prev.start_ms and d <= SNAP_WINDOW_MS and (i + 1 >= len(words) or b < words[i + 1].end_ms):
+                candidates.append((d, i, b))
+    chosen: dict[int, int] = {}  # word index -> pause end; nearest pairs first, each used once
+    used: set[int] = set()
+    for d, i, b in sorted(candidates):
+        if i not in chosen and b not in used:
+            chosen[i] = b
+            used.add(b)
+    moved = 0
+    for i, b in chosen.items():
+        w = words[i]
+        if b != w.start_ms:
+            length = max(w.end_ms - w.start_ms, 80)
+            w.start_ms, w.end_ms = b, max(w.end_ms, b + min(length, 400))
+            moved += 1
+    prev = 0
+    for w in words:  # times never run backwards
+        w.start_ms = max(w.start_ms, prev)
+        w.end_ms = max(w.end_ms, w.start_ms)
+        prev = w.start_ms
+    return moved
+
+
 def align(script: dict, wav: Path) -> tuple[list[Word], float]:
     words = script_words(script)
     coverage = align_words(words, transcript_cached(wav, script["meta"]["language"]))
+    snap_to_pauses(words, silences(wav))
     if coverage < config.MIN_ALIGN_COVERAGE:
         holes = "\n  ".join(worst_gaps(words))
         raise AlignError(

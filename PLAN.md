@@ -125,6 +125,11 @@ Kod wyjścia ≠ 0 i czytelny komunikat przy każdym błędzie. Żadnego cichego
 
 ### 4.1 `script.json` (schema v2)
 
+> **Od v5 etap 4 (2026-12-15):** odcinek to `episode.json` (meta z `domain` i `format`, wspólne `sources`
+> po id, kolejność `chapters`) + `chapters/<id>/script.json` z samymi `blocks` (numeracja od 1 w rozdziale).
+> Schematy: `schemas/episode.schema.json`, `schemas/chapter_script.schema.json`. Opis poniżej to dawny
+> kształt jednego pliku; reguły bloków i twierdzeń obowiązują bez zmian (wpis w §10).
+
 ```json
 {
   "meta": {
@@ -638,7 +643,11 @@ Stan na 2026-12-15: przejście na architekturę v5 (`PLAN_v5.md` §7), wdrażana
       `studio/domain.py`); `script.py` i `verify.py` biorą tryb weryfikacji, akceptowane źródła, limity i licencje
       z domeny. Odcinek `history` przechodzi walidację bez Europe PMC (test z siecią, która rzuca błąd);
       `science` zachowuje rygory (cytat wymagany i sprawdzany w pełnym tekście, liczby z twierdzeniem).
-- [ ] v5 Etap 4: rozdziały i `assemble.py`.
+- [x] v5 Etap 4: rozdziały i `assemble.py` — `episode.json` + `chapters/<id>/`, `input_hash` per rozdział,
+      sklejanie w ffmpeg (cięcie bez ponownego kodowania, przenikanie przez `xfade`), muzyka przez cały film
+      z przyciszaniem, -14 LUFS, `subtitles.srt`, `chapters_yt.txt`, `--chapter` w `build_video.py` i `watch.py`.
+      Pilot podzielony na 2 rozdziały. Zmiana zdania w `ch02`: renderuje się tylko `ch02` (1 min 40 s),
+      `ch01` zostaje, sklejenie nowego `final` 5 s; bez zmian cały build 8,5 s.
 - [ ] v5 Etap 5: uniwersalne prymitywy i Foley.
 
 ## 10. Dziennik odstępstw i decyzji
@@ -804,6 +813,36 @@ Stan na 2026-12-15: przejście na architekturę v5 (`PLAN_v5.md` §7), wdrażana
     `wikimedia` i `local_pdf` (poza sprawdzeniem, że plik istnieje) nie jest zrobione — history/essay opierają
     się na przeglądzie człowieka. Wszystkie domeny wskazują ten sam `prompts/voice_profile.md`.
   - `review.md` pilota przebudowany online: 15/15 cytatów w pełnym tekście (poprzednia wersja była z `--offline`).
+- 2026-12-15 — v5 etap 4 (rozdziały i `assemble.py`). Zmiany kontraktów i odstępstwa:
+  - Jeden układ odcinka: `episode.json` (wersja 5) + `chapters/<id>/{script.json, storyboard.json,
+    voiceover.*}`. Stary `script.json` w katalogu odcinka nie jest już czytany (błąd wskazuje nowy układ).
+    `meta.format` to teraz nazwa kadru (`short_9x16` / `long_16x9`); `config.SCRIPT_FORMATS` usunięte.
+    Źródła są słownikiem po id w `episode.json`, wspólnym dla rozdziałów. Skrypt rozdziału ma tylko `blocks`
+    (`schemas/chapter_script.schema.json`; `schemas/script.schema.json` usunięty).
+  - Odstępstwa od PLAN_v5 4: `episode.json` nie ma `meta.world`, `fps`, `captions_mode` ani `set` w rozdziale —
+    świat i plan są w storyboardzie rozdziału, `fps` i napisy wynikają z kadru (`config.FORMATS`); bez
+    duplikatów, które mogłyby się rozjechać. `transition_in`: `none` albo `crossfade_<n>ms`.
+  - Limity długości (domena) liczą słowa i bloki całego odcinka, nie rozdziału; lint głosu (pytanie, „you”,
+    pierwsza osoba, otwarcie) też patrzy na cały odcinek, reguły bloków — per rozdział. `review.md` jest per
+    rozdział (werdykty człowieka nie mieszają się przy tych samych numerach bloków).
+  - `input_hash` (SHA256): widok rozdziału (meta, źródła, bloki), `storyboard.json`, plik świata, nagranie,
+    pliki obsady, kadr, `--draft` oraz kod (`studio/*.py` i `remotion/src/`). Zgodny hash obok
+    `output/chapter_<kadr>[_draft].mp4` (plik `.hash`) = rozdział pominięty. Zmiana kodu renderuje wszystko
+    od nowa — świadomie, bezpieczniej niż hash tylko danych. `--force` wymusza render.
+  - Dźwięk w dwóch krokach: rozdział = głos + efekty (`chapter.wav`, bezstratnie; mp4 rozdziału ma ten dźwięk
+    jako podgląd), muzyka, przyciszanie, spadki przy `still` i głośność całości dopiero w `assemble.py`.
+    Muzyka gra dalej przez kolejne rozdziały z tym samym utworem, przy zmianie przenika 1 s.
+  - Wyrównanie głosu: nowa reguła `snap_to_pauses` — słowo po końcu zdania/zdania składowego zaczyna się
+    na końcu pauzy w nagraniu (próg ok. -40 dBFS, ≥250 ms, okno 1 s; każda pauza i słowo najwyżej raz).
+    Powód: Whisper na pociętym nagraniu przesuwał niektóre słowa o 0,6 s. Sprawdzone `silencedetect` na
+    oryginale: „I'm” 2,18 s, „Larvae” 28,96 s, „So,” 61,46 s, „The” 55,38 s — stare wyrównanie miało tu błędy
+    0,2–0,6 s, na których opierał się storyboard. Poprawki planu: `pull` w `hook` 550→400 ms; kropla w
+    `answer` wchodzi na „out” zamiast „switch”, `move` 450→400 ms.
+  - Pilot podzielony na `ch01_paris` (bloki 1–4) i `ch02_metamorphosis` (5–8), cięcie nagrania w ciszy na
+    31,90 s; `ch02` otwiera się na kadrze z cięcia „twist” (bez wyjść elementów, których w rozdziale nie ma).
+    Muzyka jedna (`main`), przejście `none` (to i tak było cięcie). Głosy rozdziałów są w `.gitignore`.
+  - `animatic.py` nie jest osobnym poleceniem: `--animatic --chapter <id>` w `build_video.py` robi animatyk
+    rozdziału. `--stills` bez `--chapter` przyjmuje czasy w filmie, z `--chapter` — w rozdziale.
 
 ## 11. Kiedy wrócić do mocniejszego modelu
 

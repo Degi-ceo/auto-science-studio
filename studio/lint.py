@@ -34,9 +34,14 @@ def echoes(narration: str, quote: str, n: int = ECHO_WORDS) -> bool:
 
 
 def lint_script(script: dict) -> list[str]:
+    """Both kinds of lint on one script (all of an episode's blocks)."""
+    return lint_blocks(script) + lint_voice(script["blocks"])
+
+
+def lint_blocks(script: dict) -> list[str]:
+    """Rules about each block on its own (run per chapter)."""
     problems = []
-    blocks = script["blocks"]
-    for b in blocks:
+    for b in script["blocks"]:
         low = b["narration"].lower()
         tag = f"block {b['id']}"
         for w in STOCK_WORDS:
@@ -50,15 +55,20 @@ def lint_script(script: dict) -> list[str]:
             problems.append(f"{tag}: unnamed authority '{m.group(0)}'; name the person or the lab")
         if SPOKEN_CITATION.search(low):
             problems.append(f"{tag}: a citation read aloud; show the source on screen instead")
-        if any(echoes(b["narration"], c["quote"]) for c in b.get("claims", [])):
+        if any(echoes(b["narration"], c.get("quote", "")) for c in b.get("claims", [])):
             problems.append(f"{tag}: the narration repeats its source quote; say it in your own words")
+    return problems
 
+
+def lint_voice(blocks: list[dict]) -> list[str]:
+    """Rules about the narrator's voice over the whole episode (every chapter's blocks, in order)."""
+    problems = []
     if not blocks:
         return problems
     whole = " ".join(b["narration"] for b in blocks)
     low = whole.lower().replace("’", "'")
     if DEFINITION_OPENING.search(blocks[0]["narration"].lower()):
-        problems.append("block 1: opens on a definition; open on a reaction, a question or a wrong belief")
+        problems.append("the opening block: opens on a definition; open on a reaction, a question or a wrong belief")
     if "?" not in whole:
         problems.append("voice: no question anywhere; ask the viewer's objection for them")
     if not re.search(r"\byou(?:r|'re|'ve|'d)?\b", low):

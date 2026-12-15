@@ -60,6 +60,9 @@ def unsupported_numbers(block: dict, script: dict | None = None) -> list[str]:
     return sorted(numbers(block["narration"]) - backed)
 
 
+_FETCHED: dict[tuple, tuple[str | None, str | None]] = {}
+
+
 def verify_script(script: dict, domain: dict, offline: bool = False,
                   ep_dir: Path | None = None) -> tuple[list[dict], list[str]]:
     """Returns (rows for review.md, blocking problems). Contacts Europe PMC only in strict_quote mode."""
@@ -70,13 +73,16 @@ def verify_script(script: dict, domain: dict, offline: bool = False,
         full = abstract = None
         kind = domains.source_type(s)
         if v["require_quote_match"] and not offline and kind in ("europepmc", "doi"):
-            try:
-                if s.get("pmcid"):
-                    full = europepmc.fulltext(s["pmcid"])
-                elif s.get("doi"):
-                    abstract = abstract_for_doi(s["doi"])
-            except FetchError as e:
-                print(f"[verify] {s['id']}: {e}")
+            key = (s.get("pmcid"), s.get("doi"))
+            if key not in _FETCHED:  # chapters share the episode's sources: fetch each once per run
+                try:
+                    if s.get("pmcid"):
+                        _FETCHED[key] = (europepmc.fulltext(s["pmcid"]), None)
+                    elif s.get("doi"):
+                        _FETCHED[key] = (None, abstract_for_doi(s["doi"]))
+                except FetchError as e:
+                    print(f"[verify] {s['id']}: {e}")
+            full, abstract = _FETCHED.get(key, (None, None))
         if kind == "local_pdf" and ep_dir is not None and not (ep_dir / s.get("path", "")).is_file():
             missing.add(s["id"])
         texts[s["id"]] = (full, abstract)

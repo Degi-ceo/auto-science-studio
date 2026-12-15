@@ -24,14 +24,6 @@ def _run(cmd: list[str]) -> subprocess.CompletedProcess:
     return p
 
 
-def find_voice(ep_dir: Path) -> Path | None:
-    for ext in ("wav", "mp3", "m4a", "ogg", "flac"):
-        p = ep_dir / f"voiceover.{ext}"
-        if p.exists():
-            return p
-    return None
-
-
 def _loudnorm(src: Path, dest: Path, channels: int) -> None:
     """Two-pass loudness normalisation to -14 LUFS, 48 kHz WAV."""
     dest.parent.mkdir(parents=True, exist_ok=True)

@@ -1,6 +1,6 @@
-# Script prompt — fact sheet to script.json
+# Script prompt — fact sheet to episode.json and chapter scripts
 
-Read `prompts/voice_profile.md` and `schemas/script.schema.json` first.
+Read `prompts/voice_profile.md`, `schemas/episode.schema.json` and `schemas/chapter_script.schema.json` first.
 Read `episodes/<slug>/owner_notes.md` if it exists: the owner's reactions and doubts go in first.
 Write one short (110–230 words of narration, 5–12 blocks) from the fact sheet below.
 
@@ -12,12 +12,15 @@ Write one short (110–230 words of narration, 5–12 blocks) from the fact shee
 3. Write the middle as you would tell it aloud, following all ten rules of the voice profile.
 4. Only then split it into blocks. A block is one thought, not one sentence: a reaction or a
    question normally lives inside a fact block, next to the fact it reacts to.
-5. Give each block its pictures. `visual` is the first shot; every further picture goes in
-   `shots` as `{"anchor": "<word from the narration>", "type": ..., ...}` with the same fields
-   as `visual`. The new shot cuts in when the anchor word is spoken.
+5. Group the blocks into chapters: a chapter is a stretch the story could pause on (a new question,
+   a jump in time or place). A short may be one chapter. Pictures are not part of the script: they
+   are planned afterwards in each chapter's `storyboard.json`.
 
 ## Hard rules (the build rejects the script otherwise)
-- Output a single JSON object matching `schemas/script.schema.json`. No Markdown fences, no commentary.
+- Output a single JSON object `{"episode": <episode.json>, "chapters": {"<chapter id>": {"blocks": [...]}}}`:
+  `episode` matches `schemas/episode.schema.json` (meta with `domain` and `format`, the shared
+  `sources` keyed by id, the `chapters` in order), each chapter matches `schemas/chapter_script.schema.json`
+  and numbers its blocks from 1. No Markdown fences, no commentary.
 - Every block that states a fact has `claims`, each with a `source_id` and an exact `quote`
   taken from the fact sheet. Do not write a claim the quote does not support.
   Reactions, opinions, questions and comparisons need no claim. A block made only of those has

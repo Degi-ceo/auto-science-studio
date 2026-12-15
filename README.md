@@ -37,27 +37,31 @@ Hosty sieciowe, których potrzebuje pipeline: `commons.wikimedia.org`, `thumb.wi
 3. **Twoje notatki (5 minut).** Skopiuj `prompts/owner_notes_template.md` do `episodes/<slug>/owner_notes.md` i wpisz,
    co cię zdziwiło, w co nie wierzysz, z czym ci się kojarzy. Skrypt bierze z nich reakcje; bez pliku pisze je model,
    a ty je zatwierdzasz w recenzji.
-3a. **Skrypt.** `prompts/voice_profile.md` (zasady głosu) i `prompts/script_generator.md` → `episodes/<slug>/script.json`
-    (format: `schemas/script.schema.json`; tylko narracja, twierdzenia i źródła).
-3b. **Storyboard.** Co widać na ekranie: `episodes/<slug>/storyboard.json` (PLAN.md 4.4). Plan co do sekundy:
-    `output/shot_plan.md`, animatyk: `--draft --animatic`.
+3a. **Skrypt.** `prompts/voice_profile.md` (zasady głosu) i `prompts/script_generator.md` →
+    `episodes/<slug>/episode.json` (meta, domena, kadr, wspólne źródła, kolejność rozdziałów; `schemas/episode.schema.json`)
+    i `episodes/<slug>/chapters/<id>/script.json` (same bloki: narracja i twierdzenia; `schemas/chapter_script.schema.json`).
+3b. **Storyboard.** Co widać na ekranie, per rozdział: `chapters/<id>/storyboard.json` (PLAN.md 4.4). Plan co do
+    sekundy: `chapters/<id>/output/shot_plan.md`, animatyk: `--draft --animatic --chapter <id>`.
 4. **Podgląd bez głosu.**
    ```bash
    .venv/bin/python build_video.py --episode <slug> --draft --stills 1,10,20   # klatki PNG
    .venv/bin/python build_video.py --episode <slug> --draft                    # niemy film
    ```
-5. **Recenzja.** Build zapisuje `episodes/<slug>/review.md`. Wypełnij werdykty według `prompts/review_claims.md`,
-   popraw skrypt, a gdy wszystko się zgadza, ustaw w skrypcie `"reviewed": true` (robi to człowiek).
-6. **Głos.** Nagraj narrację i zapisz jako `episodes/<slug>/voiceover.wav` (albo `.mp3`, `.m4a`).
+5. **Recenzja.** Build zapisuje `chapters/<id>/review.md`. Wypełnij werdykty według `prompts/review_claims.md`,
+   popraw skrypt, a gdy wszystko się zgadza, ustaw w `episode.json` `"reviewed": true` (robi to człowiek).
+6. **Głos.** Nagraj narrację każdego rozdziału jako `chapters/<id>/voiceover.wav` (albo `.mp3`, `.m4a`).
    Czytaj dokładnie tekst ze skryptu: build wymaga, by co najmniej 85% słów zgadzało się z nagraniem.
 7. **Final.**
    ```bash
    .venv/bin/python build_video.py --episode <slug>
    ```
-   Wynik: `episodes/<slug>/output/final_short_9x16.mp4` i `description.txt` (źródła + autorzy zdjęć do opisu filmu).
+   Wynik: `episodes/<slug>/output/final_short_9x16.mp4`, `subtitles.srt`, `chapters_yt.txt` (znaczniki do opisu)
+   i `description.txt` (źródła + autorzy zdjęć). Każdy rozdział renderuje się osobno
+   (`chapters/<id>/output/chapter_<kadr>.mp4`); rozdział bez zmian nie renderuje się ponownie, a film skleja
+   `studio/assemble.py` w kilka sekund. `--chapter <id>` buduje tylko ten rozdział, `--force` wymusza render.
 
 Etapy można uruchamiać osobno: `--stage validate|assets|align|timeline|render`. `--format long_16x9` kompiluje
-ten sam storyboard na kadr 16:9 (zapis do `output/timeline_long_16x9.json`, `timeline.json` zostaje); działa dla
+te same storyboardy na kadr 16:9 (zapis do `chapters/<id>/output/timeline_long_16x9.json`, `timeline.json` zostaje); działa dla
 elementów ustawionych strefami (`layout.zone`), a stare `home` są w pikselach 9:16.
 
 Kontrakt z Remotion: `schemas/timeline.v5.schema.json`. Po zmianie schematu: `cd remotion && npm run gen:types`
@@ -70,6 +74,7 @@ tekstów źródeł przy weryfikacji cytatów.
 |---|---|
 | `build_video.py` | jedyne polecenie |
 | `domains/`, `studio/domain.py` | profile domen (science / history / essay): co jest dowodem, źródła, licencje, limity |
+| `studio/episode.py`, `assemble.py` | odcinek z rozdziałów: wczytanie, hash rozdziału, sklejanie filmu (ffmpeg), napisy .srt |
 | `studio/script.py`, `lint.py`, `verify.py` | walidacja skryptu według domeny, styl, zgodność cytatów ze źródłami |
 | `studio/sources/`, `assets.py`, `credits.py` | pobieranie obrazów i rycin, licencje, podpisy |
 | `studio/align.py`, `audio.py`, `captions.py` | głos → czasy słów, napisy, odcinki mowy |
@@ -82,7 +87,7 @@ tekstów źródeł przy weryfikacji cytatów.
 ## Licencje obrazów
 
 Dozwolone: domena publiczna, CC0, CC BY (w tej kolejności preferencji). CC BY-SA jest domyślnie odrzucane
-(ryzyko przy monetyzacji); odcinek może je jawnie dopuścić polem `meta.allow_share_alike: true` w `script.json`.
+(ryzyko przy monetyzacji); odcinek może je jawnie dopuścić polem `meta.allow_share_alike: true` w `episode.json`.
 Pozostałe licencje są odrzucane.
 CC BY i CC BY-SA wymagają podania autora i licencji: pipeline pokazuje podpis w kadrze i wypisuje pełną listę
 w `description.txt`, którą trzeba wkleić do opisu filmu. Skutki klauzuli „na tych samych warunkach" (BY-SA) dla

@@ -3,6 +3,7 @@ frozen stretches, cuts and shot lengths, a loudness curve and integrated loudnes
 Exits with code 1 when a gate in the report fails.
 
     python -m studio.watch episodes/<slug>/output/final_short_9x16_draft.mp4 [--fps 2]
+    python -m studio.watch --episode <slug> [--chapter <id>] [--draft] [--format long_16x9]
 
 Writes <video dir>/watch/sheet_NN.jpg and report.md.
 """
@@ -176,11 +177,25 @@ def watch(video: Path, fps: float = 2.0, continuous: bool = False) -> tuple[Path
 
 if __name__ == "__main__":
     ap = argparse.ArgumentParser(description=__doc__.splitlines()[0])
-    ap.add_argument("video", type=Path)
+    ap.add_argument("video", type=Path, nargs="?", help="a video file; or name it with --episode")
+    ap.add_argument("--episode", help="watch this episode's film (output/final_<format>[_draft].mp4)")
+    ap.add_argument("--chapter", help="with --episode: watch one chapter's render instead of the film")
+    ap.add_argument("--format", help="with --episode: the frame format (default: the episode's)")
+    ap.add_argument("--draft", action="store_true", help="with --episode: the draft render")
     ap.add_argument("--fps", type=float, default=2.0)
     ap.add_argument("--continuous", action="store_true",
                     help="storyboard film (PLAN.md 4.4): no cut-to-cut limit; frozen picture is still a failure")
     args = ap.parse_args()
+    if args.episode:
+        import json
+        from studio import config
+        ep_dir = config.episode_dir(args.episode)
+        fmt = args.format or json.loads((ep_dir / "episode.json").read_text(encoding="utf-8"))["meta"]["format"]
+        tail = f"{fmt}{'_draft' if args.draft else ''}.mp4"
+        args.video = (ep_dir / "chapters" / args.chapter / "output" / f"chapter_{tail}" if args.chapter
+                      else ep_dir / "output" / f"final_{tail}")
+    elif args.video is None or args.chapter:
+        ap.error("give a video file, or --episode (and optionally --chapter)")
     if not args.video.is_file():
         sys.exit(f"no such file: {args.video}")
     rep, failures = watch(args.video, args.fps, continuous=args.continuous)

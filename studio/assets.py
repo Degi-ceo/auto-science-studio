@@ -211,7 +211,7 @@ def check_license(rec: AssetRecord, allow_share_alike: bool, allowed: frozenset[
     if rank == config.SHARE_ALIKE_RANK and not allow_share_alike:
         raise FetchError(f"{rec.target}: licence '{rec.license}' is share-alike, which is off by default "
                          "(risk in monetised videos); allow it for this episode with "
-                         "meta.allow_share_alike in script.json")
+                         "meta.allow_share_alike in episode.json")
 
 
 def fetch_visual(block_id: int, v: dict, ep_dir: Path, stem: str, cache: dict,

@@ -31,9 +31,19 @@ def test_flat_script_is_flagged(good_script):
 
 
 def test_real_pilot_passes_lint():
-    from studio import config
-    data = json.loads((config.ROOT_DIR / "episodes" / "axolotl" / "script.json").read_text())
-    assert lint.lint_script(data) == []
+    from studio import config, episode
+    ep = episode.load_episode(config.episode_dir("axolotl"), draft=True)
+    assert lint.lint_voice(ep.all_blocks()) == []
+    for ch in ep.chapters:
+        assert lint.lint_blocks(ch.view) == [], ch.id
+
+
+def test_voice_rules_look_at_the_whole_episode():
+    # a chapter without "you" is fine when another chapter addresses the viewer
+    blocks = [{"id": 1, "narration": "Why would I care?", "claims": []},
+              {"id": 1, "narration": "You would.", "claims": []}]
+    assert lint.lint_voice(blocks) == []
+    assert any("never addressed" in p for p in lint.lint_voice(blocks[:1]))
 
 
 def test_echo_of_source_quote_is_flagged():

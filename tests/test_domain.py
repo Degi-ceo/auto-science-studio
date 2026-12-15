@@ -6,7 +6,7 @@ import pytest
 
 from studio import assets, config, domain, verify
 from studio.assets import AssetRecord
-from studio.script import check_script
+from studio.script import check_length, check_script, check_sources
 from studio.sources.http import FetchError
 
 
@@ -60,11 +60,6 @@ def test_unknown_domain_is_an_error(good_script):
     assert any("astrology" in e and "known" in e for e in errs(good_script))
 
 
-def test_domain_is_required(good_script):
-    del good_script["meta"]["domain"]
-    assert any("schema" in e and "domain" in e for e in errs(good_script))
-
-
 def test_inconsistent_profile_is_refused(tmp_path, monkeypatch):
     d = json.loads((domain.DOMAINS_DIR / "science.json").read_text())
     d["id"] = "lax"
@@ -87,6 +82,7 @@ def test_source_type_is_inferred():
 
 def test_history_episode_validates_without_europe_pmc(history_script, no_network, tmp_path):
     assert errs(history_script) == []
+    assert check_sources(history_script["sources"], domain.load_domain("history")) == []
     dom = domain.load_domain("history")
     rows, problems = verify.verify_script(history_script, dom, offline=False, ep_dir=tmp_path)
     assert problems == []
@@ -97,7 +93,7 @@ def test_history_episode_validates_without_europe_pmc(history_script, no_network
 
 def test_science_rejects_sources_a_history_episode_may_use(history_script):
     history_script["meta"]["domain"] = "science"
-    e = errs(history_script)
+    e = errs(history_script) + check_sources(history_script["sources"], domain.load_domain("science"))
     assert any("manual_citation source is not accepted in the science domain" in x for x in e)
     assert any("needs a verbatim quote" in x for x in e)
 
@@ -134,11 +130,11 @@ def test_editorial_blocks_may_stand_without_claims(history_script):
 
 
 def test_local_pdf_needs_a_path_and_the_file(history_script, tmp_path, no_network):
-    history_script["sources"][0] = {"id": "letter", "citation": "Duméril, letter, 1865", "type": "local_pdf"}
-    assert any("needs path" in e for e in errs(history_script))
-    history_script["sources"][0]["path"] = "sources/letter.pdf"
-    assert errs(history_script) == []
     dom = domain.load_domain("history")
+    history_script["sources"][0] = {"id": "letter", "citation": "Duméril, letter, 1865", "type": "local_pdf"}
+    assert any("needs path" in e for e in check_sources(history_script["sources"], dom))
+    history_script["sources"][0]["path"] = "sources/letter.pdf"
+    assert check_sources(history_script["sources"], dom) == [] and errs(history_script) == []
     rows, problems = verify.verify_script(history_script, dom, ep_dir=tmp_path)
     assert any("local_pdf file is not in the episode folder" in p for p in problems)
     (tmp_path / "sources").mkdir()
@@ -149,9 +145,9 @@ def test_local_pdf_needs_a_path_and_the_file(history_script, tmp_path, no_networ
 def test_limits_come_from_the_domain(good_script):
     dom = copy.deepcopy(domain.load_domain("science"))
     dom["limits"]["short_9x16"]["words"] = [10, 20]
-    assert any("needs 10-20" in e for e in errs(good_script, dom=dom))
+    assert any("needs 10-20" in e for e in check_length(good_script["blocks"], dom, "short_9x16"))
     del dom["limits"]["short_9x16"]
-    assert any("no limits for the short_9x16" in e for e in errs(good_script, dom=dom))
+    assert any("no limits for the short_9x16" in e for e in check_length(good_script["blocks"], dom, "short_9x16"))
     assert not hasattr(config, "SHORT_WORDS") and not hasattr(config, "SHORT_BLOCKS")
 
 

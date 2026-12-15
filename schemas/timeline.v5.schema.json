@@ -743,6 +743,11 @@
       "items": {
         "$ref": "#/definitions/CaptionPage"
       }
+    },
+    "input_hash": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$",
+      "description": "SHA256 of everything this chapter's render depends on (studio/episode.py input_hash); the render is reused while it matches."
     }
   }
 }

@@ -7,7 +7,7 @@ from studio.assets import AssetRecord
 from studio.storyboard import StoryboardError
 
 SCRIPT = {
-    "meta": {"format": "short"},
+    "meta": {"format": "short_9x16"},
     "sources": [],
     "blocks": [
         {"id": 1, "narration": "Can a baby have babies? In Paris, in 1865, it happened.",
@@ -65,7 +65,7 @@ def _compile(board, fmt=None):
     assert errors == []
     words = align.script_words(SCRIPT)
     duration = align.estimate_words(words)
-    return storyboard.compile_timeline(board, world, SCRIPT, words, {"photo": PHOTO}, duration, False, True,
+    return storyboard.compile_timeline(board, world, SCRIPT, words, {"photo": PHOTO}, duration, None, True,
                                        fmt)[0]
 
 
@@ -189,13 +189,14 @@ def test_still_drops_the_music():
     assert len(tl["audio"]["drops"]) == 1
 
 
-def test_mix_lowers_music_during_stills():
-    from studio import mix
-    tl = {"duration_ms": 5000, "sfx": [{"at_ms": 100, "src": "audio/sfx/hit.wav"}],
-          "audio": {"voice": "audio/voice.wav", "music": "audio/music.wav", "drops": [[1000, 2000]]}}
-    inputs, graph = mix.filter_graph(tl)
-    assert inputs == ["audio/voice.wav", "audio/music.wav", "audio/sfx/hit.wav"]
-    assert "volume='1-0.75*clip(" in graph and "adelay=100" in graph
+def test_stills_in_film_time_lower_the_music():
+    from studio import assemble
+    from studio.episode import Chapter
+    ch = lambda cid, xf=0: Chapter(cid, cid, None, "main", f"crossfade_{xf}ms" if xf else "none", {})
+    parts = [assemble.Part(ch("ch01"), None, None, {"audio": {"drops": [[1000, 2000]]}}, 10.0),
+             assemble.Part(ch("ch02", 500), None, None, {"audio": {"drops": [[300, 900]]}}, 8.0)]
+    assert assemble.place(parts) == 17.5
+    assert assemble.film_drops(parts) == [[1000, 2000], [9800, 10400]]
 
 
 def test_a_change_must_land_inside_its_beat():

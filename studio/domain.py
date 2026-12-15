@@ -1,7 +1,7 @@
 """Domain profiles (PLAN_v5 3): the rules of one kind of episode, read from domains/<id>.json.
 
 A domain says what counts as proof (the verification mode and the kinds of source it accepts), which
-licences may appear, and how long a script may be in each frame format. script.json names its domain
+licences may appear, and how long a script may be in each frame format. episode.json names its domain
 in meta.domain; there is no default domain.
 """
 import json

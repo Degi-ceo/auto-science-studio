@@ -167,4 +167,6 @@ export interface StageTimeline {
   events: StageEvent[];
   sfx: Sfx[];
   captions: CaptionPage[];
+  /** SHA256 of everything this chapter's render depends on (studio/episode.py input_hash); the render is reused while it matches. */
+  input_hash?: string;
 }
