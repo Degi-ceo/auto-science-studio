@@ -611,6 +611,8 @@ Stan planu v3 (§12) na 2026-12-10:
 - [~] Etap 7 bramka — `watch.py` mierzy ujęcia i LUFS; brak wymogu werdyktów OK w `review.md`.
 - [ ] Etap 8 porządki w dokumentach.
 
+Stan na 2026-12-15: zbudowany system storyboardu (4.4) i pilot z niego. Dalsza kolejność prac: §13 (plan v4).
+
 ## 10. Dziennik odstępstw i decyzji
 
 (dopisuj tutaj: data, kamień, co zmieniono względem planu i dlaczego)
@@ -858,3 +860,55 @@ Skrypt 229 słów to za dużo (research: najlepsze Shorts 50–60 s). Reakcje w 
 - ElevenLabs: nowy lektor pilota ok. 900 znaków (zostało ok. 58 600).
 - ElevenLabs muzyka/efekty: koszt podam przed wywołaniem (cennik sprawdzę w API); alternatywa — pliki od Kamila.
 - Gemini: z subskrypcji. Apify: 0 (odrzucone).
+
+## 13. Plan v4 — po storyboardzie (propozycja z 2026-12-15, czeka na akceptację użytkownika)
+
+Stan: system storyboardu działa (4.4), pilot aksolotla zbudowany z niego (`output/aksolotl_storyboard_v1.mp4`,
+animatyk `output/animatic_1-2.png`), bramka `watch --continuous` przechodzi. Etapy v3 nadal otwarte (Gemini,
+wzorce konkurencji, pakiet uploadu) są tu włączone w kolejność. Jeden etap naraz; po każdym: testy, wpis w §9, commit.
+
+### Etap 0 — decyzje użytkownika (przed etapem 2)
+- Czy kierunek „stół przyrodnika + jeden rysowany bohater” jest dobry? Od tego zależy, czy inwestujemy w rysunek.
+- Hosty do szukania skanu pracy Duméril o regeneracji: `www.biodiversitylibrary.org`, `gallica.bnf.fr` (dziś zablokowane).
+- Zdjęcia CC BY-SA w filmie z monetyzacją oraz oznaczenie muzyki z AI na YouTube.
+- Temat drugiego odcinka (test, czy system działa poza aksolotlem).
+
+### Etap 1 — szybsza praca na storyboardzie (mały)
+- Pamięć podręczna wyrównania głosu: wynik `align` zapisany z sumą kontrolną nagrania i skryptu; dziś każde
+  uruchomienie to ok. 3,5 min Whispera. Akceptacja: drugie `--stage timeline` bez zmian trwa < 30 s.
+- `--animatic` renderuje klatki równolegle (4 naraz). Akceptacja: animatyk 16 beatów < 1 min.
+
+### Etap 2 — bohater na poziomie ryciny
+- Przerysowanie aksolotla w `stage/figures.tsx`: sylwetka i proporcje z ryciny Duméril & Bibron, kreskowanie,
+  cętki, płetwa z falą, skrzela z frędzlami jak na rycinie; stany bez zmian (gilled, small_gills, land, cut).
+- Akceptacja: klatka porównawcza bohater | rycina | kadr z nagrania 2023 obejrzana przez Read; ta sama postać.
+- Rejestr figur w jednym pliku (`worlds/figures.json`) czytanym przez Python i TS; test, że listy się zgadzają.
+
+### Etap 3 — poprawki pilota z przeglądu
+- Nagranie 720×480: sprawdzić `fit: cover` vs odbitka na telefonie (prywatny upload robi użytkownik).
+- Beat „paper” (47,7–53 s): skan pracy, jeśli etap 0 da hosty; inaczej łańcuch „cut → regrew → paper”.
+- Paski autorów: czytelność na telefonie, ewentualnie 30 px.
+- Przegląd skillem `review-video`, a z komputerem Kamila także `gemini-review` (obraz + dźwięk razem).
+- Akceptacja: lista uwag z przeglądu pusta albo każda opisana w §10.
+
+### Etap 4 — storyboard pisany z planu, nie ręcznie
+- Skill `storyboard`: z `script.json` i `fact_sheet.md` powstaje szkic `storyboard.json` (słownik efektów, reguły,
+  przykład aksolotla), potem kompilacja i animatyk do akceptacji. Model poprawia, aż kompilator nie zgłasza błędów.
+- Kontrakt: w odcinku ze storyboardem `visual` w skrypcie staje się opcjonalne (zmiana 4.1, wpis w §10).
+- Akceptacja: szkic dla nowego odcinka kompiluje się bez ręcznych poprawek w kodzie.
+
+### Etap 5 — drugi odcinek od zera
+- Nowy temat z etapu 0: skrypt 45–60 s, źródła, głos (ElevenLabs za zgodą na konkretne wywołanie), storyboard,
+  animatyk do akceptacji, pełny render, przegląd. To test, czy system jest systemem, a nie jednym filmem.
+
+### Etap 6 — dźwięk
+- Prawdziwe efekty zamiast syntetycznych `hit/pop/whoosh`: kartka, pieczątka, cięcie (ElevenLabs Sound Effects za
+  zgodą albo pliki od użytkownika). Sprawdzić, że spadek muzyki w `still` jest słyszalny (pomiar w oknach `drops`).
+
+### Etap 7 — drugi świat i inne kanały
+- Drugi plik w `worlds/` (np. współczesne biurko z wydrukami albo archiwum) i ten sam storyboard przełączony na
+  niego. Akceptacja: zmiana świata nie wymaga zmian w kodzie ani w storyboardzie poza `world.id`.
+
+### Etap 8 — wzorce i pakiet publikacji (z v3, Etapy 1 i 6)
+- Rozbiór konkurencji przez Gemini na komputerze Kamila (wymaga Remote Control i `agy`).
+- `output/upload.md`: tytuły, opis ze źródłami i rozdziałami, tagi, informacja o treści syntetycznej.
