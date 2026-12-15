@@ -126,10 +126,13 @@ Po renderze: `python -m studio.watch --episode <slug> [--chapter <id>] [--draft]
 ### Dźwięk
 - **`audio.py`**: znalezienie nagrania głosu w katalogu odcinka, dwuprzebiegowe `loudnorm` do −14 LUFS
   (głos i muzyka na tym samym poziomie, żeby wzmocnienia w miksie znaczyły „dB pod głosem”), długość pliku,
-  `synth_sfx` (jednorazowo wygenerowane efekty, pliki są w repo).
+  `synth_sfx` (jednorazowo wygenerowane efekty, pliki są w repo), `synth_foley` (foley stołu: papier, ołówek,
+  pieczątka, tyknięcie; szczyt −6 dBFS).
 - **`sfx/hit.wav`, `pop.wav`, `whoosh.wav`**: efekty dźwiękowe (syntezowane w kodzie, nie z zewnętrznej biblioteki).
+- **`sfx/foley/*.wav`**: foley świata (`paper_slide_1/2`, `pencil_1/2`, `stamp`, `tick`), dobierany przez `foley`
+  w `worlds/*.json`; nie liczy się do limitu efektów.
 - **`mix.py`**: dźwięk w dwóch krokach. `chapter_graph`/`chapter_sound`: głos rozdziału i efekty w czasach
-  z `sfx` (bez muzyki), przycięte do długości obrazu → `chapter_….wav` i mp4 z podglądem. `music_graph`: dla całego
+  z `sfx` (bez muzyki; każdy wpis ma własne `gain_db`, domyślnie −18 dB), przycięte do długości obrazu → `chapter_….wav` i mp4 z podglądem. `music_graph`: dla całego
   filmu muzyka (odcinki utworów z przenikaniem), spadek w `still` (`drop_gain`, głębokość 0,75, rampa 0,35 s),
   przyciszanie pod dialogiem (`sidechaincompress`). `finish`: jedno wzmocnienie do celu LUFS, limiter, złożenie
   z obrazem bez ponownego kodowania; zwraca zmierzone LUFS i true peak.
@@ -149,12 +152,21 @@ Po renderze: `python -m studio.watch --episode <slug> [--chapter <id>] [--draft]
   odstępu; wyjątek `allow_overlap`; błąd z beatem, parą id i wolną strefą do wypróbowania).
 - **`gen_types.py`**: `remotion/src/stage/types.ts` generowany ze `schemas/timeline.v5.schema.json`
   (`npm run gen:types`, `--check`).
+- **`geo.py`** (etap 5): mapa dla `map_route` z lokalnego TopoJSON (`studio/data/land-50m.json`, Natural Earth
+  przez world-atlas 2.0.2, ISC): region dopasowany do proporcji, rzut, kontury lądu (pierścienie cięte na 180°),
+  trasa łukami, `place_labels` (strona nazwy każdego przystanku: bez nakładania na inne nazwy, przystanki i trasę,
+  wewnątrz mapy ważniejsze niż omijanie trasy).
 - **`storyboard.py`**: kontrakt `storyboard.json` → timeline v5 (dla formatu skryptu albo `--format`). Elementy:
   - `VOCAB`: zamknięty słownik akcji, każda z jednym znaczeniem, dozwolonymi rodzajami elementów, domyślnym czasem,
     prawem do dźwięku i wymaganymi polami: `enter`, `exit`, `move`, `state`, `draw`, `stamp`, `mark`, `label`,
     `count`, `push`, `pull`, `punch`, `still`. `JOBS` (zadania obrazu), `CUT_REASONS` (powody cięcia),
-    `FIGURES` (figury rysowane w kodzie: axolotl ze stanami gilled/small_gills/land/cut, tadpole, eggs, tank, drop;
-    lista musi się zgadzać z `remotion/src/stage/figures.tsx`).
+    `FIGURES` (figury rysowane w kodzie: axolotl ze stanami gilled/small_gills/land/cut, tadpole, eggs, tank, drop,
+    tulip ze stanami plain/broken, bulb;
+    lista musi się zgadzać z `remotion/src/stage/figures.tsx`). Rodzaje danych (etap 5): `map_route` (przystanki
+    lon/lat), `timeline_bar` (daty rosnąco; bliskie daty rozsuwane, `date_positions`), `quote_card` (cytat musi
+    być w cytacie twierdzenia rozdziału), `chart` (bar/line); liczby i lata na ekranie wymagają twierdzenia.
+    Foley ze świata (`foley_for`) pod akcjami na stole, nie pod ruchem kamery. Układ może mieć osobne miejsce
+    dla orientacji (`layout.portrait` / `layout.landscape`).
   - `check(sb, script)`: reguły bez czasu: schemat, świat istnieje, każdy rodzaj ma wymagane pola, prawdziwy materiał
     ma podpis, źródło `manual` ma autora i licencję, najwyżej jeden bohater, bohater się nie przesuwa, obrót w limicie
     świata, kotwice istnieją w narracji danego bloku, pierwszy beat nie jest `mood` i nie ma cięcia, akcja na elemencie
@@ -205,12 +217,14 @@ Po renderze: `python -m studio.watch --episode <slug> [--chapter <id>] [--draft]
 ## 6a. `domains/`
 - **`science.json`** (`strict_quote`, tylko Europe PMC/DOI), **`history.json`** (`source_required`, wszystkie typy
   źródeł, bez sieci), **`essay.json`** (`editorial`, blok może być bez twierdzeń). Wszystkie: PD/CC0/CC BY,
-  CC BY-SA tylko na zgodę odcinka, 110–230 słów i 5–12 bloków na `short_9x16`, przegląd człowieka przed wydaniem.
+  CC BY-SA tylko na zgodę odcinka, 110–230 słów i 5–12 bloków na `short_9x16`, 300–2500 słów i 6–150 bloków
+  na `long_16x9`, przegląd człowieka przed wydaniem.
 
 ## 7. `worlds/`
 - **`naturalist_table.json`**: jedyny świat: jasny stół papieru (`light`) i ciemny plan „dziś” (`dark`), akcent
   `#D9901A`, pieczątka `#B8321E`, styl odbitki (ramka 14 px, cień, przechył ≤3°), etykiety szeryfowe 46 px wersalikami,
-  pasek źródła 26 px, światło z lewej. Nowy kanał/wygląd = nowy plik bez zmian w kodzie (cel etapu 7).
+  pasek źródła 26 px, światło z lewej, `foley` (−24 dB; papier pod odbitkami, ołówek pod rysowaniem i etykietami,
+  pieczątka, tyknięcie pod liczeniem). Nowy kanał/wygląd = nowy plik bez zmian w kodzie (cel etapu 7).
 
 ## 8. `remotion/` – render
 
@@ -223,21 +237,22 @@ Po renderze: `python -m studio.watch --episode <slug> [--chapter <id>] [--draft]
 
 ### `src/stage/` (tryb storyboard)
 - **`types.ts`**: generowany ze schematu timeline v5 (nie edytować ręcznie).
-- **`state.ts`**: stan w danej chwili z listy zdarzeń: `driftAt` (wolny dojazd kamery do 1,5% w beatach `subtle`, zeruje się po cięciu, wygasa w ruchu kamery, stoi w `still`), `cameraAt` (interpolacja klatek kluczowych kamery, skala
+- **`state.ts`**: stan w danej chwili z listy zdarzeń: `driftAt` (wolny dojazd kamery do 1,5% w beatach `subtle`; `glide`: równy najazd 0,6%/s do +10%; zeruje się po cięciu, wygasa w ruchu kamery, stoi w `still`), `cameraAt` (interpolacja klatek kluczowych kamery, skala
   w logarytmie, cięcie = skok), `beatAt`, `elementAt` (składa enter/exit/move/label/stamp/mark/count/state/draw:
   widoczność, miejsce, etykieta, postęp rysowania itd.), wspólna krzywa ruchu `Easing.inOut(cubic)` / `out(cubic)`.
 - **`Stage.tsx`**: rozmiar kadru i bezpieczna strefa z timeline (9:16 lub 16:9), napisy wypalane tylko przy `captions_mode: burned`; jedna ciągła scena: powierzchnia stołu z planu świata, transformacja kamery, element każdego
   rodzaju (odbitka z ramką, cieniem i przechyłem; nagranie przez `OffthreadVideo` z zamrożeniem ostatniej klatki;
-  licznik; trasa; łańcuch; figura; etykieta), znaki dowodowe (SVG), pieczątka, pisane etykiety, pasek źródła
+  licznik; trasa; łańcuch; figura; etykieta rosnąca do swojego pola; `MapRoute`, `TimelineBar`, `QuoteCard`
+  z tekstem dopasowanym do karty, `Chart` słupkowy/liniowy), znaki dowodowe (SVG), pieczątka, pisane etykiety, pasek źródła
   i podpis pod elementem (pilnowane w kadrze; małe elementy mają podpis obok), ziarno, napisy, znak „DRAFT · beat”.
 - **`figures.tsx`**: figury rysowane w kodzie w manierze ryciny: aksolotl z boku (stany, skrzela, animacja cięcia),
-  kijanka, jaja, akwarium, kropla.
+  kijanka, jaja, akwarium, kropla, tulipan (zwykły → „złamany”: czerwone płomienie wirusa), cebulka tulipana.
 
 ### `src/stage/components/`
 - `Captions` (1–3 słowa, sprężyna, aktywne słowo w akcencie; spacje jako prawdziwe odstępy z `word-spacing`,
   bo kontur 12 px zjadał odstęp kolumn), `Grain` (ziarno).
-- `QuoteCard`, `Chart`: zachowane z renderera v3 pod przyszły rodzaj `quote_card`/`chart` Stage (PLAN_v5 5.2,
-  etap 5); Stage ich jeszcze nie używa.
+- `QuoteCard`, `Chart`: stare komponenty z renderera v3, nieużywane (Stage ma od etapu 5 własne wersje w
+  `Stage.tsx`); do usunięcia.
 
 ## 9. `episodes/axolotl/` (pilot)
 | Plik | Rola |
@@ -258,11 +273,12 @@ Po renderze: `python -m studio.watch --episode <slug> [--chapter <id>] [--draft]
 - **`.claude/agents/gemini.md`**: subagent wołający `agy -p` na komputerze użytkownika (Remote Control).
 - **`.claude/skills/review-video/SKILL.md`**: procedura przeglądu wyrenderowanego filmu (arkusze klatek, liczby,
   lista „AI slop”). **`gemini-review/SKILL.md`**: przegląd przez Gemini (obraz + dźwięk).
-- **`tests/`** (183 testy, `.venv/bin/python -m pytest -q`): `test_storyboard.py` (reguły, kompilacja, kamera,
+- **`tests/`** (202 testy, `.venv/bin/python -m pytest -q`): `test_storyboard.py` (reguły, kompilacja, kamera,
   still, miks, plan scen, `why`, nakładanie zmian, liczby na ekranie z twierdzeniem), `test_script.py`,
   `test_align.py` (dopasowanie słów, cache), `test_captions.py` (strony napisów, mowa, pieczątki, graf miksu),
   `test_license_policy.py` (CC BY-SA tylko na jawną zgodę), `test_domain.py` (profile, history bez Europe PMC, rygory science, klasy licencji), `test_episode.py` (kontrakt odcinka, hash rozdziału, czas filmu, pauzy w wyrównaniu, prawdziwe sklejenie w ffmpeg), `test_verify.py`, `test_sources.py`, `test_http.py`,
-  `test_watch.py`, `test_layout.py` (strefy w obu formatach, dopasowanie, AABB), `test_timeline_contract.py`
+  `test_watch.py`, `test_data_kinds.py` (mapa, oś czasu, karta cytatu, wykres, rozsuwanie dat, nazwy na mapie),
+  `test_layout.py` (strefy w obu formatach, dopasowanie, AABB), `test_timeline_contract.py`
   (wynik kompilacji vs schemat v5, `types.ts` vs generator), pojedyncze: wycinanka, autor z Commons. `fixtures/`: próbki odpowiedzi API i skryptu.
   TypeScript: `cd remotion && npx tsc --noEmit`.
 
