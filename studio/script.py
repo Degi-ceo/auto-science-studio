@@ -81,6 +81,8 @@ def check_script(data: dict, draft: bool = False) -> tuple[list[str], list[str]]
         errors.append(f"blocks: ids must be 1..{len(blocks)} in order, got {ids}")
 
     sfx_total = 0
+    jobs: list[str | None] = []
+    punches = 0
     for b in blocks:
         tag = f"block {b['id']}"
         shots = block_shots(b)
@@ -152,6 +154,16 @@ def check_script(data: dict, draft: bool = False) -> tuple[list[str], list[str]]
         for n, (_, v) in enumerate(shots, start=1):
             stag = tag if len(shots) == 1 else f"{tag} shot {n}"
             errors += _check_visual(stag, v, b, source_ids, pmcids, ost)
+            errors += _check_plan(stag, v, first=(b["id"] == 1 and n == 1), cut=(n > 1))
+            jobs.append(v.get("job"))
+            punches += v.get("motion") == "punch"
+
+    # 8. the plan: mood is rare, the punch-in is the one surprise
+    moods = jobs.count("mood")
+    if moods > max(1, len(jobs) // 6):
+        errors.append(f"script: {moods} of {len(jobs)} shots are only mood; at most one in six")
+    if punches > config.MAX_PUNCH:
+        errors.append(f"script: {punches} punch-ins; the hard punch-in marks the one surprise (limit {config.MAX_PUNCH})")
 
     # 7. sfx budget
     if sfx_total > config.MAX_SFX:
@@ -179,6 +191,21 @@ def check_script(data: dict, draft: bool = False) -> tuple[list[str], list[str]]
 def block_shots(block: dict) -> list[tuple[str | None, dict]]:
     """The block's shots as (anchor, visual): the first visual has no anchor, later shots cut in on theirs."""
     return [(None, block["visual"]), *((s["anchor"], s) for s in block.get("shots", []))]
+
+
+def _check_plan(tag: str, v: dict, first: bool, cut: bool) -> list[str]:
+    """Every shot is planned: it has a job, a reason for its cut, and motion only with a meaning (PLAN.md 4.1c)."""
+    errors: list[str] = []
+    if "job" not in v:
+        errors.append(f"{tag}: no job; say what the picture does (identify, prove, consequence, question, mood)")
+    elif v["job"] == "mood" and first:
+        errors.append(f"{tag}: the first shot is the hook; it cannot be mood only")
+    if cut and "why" not in v:
+        errors.append(f"{tag}: no 'why' for the cut; say what the viewer now wants to see")
+    motion = v.get("motion", "static")
+    if motion in ("push_in", "pull_out") and "focus" not in v:
+        errors.append(f"{tag}: {motion} needs a focus: the detail it moves to or away from")
+    return errors
 
 
 def _check_visual(tag: str, v: dict, b: dict, source_ids: set, pmcids: set, ost: str | None) -> list[str]:

@@ -1,5 +1,6 @@
 // Mirrors timeline.json (PLAN.md 4.2). Change both together.
-export type Motion = 'push_in' | 'pull_out' | 'pan_left' | 'pan_right' | 'static';
+export type Motion = 'push_in' | 'pull_out' | 'pan_left' | 'pan_right' | 'static' | 'punch';
+export type Job = 'identify' | 'prove' | 'consequence' | 'question' | 'mood';
 
 export interface Focus {
   x: number;
@@ -20,6 +21,7 @@ export interface Visual {
   height?: number;
   focus?: Focus;
   motion?: Motion;
+  job?: Job;
   credit?: string;
   label?: string | null;
   segments?: {at_ms: number; from_ms: number; rate: number}[];
@@ -51,6 +53,7 @@ export interface Shot {
   start_ms: number;
   end_ms: number;
   visual: Visual;
+  why?: string | null;
 }
 
 export interface Block {

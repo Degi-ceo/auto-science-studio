@@ -165,7 +165,7 @@ def test_shot_anchor_must_be_in_narration(good_script):
 
 def _with_scene(target, params=None):
     data = _pilot()
-    v = {"type": "scene", "target": target}
+    v = {"type": "scene", "target": target, "job": "prove"}
     if params is not None:
         v["params"] = params
     data["blocks"][4]["visual"] = v
@@ -192,3 +192,35 @@ def test_params_only_where_a_scene_takes_them():
     data = _pilot()
     data["blocks"][0]["visual"]["params"] = {"a": 1}
     assert any("only for scene visuals" in e for e in _first_errors(data))
+
+
+# --- the plan ----------------------------------------------------------------
+
+def test_every_shot_needs_a_job_and_every_cut_a_reason():
+    data = _pilot()
+    del data["blocks"][0]["visual"]["job"]
+    assert any("no job" in e for e in _first_errors(data))
+    data = _pilot()
+    b = data["blocks"][0]
+    word = b["narration"].split()[-1].strip(".,?!")
+    b["shots"] = [{"type": "title_card", "anchor": word, "job": "identify"}]
+    assert any("no 'why'" in e for e in _first_errors(data))
+
+
+def test_motion_needs_a_meaning():
+    data = _pilot()
+    v = data["blocks"][0]["visual"]
+    v.pop("focus", None)
+    v["motion"] = "push_in"
+    assert any("needs a focus" in e for e in _first_errors(data))
+    data = _pilot()
+    data["blocks"][0]["visual"]["job"] = "mood"
+    assert any("cannot be mood" in e for e in _first_errors(data))
+
+
+def test_one_punch_in_per_episode():
+    data = _pilot()
+    stills = [b["visual"] for b in data["blocks"] if b["visual"]["type"] == "commons_photo"]
+    for v in stills[:2]:
+        v["motion"] = "punch"
+    assert any("punch-ins" in e for e in _first_errors(data))

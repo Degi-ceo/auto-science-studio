@@ -7,7 +7,6 @@ from studio.align import Word, norm
 from studio.assets import AssetRecord
 from studio.script import block_shots, scene_spec
 
-MOTIONS = ["push_in", "pan_right", "pull_out", "pan_left"]
 IMAGE_TYPES = ("commons_photo", "cutout", "paper_figure", "paper_video", "manual")
 PAGE_MAX_WORDS = 3
 PAGE_MAX_CHARS = 18
@@ -99,7 +98,7 @@ def speech_spans(words: list[Word]) -> list[list[int]]:
     return spans
 
 
-def _visual(block: dict, v: dict, rec: AssetRecord | None, sources: dict, motion: str) -> dict:
+def _visual(block: dict, v: dict, rec: AssetRecord | None, sources: dict) -> dict:
     vt = v["type"]
     out: dict = {"type": vt}
     if vt in IMAGE_TYPES:
@@ -115,7 +114,8 @@ def _visual(block: dict, v: dict, rec: AssetRecord | None, sources: dict, motion
             out["figure"] = {"citation": rec.citation, "license": rec.license}
         else:
             focus = {"x": 0.5, "y": 0.5, "zoom": 1.12, **v.get("focus", {})}
-            out.update(focus=focus, motion=v.get("motion", motion))
+            # a still does not move unless the plan gives the move a meaning (PLAN.md 4.1c)
+            out.update(focus=focus, motion=v.get("motion", "static"))
     elif vt == "scene":
         out["scene"] = v["target"]
         if "params" in v:
@@ -182,26 +182,19 @@ def build(script: dict, records: dict[tuple[int, int], AssetRecord], words: list
     muted: list[tuple[int, int]] = []  # shots that show the spoken words themselves
     stamps: list[tuple[int, int, set[str]]] = []  # (from, block end, words on the stamp)
     blocks = []
-    motion_i = 0
     for b in script["blocks"]:
         start, end = times[b["id"]]
         block_words = by_block[b["id"]]
         cuts = shot_times(b, block_words, start, end)
         shots = []
         for n, ((_, v), (s_start, s_end)) in enumerate(zip(block_shots(b), cuts), start=1):
-            motion = MOTIONS[motion_i % len(MOTIONS)]
-            visual = _visual(b, v, records.get((b["id"], n)), sources, motion)
+            visual = _visual(b, v, records.get((b["id"], n)), sources)
             if visual["type"] == "video":
                 visual["segments"] = video_segments(b, v, block_words, s_start, s_end)
                 visual.pop("motion", None)
                 visual.pop("focus", None)
-            if "motion" in visual:
-                prev = shots[-1]["visual"] if shots else (blocks[-1]["shots"][-1]["visual"] if blocks else {})
-                if prev.get("motion") == visual["motion"]:
-                    motion_i += 1
-                    visual["motion"] = v.get("motion") or MOTIONS[motion_i % len(MOTIONS)]
-                motion_i += 1
-            shots.append({"start_ms": s_start, "end_ms": s_end, "visual": visual})
+            visual["job"] = v["job"]
+            shots.append({"start_ms": s_start, "end_ms": s_end, "visual": visual, "why": v.get("why")})
 
         events = []
         cues = b.get("cues", [])

@@ -200,11 +200,12 @@
               },
               "motion": {
                 "enum": [
+                  "static",
                   "push_in",
                   "pull_out",
                   "pan_left",
                   "pan_right",
-                  "static"
+                  "punch"
                 ]
               },
               "quote": {
@@ -335,6 +336,21 @@
               "params": {
                 "type": "object",
                 "description": "Parameters of a scene, checked against schemas/scenes/<target>.json (PLAN.md 4.1b)."
+              },
+              "job": {
+                "enum": [
+                  "identify",
+                  "prove",
+                  "consequence",
+                  "question",
+                  "mood"
+                ],
+                "description": "What this picture does for the viewer (PLAN.md 4.1c): name the thing, show the evidence, show what followed, hold the question, or set a mood."
+              },
+              "why": {
+                "type": "string",
+                "minLength": 8,
+                "description": "Why the cut to this shot happens: what the viewer now wants to see (PLAN.md 4.1c)."
               }
             },
             "description": "The block's first shot, on screen from the block's start."
@@ -453,11 +469,12 @@
                 },
                 "motion": {
                   "enum": [
+                    "static",
                     "push_in",
                     "pull_out",
                     "pan_left",
                     "pan_right",
-                    "static"
+                    "punch"
                   ]
                 },
                 "quote": {
@@ -593,6 +610,21 @@
                 "params": {
                   "type": "object",
                   "description": "Parameters of a scene, checked against schemas/scenes/<target>.json (PLAN.md 4.1b)."
+                },
+                "job": {
+                  "enum": [
+                    "identify",
+                    "prove",
+                    "consequence",
+                    "question",
+                    "mood"
+                  ],
+                  "description": "What this picture does for the viewer (PLAN.md 4.1c): name the thing, show the evidence, show what followed, hold the question, or set a mood."
+                },
+                "why": {
+                  "type": "string",
+                  "minLength": 8,
+                  "description": "Why the cut to this shot happens: what the viewer now wants to see (PLAN.md 4.1c)."
                 }
               },
               "description": "A further shot inside the block. It replaces the previous shot when its anchor is spoken."

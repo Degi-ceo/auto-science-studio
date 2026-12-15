@@ -11,7 +11,7 @@ def _script(cues):
             "id": 1, "chapter": "A",
             "narration": "Nobody was planning any science. Then it happened anyway.",
             "claims": [{"text": "t", "source_id": "s1", "quote": "q"}],
-            "visual": {"type": "scene", "target": "kinetic_headline", "params": {
+            "visual": {"type": "scene", "target": "kinetic_headline", "job": "prove", "params": {
                 "lines": [{"text": "Nobody"}, {"text": "was planning any", "size": "m", "tone": "dim"},
                           {"text": "science", "size": "xl", "tone": "accent"}], "strike": 2}},
             "cues": cues,
@@ -59,7 +59,7 @@ def test_mix_graph_ducks_music_and_places_effects():
 def test_stamp_reaches_the_timeline_and_its_words_leave_the_captions(tmp_path):
     script = _script([{"anchor": a, "action": "reveal"} for a in ("Nobody", "was planning", "science")])
     b = script["blocks"][0]
-    b["visual"] = {"type": "title_card"}
+    b["visual"] = {"type": "title_card", "job": "identify"}
     b["on_screen_text"] = "x"
     b["narration"] = "It happened in Paris, in 1865, and nobody planned it."
     b["cues"] = [{"anchor": "Paris", "action": "stamp", "label": "Paris 1865", "x": 0.4, "y": 0.4}]

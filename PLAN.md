@@ -226,6 +226,15 @@ i jeden ze sceną rysowaną, jeśli materiał istnieje.
   scena ma `type: "scene"`, `scene`, `caption`.
 - Nie używaj generowanego wideo (Higgsfield itp.) do pokazywania zwierząt, eksperymentów ani danych.
 
+#### 4.1c Plan ujęć w `script.json` (2026-12-15)
+
+- Każde ujęcie (`visual` i każdy element `shots`) ma `job`: `identify` (pokazuje rzecz, o której mowa), `prove`
+  (dowód), `consequence` (skutek), `question` (trzyma pytanie), `mood` (nastrój; najwyżej co szóste ujęcie, nigdy
+  pierwsze). Każde ujęcie po cięciu ma `why`: co widz w tej chwili chce zobaczyć.
+- Zdjęcie domyślnie stoi (`motion: static`). `push_in`/`pull_out` wymagają `focus` (szczegół, do którego lub od
+  którego jedzie kamera). `punch` (mocny najazd) to jedno zaskoczenie odcinka: najwyżej `config.MAX_PUNCH`.
+- To przejściowy stan starego potoku blokowego. Docelowo plan ujęć przechodzi do `storyboard.json` (4.3).
+
 #### 4.1b Sceny z parametrami (2026-12-11)
 
 - Scena ogólna (wielokrotnego użytku) ma plik `schemas/scenes/<nazwa>.json`: JSON Schema jej `visual.params`.
@@ -629,6 +638,10 @@ Stan planu v3 (§12) na 2026-12-10:
   Otwarte po 2 próbach: `studio.watch` odrzuca ujęcie 32,0–38,6 s (6,7 s), bo wykrywanie cięć (próg 0,3) nie widzi
   dwóch skoków wewnątrz tego samego nagrania, choć na klatkach są wyraźne. Bramki nie poluzowałem.
   Do poprawy: podpis źródła pod nagraniem styka się z napisami lektora.
+
+- 2026-12-15 — po raporcie `reports/Visual direction for science shorts.md` i ocenie użytkownika („wygląda jak AI slop"):
+  plan ujęć jako wymagane pola (4.1c), koniec automatycznego zoomu na każdym zdjęciu i najazdu na każdym cięciu.
+  Decyzja użytkownika: budujemy system storyboardu (scene builder zależny od odcinka i fabuły), opis w 4.3.
 
 ## 11. Kiedy wrócić do mocniejszego modelu
 

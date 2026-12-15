@@ -33,8 +33,8 @@ export const Photo: React.FC<{visual: Visual; frames: number; annotations: Annot
     extrapolateRight: 'clamp',
     easing: Easing.bezier(0.33, 0, 0.2, 1),
   });
-  const motion = visual.motion ?? 'push_in';
-  let scale = 1.04;
+  const motion = visual.motion ?? 'static';
+  let scale = 1;
   let shift = 0;
   if (motion === 'push_in') scale = 1 + (zoom - 1) * p;
   if (motion === 'pull_out') scale = zoom - (zoom - 1) * p;
@@ -46,9 +46,11 @@ export const Photo: React.FC<{visual: Visual; frames: number; annotations: Annot
     scale = 1.12;
     shift = -40 + 80 * p;
   }
-  // Punch-in on the cut: the shot lands slightly too close and settles in a few frames.
-  const settle = spring({frame, fps, config: {damping: 18, stiffness: 180}, durationInFrames: 10});
-  scale *= 1 + 0.06 * (1 - settle);
+  // The hard punch-in is the episode's one surprise: the shot lands too close and settles.
+  if (motion === 'punch') {
+    const settle = spring({frame, fps, config: {damping: 18, stiffness: 180}, durationInFrames: 10});
+    scale = zoom * (1 + 0.12 * (1 - settle));
+  }
 
   return (
     <AbsoluteFill style={{overflow: 'hidden', backgroundColor: color.bg}}>

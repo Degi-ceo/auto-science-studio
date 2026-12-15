@@ -71,7 +71,12 @@
       "visual": {
         "type": "commons_photo",
         "target": "File:Ambystoma mexicanum at Vancouver Aquarium.jpg",
-        "motion": "push_in"
+        "motion": "push_in",
+        "job": "identify",
+        "focus": {
+          "x": 0.5,
+          "y": 0.5
+        }
       },
       "on_screen_text": "1968",
       "cues": [
@@ -109,7 +114,8 @@
         "type": "quote_card",
         "target": "deboth1968",
         "quote": "The behavior of the transplants is independent of that of the host animals.",
-        "highlight": "independent of that of the host animals"
+        "highlight": "independent of that of the host animals",
+        "job": "prove"
       },
       "on_screen_text": null,
       "cues": [
@@ -158,7 +164,8 @@
             "end": 26.9,
             "anchor": "unless a lab"
           }
-        ]
+        ],
+        "job": "prove"
       },
       "on_screen_text": null,
       "cues": [
@@ -193,7 +200,8 @@
       ],
       "visual": {
         "type": "cutout",
-        "target": "File:Axolotl-2193331 1280.webp"
+        "target": "File:Axolotl-2193331 1280.webp",
+        "job": "identify"
       },
       "on_screen_text": "LIFELONG REGENERATION",
       "cues": [
@@ -226,7 +234,8 @@
       ],
       "visual": {
         "type": "scene",
-        "target": "lineage_memory"
+        "target": "lineage_memory",
+        "job": "prove"
       },
       "on_screen_text": "2009",
       "cues": [
@@ -264,7 +273,8 @@
         "type": "quote_card",
         "target": "kragl2009",
         "quote": "Surprisingly, we find that each tissue produces progenitor cells with restricted potential.",
-        "highlight": "restricted potential"
+        "highlight": "restricted potential",
+        "job": "prove"
       },
       "on_screen_text": null,
       "cues": [
@@ -298,7 +308,8 @@
               "display": "32 billion"
             }
           ]
-        }
+        },
+        "job": "prove"
       },
       "on_screen_text": null,
       "cues": [
@@ -326,7 +337,8 @@
       ],
       "visual": {
         "type": "commons_photo",
-        "target": "File:Paisaje del canal y chinampas en Xochimilco.JPG"
+        "target": "File:Paisaje del canal y chinampas en Xochimilco.JPG",
+        "job": "identify"
       },
       "on_screen_text": "CRITICALLY ENDANGERED",
       "cues": [

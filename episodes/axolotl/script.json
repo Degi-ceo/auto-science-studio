@@ -44,7 +44,8 @@
           "y": 0.45,
           "zoom": 1.2
         },
-        "motion": "push_in"
+        "motion": "push_in",
+        "job": "identify"
       },
       "shots": [
         {
@@ -61,7 +62,9 @@
             "x": 0.5,
             "y": 0.5
           },
-          "motion": "pan_left"
+          "motion": "pan_left",
+          "job": "identify",
+          "why": "The narration names Paris; the viewer wants to see where it happened."
         }
       ],
       "on_screen_text": null,
@@ -94,7 +97,8 @@
       "visual": {
         "type": "commons_photo",
         "target": "File:PSM V20 D767 Siredon pisciforme or mexican axolotl.jpg",
-        "motion": "push_in"
+        "motion": "static",
+        "job": "identify"
       },
       "shots": [
         {
@@ -105,7 +109,9 @@
             "x": 0.45,
             "y": 0.5
           },
-          "motion": "pan_right"
+          "motion": "pan_right",
+          "job": "identify",
+          "why": "The axolotls came from Mexico City; this is their home water."
         },
         {
           "anchor": "For the zoo",
@@ -116,7 +122,9 @@
             "y": 0.5,
             "zoom": 1.12
           },
-          "motion": "push_in"
+          "motion": "push_in",
+          "job": "consequence",
+          "why": "They were bought for a zoo, so the zoo is shown."
         },
         {
           "type": "scene",
@@ -139,7 +147,9 @@
               }
             ],
             "strike": 2
-          }
+          },
+          "job": "question",
+          "why": "The words themselves are the point: nobody planned science."
         }
       ],
       "on_screen_text": "34",
@@ -186,7 +196,8 @@
           "y": 0.3,
           "zoom": 1.25
         },
-        "motion": "push_in"
+        "motion": "push_in",
+        "job": "identify"
       },
       "shots": [
         {
@@ -197,13 +208,17 @@
             "x": 0.8,
             "y": 0.5
           },
-          "motion": "push_in"
+          "motion": "push_in",
+          "job": "prove",
+          "why": "He judged by the gills, so the gills are shown."
         },
         {
           "anchor": "Larvae",
           "type": "commons_photo",
           "target": "File:Erpétologie générale, ou, Histoire naturelle complète des reptiles (Ambystoma mexicanum).jpg",
-          "motion": "pull_out"
+          "motion": "static",
+          "job": "prove",
+          "why": "The textbook verdict is shown as a textbook plate."
         }
       ],
       "on_screen_text": "AUGUSTE DUMÉRIL",
@@ -251,7 +266,8 @@
           "x": 0.5,
           "y": 0.5
         },
-        "motion": "push_in"
+        "motion": "push_in",
+        "job": "prove"
       },
       "shots": [
         {
@@ -259,7 +275,9 @@
           "type": "quote_card",
           "target": "reiss2022",
           "quote": "But larvae do not reproduce, only adult animals do.",
-          "highlight": "only adult animals"
+          "highlight": "only adult animals",
+          "job": "prove",
+          "why": "The rule they broke is shown in the source's own words."
         }
       ],
       "on_screen_text": null,
@@ -309,7 +327,8 @@
             "end": 26.9,
             "anchor": "onto land"
           }
-        ]
+        ],
+        "job": "prove"
       },
       "on_screen_text": null,
       "cues": [
@@ -352,7 +371,8 @@
           "y": 0.3,
           "zoom": 1.5
         },
-        "motion": "push_in"
+        "motion": "push_in",
+        "job": "identify"
       },
       "on_screen_text": null,
       "cues": [
@@ -398,12 +418,16 @@
                 "tone": "accent"
               }
             ]
-          }
+          },
+          "job": "question",
+          "why": "His guess is a two-part rule; the words carry it."
         },
         {
           "type": "scene",
           "target": "gill_cut",
-          "anchor": "So he cut"
+          "anchor": "So he cut",
+          "job": "consequence",
+          "why": "He acted on the guess; the drawing shows the experiment."
         }
       ]
     },
@@ -436,7 +460,8 @@
           "x": 0.7,
           "y": 0.6
         },
-        "motion": "push_in"
+        "motion": "push_in",
+        "job": "prove"
       },
       "shots": [
         {
@@ -447,13 +472,17 @@
             "x": 0.8,
             "y": 0.5
           },
-          "motion": "pull_out"
+          "motion": "pull_out",
+          "job": "prove",
+          "why": "Regeneration is named; the gills that grow back are shown."
         },
         {
           "anchor": "famous",
           "type": "commons_photo",
           "target": "File:Ambystoma mexicanum at Vancouver Aquarium.jpg",
-          "motion": "pull_out"
+          "motion": "static",
+          "job": "identify",
+          "why": "Today they are famous; a modern axolotl is shown."
         }
       ],
       "on_screen_text": "THE FIRST PAPER",
@@ -487,7 +516,8 @@
         "type": "quote_card",
         "target": "lazcano2023",
         "quote": "it can be artificially induced by exogenous administration of thyroxine (T4)",
-        "highlight": "thyroxine (T4)"
+        "highlight": "thyroxine (T4)",
+        "job": "prove"
       },
       "shots": [
         {
@@ -499,12 +529,16 @@
             "y": 0.4,
             "zoom": 1.3
           },
-          "motion": "pull_out"
+          "motion": "pull_out",
+          "job": "question",
+          "why": "The open question returns to the animal from the opening."
         },
         {
           "anchor": "can a baby",
           "type": "cutout",
-          "target": "File:Axolotl-2193331 1280.webp"
+          "target": "File:Axolotl-2193331 1280.webp",
+          "job": "identify",
+          "why": "The final answer lands on an axolotl."
         }
       ],
       "on_screen_text": null,
