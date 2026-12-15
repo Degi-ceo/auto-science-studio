@@ -322,6 +322,10 @@ na ręcznie zbudowanych danych (pominięte słowo, liczba słownie, powtórzone 
 ### 4.4 `storyboard.json` — plan obrazu (timeline v4)
 
 Skrypt mówi, **co** jest powiedziane i czym to udowodnić. Storyboard mówi, **co widz widzi**: gdzie, kiedy i po co.
+
+**Zasada nadrzędna (użytkownik, 2026-12-15): montaż ma płynąć za historią, nie wyglądać jak nałożone efekty.**
+Każdy efekt, przejście i ruch wynika z tego, co w tej chwili mówi lektor, i kontynuuje poprzedni kadr
+(ten sam stół, rzeczy wchodzą i schodzą tam, dokąd idzie historia). Efekt bez powodu w opowieści to błąd planu.
 Gdy w katalogu odcinka jest `storyboard.json`, `build_video.py` buduje film z niego (wizualia ze skryptu są wtedy
 pomijane, narracja, twierdzenia i źródła zostają w skrypcie). Schemat: `schemas/storyboard.schema.json`,
 reguły i kompilator: `studio/storyboard.py`, testy: `tests/test_storyboard.py`.
@@ -896,6 +900,12 @@ wzorce konkurencji, pakiet uploadu) są tu włączone w kolejność. Jeden etap 
   albo nagranie tej samej rzeczy, pierwszeństwo ma prawdziwy materiał.
 
 ### Etap 3 — poprawki pilota z przeglądu
+- Reguły płynności (zasada nadrzędna z 4.4), sprawdzane przy kompilacji:
+  - każda akcja ma `why` (co w opowieści ją wywołuje); animatyk je drukuje;
+  - najwyżej jeden „głośny” efekt naraz (push/punch/stamp/mark/state/enter) w oknie 600 ms; inaczej to stos efektów;
+  - ruch ma kierunek historii: wejście z tej strony, z której przychodzi rzecz (trasa, czas), wyjście w stronę następnej;
+  - jeden język ruchu ze świata (krzywe i czasy w `worlds/<id>.json`), żadnych osobnych ustawień per efekt.
+- Przegląd pilota pod tym kątem: lista miejsc, gdzie efekt nie wynika ze słów lektora, i ich poprawka.
 - Nagranie 720×480: sprawdzić `fit: cover` vs odbitka na telefonie (prywatny upload robi użytkownik).
 - Beat „paper” (47,7–53 s): skan pracy, jeśli etap 0 da hosty; inaczej łańcuch „cut → regrew → paper”.
 - Paski autorów: czytelność na telefonie, ewentualnie 30 px.
