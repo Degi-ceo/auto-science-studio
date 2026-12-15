@@ -1,157 +1,962 @@
 {
   "version": 1,
-  "world": {"id": "naturalist_table", "why": "An 1865 zoologist's story: real prints and ink drawings on one work table; the dark set is today."},
-  "opening": {"set": "light", "camera": {"on": "photo", "fit": "cover"}},
+  "world": {
+    "id": "naturalist_table",
+    "why": "An 1865 zoologist's story: real prints and ink drawings on one work table; the dark set is today."
+  },
+  "opening": {
+    "set": "light",
+    "camera": {
+      "on": "photo",
+      "fit": "cover"
+    }
+  },
   "cast": [
-    {"id": "photo", "kind": "print", "home": {"x": 0.5, "y": 0.36, "w": 0.62},
-     "source": {"type": "commons_photo", "target": "File:Аксолотль мексиканской амбистомы (Ambystoma mexicanum).jpg"},
-     "caption": "Axolotl · modern photo", "rotate": -1.5},
-    {"id": "paris", "kind": "print", "home": {"x": 0.63, "y": 0.45, "w": 0.58},
-     "source": {"type": "commons_photo", "target": "File:Jardin des Plantes. PH13713.jpg", "crop": {"x": 0.11, "y": 0.13, "w": 0.38, "h": 0.74}},
-     "caption": "Jardin des Plantes, Paris · period photo", "rotate": 2},
-    {"id": "route", "kind": "route", "from": "Mexico City", "to": "Paris", "home": {"x": 0.5, "y": 0.2, "w": 0.86}},
-    {"id": "tank", "kind": "drawing", "figure": "tank", "home": {"x": 0.5, "y": 0.45, "w": 0.9}},
-    {"id": "marks", "kind": "tally", "count": 34, "home": {"x": 0.5, "y": 0.44, "w": 0.78}},
-    {"id": "dumeril", "kind": "print", "home": {"x": 0.21, "y": 0.15, "w": 0.3},
-     "source": {"type": "commons_photo", "target": "File:Portrait d'Henri André Duméril (1812-1870), (savant, professeur de zoologie), PH49891 (1 of 2).jpg"},
-     "caption": "Auguste Duméril (1812–1870)", "rotate": -2},
-    {"id": "plate", "kind": "print", "home": {"x": 0.5, "y": 0.16, "w": 0.86},
-     "source": {"type": "commons_photo", "target": "File:Erpétologie générale, ou, Histoire naturelle complète des reptiles (Ambystoma mexicanum).jpg"},
-     "caption": "The textbook: Erpétologie générale, Duméril & Bibron", "rotate": 1},
-    {"id": "eggs", "kind": "print", "home": {"x": 0.5, "y": 0.165, "w": 0.5},
-     "source": {"type": "commons_photo", "target": "File:The biology of the amphibia (1931) (20356016846).jpg", "crop": {"x": 0.0, "y": 0.28, "w": 1.0, "h": 0.72}},
-     "caption": "Axolotl eggs hatching · drawing, 1931", "rotate": -1},
-    {"id": "hero", "kind": "drawing", "figure": "axolotl", "state": "gilled", "hero": true, "home": {"x": 0.5, "y": 0.42, "w": 0.86}},
-    {"id": "tadpole", "kind": "drawing", "figure": "tadpole", "home": {"x": 0.76, "y": 0.6, "w": 0.32}},
-    {"id": "tick", "kind": "label", "text": "+6 months", "style": "tick", "home": {"x": 0.5, "y": 0.6, "w": 0.6}},
-    {"id": "reiss", "kind": "label", "text": "Source: Reiß 2022", "style": "source", "home": {"x": 0.5, "y": 0.61, "w": 0.6}},
-    {"id": "footage", "kind": "footage", "home": {"x": 0.5, "y": 0.36, "w": 0.96},
-     "source": {"type": "paper_video", "target": "PMC10364608/Video_1.wmv"},
-     "segments": [{"start": 1.0, "end": 5.2}, {"start": 11.0, "end": 12.8, "at": "5:They shrink"}, {"start": 25.6, "end": 26.9, "at": "5:onto land"}],
-     "caption": "Same species, filmed 2023 · Lazcano et al."},
-    {"id": "land", "kind": "drawing", "figure": "axolotl", "state": "land", "home": {"x": 0.76, "y": 0.17, "w": 0.4}},
-    {"id": "chain", "kind": "chain", "items": ["no gills", "no choice"], "home": {"x": 0.5, "y": 0.61, "w": 0.86}},
-    {"id": "modern", "kind": "print", "home": {"x": 0.5, "y": 0.36, "w": 0.82},
-     "source": {"type": "commons_photo", "target": "File:Ambystoma mexicanum at Vancouver Aquarium.jpg"},
-     "caption": "Axolotl today · Vancouver Aquarium"},
-    {"id": "drop", "kind": "drawing", "figure": "drop", "home": {"x": 0.8, "y": 0.14, "w": 0.1}},
-    {"id": "lazcano", "kind": "label", "text": "Lazcano et al. 2023", "style": "source", "home": {"x": 0.5, "y": 0.61, "w": 0.6}}
+    {
+      "id": "photo",
+      "kind": "print",
+      "home": {
+        "x": 0.5,
+        "y": 0.36,
+        "w": 0.62
+      },
+      "source": {
+        "type": "commons_photo",
+        "target": "File:Аксолотль мексиканской амбистомы (Ambystoma mexicanum).jpg"
+      },
+      "caption": "Axolotl · modern photo",
+      "rotate": -1.5
+    },
+    {
+      "id": "paris",
+      "kind": "print",
+      "home": {
+        "x": 0.63,
+        "y": 0.45,
+        "w": 0.58
+      },
+      "source": {
+        "type": "commons_photo",
+        "target": "File:Jardin des Plantes. PH13713.jpg",
+        "crop": {
+          "x": 0.11,
+          "y": 0.13,
+          "w": 0.38,
+          "h": 0.74
+        }
+      },
+      "caption": "Jardin des Plantes, Paris · period photo",
+      "rotate": 2
+    },
+    {
+      "id": "route",
+      "kind": "route",
+      "from": "Mexico City",
+      "to": "Paris",
+      "home": {
+        "x": 0.5,
+        "y": 0.2,
+        "w": 0.86
+      }
+    },
+    {
+      "id": "tank",
+      "kind": "drawing",
+      "figure": "tank",
+      "home": {
+        "x": 0.5,
+        "y": 0.45,
+        "w": 0.9
+      }
+    },
+    {
+      "id": "marks",
+      "kind": "tally",
+      "count": 34,
+      "home": {
+        "x": 0.5,
+        "y": 0.44,
+        "w": 0.78
+      }
+    },
+    {
+      "id": "dumeril",
+      "kind": "print",
+      "home": {
+        "x": 0.21,
+        "y": 0.15,
+        "w": 0.3
+      },
+      "source": {
+        "type": "commons_photo",
+        "target": "File:Portrait d'Henri André Duméril (1812-1870), (savant, professeur de zoologie), PH49891 (1 of 2).jpg"
+      },
+      "caption": "Auguste Duméril (1812–1870)",
+      "rotate": -2
+    },
+    {
+      "id": "plate",
+      "kind": "print",
+      "home": {
+        "x": 0.5,
+        "y": 0.16,
+        "w": 0.86
+      },
+      "source": {
+        "type": "commons_photo",
+        "target": "File:Erpétologie générale, ou, Histoire naturelle complète des reptiles (Ambystoma mexicanum).jpg"
+      },
+      "caption": "The textbook: Erpétologie générale, Duméril & Bibron",
+      "rotate": 1
+    },
+    {
+      "id": "eggs",
+      "kind": "print",
+      "home": {
+        "x": 0.5,
+        "y": 0.165,
+        "w": 0.5
+      },
+      "source": {
+        "type": "commons_photo",
+        "target": "File:The biology of the amphibia (1931) (20356016846).jpg",
+        "crop": {
+          "x": 0.0,
+          "y": 0.28,
+          "w": 1.0,
+          "h": 0.72
+        }
+      },
+      "caption": "Axolotl eggs hatching · drawing, 1931",
+      "rotate": -1
+    },
+    {
+      "id": "hero",
+      "kind": "drawing",
+      "figure": "axolotl",
+      "state": "gilled",
+      "hero": true,
+      "home": {
+        "x": 0.5,
+        "y": 0.42,
+        "w": 0.86
+      }
+    },
+    {
+      "id": "tadpole",
+      "kind": "drawing",
+      "figure": "tadpole",
+      "home": {
+        "x": 0.76,
+        "y": 0.6,
+        "w": 0.32
+      }
+    },
+    {
+      "id": "tick",
+      "kind": "label",
+      "text": "+6 months",
+      "style": "tick",
+      "home": {
+        "x": 0.5,
+        "y": 0.6,
+        "w": 0.6
+      }
+    },
+    {
+      "id": "reiss",
+      "kind": "label",
+      "text": "Source: Reiß 2022",
+      "style": "source",
+      "home": {
+        "x": 0.5,
+        "y": 0.61,
+        "w": 0.6
+      }
+    },
+    {
+      "id": "footage",
+      "kind": "footage",
+      "home": {
+        "x": 0.5,
+        "y": 0.36,
+        "w": 0.96
+      },
+      "source": {
+        "type": "paper_video",
+        "target": "PMC10364608/Video_1.wmv"
+      },
+      "segments": [
+        {
+          "start": 1.0,
+          "end": 5.2
+        },
+        {
+          "start": 11.0,
+          "end": 12.8,
+          "at": "5:They shrink"
+        },
+        {
+          "start": 25.6,
+          "end": 26.9,
+          "at": "5:onto land"
+        }
+      ],
+      "caption": "Same species, filmed 2023 · Lazcano et al."
+    },
+    {
+      "id": "land",
+      "kind": "drawing",
+      "figure": "axolotl",
+      "state": "land",
+      "home": {
+        "x": 0.76,
+        "y": 0.17,
+        "w": 0.4
+      }
+    },
+    {
+      "id": "chain",
+      "kind": "chain",
+      "items": [
+        "no gills",
+        "no choice"
+      ],
+      "home": {
+        "x": 0.5,
+        "y": 0.61,
+        "w": 0.86
+      }
+    },
+    {
+      "id": "modern",
+      "kind": "print",
+      "home": {
+        "x": 0.5,
+        "y": 0.36,
+        "w": 0.82
+      },
+      "source": {
+        "type": "commons_photo",
+        "target": "File:Ambystoma mexicanum at Vancouver Aquarium.jpg"
+      },
+      "caption": "Axolotl today · Vancouver Aquarium"
+    },
+    {
+      "id": "drop",
+      "kind": "drawing",
+      "figure": "drop",
+      "home": {
+        "x": 0.8,
+        "y": 0.14,
+        "w": 0.1
+      }
+    },
+    {
+      "id": "lazcano",
+      "kind": "label",
+      "text": "Lazcano et al. 2023",
+      "style": "source",
+      "home": {
+        "x": 0.5,
+        "y": 0.61,
+        "w": 0.6
+      }
+    }
   ],
   "beats": [
-    {"id": "hook", "at": "1:Can", "question": "What is this creature?", "job": "identify", "actions": [
-      {"at": "1:Can", "do": "enter", "on": "photo", "dur": 0},
-      {"at": "1:I'm", "do": "pull", "on": "table", "dur": 1000, "why": "the photo becomes a print on the table"}
-    ]},
-    {"id": "setup", "at": "1:in Paris", "question": "What happened in Paris?", "job": "identify", "actions": [
-      {"at": "1:in Paris", "do": "move", "on": "photo", "to": {"x": 0.25, "y": 0.13, "w": 0.34}},
-      {"at": "1:Paris", "do": "enter", "on": "paris", "from": "right"},
-      {"at": "1:1865", "do": "stamp", "on": "paris", "text": "PARIS 1865", "sound": "pop"}
-    ]},
-    {"id": "journey", "at": "2:A year", "question": "Where did they come from?", "job": "identify", "actions": [
-      {"at": "2:A year", "do": "exit", "on": "paris"},
-      {"at": "2:A year", "do": "exit", "on": "photo"},
-      {"at": "2:earlier", "do": "enter", "on": "route"},
-      {"at": "2:came over", "do": "draw", "on": "route"},
-      {"at": "2:34", "do": "enter", "on": "marks", "dur": 200},
-      {"at": "2:34", "do": "count", "on": "marks", "to": 34, "dur": 1200}
-    ]},
-    {"id": "purpose", "at": "2:For the", "question": "So why does a zoo animal matter?", "job": "consequence", "actions": [
-      {"at": "2:For the", "do": "exit", "on": "route"},
-      {"at": "2:For the", "do": "enter", "on": "tank"},
-      {"at": "2:zoo", "do": "label", "on": "marks", "text": "for the zoo"},
-      {"at": "2:Nobody", "do": "still", "dur": 2000}
-    ]},
-    {"id": "the_man", "at": "3:Six went", "question": "Who takes over?", "job": "identify", "actions": [
-      {"at": "3:Six went", "do": "exit", "on": "tank"},
-      {"at": "3:Six went", "do": "count", "on": "marks", "to": 34, "highlight": 6, "dur": 300},
-      {"at": "3:Auguste", "do": "enter", "on": "dumeril", "from": "left"}
-    ]},
-    {"id": "belief", "at": "3:He looked", "question": "Why would gills make it a baby?", "job": "prove", "actions": [
-      {"at": "3:He looked", "do": "exit", "on": "marks"},
-      {"at": "3:He looked", "do": "exit", "on": "dumeril"},
-      {"at": "3:looked", "do": "enter", "on": "hero"},
-      {"at": "3:feathery", "do": "push", "on": "hero", "focus": {"x": 0.66, "y": 0.3}, "zoom": 1.5, "dur": 1200},
-      {"at": "3:gills", "do": "mark", "on": "hero", "shape": "circle", "point": {"x": 0.65, "y": 0.22}},
-      {"at": "3:agreed", "do": "pull", "on": "table", "dur": 1000},
-      {"at": "3:textbooks", "do": "enter", "on": "plate", "from": "top"},
-      {"at": "3:Larvae", "do": "label", "on": "hero", "text": "larva"},
-      {"at": "3:tadpoles", "do": "enter", "on": "tadpole"}
-    ]},
-    {"id": "break", "at": "4:Six months", "question": "Wait. How?", "job": "prove", "actions": [
-      {"at": "4:Six months", "do": "exit", "on": "plate"},
-      {"at": "4:Six months", "do": "exit", "on": "tadpole"},
-      {"at": "4:months", "do": "enter", "on": "tick"},
-      {"at": "4:had", "do": "enter", "on": "eggs", "from": "top", "dur": 350},
-      {"at": "4:babies", "do": "punch", "on": "eggs", "zoom": 1.25, "sound": "hit"}
-    ]},
-    {"id": "problem", "at": "4:You see", "question": "So is it a baby or an adult?", "job": "question", "actions": [
-      {"at": "4:You see", "do": "exit", "on": "tick"},
-      {"at": "4:You see", "do": "pull", "on": "table", "dur": 900},
-      {"at": "4:problem", "do": "label", "on": "hero", "text": "larva?"},
-      {"at": "4:Larvae#2", "do": "enter", "on": "reiss"},
-      {"at": "4:Only", "do": "still", "dur": 1600}
-    ]},
-    {"id": "twist", "at": "5:Then", "question": "What did they do?", "job": "prove",
-     "cut": {"why": "viewer_wants_to_see", "note": "'did this' makes the viewer want to see it", "camera": {"on": "footage", "fit": "width"}},
-     "actions": [
-      {"at": "5:Then", "do": "exit", "on": "hero", "dur": 0},
-      {"at": "5:Then", "do": "exit", "on": "eggs", "dur": 0},
-      {"at": "5:Then", "do": "exit", "on": "reiss", "dur": 0},
-      {"at": "5:Then", "do": "enter", "on": "footage", "dur": 0},
-      {"at": "5:Watch", "do": "mark", "on": "footage", "shape": "arrow", "point": {"x": 0.72, "y": 0.72}}
-    ]},
-    {"id": "guess", "at": "6:Why only", "question": "Why some and not others?", "job": "consequence",
-     "cut": {"why": "question_changes", "camera": {"on": "table"}},
-     "actions": [
-      {"at": "6:Why only", "do": "exit", "on": "footage", "dur": 0},
-      {"at": "6:Why only", "do": "enter", "on": "hero", "dur": 0},
-      {"at": "6:some", "do": "enter", "on": "land"},
-      {"at": "6:Duméril's", "do": "enter", "on": "dumeril", "from": "left"},
-      {"at": "6:no gills", "do": "enter", "on": "chain", "dur": 0},
-      {"at": "6:no gills", "do": "draw", "on": "chain", "dur": 1300}
-    ]},
-    {"id": "experiment", "at": "6:So he", "question": "Did it work?", "job": "consequence", "actions": [
-      {"at": "6:So he", "do": "exit", "on": "chain"},
-      {"at": "6:So he", "do": "exit", "on": "land"},
-      {"at": "6:cut", "do": "state", "on": "hero", "to": "cut", "dur": 900, "sound": "whoosh"},
-      {"at": "6:It didn't", "do": "still", "dur": 1100},
-      {"at": "6:grew", "do": "state", "on": "hero", "to": "gilled", "dur": 1050}
-    ]},
-    {"id": "paper", "at": "7:That failed", "question": "What came of the failure?", "job": "consequence", "actions": [
-      {"at": "7:That failed", "do": "exit", "on": "dumeril"},
-      {"at": "7:first", "do": "label", "on": "hero", "text": "first regeneration paper"},
-      {"at": "7:scientific", "do": "enter", "on": "reiss"}
-    ]},
-    {"id": "today", "at": "7:Today", "question": "And now?", "job": "identify",
-     "cut": {"why": "time_or_place_jumps", "set": "dark", "camera": {"on": "table"}},
-     "actions": [
-      {"at": "7:Today", "do": "exit", "on": "hero", "dur": 0},
-      {"at": "7:Today", "do": "exit", "on": "reiss", "dur": 0},
-      {"at": "7:Today", "do": "enter", "on": "modern", "dur": 0}
-    ]},
-    {"id": "answer", "at": "8:The switch", "question": "So what flips the switch?", "job": "prove", "actions": [
-      {"at": "8:The switch", "do": "exit", "on": "modern"},
-      {"at": "8:The switch", "do": "pull", "on": "table", "dur": 500},
-      {"at": "8:switch", "do": "enter", "on": "hero"},
-      {"at": "8:turned", "do": "enter", "on": "drop"},
-      {"at": "8:thyroid", "do": "label", "on": "drop", "text": "thyroxine (T4)"},
-      {"at": "8:thyroid", "do": "enter", "on": "lazcano"},
-      {"at": "8:hormone", "do": "move", "on": "drop", "to": {"x": 0.8, "y": 0.29, "w": 0.06}},
-      {"at": "8:hormone", "do": "state", "on": "hero", "to": "land", "dur": 950}
-    ]},
-    {"id": "open_end", "at": "8:Why some", "question": "And the ones that flipped on their own?", "job": "question", "actions": [
-      {"at": "8:Why some", "do": "exit", "on": "drop"},
-      {"at": "8:Why some", "do": "exit", "on": "lazcano"},
-      {"at": "8:flipped", "do": "state", "on": "hero", "to": "gilled", "dur": 700},
-      {"at": "8:on their own", "do": "label", "on": "hero", "text": "?"},
-      {"at": "8:I don't", "do": "still", "dur": 900}
-    ]},
-    {"id": "callback", "at": "8:So, can", "question": "So what is the answer?", "job": "identify",
-     "cut": {"why": "return_to_opening", "set": "light", "camera": {"on": "photo", "fit": "cover"}},
-     "actions": [
-      {"at": "8:So, can", "do": "exit", "on": "hero", "dur": 0},
-      {"at": "8:So, can", "do": "enter", "on": "photo", "dur": 0},
-      {"at": "8:This one", "do": "push", "on": "photo", "focus": {"x": 0.5, "y": 0.45}, "zoom": 1.35, "dur": 1600}
-    ]}
+    {
+      "id": "hook",
+      "at": "1:Can",
+      "question": "What is this creature?",
+      "job": "identify",
+      "actions": [
+        {
+          "at": "1:Can",
+          "do": "enter",
+          "on": "photo",
+          "dur": 0,
+          "why": "the question is about this animal: show it first, full frame"
+        },
+        {
+          "at": "1:I'm",
+          "do": "pull",
+          "on": "table",
+          "dur": 550,
+          "why": "'I'm asking because' turns it into a story: the photo settles onto the table"
+        },
+        {
+          "at": "1:because",
+          "do": "move",
+          "on": "photo",
+          "to": {
+            "x": 0.25,
+            "y": 0.13,
+            "w": 0.34
+          },
+          "dur": 450,
+          "why": "the photo steps aside to make room for where the story happened"
+        }
+      ]
+    },
+    {
+      "id": "setup",
+      "at": "1:in Paris",
+      "question": "What happened in Paris?",
+      "job": "identify",
+      "actions": [
+        {
+          "at": "1:Paris",
+          "do": "enter",
+          "on": "paris",
+          "from": "right",
+          "why": "the word 'Paris' brings the place; it comes in from the right, where the journey ends"
+        },
+        {
+          "at": "1:1865",
+          "do": "stamp",
+          "on": "paris",
+          "text": "PARIS 1865",
+          "sound": "pop",
+          "why": "the date is a fixed fact: stamp it on the place"
+        }
+      ]
+    },
+    {
+      "id": "journey",
+      "at": "2:A year",
+      "question": "Where did they come from?",
+      "job": "identify",
+      "actions": [
+        {
+          "at": "2:A year",
+          "do": "exit",
+          "on": "paris",
+          "dur": 0,
+          "why": "the jump back in time clears Paris"
+        },
+        {
+          "at": "2:A year",
+          "do": "exit",
+          "on": "photo",
+          "dur": 0,
+          "why": "the photo has done its job"
+        },
+        {
+          "at": "2:earlier",
+          "do": "enter",
+          "on": "route",
+          "why": "the journey starts: the route lies on the table, not yet drawn"
+        },
+        {
+          "at": "2:34",
+          "do": "enter",
+          "on": "marks",
+          "dur": 200,
+          "why": "'34' is a number to keep: one mark per animal"
+        },
+        {
+          "at": "2:34",
+          "do": "count",
+          "on": "marks",
+          "to": 34,
+          "dur": 1200,
+          "why": "the marks fill up to 34 while the number is spoken"
+        },
+        {
+          "at": "2:came over",
+          "do": "draw",
+          "on": "route",
+          "why": "'came over from Mexico City': the line travels as the words do"
+        }
+      ],
+      "cut": {
+        "why": "time_or_place_jumps",
+        "note": "'A year earlier' jumps back in time",
+        "camera": {
+          "on": "table"
+        }
+      }
+    },
+    {
+      "id": "purpose",
+      "at": "2:For the",
+      "question": "So why does a zoo animal matter?",
+      "job": "consequence",
+      "actions": [
+        {
+          "at": "2:For the",
+          "do": "exit",
+          "on": "route",
+          "why": "the journey is over"
+        },
+        {
+          "at": "2:For the",
+          "do": "enter",
+          "on": "tank",
+          "why": "'for the zoo': where they were going, a tank"
+        },
+        {
+          "at": "2:zoo",
+          "do": "label",
+          "on": "marks",
+          "text": "for the zoo",
+          "why": "name what the 34 were for"
+        },
+        {
+          "at": "2:Nobody",
+          "do": "still",
+          "dur": 2000,
+          "why": "'nobody was planning any science': hold, the irony needs a beat"
+        }
+      ]
+    },
+    {
+      "id": "the_man",
+      "at": "3:Six went",
+      "question": "Who takes over?",
+      "job": "identify",
+      "actions": [
+        {
+          "at": "3:Six went",
+          "do": "exit",
+          "on": "tank",
+          "why": "the zoo part is done"
+        },
+        {
+          "at": "3:Six went",
+          "do": "count",
+          "on": "marks",
+          "to": 34,
+          "highlight": 6,
+          "dur": 300,
+          "why": "'six went': six of the 34 marks light up"
+        },
+        {
+          "at": "3:Auguste",
+          "do": "enter",
+          "on": "dumeril",
+          "from": "left",
+          "why": "the name brings the man; he comes from the left, the side the story starts"
+        }
+      ]
+    },
+    {
+      "id": "belief",
+      "at": "3:He looked",
+      "question": "Why would gills make it a baby?",
+      "job": "prove",
+      "actions": [
+        {
+          "at": "3:He looked",
+          "do": "exit",
+          "on": "marks",
+          "why": "from the man to what he saw"
+        },
+        {
+          "at": "3:He looked",
+          "do": "exit",
+          "on": "dumeril",
+          "why": "from the man to what he saw"
+        },
+        {
+          "at": "3:looked",
+          "do": "enter",
+          "on": "hero",
+          "why": "'he looked at': the animal he looked at"
+        },
+        {
+          "at": "3:feathery",
+          "do": "push",
+          "on": "hero",
+          "focus": {
+            "x": 0.66,
+            "y": 0.3
+          },
+          "zoom": 1.5,
+          "dur": 1100,
+          "why": "'feathery gills': look closer where he looked"
+        },
+        {
+          "at": "3:gills",
+          "do": "mark",
+          "on": "hero",
+          "shape": "circle",
+          "point": {
+            "x": 0.65,
+            "y": 0.22
+          },
+          "why": "the gills are the evidence he used: circle them"
+        },
+        {
+          "at": "3:agreed",
+          "do": "pull",
+          "on": "table",
+          "dur": 550,
+          "why": "'agreed with the textbooks': step back to bring in the book"
+        },
+        {
+          "at": "3:textbooks",
+          "do": "enter",
+          "on": "plate",
+          "from": "top",
+          "why": "the textbook itself arrives, from above, as the authority"
+        },
+        {
+          "at": "3:Larvae",
+          "do": "label",
+          "on": "hero",
+          "text": "larva",
+          "why": "the verdict, as one word on the animal"
+        },
+        {
+          "at": "3:tadpoles",
+          "do": "enter",
+          "on": "tadpole",
+          "why": "'think tadpoles': the comparison the viewer knows"
+        }
+      ]
+    },
+    {
+      "id": "break",
+      "at": "4:Six months",
+      "question": "Wait. How?",
+      "job": "prove",
+      "actions": [
+        {
+          "at": "4:Six months",
+          "do": "exit",
+          "on": "plate",
+          "why": "the comparison is made"
+        },
+        {
+          "at": "4:Six months",
+          "do": "exit",
+          "on": "tadpole",
+          "why": "the comparison is made"
+        },
+        {
+          "at": "4:months",
+          "do": "enter",
+          "on": "tick",
+          "why": "time passes: +6 months"
+        },
+        {
+          "at": "4:had",
+          "do": "enter",
+          "on": "eggs",
+          "from": "top",
+          "dur": 350,
+          "why": "'had babies': the eggs drop in on the word"
+        },
+        {
+          "at": "4:babies",
+          "do": "punch",
+          "on": "eggs",
+          "zoom": 1.25,
+          "sound": "hit",
+          "why": "the surprise of the film: larvae had babies"
+        }
+      ]
+    },
+    {
+      "id": "problem",
+      "at": "4:You see",
+      "question": "So is it a baby or an adult?",
+      "job": "question",
+      "actions": [
+        {
+          "at": "4:You see",
+          "do": "exit",
+          "on": "tick",
+          "why": "the time mark has done its job"
+        },
+        {
+          "at": "4:You see",
+          "do": "pull",
+          "on": "table",
+          "dur": 900,
+          "why": "'you see the problem': step back, both facts on the table"
+        },
+        {
+          "at": "4:problem",
+          "do": "label",
+          "on": "hero",
+          "text": "larva?",
+          "why": "the verdict now in doubt"
+        },
+        {
+          "at": "4:Larvae#2",
+          "do": "enter",
+          "on": "reiss",
+          "why": "the rule 'larvae don't breed' gets its source"
+        },
+        {
+          "at": "4:Only",
+          "do": "still",
+          "dur": 1600,
+          "why": "'only adults do': hold the contradiction"
+        }
+      ]
+    },
+    {
+      "id": "twist",
+      "at": "5:Then",
+      "question": "What did they do?",
+      "job": "prove",
+      "cut": {
+        "why": "viewer_wants_to_see",
+        "note": "'did this' makes the viewer want to see it",
+        "camera": {
+          "on": "footage",
+          "fit": "width"
+        }
+      },
+      "actions": [
+        {
+          "at": "5:Then",
+          "do": "exit",
+          "on": "hero",
+          "dur": 0,
+          "why": "the cut goes to the real animal"
+        },
+        {
+          "at": "5:Then",
+          "do": "exit",
+          "on": "eggs",
+          "dur": 0,
+          "why": "the cut goes to the real animal"
+        },
+        {
+          "at": "5:Then",
+          "do": "exit",
+          "on": "reiss",
+          "dur": 0,
+          "why": "the cut goes to the real animal"
+        },
+        {
+          "at": "5:Then",
+          "do": "enter",
+          "on": "footage",
+          "dur": 0,
+          "why": "'did this': show it, real footage"
+        },
+        {
+          "at": "5:Watch",
+          "do": "mark",
+          "on": "footage",
+          "shape": "arrow",
+          "point": {
+            "x": 0.72,
+            "y": 0.72
+          },
+          "why": "'watch the gills': point at them"
+        }
+      ]
+    },
+    {
+      "id": "guess",
+      "at": "6:Why only",
+      "question": "Why some and not others?",
+      "job": "consequence",
+      "cut": {
+        "why": "question_changes",
+        "camera": {
+          "on": "table"
+        }
+      },
+      "actions": [
+        {
+          "at": "6:Why only",
+          "do": "exit",
+          "on": "footage",
+          "dur": 0,
+          "why": "back to the table to think"
+        },
+        {
+          "at": "6:Why only",
+          "do": "enter",
+          "on": "hero",
+          "dur": 0,
+          "why": "the gilled animal, the one that did not change"
+        },
+        {
+          "at": "6:some",
+          "do": "enter",
+          "on": "land",
+          "why": "'only some': the one that did change, beside it"
+        },
+        {
+          "at": "6:Duméril's",
+          "do": "enter",
+          "on": "dumeril",
+          "from": "left",
+          "why": "'Duméril's guess': the man comes back with an idea"
+        },
+        {
+          "at": "6:no gills",
+          "do": "enter",
+          "on": "chain",
+          "dur": 0,
+          "why": "his reasoning appears"
+        },
+        {
+          "at": "6:no gills",
+          "do": "draw",
+          "on": "chain",
+          "dur": 1300,
+          "why": "'no gills, no choice': the chain draws as it is said"
+        }
+      ]
+    },
+    {
+      "id": "experiment",
+      "at": "6:So he",
+      "question": "Did it work?",
+      "job": "consequence",
+      "actions": [
+        {
+          "at": "6:So he",
+          "do": "exit",
+          "on": "chain",
+          "why": "the idea becomes an act"
+        },
+        {
+          "at": "6:So he",
+          "do": "exit",
+          "on": "land",
+          "why": "the idea becomes an act"
+        },
+        {
+          "at": "6:cut",
+          "do": "state",
+          "on": "hero",
+          "to": "cut",
+          "dur": 900,
+          "sound": "whoosh",
+          "why": "'cut them off': the gills go"
+        },
+        {
+          "at": "6:It didn't",
+          "do": "still",
+          "dur": 1100,
+          "why": "'it didn't work': hold"
+        },
+        {
+          "at": "6:grew",
+          "do": "state",
+          "on": "hero",
+          "to": "gilled",
+          "dur": 1050,
+          "why": "'they grew back': the gills return"
+        }
+      ]
+    },
+    {
+      "id": "paper",
+      "at": "7:That failed",
+      "question": "What came of the failure?",
+      "job": "consequence",
+      "actions": [
+        {
+          "at": "7:That failed",
+          "do": "exit",
+          "on": "dumeril",
+          "why": "the experiment is over"
+        },
+        {
+          "at": "7:first",
+          "do": "label",
+          "on": "hero",
+          "text": "first regeneration paper",
+          "why": "what the failure became"
+        },
+        {
+          "at": "7:scientific",
+          "do": "enter",
+          "on": "reiss",
+          "why": "the claim gets its source"
+        }
+      ]
+    },
+    {
+      "id": "today",
+      "at": "7:Today",
+      "question": "And now?",
+      "job": "identify",
+      "cut": {
+        "why": "time_or_place_jumps",
+        "set": "dark",
+        "camera": {
+          "on": "table"
+        }
+      },
+      "actions": [
+        {
+          "at": "7:Today",
+          "do": "exit",
+          "on": "hero",
+          "dur": 0,
+          "why": "jump to today"
+        },
+        {
+          "at": "7:Today",
+          "do": "exit",
+          "on": "reiss",
+          "dur": 0,
+          "why": "jump to today"
+        },
+        {
+          "at": "7:Today",
+          "do": "enter",
+          "on": "modern",
+          "dur": 0,
+          "why": "'today': a modern axolotl"
+        }
+      ]
+    },
+    {
+      "id": "answer",
+      "at": "8:The switch",
+      "question": "So what flips the switch?",
+      "job": "prove",
+      "actions": [
+        {
+          "at": "8:The switch",
+          "do": "exit",
+          "on": "modern",
+          "why": "from today back to the question"
+        },
+        {
+          "at": "8:The switch",
+          "do": "enter",
+          "on": "hero",
+          "why": "'the switch': the animal the switch acts on"
+        },
+        {
+          "at": "8:switch",
+          "do": "enter",
+          "on": "drop",
+          "dur": 400,
+          "why": "the switch itself: a drop of hormone"
+        },
+        {
+          "at": "8:thyroid",
+          "do": "label",
+          "on": "drop",
+          "text": "thyroxine (T4)",
+          "why": "name it"
+        },
+        {
+          "at": "8:thyroid",
+          "do": "enter",
+          "on": "lazcano",
+          "why": "the claim gets its source"
+        },
+        {
+          "at": "8:thyroid",
+          "do": "move",
+          "on": "drop",
+          "to": {
+            "x": 0.8,
+            "y": 0.29,
+            "w": 0.06
+          },
+          "dur": 450,
+          "why": "the hormone goes into the animal"
+        },
+        {
+          "at": "8:hormone",
+          "do": "state",
+          "on": "hero",
+          "to": "land",
+          "dur": 950,
+          "why": "with the hormone, it turns into the land form"
+        }
+      ]
+    },
+    {
+      "id": "open_end",
+      "at": "8:Why some",
+      "question": "And the ones that flipped on their own?",
+      "job": "question",
+      "actions": [
+        {
+          "at": "8:Why some",
+          "do": "exit",
+          "on": "drop",
+          "why": "the hormone answer is done"
+        },
+        {
+          "at": "8:Why some",
+          "do": "exit",
+          "on": "lazcano",
+          "why": "the hormone answer is done"
+        },
+        {
+          "at": "8:flipped",
+          "do": "state",
+          "on": "hero",
+          "to": "gilled",
+          "dur": 700,
+          "why": "'flipped on their own': back to the start, the open case"
+        },
+        {
+          "at": "8:on their own",
+          "do": "label",
+          "on": "hero",
+          "text": "?",
+          "why": "nobody knows"
+        },
+        {
+          "at": "8:I don't",
+          "do": "still",
+          "dur": 900,
+          "why": "'I don't know': hold the open question"
+        }
+      ]
+    },
+    {
+      "id": "callback",
+      "at": "8:So, can",
+      "question": "So what is the answer?",
+      "job": "identify",
+      "cut": {
+        "why": "return_to_opening",
+        "set": "light",
+        "camera": {
+          "on": "photo",
+          "fit": "cover"
+        }
+      },
+      "actions": [
+        {
+          "at": "8:So, can",
+          "do": "exit",
+          "on": "hero",
+          "dur": 0,
+          "why": "back to the opening picture"
+        },
+        {
+          "at": "8:So, can",
+          "do": "enter",
+          "on": "photo",
+          "dur": 0,
+          "why": "the same photo as the first frame, now with an answer"
+        },
+        {
+          "at": "8:This one",
+          "do": "push",
+          "on": "photo",
+          "focus": {
+            "x": 0.5,
+            "y": 0.45
+          },
+          "zoom": 1.35,
+          "dur": 1600,
+          "why": "'this one can': move in on the animal"
+        }
+      ]
+    }
   ]
 }

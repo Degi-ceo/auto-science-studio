@@ -74,6 +74,9 @@ FIT_MARGIN = 0.92
 PICTURE_Y = 700        # framed elements sit centred here, in the band above the captions (layout.captionY 1290)
 STAMP_HOLD_MS = 1200
 LAND_SLACK_MS = 150    # a change may run this far into the next beat
+STACK_MS = 400         # a loud change holds the eye at least this long, or for as long as it moves
+# Changes that pull the eye. Labels, counts, exits and source credits are quiet; a 0 ms swap belongs to its cut.
+LOUD = {"enter", "move", "state", "draw", "stamp", "mark", "push", "pull", "punch"}
 COVER_OVERSCAN = 1.02  # a little extra so no edge pixel of the print shows   # captions that only repeat a stamp's words are dropped while it lands
 
 
@@ -228,6 +231,8 @@ def check(sb: dict, script: dict) -> tuple[dict, list[str]]:
         for j, a in enumerate(beat["actions"]):
             aw = f"{where} action {j + 1} ({a['do']})"
             anchor_ok(a["at"], aw)
+            if not a.get("why", "").strip():
+                errors.append(f"{aw}: needs 'why': what in the story makes this happen now")
             spec = VOCAB[a["do"]]
             for n in spec.get("need", []):
                 if n not in a:
@@ -401,6 +406,14 @@ def compile_timeline(sb: dict, world: dict, script: dict, words: list[Word], rec
                               f"starts ({(t + dur - beats[i]['end_ms']) / 1000:.2f}s over); shorten 'dur'")
             timed.append(Timed(t, i, a, dur))
     timed.sort(key=lambda x: (x.t, x.beat))
+    loud = [x for x in timed if x.a["do"] in LOUD and x.dur > 0
+            and cast.get(x.a.get("on"), {}).get("style") != "source"]
+    for n, q in enumerate(loud):
+        for p in loud[:n]:
+            if p.a.get("on", "table") != q.a.get("on", "table") and q.t < p.t + max(p.dur, STACK_MS):
+                errors.append(f"beat '{beats[q.beat]['id']}': {q.a['do']} on '{q.a.get('on', 'table')}' at "
+                              f"{q.t / 1000:.2f}s starts while {p.a['do']} on '{p.a.get('on', 'table')}' "
+                              f"({p.t / 1000:.2f}s) is still moving; one change at a time, let the story lead")
 
     border = {cid: world["print"]["border"] if el["kind"] in ("print", "footage") else 0 for cid, el in cast.items()}
     frame = {cid: (border[cid], el.get("rotate", 0)) for cid, el in cast.items() if border[cid]}
@@ -446,7 +459,7 @@ def compile_timeline(sb: dict, world: dict, script: dict, words: list[Word], rec
         ev = {"at_ms": t, "dur_ms": x.dur, "do": do, "beat": beats[x.beat]["id"]}
         if on:
             ev["on"] = on
-        for k in ("to", "text", "shape", "point", "focus", "zoom", "highlight", "from"):
+        for k in ("to", "text", "shape", "point", "focus", "zoom", "highlight", "from", "why", "sound"):
             if k in a:
                 ev[k] = a[k]
         if do == "enter":

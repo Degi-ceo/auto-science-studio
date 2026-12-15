@@ -420,7 +420,8 @@
                   "type": "string"
                 },
                 "why": {
-                  "type": "string"
+                  "type": "string",
+                  "description": "Required (checked by storyboard.py): what in the story makes this happen now."
                 }
               }
             }

@@ -11,7 +11,7 @@ import subprocess
 import sys
 from pathlib import Path
 
-from studio import align, animatic, assets, audio, config, credits, lint, mix, script, storyboard, timeline, verify
+from studio import align, animatic, assets, audio, config, credits, lint, mix, script, shotplan, storyboard, timeline, verify
 
 ANIMATIC_WORKERS = 4  # Remotion stills rendered at once
 STAGES = ["validate", "assets", "align", "timeline", "render"]
@@ -119,6 +119,8 @@ def main() -> None:
         except storyboard.StoryboardError as e:
             fail("the storyboard does not fit the recorded timing", e.errors)
         storyboard.prepare_audio(tl, ep)
+        plan = shotplan.write(tl, words, data["meta"]["title"], ep / "output")
+        print(f"[timeline] shot plan: {plan.relative_to(config.ROOT_DIR)}")
     else:
         try:
             tl, tl_warnings = timeline.build(data, records, words, duration, bool(voice), args.draft, ep)

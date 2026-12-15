@@ -192,15 +192,23 @@
     },
     {
       "at_ms": 2020,
-      "dur_ms": 1000,
+      "dur_ms": 550,
       "cut": false,
       "x": 540.0,
       "y": 960.0,
       "scale": 1.0
     },
     {
+      "at_ms": 7700,
+      "dur_ms": 0,
+      "cut": true,
+      "x": 540.0,
+      "y": 960.0,
+      "scale": 1.0
+    },
+    {
       "at_ms": 18540,
-      "dur_ms": 1200,
+      "dur_ms": 1100,
       "cut": false,
       "x": 688.6,
       "y": 890.4,
@@ -208,7 +216,7 @@
     },
     {
       "at_ms": 19780,
-      "dur_ms": 1000,
+      "dur_ms": 550,
       "cut": false,
       "x": 540.0,
       "y": 960.0,
@@ -250,14 +258,6 @@
       "at_ms": 53120,
       "dur_ms": 0,
       "cut": true,
-      "x": 540.0,
-      "y": 960.0,
-      "scale": 1.0
-    },
-    {
-      "at_ms": 54820,
-      "dur_ms": 500,
-      "cut": false,
       "x": 540.0,
       "y": 960.0,
       "scale": 1.0
@@ -562,7 +562,7 @@
       "job": "identify",
       "question": "Where did they come from?",
       "end_ms": 12540,
-      "cut": null
+      "cut": "time_or_place_jumps"
     },
     {
       "id": "purpose",
@@ -675,26 +675,29 @@
       "dur_ms": 0,
       "do": "enter",
       "beat": "hook",
-      "on": "photo"
+      "on": "photo",
+      "why": "the question is about this animal: show it first, full frame"
     },
     {
       "at_ms": 2020,
-      "dur_ms": 1000,
+      "dur_ms": 550,
       "do": "pull",
       "beat": "hook",
-      "on": "table"
+      "on": "table",
+      "why": "'I'm asking because' turns it into a story: the photo settles onto the table"
     },
     {
-      "at_ms": 3040,
-      "dur_ms": 700,
+      "at_ms": 2620,
+      "dur_ms": 450,
       "do": "move",
-      "beat": "setup",
+      "beat": "hook",
       "on": "photo",
       "to": {
         "x": 0.25,
         "y": 0.13,
         "w": 0.34
-      }
+      },
+      "why": "the photo steps aside to make room for where the story happened"
     },
     {
       "at_ms": 3380,
@@ -702,7 +705,8 @@
       "do": "enter",
       "beat": "setup",
       "on": "paris",
-      "from": "right"
+      "from": "right",
+      "why": "the word 'Paris' brings the place; it comes in from the right, where the journey ends"
     },
     {
       "at_ms": 4200,
@@ -710,35 +714,41 @@
       "do": "stamp",
       "beat": "setup",
       "on": "paris",
-      "text": "PARIS 1865"
+      "text": "PARIS 1865",
+      "why": "the date is a fixed fact: stamp it on the place",
+      "sound": "pop"
     },
     {
       "at_ms": 7700,
-      "dur_ms": 400,
+      "dur_ms": 0,
       "do": "exit",
       "beat": "journey",
-      "on": "paris"
+      "on": "paris",
+      "why": "the jump back in time clears Paris"
     },
     {
       "at_ms": 7700,
-      "dur_ms": 400,
+      "dur_ms": 0,
       "do": "exit",
       "beat": "journey",
-      "on": "photo"
+      "on": "photo",
+      "why": "the photo has done its job"
     },
     {
       "at_ms": 8039,
       "dur_ms": 500,
       "do": "enter",
       "beat": "journey",
-      "on": "route"
+      "on": "route",
+      "why": "the journey starts: the route lies on the table, not yet drawn"
     },
     {
       "at_ms": 8820,
       "dur_ms": 200,
       "do": "enter",
       "beat": "journey",
-      "on": "marks"
+      "on": "marks",
+      "why": "'34' is a number to keep: one mark per animal"
     },
     {
       "at_ms": 8820,
@@ -746,28 +756,32 @@
       "do": "count",
       "beat": "journey",
       "on": "marks",
-      "to": 34
+      "to": 34,
+      "why": "the marks fill up to 34 while the number is spoken"
     },
     {
       "at_ms": 10600,
       "dur_ms": 1400,
       "do": "draw",
       "beat": "journey",
-      "on": "route"
+      "on": "route",
+      "why": "'came over from Mexico City': the line travels as the words do"
     },
     {
       "at_ms": 12540,
       "dur_ms": 400,
       "do": "exit",
       "beat": "purpose",
-      "on": "route"
+      "on": "route",
+      "why": "the journey is over"
     },
     {
       "at_ms": 12540,
       "dur_ms": 500,
       "do": "enter",
       "beat": "purpose",
-      "on": "tank"
+      "on": "tank",
+      "why": "'for the zoo': where they were going, a tank"
     },
     {
       "at_ms": 12800,
@@ -775,20 +789,23 @@
       "do": "label",
       "beat": "purpose",
       "on": "marks",
-      "text": "for the zoo"
+      "text": "for the zoo",
+      "why": "name what the 34 were for"
     },
     {
       "at_ms": 13560,
       "dur_ms": 2000,
       "do": "still",
-      "beat": "purpose"
+      "beat": "purpose",
+      "why": "'nobody was planning any science': hold, the irony needs a beat"
     },
     {
       "at_ms": 15700,
       "dur_ms": 400,
       "do": "exit",
       "beat": "the_man",
-      "on": "tank"
+      "on": "tank",
+      "why": "the zoo part is done"
     },
     {
       "at_ms": 15700,
@@ -797,7 +814,8 @@
       "beat": "the_man",
       "on": "marks",
       "to": 34,
-      "highlight": 6
+      "highlight": 6,
+      "why": "'six went': six of the 34 marks light up"
     },
     {
       "at_ms": 16400,
@@ -805,32 +823,36 @@
       "do": "enter",
       "beat": "the_man",
       "on": "dumeril",
-      "from": "left"
+      "from": "left",
+      "why": "the name brings the man; he comes from the left, the side the story starts"
     },
     {
       "at_ms": 17820,
       "dur_ms": 400,
       "do": "exit",
       "beat": "belief",
-      "on": "marks"
+      "on": "marks",
+      "why": "from the man to what he saw"
     },
     {
       "at_ms": 17820,
       "dur_ms": 400,
       "do": "exit",
       "beat": "belief",
-      "on": "dumeril"
+      "on": "dumeril",
+      "why": "from the man to what he saw"
     },
     {
       "at_ms": 18000,
       "dur_ms": 500,
       "do": "enter",
       "beat": "belief",
-      "on": "hero"
+      "on": "hero",
+      "why": "'he looked at': the animal he looked at"
     },
     {
       "at_ms": 18540,
-      "dur_ms": 1200,
+      "dur_ms": 1100,
       "do": "push",
       "beat": "belief",
       "on": "hero",
@@ -838,7 +860,8 @@
         "x": 0.66,
         "y": 0.3
       },
-      "zoom": 1.5
+      "zoom": 1.5,
+      "why": "'feathery gills': look closer where he looked"
     },
     {
       "at_ms": 19100,
@@ -850,14 +873,16 @@
       "point": {
         "x": 0.65,
         "y": 0.22
-      }
+      },
+      "why": "the gills are the evidence he used: circle them"
     },
     {
       "at_ms": 19780,
-      "dur_ms": 1000,
+      "dur_ms": 550,
       "do": "pull",
       "beat": "belief",
-      "on": "table"
+      "on": "table",
+      "why": "'agreed with the textbooks': step back to bring in the book"
     },
     {
       "at_ms": 20360,
@@ -865,7 +890,8 @@
       "do": "enter",
       "beat": "belief",
       "on": "plate",
-      "from": "top"
+      "from": "top",
+      "why": "the textbook itself arrives, from above, as the authority"
     },
     {
       "at_ms": 21400,
@@ -873,35 +899,40 @@
       "do": "label",
       "beat": "belief",
       "on": "hero",
-      "text": "larva"
+      "text": "larva",
+      "why": "the verdict, as one word on the animal"
     },
     {
       "at_ms": 22440,
       "dur_ms": 500,
       "do": "enter",
       "beat": "belief",
-      "on": "tadpole"
+      "on": "tadpole",
+      "why": "'think tadpoles': the comparison the viewer knows"
     },
     {
       "at_ms": 23780,
       "dur_ms": 400,
       "do": "exit",
       "beat": "break",
-      "on": "plate"
+      "on": "plate",
+      "why": "the comparison is made"
     },
     {
       "at_ms": 23780,
       "dur_ms": 400,
       "do": "exit",
       "beat": "break",
-      "on": "tadpole"
+      "on": "tadpole",
+      "why": "the comparison is made"
     },
     {
       "at_ms": 24100,
       "dur_ms": 500,
       "do": "enter",
       "beat": "break",
-      "on": "tick"
+      "on": "tick",
+      "why": "time passes: +6 months"
     },
     {
       "at_ms": 25960,
@@ -909,7 +940,8 @@
       "do": "enter",
       "beat": "break",
       "on": "eggs",
-      "from": "top"
+      "from": "top",
+      "why": "'had babies': the eggs drop in on the word"
     },
     {
       "at_ms": 26120,
@@ -917,21 +949,25 @@
       "do": "punch",
       "beat": "break",
       "on": "eggs",
-      "zoom": 1.25
+      "zoom": 1.25,
+      "why": "the surprise of the film: larvae had babies",
+      "sound": "hit"
     },
     {
       "at_ms": 27260,
       "dur_ms": 400,
       "do": "exit",
       "beat": "problem",
-      "on": "tick"
+      "on": "tick",
+      "why": "the time mark has done its job"
     },
     {
       "at_ms": 27260,
       "dur_ms": 900,
       "do": "pull",
       "beat": "problem",
-      "on": "table"
+      "on": "table",
+      "why": "'you see the problem': step back, both facts on the table"
     },
     {
       "at_ms": 27740,
@@ -939,48 +975,55 @@
       "do": "label",
       "beat": "problem",
       "on": "hero",
-      "text": "larva?"
+      "text": "larva?",
+      "why": "the verdict now in doubt"
     },
     {
       "at_ms": 28920,
       "dur_ms": 500,
       "do": "enter",
       "beat": "problem",
-      "on": "reiss"
+      "on": "reiss",
+      "why": "the rule 'larvae don't breed' gets its source"
     },
     {
       "at_ms": 30440,
       "dur_ms": 1600,
       "do": "still",
-      "beat": "problem"
+      "beat": "problem",
+      "why": "'only adults do': hold the contradiction"
     },
     {
       "at_ms": 32040,
       "dur_ms": 0,
       "do": "exit",
       "beat": "twist",
-      "on": "hero"
+      "on": "hero",
+      "why": "the cut goes to the real animal"
     },
     {
       "at_ms": 32040,
       "dur_ms": 0,
       "do": "exit",
       "beat": "twist",
-      "on": "eggs"
+      "on": "eggs",
+      "why": "the cut goes to the real animal"
     },
     {
       "at_ms": 32040,
       "dur_ms": 0,
       "do": "exit",
       "beat": "twist",
-      "on": "reiss"
+      "on": "reiss",
+      "why": "the cut goes to the real animal"
     },
     {
       "at_ms": 32040,
       "dur_ms": 0,
       "do": "enter",
       "beat": "twist",
-      "on": "footage"
+      "on": "footage",
+      "why": "'did this': show it, real footage"
     },
     {
       "at_ms": 34700,
@@ -992,28 +1035,32 @@
       "point": {
         "x": 0.72,
         "y": 0.72
-      }
+      },
+      "why": "'watch the gills': point at them"
     },
     {
       "at_ms": 38720,
       "dur_ms": 0,
       "do": "exit",
       "beat": "guess",
-      "on": "footage"
+      "on": "footage",
+      "why": "back to the table to think"
     },
     {
       "at_ms": 38720,
       "dur_ms": 0,
       "do": "enter",
       "beat": "guess",
-      "on": "hero"
+      "on": "hero",
+      "why": "the gilled animal, the one that did not change"
     },
     {
       "at_ms": 39360,
       "dur_ms": 500,
       "do": "enter",
       "beat": "guess",
-      "on": "land"
+      "on": "land",
+      "why": "'only some': the one that did change, beside it"
     },
     {
       "at_ms": 40220,
@@ -1021,35 +1068,40 @@
       "do": "enter",
       "beat": "guess",
       "on": "dumeril",
-      "from": "left"
+      "from": "left",
+      "why": "'Duméril's guess': the man comes back with an idea"
     },
     {
       "at_ms": 41500,
       "dur_ms": 0,
       "do": "enter",
       "beat": "guess",
-      "on": "chain"
+      "on": "chain",
+      "why": "his reasoning appears"
     },
     {
       "at_ms": 41500,
       "dur_ms": 1300,
       "do": "draw",
       "beat": "guess",
-      "on": "chain"
+      "on": "chain",
+      "why": "'no gills, no choice': the chain draws as it is said"
     },
     {
       "at_ms": 43520,
       "dur_ms": 400,
       "do": "exit",
       "beat": "experiment",
-      "on": "chain"
+      "on": "chain",
+      "why": "the idea becomes an act"
     },
     {
       "at_ms": 43520,
       "dur_ms": 400,
       "do": "exit",
       "beat": "experiment",
-      "on": "land"
+      "on": "land",
+      "why": "the idea becomes an act"
     },
     {
       "at_ms": 44180,
@@ -1057,13 +1109,16 @@
       "do": "state",
       "beat": "experiment",
       "on": "hero",
-      "to": "cut"
+      "to": "cut",
+      "why": "'cut them off': the gills go",
+      "sound": "whoosh"
     },
     {
       "at_ms": 45400,
       "dur_ms": 1100,
       "do": "still",
-      "beat": "experiment"
+      "beat": "experiment",
+      "why": "'it didn't work': hold"
     },
     {
       "at_ms": 46600,
@@ -1071,14 +1126,16 @@
       "do": "state",
       "beat": "experiment",
       "on": "hero",
-      "to": "gilled"
+      "to": "gilled",
+      "why": "'they grew back': the gills return"
     },
     {
       "at_ms": 47740,
       "dur_ms": 400,
       "do": "exit",
       "beat": "paper",
-      "on": "dumeril"
+      "on": "dumeril",
+      "why": "the experiment is over"
     },
     {
       "at_ms": 49540,
@@ -1086,63 +1143,64 @@
       "do": "label",
       "beat": "paper",
       "on": "hero",
-      "text": "first regeneration paper"
+      "text": "first regeneration paper",
+      "why": "what the failure became"
     },
     {
       "at_ms": 49860,
       "dur_ms": 500,
       "do": "enter",
       "beat": "paper",
-      "on": "reiss"
+      "on": "reiss",
+      "why": "the claim gets its source"
     },
     {
       "at_ms": 53120,
       "dur_ms": 0,
       "do": "exit",
       "beat": "today",
-      "on": "hero"
+      "on": "hero",
+      "why": "jump to today"
     },
     {
       "at_ms": 53120,
       "dur_ms": 0,
       "do": "exit",
       "beat": "today",
-      "on": "reiss"
+      "on": "reiss",
+      "why": "jump to today"
     },
     {
       "at_ms": 53120,
       "dur_ms": 0,
       "do": "enter",
       "beat": "today",
-      "on": "modern"
+      "on": "modern",
+      "why": "'today': a modern axolotl"
     },
     {
       "at_ms": 54820,
       "dur_ms": 400,
       "do": "exit",
       "beat": "answer",
-      "on": "modern"
+      "on": "modern",
+      "why": "from today back to the question"
     },
     {
       "at_ms": 54820,
       "dur_ms": 500,
-      "do": "pull",
+      "do": "enter",
       "beat": "answer",
-      "on": "table"
+      "on": "hero",
+      "why": "'the switch': the animal the switch acts on"
     },
     {
       "at_ms": 55440,
-      "dur_ms": 500,
+      "dur_ms": 400,
       "do": "enter",
       "beat": "answer",
-      "on": "hero"
-    },
-    {
-      "at_ms": 55780,
-      "dur_ms": 500,
-      "do": "enter",
-      "beat": "answer",
-      "on": "drop"
+      "on": "drop",
+      "why": "the switch itself: a drop of hormone"
     },
     {
       "at_ms": 56620,
@@ -1150,18 +1208,20 @@
       "do": "label",
       "beat": "answer",
       "on": "drop",
-      "text": "thyroxine (T4)"
+      "text": "thyroxine (T4)",
+      "why": "name it"
     },
     {
       "at_ms": 56620,
       "dur_ms": 500,
       "do": "enter",
       "beat": "answer",
-      "on": "lazcano"
+      "on": "lazcano",
+      "why": "the claim gets its source"
     },
     {
-      "at_ms": 57100,
-      "dur_ms": 700,
+      "at_ms": 56620,
+      "dur_ms": 450,
       "do": "move",
       "beat": "answer",
       "on": "drop",
@@ -1169,7 +1229,8 @@
         "x": 0.8,
         "y": 0.29,
         "w": 0.06
-      }
+      },
+      "why": "the hormone goes into the animal"
     },
     {
       "at_ms": 57100,
@@ -1177,21 +1238,24 @@
       "do": "state",
       "beat": "answer",
       "on": "hero",
-      "to": "land"
+      "to": "land",
+      "why": "with the hormone, it turns into the land form"
     },
     {
       "at_ms": 58120,
       "dur_ms": 400,
       "do": "exit",
       "beat": "open_end",
-      "on": "drop"
+      "on": "drop",
+      "why": "the hormone answer is done"
     },
     {
       "at_ms": 58120,
       "dur_ms": 400,
       "do": "exit",
       "beat": "open_end",
-      "on": "lazcano"
+      "on": "lazcano",
+      "why": "the hormone answer is done"
     },
     {
       "at_ms": 59000,
@@ -1199,7 +1263,8 @@
       "do": "state",
       "beat": "open_end",
       "on": "hero",
-      "to": "gilled"
+      "to": "gilled",
+      "why": "'flipped on their own': back to the start, the open case"
     },
     {
       "at_ms": 59280,
@@ -1207,27 +1272,31 @@
       "do": "label",
       "beat": "open_end",
       "on": "hero",
-      "text": "?"
+      "text": "?",
+      "why": "nobody knows"
     },
     {
       "at_ms": 60320,
       "dur_ms": 900,
       "do": "still",
-      "beat": "open_end"
+      "beat": "open_end",
+      "why": "'I don't know': hold the open question"
     },
     {
       "at_ms": 61400,
       "dur_ms": 0,
       "do": "exit",
       "beat": "callback",
-      "on": "hero"
+      "on": "hero",
+      "why": "back to the opening picture"
     },
     {
       "at_ms": 61400,
       "dur_ms": 0,
       "do": "enter",
       "beat": "callback",
-      "on": "photo"
+      "on": "photo",
+      "why": "the same photo as the first frame, now with an answer"
     },
     {
       "at_ms": 63980,
@@ -1239,7 +1308,8 @@
         "x": 0.5,
         "y": 0.45
       },
-      "zoom": 1.35
+      "zoom": 1.35,
+      "why": "'this one can': move in on the animal"
     }
   ],
   "sfx": [

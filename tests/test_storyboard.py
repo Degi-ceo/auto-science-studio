@@ -28,7 +28,7 @@ BOARD = {
     "beats": [
         {"id": "hook", "at": "1:Can", "question": "What is this?", "job": "identify", "actions": [
             {"at": "1:Can", "do": "enter", "on": "photo", "dur": 0},
-            {"at": "1:Paris", "do": "pull", "on": "table"},
+            {"at": "1:Paris", "do": "pull", "on": "table", "dur": 500},
             {"at": "1:1865", "do": "stamp", "on": "photo", "text": "PARIS 1865", "sound": "hit"},
         ]},
         {"id": "break", "at": "2:Six", "question": "How?", "job": "prove",
@@ -48,7 +48,17 @@ PHOTO = AssetRecord(0, "commons_photo", "File:Axolotl.jpg", "assets/cast_photo.j
                     "A", "CC BY 4.0", "", "", "A / CC BY 4.0")
 
 
+def _why(board):
+    """Every action needs a reason in the story; tests that are not about that give one."""
+    board = copy.deepcopy(board)
+    for beat in board["beats"]:
+        for a in beat["actions"]:
+            a.setdefault("why", "the story says so")
+    return board
+
+
 def _compile(board):
+    board = _why(board)
     world, errors = storyboard.check(board, SCRIPT)
     assert errors == []
     words = align.script_words(SCRIPT)
@@ -57,7 +67,7 @@ def _compile(board):
 
 
 def _errors(board):
-    return storyboard.check(board, SCRIPT)[1]
+    return storyboard.check(_why(board), SCRIPT)[1]
 
 
 def test_valid_board_compiles_to_timeline_v4():
@@ -197,3 +207,40 @@ def test_animatic_card_lists_meanings(tmp_path):
     Image.new("RGB", (540, 960), "white").save(img)
     paths = animatic.sheets([img, img], tl, BOARD, words, tmp_path)
     assert len(paths) == 1 and paths[0].exists()
+
+
+def test_every_action_needs_a_reason_in_the_story():
+    board = copy.deepcopy(BOARD)
+    errors = storyboard.check(board, SCRIPT)[1]
+    assert any("needs 'why'" in e for e in errors)
+    assert storyboard.check(_why(board), SCRIPT)[1] == []
+
+
+def test_two_loud_changes_on_different_things_cannot_overlap():
+    board = copy.deepcopy(BOARD)
+    # the marks enter while the hero is still being punched in on: a stack of effects
+    board["beats"][1]["actions"].insert(4, {"at": "2:babies", "do": "enter", "on": "marks"})
+    board["beats"][1]["actions"] = [a for a in board["beats"][1]["actions"] if a["at"] != "2:Nobody"]
+    with pytest.raises(StoryboardError) as e:
+        _compile(board)
+    assert any("one change at a time" in x for x in e.value.errors)
+
+
+def test_changes_on_the_same_thing_are_one_gesture():
+    board = copy.deepcopy(BOARD)
+    board["beats"][1]["actions"].insert(2, {"at": "2:later", "do": "push", "on": "hero", "zoom": 1.2, "dur": 300})
+    _compile(board)  # enter then push on the hero: no stack
+
+
+def test_shot_plan_lists_every_change_with_its_second_and_reason():
+    from studio import shotplan
+    board = _why(copy.deepcopy(BOARD))
+    board["beats"][0]["actions"][1]["why"] = "the photo settles onto the table"
+    tl = _compile(board)
+    words = align.script_words(SCRIPT)
+    align.estimate_words(words)
+    text = shotplan.shot_plan(tl, words, "Test")
+    assert "## 1." in text and "## 2." in text
+    assert "the photo settles onto the table" in text
+    assert "“1865,”" in text and "PARIS 1865" in text
+    assert text.count("\n| ") == len(tl["events"]) + len(tl["beats"])  # one row per change + a header per beat

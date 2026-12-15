@@ -365,10 +365,17 @@ reguły i kompilator: `studio/storyboard.py`, testy: `tests/test_storyboard.py`.
   najwyżej 1 punch; najwyżej 5 efektów dźwiękowych i tylko na widocznej zmianie; akcja tylko na elemencie, który
   jest na stole; akcja w oknie swojego beatu; nic nie dzieje się w trakcie `still`; najwyżej 4 s bez żadnej zmiany
   na ekranie (nagranie, które gra, to zmiana); najwyżej 2 teksty naraz poza napisami i paskami źródeł;
-  każda zmiana kończy się w swoim beacie (najwyżej 150 ms zapasu).
+  każda zmiana kończy się w swoim beacie (najwyżej 150 ms zapasu);
+  każda akcja ma `why` (co w opowieści ją wywołuje teraz); jedna zmiana naraz: „głośna” zmiana (enter, move, state,
+  draw, stamp, mark, push, pull, punch) na jednej rzeczy nie zaczyna się, gdy inna rzecz jeszcze się rusza
+  (najkrócej 400 ms); kilka zmian na tej samej rzeczy to jeden gest; wyjścia, etykiety, liczniki, paski źródeł
+  i podmiany 0 ms przy cięciu są ciche.
 - Kamera: element kadrowany (`whole`, `width`, push) ląduje środkiem na wysokości 700 px, nad pasem napisów;
   `cover` wypełnia kadr z 5% zapasem (przechylona odbitka nie pokazuje rogów). Punch to szarpnięcie o `zoom`
   od bieżącego kadru, push nigdy nie oddala.
+- Plan scen co do sekundy: każdy etap `timeline` zapisuje `output/shot_plan.md` (`studio/shotplan.py`): na beat
+  słowa lektora, pytanie widza, zadanie obrazu, cięcie z powodem, tabela zmian (sekunda, słowo, zmiana, na czym,
+  znaczenie, po co, czas trwania, dźwięk), fragmenty nagrań i co jest na ekranie na końcu beatu.
 - Animatyk: `python build_video.py --episode <slug> --draft --animatic` renderuje klatkę pod koniec każdego beatu
   i składa `output/animatic_N.png`: pod klatką czas, wypowiedziane słowa, pytanie widza, zadanie obrazu, powód
   cięcia i każda akcja z jej znaczeniem ze słownika. To jest plan do akceptacji przed pełnym renderem.
@@ -720,6 +727,12 @@ Stan na 2026-12-15: zbudowany system storyboardu (4.4) i pilot z niego. Dalsza k
 - 2026-12-15 — doprecyzowanie decyzji z 2026-12-11: „bez animacji postaci” dotyczy prowadzącego, nie rysowanego
   bohatera-zwierzęcia. Użytkownik: „jeśli animacja pomaga w opowiadaniu historii jak aksolotl itp. to zostaw”.
   Rysowany aksolotl i jego stany zostają; propozycja usunięcia rysowanych zwierząt wycofana przed zmianą kodu.
+
+- 2026-12-15 — etap 3 (część 1), reguły płynności: `why` obowiązkowe, zakaz nakładania zmian (opis w 4.4),
+  plan scen `output/shot_plan.md` z dokładnymi sekundami. Storyboard aksolotla przepisany: 75 akcji z powodem,
+  9 nałożonych par rozdzielonych (np. pull + wejście ryciny, kropla + zmiana bohatera), cięcie przy „A year earlier”,
+  zbędny pull po cięciu „today” usunięty, push na zdjęciu Paryża usunięty (pasek źródła wchodził pod napisy).
+  Jeden język ruchu już jest (jedna krzywa w `stage/state.ts`); przeniesienie do pliku świata przy drugim świecie (etap 7).
 
 ## 11. Kiedy wrócić do mocniejszego modelu
 
