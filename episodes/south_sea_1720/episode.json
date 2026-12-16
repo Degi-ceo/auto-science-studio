@@ -1,0 +1,56 @@
+{
+  "version": 5,
+  "meta": {
+    "slug": "south_sea_1720",
+    "title": "A monument to a crash",
+    "format": "short_9x16",
+    "domain": "essay",
+    "language": "en",
+    "reviewed": false
+  },
+  "audio": {
+    "target_lufs": -14.0
+  },
+  "sources": {
+    "met_396205": {
+      "citation": "William Hogarth, The South Sea Scheme (etching and engraving), The Metropolitan Museum of Art, 396205",
+      "url": "https://www.metmuseum.org/art/collection/search/396205",
+      "type": "url"
+    },
+    "met_396202": {
+      "citation": "After William Hogarth, An Emblematic Print on the South Sea (late 18th century), The Metropolitan Museum of Art, 396202",
+      "url": "https://www.metmuseum.org/art/collection/search/396202",
+      "type": "url"
+    },
+    "met_211376": {
+      "citation": "John Croker, Two guineas coin of George I (1717), The Metropolitan Museum of Art, 211376",
+      "url": "https://www.metmuseum.org/art/collection/search/211376",
+      "type": "url"
+    },
+    "wiki_south_sea": {
+      "citation": "South Sea Company, Wikipedia (share prices in 1720; to be checked against Frehen, Goetzmann & Rouwenhorst 2013)",
+      "url": "https://en.wikipedia.org/wiki/South_Sea_Company",
+      "type": "url"
+    }
+  },
+  "chapters": [
+    {
+      "id": "ch01_monument",
+      "title": "A monument to a crash",
+      "transition_in": "none"
+    }
+  ],
+  "publish": {
+    "summary": "In 1720 South Sea Company shares went from about 128 pounds to about 1,000 and back to 150 in a year. William Hogarth drew London's verdict as a monument. A test episode built from The Met's open-access collection.",
+    "tags": [
+      "South Sea Bubble",
+      "1720",
+      "William Hogarth",
+      "financial bubble",
+      "economic history",
+      "essay"
+    ],
+    "synthetic": [],
+    "altered_content": false
+  }
+}

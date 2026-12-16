@@ -1,0 +1,524 @@
+{
+  "version": 1,
+  "world": {
+    "id": "modern_dossier",
+    "why": "A modern case file on an old crash: dark desk, sharp type, real objects."
+  },
+  "opening": {
+    "set": "dark",
+    "camera": {
+      "on": "scheme",
+      "fit": "cover"
+    }
+  },
+  "cast": [
+    {
+      "id": "scheme",
+      "kind": "print",
+      "source": {
+        "type": "met_object",
+        "target": "396205"
+      },
+      "caption": "The South Sea Scheme · William Hogarth",
+      "layout": {
+        "zone": "grid_2x1_a",
+        "landscape": {
+          "zone": "grid_2x1_a",
+          "scale": 0.85
+        }
+      }
+    },
+    {
+      "id": "coin",
+      "kind": "cutout",
+      "hero": true,
+      "source": {
+        "type": "met_object",
+        "target": "211376"
+      },
+      "caption": "Two guineas of George I, 1717",
+      "layout": {
+        "zone": "grid_2x1_b",
+        "scale": 0.85
+      }
+    },
+    {
+      "id": "company",
+      "kind": "label",
+      "text": "South Sea Company",
+      "style": "name",
+      "layout": {
+        "zone": "top_center",
+        "landscape": {
+          "zone": "grid_2x1_a"
+        }
+      }
+    },
+    {
+      "id": "card_ride",
+      "kind": "title_card",
+      "title": "THE RIDE"
+    },
+    {
+      "id": "rise",
+      "kind": "chart",
+      "layout": {
+        "zone": "center"
+      },
+      "chart": {
+        "type": "bar",
+        "unit": "pounds a share",
+        "points": [
+          {
+            "label": "January",
+            "value": 128
+          },
+          {
+            "label": "May",
+            "value": 550
+          },
+          {
+            "label": "summer",
+            "value": 1000
+          }
+        ]
+      }
+    },
+    {
+      "id": "card_fall",
+      "kind": "title_card",
+      "title": "THE FALL"
+    },
+    {
+      "id": "fall",
+      "kind": "chart",
+      "layout": {
+        "zone": "center"
+      },
+      "chart": {
+        "type": "bar",
+        "unit": "pounds a share",
+        "points": [
+          {
+            "label": "January",
+            "value": 128
+          },
+          {
+            "label": "May",
+            "value": 550
+          },
+          {
+            "label": "summer",
+            "value": 1000
+          },
+          {
+            "label": "September",
+            "value": 150
+          }
+        ]
+      }
+    },
+    {
+      "id": "reprint",
+      "kind": "print",
+      "source": {
+        "type": "met_object",
+        "target": "396202"
+      },
+      "caption": "An Emblematic Print on the South Sea · after Hogarth",
+      "layout": {
+        "zone": "grid_2x1_b",
+        "landscape": {
+          "zone": "grid_2x1_b",
+          "scale": 0.85
+        }
+      }
+    }
+  ],
+  "beats": [
+    {
+      "id": "hook",
+      "at": "1:This",
+      "question": "What is this picture of?",
+      "job": "identify",
+      "camera_drift": "glide",
+      "actions": [
+        {
+          "at": "1:This",
+          "do": "enter",
+          "why": "the real thing from the first frame: London in 1720, by Hogarth",
+          "on": "scheme",
+          "dur": 0
+        },
+        {
+          "at": "1:Hogarth",
+          "do": "label",
+          "why": "who drew it, as his name is said",
+          "on": "scheme",
+          "text": "William Hogarth"
+        },
+        {
+          "at": "1:monument",
+          "do": "push",
+          "why": "the words point at the monument: go there",
+          "on": "scheme",
+          "focus": {
+            "x": 0.85,
+            "y": 0.42
+          },
+          "zoom": 2.4,
+          "dur": 650
+        }
+      ]
+    },
+    {
+      "id": "inscription",
+      "at": "1:Read",
+      "question": "What does the monument say?",
+      "job": "prove",
+      "actions": [
+        {
+          "at": "1:destruction",
+          "do": "mark",
+          "why": "the inscription is the evidence: underline it as it is read",
+          "on": "scheme",
+          "shape": "underline",
+          "point": {
+            "x": 0.85,
+            "y": 0.47
+          }
+        },
+        {
+          "at": "1:1720",
+          "do": "stamp",
+          "why": "place and date are fixed facts",
+          "on": "scheme",
+          "text": "LONDON 1720"
+        }
+      ]
+    },
+    {
+      "id": "company",
+      "at": "2:The",
+      "question": "Who was the South Sea Company?",
+      "job": "identify",
+      "cut": {
+        "why": "question_changes",
+        "note": "from the joke to the company"
+      },
+      "actions": [
+        {
+          "at": "2:The",
+          "do": "exit",
+          "why": "the picture has made its point; now the company",
+          "on": "scheme",
+          "dur": 0
+        },
+        {
+          "at": "2:The",
+          "do": "pull",
+          "why": "back to the whole table",
+          "dur": 600
+        },
+        {
+          "at": "2:Company",
+          "do": "enter",
+          "why": "the name, as it is said",
+          "on": "company"
+        },
+        {
+          "at": "2:trick",
+          "do": "enter",
+          "why": "the money in the trick: real gold coin of the time",
+          "on": "coin"
+        },
+        {
+          "at": "2:debt",
+          "do": "label",
+          "why": "the trick in three words",
+          "on": "coin",
+          "text": "debt for shares"
+        }
+      ]
+    },
+    {
+      "id": "rise",
+      "at": "3:In",
+      "question": "How high did the shares go?",
+      "job": "prove",
+      "cut": {
+        "why": "question_changes",
+        "note": "the ride"
+      },
+      "actions": [
+        {
+          "at": "3:In",
+          "do": "exit",
+          "why": "new question",
+          "on": "company",
+          "dur": 0
+        },
+        {
+          "at": "3:In",
+          "do": "exit",
+          "why": "the coin waits; the price takes the stage",
+          "on": "coin",
+          "dur": 0
+        },
+        {
+          "at": "3:In",
+          "do": "enter",
+          "why": "a new part of the story: the ride up",
+          "on": "card_ride"
+        },
+        {
+          "at": "3:about",
+          "do": "enter",
+          "why": "the prices as they are said",
+          "on": "rise"
+        },
+        {
+          "at": "3:128",
+          "do": "draw",
+          "why": "the bars grow with each price, January to summer",
+          "on": "rise",
+          "dur": 4100
+        }
+      ]
+    },
+    {
+      "id": "climb",
+      "at": "4:Would",
+      "question": "Would you have stayed off?",
+      "job": "question",
+      "actions": [
+        {
+          "at": "4:Would",
+          "do": "exit",
+          "why": "from the numbers to the people",
+          "on": "rise",
+          "dur": 0
+        },
+        {
+          "at": "4:Would",
+          "do": "enter",
+          "why": "the question is about your money: the coin is back",
+          "on": "coin"
+        },
+        {
+          "at": "4:Look",
+          "do": "enter",
+          "why": "back to Hogarth: he drew the answer",
+          "on": "scheme",
+          "dur": 0
+        },
+        {
+          "at": "4:merry-go-round",
+          "do": "push",
+          "why": "the words point at the wheel",
+          "on": "scheme",
+          "focus": {
+            "x": 0.53,
+            "y": 0.36
+          },
+          "zoom": 2.2,
+          "dur": 900
+        },
+        {
+          "at": "4:nowhere",
+          "do": "mark",
+          "why": "a ride that goes round in a circle",
+          "on": "scheme",
+          "shape": "circle",
+          "point": {
+            "x": 0.53,
+            "y": 0.36
+          }
+        }
+      ]
+    },
+    {
+      "id": "devil",
+      "at": "5:Down",
+      "question": "Who gains from the ride?",
+      "job": "prove",
+      "actions": [
+        {
+          "at": "5:Down",
+          "do": "pull",
+          "why": "out of the wheel, to find the corner",
+          "dur": 700
+        },
+        {
+          "at": "5:Devil",
+          "do": "push",
+          "why": "the words point at the Devil",
+          "on": "scheme",
+          "focus": {
+            "x": 0.11,
+            "y": 0.47
+          },
+          "zoom": 2.4,
+          "dur": 800
+        },
+        {
+          "at": "5:pieces",
+          "do": "mark",
+          "why": "the pieces of Fortune: the evidence",
+          "on": "scheme",
+          "shape": "circle",
+          "point": {
+            "x": 0.11,
+            "y": 0.47
+          }
+        },
+        {
+          "at": "5:crowd",
+          "do": "pull",
+          "why": "out to the whole table before the fall",
+          "dur": 700
+        }
+      ]
+    },
+    {
+      "id": "fall",
+      "at": "6:Then",
+      "question": "What happened next?",
+      "job": "consequence",
+      "cut": {
+        "why": "question_changes",
+        "note": "the fall"
+      },
+      "actions": [
+        {
+          "at": "6:Then",
+          "do": "exit",
+          "why": "the party is over",
+          "on": "scheme",
+          "dur": 0
+        },
+        {
+          "at": "6:Then",
+          "do": "exit",
+          "why": "the money is gone",
+          "on": "coin",
+          "dur": 0
+        },
+        {
+          "at": "6:Then",
+          "do": "enter",
+          "why": "a new part of the story: the fall",
+          "on": "card_fall"
+        },
+        {
+          "at": "6:September",
+          "do": "enter",
+          "why": "the same chart, now with September",
+          "on": "fall"
+        },
+        {
+          "at": "6:worth",
+          "do": "draw",
+          "why": "the bars again, down to the last one",
+          "on": "fall",
+          "dur": 1200
+        }
+      ]
+    },
+    {
+      "id": "gold",
+      "at": "7:And",
+      "question": "What did people lose?",
+      "job": "identify",
+      "actions": [
+        {
+          "at": "7:And",
+          "do": "exit",
+          "why": "from the price to what was paid",
+          "on": "fall",
+          "dur": 0
+        },
+        {
+          "at": "7:Gold",
+          "do": "enter",
+          "why": "the hero returns: real gold",
+          "on": "coin"
+        },
+        {
+          "at": "7:coin",
+          "do": "mark",
+          "why": "the king on the gold: this is the money",
+          "on": "coin",
+          "shape": "circle",
+          "point": {
+            "x": 0.6,
+            "y": 0.45
+          }
+        },
+        {
+          "at": "7:First",
+          "do": "stamp",
+          "why": "the coin's date is a fixed fact",
+          "on": "coin",
+          "text": "1717"
+        },
+        {
+          "at": "7:paper",
+          "do": "label",
+          "why": "what the gold bought",
+          "on": "coin",
+          "text": "a promise on paper"
+        }
+      ]
+    },
+    {
+      "id": "outlived",
+      "at": "8:Hogarth's",
+      "question": "Why does this still matter?",
+      "job": "consequence",
+      "cut": {
+        "why": "return_to_opening",
+        "note": "back to the picture, now with its copy"
+      },
+      "actions": [
+        {
+          "at": "8:Hogarth's",
+          "do": "exit",
+          "why": "back to the picture",
+          "on": "coin",
+          "dur": 0
+        },
+        {
+          "at": "8:Hogarth's",
+          "do": "pull",
+          "why": "the whole table: both pictures",
+          "dur": 600
+        },
+        {
+          "at": "8:joke",
+          "do": "enter",
+          "why": "the opening picture, with a new meaning",
+          "on": "scheme",
+          "dur": 0
+        },
+        {
+          "at": "8:engraved",
+          "do": "enter",
+          "why": "the same picture, engraved again decades later",
+          "on": "reprint"
+        },
+        {
+          "at": "8:ride",
+          "do": "mark",
+          "why": "the same wheel, still turning",
+          "on": "reprint",
+          "shape": "circle",
+          "point": {
+            "x": 0.55,
+            "y": 0.36
+          }
+        }
+      ]
+    }
+  ]
+}

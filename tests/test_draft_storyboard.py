@@ -168,3 +168,13 @@ def test_cli_writes_a_draft_and_never_overwrites_without_asking(tmp_path, capsys
     ds.main(["--episode", str(tmp_path / "tulips"), "--chapter", "ch01_bulb", "--draft", "--overwrite"])
     assert sb_path.read_text() != original
     assert "0 errors" in capsys.readouterr().out
+
+
+def test_claims_without_a_quote_are_fine_where_the_domain_needs_none():
+    """essay / editorial: a claim may have no quote; its numbers still count as claimed, and a draft builds."""
+    _, ch, words, duration = _chapter("tulips", "ch01_bulb")
+    view = {**ch.view, "blocks": [{**b, "claims": [{k: v for k, v in c.items() if k != "quote"}
+                                                    for c in b.get("claims", [])]} for b in ch.view["blocks"]]}
+    assert "1559" in storyboard._claimed_numbers(view)
+    sb, _ = ds.draft(view, words, duration, "modern_dossier", "long_16x9", log=lambda *_: None)
+    assert not any(c["kind"] == "quote_card" for c in sb["cast"])      # no quote, no quote card

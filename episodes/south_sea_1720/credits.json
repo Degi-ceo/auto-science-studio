@@ -1,0 +1,50 @@
+[
+  {
+    "block_id": 0,
+    "type": "met_object",
+    "target": "396205",
+    "path": "assets/cast_scheme.jpg",
+    "width": 2400,
+    "height": 1915,
+    "author": "William Hogarth",
+    "license": "CC0",
+    "license_url": "",
+    "source_url": "https://www.metmuseum.org/art/collection/search/396205",
+    "credit": "William Hogarth, The Met (1722) / CC0",
+    "citation": "",
+    "duration_ms": 0,
+    "shot": 1
+  },
+  {
+    "block_id": 0,
+    "type": "cutout",
+    "target": "211376",
+    "path": "assets/cast_coin.png",
+    "width": 1449,
+    "height": 1443,
+    "author": "John Croker",
+    "license": "CC0",
+    "license_url": "",
+    "source_url": "https://www.metmuseum.org/art/collection/search/211376",
+    "credit": "John Croker, The Met (1717) / CC0",
+    "citation": "",
+    "duration_ms": 0,
+    "shot": 2
+  },
+  {
+    "block_id": 0,
+    "type": "met_object",
+    "target": "396202",
+    "path": "assets/cast_reprint.jpg",
+    "width": 2400,
+    "height": 1923,
+    "author": "William Hogarth",
+    "license": "CC0",
+    "license_url": "",
+    "source_url": "https://www.metmuseum.org/art/collection/search/396202",
+    "credit": "William Hogarth, The Met (late 18th century) / CC0",
+    "citation": "",
+    "duration_ms": 0,
+    "shot": 8
+  }
+]

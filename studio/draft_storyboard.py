@@ -85,6 +85,7 @@ class Beat:
     brk_why: str = ""
     els: list[El] = field(default_factory=list)
     push: tuple[int, str] | None = None   # (word index, element id): a small push in, pulled back next beat
+    pull_at: int | None = None            # word index of a pull back inside this beat (when the next can't)
 
 
 @dataclass
@@ -400,6 +401,9 @@ def render(beats: list[Beat], ctx: Ctx, world_id: str) -> dict:
             actions.append({"at": ctx.anchors[b.push[0]], "do": "push", "on": b.push[1], "zoom": PUSH_ZOOM,
                             "why": "a small push in: the eye stays on what is being said",
                             "dur": _fit_dur(ctx, b, b.push[0], "push")})
+        if b.pull_at is not None:
+            actions.append({"at": ctx.anchors[b.pull_at], "do": "pull", "why": "back to the whole table",
+                            "dur": _fit_dur(ctx, b, b.pull_at, "pull")})
         beat = {"id": b.id, "at": a0, "question": b.question, "job": b.job, "actions": actions}
         if b.brk == "card" and n > 0:
             beat["cut"] = {"why": "question_changes", "note": b.heading[:60]}
@@ -539,11 +543,6 @@ def _micro_push(beats: list[Beat], ctx: Ctx, b: Beat, mid: float) -> bool:
     n = beats.index(b)
     nxt = beats[n + 1] if n + 1 < len(beats) else None
     gap = max(ctx.dur("pull"), storyboard.STACK_MS) + 50
-    if nxt is not None and nxt.brk != "pull":
-        t0 = ctx.t(nxt.start)
-        later = _word_at(ctx, nxt, t0 + gap)
-        if nxt.brk == "card" or (nxt.els and later is None):
-            return False
     on = next((e for e in reversed(b.els) if e.kind != "title_card"), None)
     if on is None:
         return False
@@ -551,6 +550,18 @@ def _micro_push(beats: list[Beat], ctx: Ctx, b: Beat, mid: float) -> bool:
     i = _word_at(ctx, b, max(mid - 300, after))
     if i is None:
         return False
+    end_t = ctx.t(b.end) if b.end < len(ctx.words) else ctx.duration
+    later = None
+    if nxt is not None and nxt.brk != "pull":
+        later = _word_at(ctx, nxt, ctx.t(nxt.start) + gap)
+        if nxt.brk == "card" or (nxt.els and later is None):
+            # the next beat cannot open with the pull: push and pull back inside this beat, if there is room
+            i = _word_at(ctx, b, after)
+            back = None if i is None else _word_at(ctx, b, ctx.t(i) + max(ctx.dur("push"), storyboard.STACK_MS) + 50)
+            if back is None or ctx.t(back) + ctx.dur("pull") > end_t - 100:
+                return False
+            b.push, b.pull_at = (i, on.id), back
+            return True
     b.push = (i, on.id)
     if nxt is not None and nxt.brk != "pull":
         nxt.brk, nxt.brk_why = "pull", "back to the whole table after the push in"

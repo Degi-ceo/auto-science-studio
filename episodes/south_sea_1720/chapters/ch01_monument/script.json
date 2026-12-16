@@ -1,0 +1,94 @@
+{
+  "blocks": [
+    {
+      "id": 1,
+      "chapter": "The monument",
+      "narration": "This is London losing its mind, drawn by William Hogarth. And he hid the punchline on a monument. Read it: erected in memory of the destruction of this city. Not by fire. By the South Sea, in 1720.",
+      "claims": [
+        {
+          "text": "Hogarth's print The South Sea Scheme shows a monument inscribed as erected in memory of the destruction of the city by the South Sea in 1720.",
+          "source_id": "met_396205",
+          "quote": "THIS MONUMENT WAS ERECTED IN MEMORY OF THE DESTRUCTION OF THIS CITY BY THE SOUTH SEA IN 1720"
+        }
+      ]
+    },
+    {
+      "id": 2,
+      "chapter": "The monument",
+      "narration": "The South Sea Company was a trading company with one big trick: it swapped the nation's debt for its own shares.",
+      "claims": [
+        {
+          "text": "In 1720 the South Sea Company converted British government debt into its own shares.",
+          "source_id": "wiki_south_sea"
+        }
+      ]
+    },
+    {
+      "id": 3,
+      "chapter": "The ride",
+      "narration": "In January a share cost about 128 pounds. By the end of May, 550. That summer it touched a thousand.",
+      "claims": [
+        {
+          "text": "South Sea stock was about 128 pounds in January 1720, 550 at the end of May (550 pounds) and close to 1000 pounds that summer; January (128 pounds), May (550 pounds), summer (1000 pounds).",
+          "source_id": "wiki_south_sea"
+        }
+      ]
+    },
+    {
+      "id": 4,
+      "chapter": "The ride",
+      "narration": "Would you have stayed off? Almost nobody did. Look at the middle of the picture: a merry-go-round, packed with riders, going nowhere.",
+      "claims": [
+        {
+          "text": "At the centre of the print a merry-go-round labelled 'Whel Ride' carries a crowd of riders.",
+          "source_id": "met_396205"
+        }
+      ]
+    },
+    {
+      "id": 5,
+      "chapter": "The ride",
+      "narration": "Down on the left, the Devil cuts up Fortune and throws the pieces to the crowd.",
+      "claims": [
+        {
+          "text": "The verses under the print describe the crowd swarming about the Devil's shop, who cuts out Fortune's golden haunches.",
+          "source_id": "met_396205",
+          "quote": "Who Cuts out (B) Fortunes Golden Haunches"
+        }
+      ]
+    },
+    {
+      "id": 6,
+      "chapter": "The fall",
+      "narration": "Then the music stopped. By the end of September a share was worth about 150 pounds.",
+      "claims": [
+        {
+          "text": "By the end of September 1720 South Sea stock had fallen to about 150 pounds; September (150 pounds).",
+          "source_id": "wiki_south_sea"
+        }
+      ]
+    },
+    {
+      "id": 7,
+      "chapter": "The fall",
+      "narration": "And here's what gets me: what went in was real. Gold like this coin of George the First, traded for a promise on paper.",
+      "claims": [
+        {
+          "text": "A gold two-guinea coin of George I, struck in 1717.",
+          "source_id": "met_211376"
+        }
+      ]
+    },
+    {
+      "id": 8,
+      "chapter": "The fall",
+      "narration": "Hogarth's joke outlived the bubble. Decades later the same picture was engraved again, and the Met keeps both. So which ride are you on now?",
+      "claims": [
+        {
+          "text": "A later engraving after Hogarth's design, An Emblematic Print on the South Sea, dates from the late 18th century.",
+          "source_id": "met_396202"
+        }
+      ]
+    }
+  ]
+}

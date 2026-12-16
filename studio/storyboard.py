@@ -172,7 +172,7 @@ def _claimed_numbers(script: dict) -> set[str]:
     out: set[str] = set()
     for b in script["blocks"]:
         for c in b.get("claims", []):
-            for t in (c["quote"], c["text"]):
+            for t in (c.get("quote", ""), c["text"]):
                 out |= numbers(t) | {_NUMBER_WORDS[w] for w in re.findall(r"[a-z]+", t.lower()) if w in _NUMBER_WORDS}
     return out
 
