@@ -1,304 +1,357 @@
-# Mapa repozytorium auto-science-studio (stan 2026-12-15 po etapie 4 planu v5, gałąź `claude/v2-plan`, PR #1)
+# auto-science-studio: architektura i mapa repozytorium
 
-Dokument dla recenzenta (człowieka lub agenta). Opisuje każdy plik w repo, co robi i jak działa,
-oraz przepływ danych między nimi. Źródłem prawdy o celach i decyzjach jest `PLAN.md`
-(sekcja 4: kontrakty, 9: stan, 10: dziennik decyzji, 13: plan bieżący). Na końcu: lista miejsc,
-które warto sprawdzić w pierwszej kolejności.
+Stan na 2026-12-16, gałąź `claude/v2-plan` (draft PR #1), ostatni commit `02ef418`. Plan v5 (`PLAN_v5.md`) jest
+zamknięty w całości; trwa plan v4 z `PLAN.md` §13 (etap 3 prawie skończony).
 
-## 1. Co to jest
+Dokument dla człowieka i dla agenta-recenzenta. Część A opisuje architekturę: warstwy, przepływ danych, kontrakty,
+reguły i bramki. Część B to mapa: każdy plik w repo i co robi. Część C: stan odcinków i znane słabe miejsca.
+Źródłem prawdy o celach i decyzjach jest `PLAN.md` (§4 kontrakty, §9 stan, §10 dziennik decyzji, §13 plan bieżący).
 
-Potok, który z odcinka (`episode.json` + rozdziały: narracja, twierdzenia z dosłownymi cytatami ze źródeł,
-storyboard i nagranie głosu każdego rozdziału) robi pionowy film popularnonaukowy (YouTube Shorts, angielski, 1080×1920, 30 fps, ok. 45–65 s).
+---
 
-- Python (`studio/`, `build_video.py`): walidacja, sprawdzanie cytatów, pobieranie materiałów z licencjami,
-  wyrównanie słów do nagrania (Whisper), kompilacja planu obrazu do `timeline.json`, miks dźwięku.
-- Remotion 4.0.549 (React, `remotion/`): czyta tylko `timeline.json` i renderuje obraz (bez dźwięku).
-- ffmpeg: miks dźwięku po renderze, pomiar głośności, kontrola gotowego filmu.
+# Część A. Architektura
 
-Twarde zasady, które kod egzekwuje (błąd = kod wyjścia ≠ 0, nigdy cichy zamiennik):
-każde twierdzenie ma źródło i cytat; każdy obraz ma licencję i autora (dozwolone: PD/CC0, CC BY; CC BY-SA tylko z jawnym `meta.allow_share_alike` w odcinku);
-brak assetu zatrzymuje build; obraz i napisy są przypięte do słów nagrania, nie do sekund;
-żadnego generowanego wideo/obrazu do treści faktograficznej.
+## A1. Co to jest
 
-## 2. Jeden tryb budowania
+Potok, który z odcinka zapisanego jako dane robi gotowy film popularnonaukowy lub historyczny:
 
-Od etapu 1 planu v5 (`PLAN_v5.md`) jest jeden tryb: storyboard → timeline v4 → kompozycja `Stage`.
-Stary tryb „skrypt” (pola `visual`/`shots`/`cues` w `script.json`, `studio/timeline.py`, kompozycja `Episode`,
-`remotion/src/components/`, `remotion/src/scenes/`, `schemas/scenes/`) został usunięty. `script.json` trzyma tylko
-narrację, twierdzenia i źródła; co widać na ekranie, mówi `storyboard.json`. Odcinek bez storyboardu nie buduje się.
+- pion 9:16 (YouTube Shorts, 1080×1920, napisy wypalone w obrazie, 45–65 s),
+- poziom 16:9 (YouTube, 1920×1080, napisy w osobnym pliku `.srt`, rozdziały, minuty).
 
-## 3. Przepływ `build_video.py`
+Odcinek to: `episode.json` (meta, źródła, muzyka, kolejność rozdziałów) i rozdziały, z których każdy ma narrację
+z twierdzeniami (dosłowne cytaty ze źródeł), storyboard (co widać, na którym słowie) i nagranie głosu.
+
+Trzy technologie, każda z jedną rolą:
+
+| Warstwa | Technologia | Rola |
+|---|---|---|
+| Sterowanie i reguły | Python 3 (`studio/`, `build_video.py`) | walidacja, sprawdzanie cytatów, licencje i pobieranie materiałów, wyrównanie słów do nagrania (Whisper), kompilacja storyboardu do `timeline.json`, dźwięk, sklejanie, kontrola, pakiet publikacji |
+| Obraz | Remotion 4.0.549 (React/TypeScript, `remotion/`) | czyta wyłącznie `timeline.json` i renderuje obraz bez dźwięku; nie podejmuje żadnych decyzji montażowych |
+| Dźwięk i plik | ffmpeg | miks głosu, efektów i muzyki, głośność −14 LUFS, sklejanie rozdziałów, pomiary w `watch` |
+
+Zasada podziału: **każda decyzja montażowa zapada w Pythonie i trafia do `timeline.json`**. Remotion tylko rysuje
+stan w danej klatce. Dzięki temu reguły (czas, kolizje, napisy, kamera) są testowalne w pytest bez renderu.
+
+## A2. Twarde zasady egzekwowane w kodzie
+
+Każde naruszenie to błąd z kodem wyjścia ≠ 0. Nie ma cichych zamienników.
+
+- Każde twierdzenie ma źródło z listy odcinka; w domenie `science` dosłowny cytat sprawdzany w pełnym tekście pracy.
+- Każdy obraz i nagranie ma autora i licencję. Dozwolone: PD/CC0, CC BY. CC BY-SA tylko z jawnym
+  `meta.allow_share_alike` w odcinku. Licencje niekomercyjne odrzucone.
+- Brak materiału, licencji, cytatu albo pliku muzyki zatrzymuje build.
+- Obraz, napisy i efekty są przypięte do słów nagrania (kotwice), nie do sekund.
+- Liczba lub rok na ekranie musi mieć twierdzenie w skrypcie; cytat na karcie musi być w cytacie twierdzenia.
+- Żadnego generowanego wideo ani obrazu do treści faktograficznej. Rysowane figury są schematami w kodzie.
+- Wersja nie-robocza wymaga `meta.reviewed: true`, które ustawia tylko człowiek.
+- Wycinanie tła tylko modelem `u2net` (licencja); nigdy domyślnym modelem `rembg`.
+
+## A3. Przepływ danych
 
 ```
-python build_video.py --episode <slug> [--chapter <id> ...] [--draft] [--offline] [--force]
-                      [--stage validate|assets|align|timeline|render] [--stills 0,3.5] [--animatic]
+                        ┌──────────────────────────── odcinek (dane, w repo) ───────────────────────────┐
+                        │ episode.json  ── meta, sources, audio.music_tracks, chapters[], publish        │
+                        │ chapters/<id>/script.json      ── blocks: narration + claims(source_id, quote) │
+                        │ chapters/<id>/storyboard.json  ── world, opening, cast[], beats[].actions[]    │
+                        │ chapters/<id>/voiceover.mp3    ── nagranie (poza repo)                         │
+                        │ manual/  ── muzyka i pliki ręczne z licencją                                   │
+                        └──────────────────────────────────────┬─────────────────────────────────────────┘
+                                                               │
+ build_video.py ────────────────────────────────────────────────▼──────────────────────────────────────────
+ 1 validate   episode.load_episode ─ domain ─ script.check_* ─ lint ─ verify (cytaty) ─ storyboard.check
+                   │                                                               └─► chapters/<id>/review.md
+ 2 assets     assets.fetch_cast (Commons / Europe PMC / manual, licencje) ─► assets/cast_<id>.*, credits.json
+                   │
+ 3 per rozdział  (pomijany, gdy input_hash się zgadza)
+              audio.normalize_voice ─► align (Whisper, cache) ─► słowa z czasami
+                   │
+              storyboard.compile_timeline  ◄── worlds/<id>.json, layout (strefy, AABB), geo (mapy)
+                   │      reguły czasu, kamera, napisy poza bohaterem, foley, spadki muzyki
+                   ├─► chapters/<id>/timeline.json   (kontrakt v5, schemat + typy TS)
+                   ├─► output/shot_plan.md            (plan ujęć dla człowieka)
+                   ▼
+              npx remotion render Stage --muted ─► chapter_<kadr>.mp4 (sam obraz)
+              mix.chapter_sound (głos + efekty)  ─► chapter_<kadr>.wav
+                   │
+ 4 assemble   assemble.assemble: sklejanie (cięcie / xfade), muzyka przez rozdziały, przyciszanie pod głosem,
+              spadek w `still`, −14 LUFS ─► output/final_<kadr>[_draft].mp4, subtitles.srt, chapters_yt.txt
+ ──────────────────────────────────────────────────────────────────────────────────────────────────────────
+ po buildzie  python -m studio.watch <mp4> --continuous  ─► output/watch/report.md + sheet_NN.jpg (bramka)
+              przegląd skillem review-video (człowiek/agent czyta arkusze)
+              python -m studio.package --episode <slug>   ─► output/upload.md, output/editor_notes.md
 ```
 
-1. **validate**: `episode.load_episode` (schemat `episode.json`, domena, źródła vs domena, skrypt każdego
-   rozdziału, długość całego odcinka) → dla wybranych rozdziałów `lint.lint_blocks` i `verify.verify_script`
-   → `chapters/<id>/review.md`; `lint.lint_voice` na całym odcinku. Bez `--draft` wymaga `meta.reviewed: true`
-   (ustawia tylko człowiek) i braku problemów. Potem `storyboard.load_storyboard` każdego rozdziału; ten sam
-   id obsady w dwóch rozdziałach musi mieć to samo źródło (wspólne `assets/cast_<id>.*`).
-2. **assets** (wspólne): `assets.fetch_cast` dla obsady wszystkich rozdziałów (licencje z domeny) → `assets/`,
-   `credits.json`, `output/description.txt`.
-3. **dla każdego wybranego rozdziału**: `episode.input_hash`; gdy zgadza się z `.hash` obok
-   `output/chapter_<kadr>[_draft].mp4`, rozdział jest pomijany. Inaczej: `audio.normalize_voice` →
-   `align.align` (Whisper `small`, cache `audio/voice_transcript.json`, potem `snap_to_pauses`) →
-   `storyboard.compile_timeline` → `chapters/<id>/timeline.json` (z `input_hash`), `output/shot_plan.md` →
-   `npx remotion render … Stage --muted` → `mix.chapter_sound` (głos + efekty: `chapter_….wav` i mp4 z podglądem
-   dźwięku). Bez nagrania w `--draft`: czasy szacowane, rozdział niemy.
-4. **assemble**: `assemble.assemble` skleja rozdziały (cięcie: `concat` bez kodowania; przenikanie: `xfade`
-   i `acrossfade`), kładzie muzykę (`mix.music_graph`: utwór gra przez kolejne rozdziały, przy zmianie przenika
-   1 s, spada przy `still`, ścisza się pod głosem), `mix.finish` → -14 LUFS (`audio.target_lufs`)
-   → `output/final_<kadr>[_draft].mp4`, `subtitles.srt`, `chapters_yt.txt`, `final_….json` (pomiary).
+## A4. Kontrakty danych
 
-`--stills` bez `--chapter`: czasy w filmie (rozdział znajdowany po przesunięciach); z `--chapter`: w rozdziale.
-`--animatic --chapter <id>`: klatka na koniec każdego beatu i plansze `chapters/<id>/output/animatic_N.png`.
-Po renderze: `python -m studio.watch --episode <slug> [--chapter <id>] [--draft]` i przegląd skillem `review-video`.
+Wszystkie są schematami JSON w `schemas/` i są sprawdzane w kodzie. Zmiana kontraktu wymaga wpisu w `PLAN.md` §10.
 
-## 4. Pliki w katalogu głównym
+| Kontrakt | Kto pisze | Kto czyta | Co niesie |
+|---|---|---|---|
+| `episode.json` | autor | `episode.py`, `assemble.py`, `package.py` | meta (slug, tytuł, kadr, domena, język, `reviewed`), źródła, ścieżki muzyki, rozdziały (tytuł, muzyka, przejście), `publish` (opis, tagi, elementy AI) |
+| `chapters/<id>/script.json` | autor (model) | `script.py`, `verify.py`, `lint.py`, `align.py`, `storyboard.py` | same bloki: narracja i twierdzenia z cytatami |
+| `chapters/<id>/storyboard.json` | autor (model) | `storyboard.py` | świat, ujęcie otwierające, obsada (elementy i ich miejsca), beaty z akcjami na kotwicach słów |
+| `domains/<id>.json` | projekt | `domain.py` | tryb weryfikacji, akceptowane źródła, licencje, limity długości per kadr, profil głosu |
+| `worlds/<id>.json` | projekt | `storyboard.py`, Remotion (przez timeline) | wygląd stołu (plany, kolory, odbitki, etykiety, pasek źródła), foley, **tempo akcji (`motion.dur_ms`)** |
+| `timeline.json` (v5) | `storyboard.compile_timeline` | Remotion `Stage`, `assemble.py`, `shotplan.py`, `package.py` | kadr, świat, kamera (klatki kluczowe), obsada z miejscami, beaty, zdarzenia, efekty, spadki muzyki, napisy (z opcjonalnym `y`), `input_hash` |
 
-| Plik | Co to jest |
+`timeline.v5.schema.json` jest jedynym źródłem prawdy kontraktu Python ↔ Remotion: `remotion/src/stage/types.ts`
+jest z niego generowany (`studio/gen_types.py`), a test sprawdza, że skompilowane timeline'y pasują do schematu
+i że `types.ts` jest aktualny.
+
+## A5. Model storyboardu (jak opisuje się film)
+
+- **Świat** (`worlds/naturalist_table.json`): jeden ciągły stół przyrodnika. Film to jedna scena, po której jeździ
+  kamera; cięcia są rzadkie i mają powód (`cut.why`).
+- **Obsada** (`cast`): elementy na stole. Rodzaje:
+  - materiał prawdziwy: `print` (zdjęcie/rycina z ramką), `footage` (nagranie z pracy lub ręczne, segmenty);
+  - rysowane w kodzie: `drawing` (figury: axolotl ze stanami, tadpole, eggs, tank, drop, tulip plain/broken, bulb);
+  - tekst i liczby: `label` (styl `name`, `tick`, `source`), `tally` (licznik), `route`, `chain`;
+  - dane: `map_route` (trasa na mapie z lokalnego TopoJSON), `timeline_bar` (oś dat), `quote_card` (karta cytatu),
+    `chart` (słupki/linia).
+- **Miejsce**: `layout` ze strefą (`top_center`, `grid_2x1_a`…), `rel` (ułamki kadru) albo `beside`; osobno dla
+  pionu i poziomu (`landscape`). Kolizje sprawdza bramka AABB w każdej chwili filmu.
+- **Beaty**: fragment narracji z pytaniem widza (`question`) i zadaniem obrazu (`job`: hook, identify, prove…).
+- **Akcje**: zamknięty słownik, każda z jednym znaczeniem: `enter`, `exit`, `move`, `state`, `draw`, `stamp`,
+  `mark`, `label`, `count`, `push`, `pull`, `punch`, `still`. Każda ma kotwicę (`"blok:słowo[#n]"` lub fraza)
+  i obowiązkowe `why` (co w opowieści ją wywołuje).
+- **Kamera**: `push` (bliżej, nigdy dalej), `pull` (kontekst), `punch` (jedno szarpnięcie na niespodziankę),
+  `still` (pytanie zawisa, muzyka opada); dryf w beacie `subtle` (do 1,5%) albo `glide` (równy najazd 0,6%/s).
+
+## A6. Reguły montażu (sprawdzane przy kompilacji)
+
+Bez czasu (`storyboard.check`):
+- schemat, świat istnieje, rodzaje mają wymagane pola, prawdziwy materiał ma podpis, `manual` ma autora i licencję;
+- najwyżej jeden bohater i on się nie przesuwa; kotwice istnieją w narracji;
+- każda akcja ma `why`; akcja tylko na właściwym rodzaju elementu;
+- tekst ≤ 4 słowa, pieczątka ≤ 12 znaków, ≤ 1 punch, ≤ 5 efektów dźwiękowych, `mood` ≤ 1 na 6 beatów;
+- liczby na ekranie mają twierdzenie; cytat karty jest w cytacie twierdzenia.
+
+Z czasem (`storyboard.compile_timeline`):
+- akcja mieści się w swoim beacie i kończy w nim (+150 ms);
+- **jedna zmiana naraz**: „głośna” akcja na innej rzeczy nie zaczyna się przed upływem `max(czas poprzedniej, 600 ms)`;
+- nic w trakcie `still`; ≤ 2 teksty naraz (poza napisami i paskami źródeł); co najwyżej 4 s bez żadnej zmiany;
+- elementy nie nachodzą na siebie (AABB w danym kadrze);
+- napisy (tylko 9:16) schodzą z bohatera, rycin i nagrań, gdy kamera je pod nie wprowadza.
+
+## A7. Bramki jakości
+
+| Bramka | Gdzie | Co zatrzymuje |
+|---|---|---|
+| walidacja odcinka | `build_video.py --stage validate` | schemat, źródła, długość, cytaty, `reviewed` (poza `--draft`) |
+| weryfikacja cytatów | `verify.py` | w `science`: cytat nieobecny w pełnym tekście pracy |
+| licencje | `assets.py` | licencja spoza polityki domeny i odcinka |
+| storyboard | `storyboard.py` | wszystkie reguły z A6 |
+| kontrakt | pytest | timeline niezgodny ze schematem, nieaktualne `types.ts` |
+| `watch` | `studio/watch.py` | zamrożony obraz ≥ 2,5 s, ujęcie > 6 s (poza `--continuous`), LUFS poza −14 ± 2, true peak > −1 dBTP |
+| przegląd | skill `review-video` | lista uwag z czasami; film nie idzie do właściciela, dopóki są |
+| pakiet | `studio/package.py` | limity YouTube (tytuł 100, opis 5000, tagi 500 znaków) |
+
+## A8. Cache i przyrostowość
+
+- `input_hash` rozdziału = SHA-256 z widoku (meta, źródła, bloki), storyboardu, świata, nagrania, plików obsady,
+  kadru, `--draft` i kodu (`studio/*.py` + `remotion/src`). Zgodny hash = rozdział nie jest renderowany ponownie.
+- Transkrypcja Whispera jest w `audio/voice_transcript.json` z kluczem SHA-256 nagrania i modelu.
+- Zmiana jednego zdania w rozdziale 2 renderuje tylko rozdział 2; sklejenie nowego filmu trwa kilka sekund.
+
+## A9. Zewnętrzne usługi i sieć
+
+- Wikimedia Commons (zdjęcia z licencjami), Europe PMC (pełne teksty, ryciny i nagrania z prac). Sieć jest ograniczona
+  do listy hostów (`PLAN.md` §5); zablokowany host = pytanie do użytkownika, bez obejść.
+- ElevenLabs (głos, muzyka): tylko za wyraźną zgodą na każde wywołanie; klucz w zmiennej środowiska, nigdy w kodzie.
+- Gemini (`agy`) na komputerze użytkownika przez Remote Control: subagent i skill gotowe, połączenie wstrzymane.
+
+---
+
+# Część B. Mapa plików
+
+## B1. Katalog główny
+
+| Plik | Co robi |
 |---|---|
-| `PLAN.md` | Główny dokument projektu (≈950 linii): cel, kontrakty danych (§4), hosty sieci (§5), kamienie milowe (§6), stan (§9), dziennik decyzji i odstępstw (§10), plan v3 (§12) i v4 (§13). Każda zmiana kontraktu wymaga wpisu w §10. |
-| `CLAUDE.md` | Instrukcje dla Claude Code: kolejność pracy, testy przed commitem, `u2net` do wycinania tła, brak cichych fallbacków, Context7 przed kodem Remotion, przegląd klatek po zmianie wizualnej, zakaz wydawania kredytów bez zgody, odpowiedzi po polsku. |
-| `AGENTS.md` | Te same twarde reguły dla innych agentów (np. Gemini/Antigravity `agy`). |
-| `README.md` | Krótki opis po polsku i odsyłacze do PLAN i design_spec. |
-| `build_video.py` | Jedyny punkt wejścia potoku (opis w §3). Funkcje: `fail` (wypisuje listę błędów i kończy z kodem 1), `warn`, `remotion` (woła `npx remotion` z przeglądarką z `config.BROWSER`), `main`. |
-| `requirements.txt` / `requirements.lock` | Zależności Pythona: requests, pillow, rembg+onnxruntime (wycinanie tła), faster-whisper, jsonschema, numpy, pytest. Lock z przypiętymi wersjami. |
-| `.env.example` | **Nieaktualny** (mówi o Pexels i `WHISPER_MODEL=base`; Pexels nie jest używany, domyślny model to `small`). |
-| `.gitignore` | Ignoruje `.venv`, `node_modules`, `episodes/*/assets|audio|output`, `remotion/public`. |
-| `scripts/fetch_skills.sh` | Pobiera oficjalne skille Remotion do `.claude/skills/` (nie są commitowane). |
+| `build_video.py` | Jedyny punkt wejścia potoku. `python build_video.py --episode <slug> [--chapter <id>] [--format short_9x16\|long_16x9] [--draft] [--offline] [--force] [--stage validate\|assets\|align\|timeline\|render] [--stills t1,t2] [--animatic]`. Funkcje: `fail` (lista błędów, kod 1), `warn`, `remotion` (woła `npx remotion` z przeglądarką z `config.BROWSER`), `main` (kroki z A3). `--stills` bez `--chapter` przyjmuje czasy filmu, z `--chapter` czasy rozdziału; `--animatic` robi plansze beatów. |
+| `PLAN.md` | Główny dokument projektu (≈1135 linii): cel, kontrakty (§4), hosty sieci (§5), kamienie milowe (§6), stan (§9), dziennik decyzji (§10), plan v3 (§12), plan v4 (§13). |
+| `PLAN_v5.md` | Architektura v5 (rozdziały, strefy, domeny, rodzaje danych) i jej 5 etapów; wszystkie zrobione. |
+| `CLAUDE.md` | Instrukcje dla Claude Code: kolejność pracy, testy przed commitem, `u2net`, brak cichych fallbacków, Context7 przed kodem Remotion, przegląd klatek, zakaz wydawania kredytów bez zgody, odpowiedzi po polsku. |
+| `AGENTS.md` | Te same twarde reguły dla innych agentów (Gemini/`agy`). |
+| `README.md` | Krótki opis po polsku i odsyłacze. |
+| `requirements.txt` / `requirements.lock` | Zależności Pythona (requests, pillow, rembg + onnxruntime, faster-whisper, jsonschema, numpy, pytest); lock z wersjami. |
+| `.env.example` | Opcjonalne zmienne: `WHISPER_MODEL` (domyślnie `small`), `STUDIO_BROWSER`, `STUDIO_CONTACT`. Bez kluczy API. |
+| `.gitignore` | Pomija `.venv`, `node_modules`, `episodes/*/{assets,audio,output}`, nagrania głosu, `remotion/public`. |
+| `scripts/fetch_skills.sh` | Pobiera oficjalne skille Remotion do `.claude/skills/`. |
 
-## 5. `studio/` – Python
+## B2. `studio/` — Python
 
-### Konfiguracja i wspólne
-- **`config.py`**: ścieżki (`ROOT_DIR`, `EPISODES_DIR`, `SFX_DIR`, schemat skryptu), `FPS=30`, format `short`
-  1080×1920, limity skryptu (110–230 słów, 5–12 bloków, `MAX_PUNCH=1`, długość pieczątki), parametry wyrównania (`WHISPER_MODEL`, min. pokrycie 0,85, `EST_WPM=165`),
-  User-Agent, przeglądarka do renderu (`STUDIO_BROWSER`, domyślnie `/opt/pw-browsers/chromium_headless_shell`),
-  polityka licencji `license_rank` (0 = PD/CC0, 1 = CC BY, 2 = CC BY-SA, reszta odrzucona), `SHARE_ALIKE_RANK`
-  i `ALLOW_SHARE_ALIKE=False` (CC BY-SA odrzucone, chyba że odcinek ustawi `meta.allow_share_alike`), `license_class`
-  (klasa licencji jak w profilu domeny), `episode_dir`. Limity długości skryptu są w `domains/`.
+### Konfiguracja i odcinek
+| Plik | Co robi |
+|---|---|
+| `config.py` | Ścieżki (`ROOT_DIR`, `EPISODES_DIR`, `SFX_DIR`, schematy), `FPS = 30`, formaty kadru (`FORMATS`: 9:16 i 16:9, rozmiar, bezpieczna strefa, `picture_y`, tryb napisów), `STAMP_MAX_CHARS`, `MAX_PUNCH`, rozszerzenia wideo, parametry wyrównania (`WHISPER_MODEL`, min. pokrycie 0,85, `EST_WPM`), User-Agent, przeglądarka renderu, polityka licencji (`license_rank`, `license_class`, CC BY-SA domyślnie odrzucone). |
+| `episode.py` | Kontrakt odcinka v5. `load_episode` (wszystkie kontrole bez sieci naraz → `EpisodeError` z pełną listą), klasy `Episode` i `Chapter` (widok rozdziału `{meta, sources, blocks}`, który czytają dalsze kroki), `input_hash` i `code_hash` (cache rozdziałów). |
+| `domain.py` | Profile domen z `domains/`: `load_domain`, `source_type` (DOI/PMCID/URL/manual), `limits(domain, kadr)`, `licence_policy` (domena + zgoda odcinka na CC BY-SA). |
 
-### Skrypt i jego kontrola
-- **`episode.py`**: `load_episode` (wszystkie kontrole bez sieci naraz, `EpisodeError`), `Episode`/`Chapter`
-  (widok rozdziału `{meta, sources, blocks}`, który czytają dalsze kroki), `input_hash`, `code_hash`.
-- **`assemble.py`**: `place` (start rozdziału w filmie, przenikanie nakłada), `music_runs`, `film_drops`, `srt`,
-  `chapters_yt`, `assemble` (ffmpeg: obraz, dialog, muzyka, głośność).
-- **`package.py`**: `python -m studio.package --episode <slug> [--draft]`: z `.json` filmu, `chapters_yt.txt`,
-  `description.txt`, `shot_plan.md` rozdziałów i bloku `publish` w `episode.json` pisze `output/upload.md`
-  (tytuł, opis, tagi, przypięty komentarz, ustawienia, lista „Not ready”) i `output/editor_notes.md`.
-  Limity YouTube (tytuł 100, opis 5000, tagi 500 znaków) zatrzymują pakiet; mniej niż 3 rozdziały, szkic,
-  `reviewed: false` i bramka `watch` inna niż pass trafiają do „Not ready”.
-- **`domain.py`**: profile domen z `domains/<id>.json` (`schemas/domain.schema.json`): `load_domain` (schemat,
-  spójność trybu, istnienie `voice_profile`, lista znanych domen w błędzie), `source_type` (jawne `type` albo
-  z `pmcid`/`doi`/`url`, inaczej `manual_citation`), `limits(domain, kadr)`, `licence_policy` (klasy licencji
-  domeny + `meta.allow_share_alike` odcinka).
-- **`script.py`**: reguły skryptu rozdziału na jego widoku (`check_script`: schemat `chapter_script`, id bloków
-  1..n, twierdzenie z istniejącym źródłem odcinka albo `no_claim_reason` (poza `editorial`), cytat wymagany
-  w `strict_quote`, cytat `TODO` jako ostrzeżenie w wersji roboczej); `check_sources` (typ źródła akceptowany
-  przez domenę, `local_pdf` z `path`); `check_length` (słowa i bloki całego odcinka wobec limitów domeny).
-  Reguła „liczba na ekranie musi mieć twierdzenie” jest w `storyboard.check`.
-- **`lint.py`**: lint głosu narracji wg `prompts/voice_profile.md`: frazy typowe dla modeli, brak pytania /
-  „you” / pierwszej osoby, nienazwane autorytety, narracja skopiowana z cytatu (`echoes`, n-gramy).
-- **`verify.py`**: `verify_script(script, domain, offline, ep_dir)`. Tryb `strict_quote` (science): pobiera pełny
-  tekst pracy (Europe PMC) albo abstrakt (po DOI) i sprawdza, czy cytat w nim jest (`quote_status`); cytatu brak
-  w pełnym tekście → blokada. `source_required` / `editorial`: bez sieci, statusy `SOURCE_NOT_CHECKED` / `NO_QUOTE`
-  do sprawdzenia przez człowieka; `local_pdf` musi istnieć w folderze odcinka. Liczby bez pokrycia
-  (`unsupported_numbers`), gdy domena tego wymaga. Zapisuje `review.md`, zachowując werdykty człowieka
-  (`previous_verdicts`). `--offline` pomija sieć (status UNVERIFIED).
+### Skrypt i weryfikacja
+| Plik | Co robi |
+|---|---|
+| `script.py` | Reguły skryptu rozdziału: `check_script` (schemat, id bloków 1..n, twierdzenie ze źródłem lub `no_claim_reason`, cytat wymagany w `strict_quote`, `TODO` jako ostrzeżenie w szkicu), `check_sources` (typ źródła dozwolony w domenie), `check_length` (słowa i bloki całego odcinka). |
+| `lint.py` | Lint głosu narracji wg `prompts/voice_profile.md`: frazy typowe dla modeli, brak pytania / „you” / pierwszej osoby, nienazwane autorytety, narracja przepisana z cytatu (n-gramy). |
+| `verify.py` | `verify_script`: w `strict_quote` pobiera pełny tekst (Europe PMC) lub abstrakt i sprawdza cytat; w `source_required` / `editorial` statusy do ręcznej kontroli; liczby bez pokrycia. Pisze `review.md`, zachowując werdykty człowieka. `--offline` = UNVERIFIED. |
 
 ### Źródła (`studio/sources/`)
-- **`http.py`**: jedna sesja HTTP: odstęp między zapytaniami, 2 ponowienia przy timeoucie, `Retry-After`
-  jako liczba lub data HTTP, `get_json` zamienia nie-JSON w `FetchError`.
-- **`wikimedia.py`**: Commons: `lookup(title)` (plik po dokładnym tytule, z licencją i autorem z metadanych,
-  czyszczenie HTML i duplikatów autora), `check_usable` (licencja wg config, min. szerokość), `search` (dla
-  `find_assets`), `download`.
-- **`europepmc.py`**: metadane artykułu, pełny tekst JATS → tekst (`xml_to_text`), lista rycin i nagrań
-  z archiwum plików pracy (ZIP), pobranie ryciny.
+| Plik | Co robi |
+|---|---|
+| `http.py` | Jedna sesja HTTP: odstęp między zapytaniami, ponowienia przy timeoucie, `Retry-After` (liczba lub data), `get_json` zamienia nie-JSON w `FetchError`. |
+| `wikimedia.py` | Commons: `lookup` (plik po tytule z licencją i autorem, czyszczenie HTML), `check_usable` (licencja, szerokość), `search`, `download`. |
+| `europepmc.py` | Metadane, pełny tekst JATS → tekst, lista rycin i nagrań z archiwum pracy, pobranie ryciny. |
 
 ### Materiały
-- **`assets.py`**: pobiera materiał każdego ujęcia/elementu obsady i zapisuje `AssetRecord` (typ, cel, ścieżka,
-  wymiary, autor, licencja, linia podpisu). Obsługuje: zdjęcie z Commons (`_fetch_commons`, opcjonalny `crop`),
-  wycinankę (`make_cutout`: `rembg` z modelem `u2net`, zostawia największy kształt), rycinę z pracy (`_fetch_figure`),
-  nagranie z pracy (`_fetch_paper_video` → `transcode_video` do niemego H.264 30 fps, kontrola segmentów),
-  plik ręczny z `manual/` (wymaga autora i licencji). `fetch_visual` z cache, `fetch_cast` dla storyboardu
-  (pliki `assets/cast_<id>.*`). `check_license` odrzuca licencje spoza polityki, a CC BY-SA bez
-  `allow_share_alike` (dotyczy też plików już w cache).
-- **`find_assets.py`**: CLI dla autora skryptu: kandydaci z Commons z licencjami, ryciny pracy po PMCID.
-- **`credits.py`**: `credits.json` (autor/licencja każdego pliku) i tekst opisu filmu ze źródłami.
+| Plik | Co robi |
+|---|---|
+| `assets.py` | Pobiera materiał każdego elementu obsady i zapisuje `AssetRecord` (typ, ścieżka, wymiary, autor, licencja, podpis): zdjęcie z Commons (z `crop`), wycinanka (`rembg` + `u2net`, największy kształt), rycina z pracy, nagranie z pracy (→ nieme H.264 30 fps), plik z `manual/`. `fetch_cast`, cache, `check_license`. |
+| `find_assets.py` | CLI dla autora: kandydaci z Commons z licencjami, ryciny pracy po PMCID. |
+| `credits.py` | `credits.json` (autor i licencja każdego pliku) i `output/description.txt` (tytuł, źródła, autorzy). |
+
+### Czas i napisy
+| Plik | Co robi |
+|---|---|
+| `align.py` | `script_words` (słowa narracji z interpunkcją), `transcribe` (faster-whisper, znaczniki słów), cache transkrypcji, `align_words` (dopasowanie skryptu do transkrypcji, < 85% = błąd), `snap_to_pauses`, `estimate_words` (czasy bez nagrania), `norm`. |
+| `captions.py` | `caption_pages` (strony 1–3 słów, ≤ 18 znaków), `speech_spans` (ciągła mowa, do przyciszania muzyki), `on_a_stamp` (pomija napis dublujący pieczątkę), `FILLER`. |
+
+### Storyboard i obraz
+| Plik | Co robi |
+|---|---|
+| `storyboard.py` | Serce systemu: `storyboard.json` → `timeline.json`. `VOCAB` (słownik akcji: znaczenie, dozwolone rodzaje, prawo do dźwięku, wymagane pola), `JOBS`, `CUT_REASONS`, `FIGURES` (figury i stany), `KIND_ASPECT`, stałe reguł (`MAX_TEXTS`, `MAX_STILL_MS`, `STACK_MS = 600`, `LOUD`, `CAPTION_*`). `load_world`, `check` (reguły bez czasu), `find_anchor`, `compile_timeline` (reguły z czasem, kamera `_camera`, cięcia, zmiany planu, klipy nagrań, foley `foley_for`, spadki muzyki, AABB, napisy), `camera_at` (kamera w chwili t, jak w `state.ts`), `place_captions` (napis na inną wysokość, gdy zasłania bohatera), `date_positions` (rozsuwanie bliskich dat), `short_credit` (podpis pod odbitką), `check_foley`, `prepare_audio`. Domyślne czasy akcji bierze ze świata (`motion.dur_ms`). |
+| `layout.py` | Formaty kadru (`geometry`), strefy (`ZONES`, siatki układają się wg orientacji), `resolve` (zone/rel/beside → miejsce w ułamkach kadru, z paskiem źródła i etykietą), `check_overlaps` (bramka AABB z podpowiedzią wolnej strefy), `Look`. |
+| `geo.py` | Mapa dla `map_route` z `studio/data/land-50m.json` (Natural Earth): region dopasowany do proporcji, rzut, kontury lądu, łuki trasy, `place_labels` (nazwy przystanków bez nakładania, wewnątrz mapy). |
+| `gen_types.py` | Generuje `remotion/src/stage/types.ts` ze schematu timeline v5 (`--check` w teście). |
+| `shotplan.py` | `output/shot_plan.md`: na każdy beat słowa lektora, pytanie widza, zadanie obrazu, cięcie, tabela zmian (sekunda, słowo, zmiana, znaczenie, `why`, czas, dźwięk), co zostaje na ekranie. |
+| `animatic.py` | Plansze 4×2 (`output/animatic_N.png`): klatka przed końcem każdego beatu z opisem planu; render równoległy. |
 
 ### Dźwięk
-- **`audio.py`**: znalezienie nagrania głosu w katalogu odcinka, dwuprzebiegowe `loudnorm` do −14 LUFS
-  (głos i muzyka na tym samym poziomie, żeby wzmocnienia w miksie znaczyły „dB pod głosem”), długość pliku,
-  `synth_sfx` (jednorazowo wygenerowane efekty, pliki są w repo), `synth_foley` (foley stołu: papier, ołówek,
-  pieczątka, tyknięcie; szczyt −6 dBFS).
-- **`sfx/hit.wav`, `pop.wav`, `whoosh.wav`**: efekty dźwiękowe (syntezowane w kodzie, nie z zewnętrznej biblioteki).
-- **`sfx/foley/*.wav`**: foley świata (`paper_slide_1/2`, `pencil_1/2`, `stamp`, `tick`), dobierany przez `foley`
-  w `worlds/*.json`; nie liczy się do limitu efektów.
-- **`mix.py`**: dźwięk w dwóch krokach. `chapter_graph`/`chapter_sound`: głos rozdziału i efekty w czasach
-  z `sfx` (bez muzyki; każdy wpis ma własne `gain_db`, domyślnie −18 dB), przycięte do długości obrazu → `chapter_….wav` i mp4 z podglądem. `music_graph`: dla całego
-  filmu muzyka (odcinki utworów z przenikaniem), spadek w `still` (`drop_gain`, głębokość 0,75, rampa 0,35 s),
-  przyciszanie pod dialogiem (`sidechaincompress`). `finish`: jedno wzmocnienie do celu LUFS, limiter, złożenie
-  z obrazem bez ponownego kodowania; zwraca zmierzone LUFS i true peak.
-
-### Czas
-- **`align.py`**: `script_words` (słowa narracji do wyświetlania, interpunkcja dołączona do słowa), `transcribe`
-  (faster-whisper, znaczniki słów), `transcript_cached`, `align_words` (dopasowanie słów skryptu do słów transkrypcji,
-  zwraca pokrycie; poniżej 0,85 = `AlignError`), `estimate_words` (czasy bez nagrania), `norm`, `worst_gaps`.
-- **`captions.py`**: strony napisów (`caption_pages`: 1–3 słowa, ≤18 znaków), `speech_spans` (odcinki ciągłej
-  mowy, do przyciszania muzyki), `on_a_stamp` (napis powtarzający pieczątkę jest pomijany), `FILLER`.
-
-### Storyboard (tryb bieżący)
-- **`layout.py`** (v5): formaty kadru (`geometry`: 9:16 i 16:9 z bezpieczną strefą z `config.FORMATS`), strefy
-  (`ZONES`; siatki i pasek boczny idą za orientacją: na 16:9 obok siebie, na 9:16 jedno pod drugim), `resolve`
-  (zone / rel / beside / stare `home` → miejsce w ułamkach kadru, dopasowane do proporcji elementu z paskiem
-  źródła i etykietą), bramka AABB `check_overlaps` (w każdej zmianie: ramka, obrót, tekst pod elementem, 16 px
-  odstępu; wyjątek `allow_overlap`; błąd z beatem, parą id i wolną strefą do wypróbowania).
-- **`gen_types.py`**: `remotion/src/stage/types.ts` generowany ze `schemas/timeline.v5.schema.json`
-  (`npm run gen:types`, `--check`).
-- **`geo.py`** (etap 5): mapa dla `map_route` z lokalnego TopoJSON (`studio/data/land-50m.json`, Natural Earth
-  przez world-atlas 2.0.2, ISC): region dopasowany do proporcji, rzut, kontury lądu (pierścienie cięte na 180°),
-  trasa łukami, `place_labels` (strona nazwy każdego przystanku: bez nakładania na inne nazwy, przystanki i trasę,
-  wewnątrz mapy ważniejsze niż omijanie trasy).
-- **`storyboard.py`**: kontrakt `storyboard.json` → timeline v5 (dla formatu skryptu albo `--format`). Elementy:
-  - `VOCAB`: zamknięty słownik akcji, każda z jednym znaczeniem, dozwolonymi rodzajami elementów, domyślnym czasem,
-    prawem do dźwięku i wymaganymi polami: `enter`, `exit`, `move`, `state`, `draw`, `stamp`, `mark`, `label`,
-    `count`, `push`, `pull`, `punch`, `still`. `JOBS` (zadania obrazu), `CUT_REASONS` (powody cięcia),
-    `FIGURES` (figury rysowane w kodzie: axolotl ze stanami gilled/small_gills/land/cut, tadpole, eggs, tank, drop,
-    tulip ze stanami plain/broken, bulb;
-    lista musi się zgadzać z `remotion/src/stage/figures.tsx`). Rodzaje danych (etap 5): `map_route` (przystanki
-    lon/lat), `timeline_bar` (daty rosnąco; bliskie daty rozsuwane, `date_positions`), `quote_card` (cytat musi
-    być w cytacie twierdzenia rozdziału), `chart` (bar/line); liczby i lata na ekranie wymagają twierdzenia.
-    Foley ze świata (`foley_for`) pod akcjami na stole, nie pod ruchem kamery. Układ może mieć osobne miejsce
-    dla orientacji (`layout.portrait` / `layout.landscape`).
-  - `check(sb, script)`: reguły bez czasu: schemat, świat istnieje, każdy rodzaj ma wymagane pola, prawdziwy materiał
-    ma podpis, źródło `manual` ma autora i licencję, najwyżej jeden bohater, bohater się nie przesuwa, obrót w limicie
-    świata, kotwice istnieją w narracji danego bloku, pierwszy beat nie jest `mood` i nie ma cięcia, akcja na elemencie
-    właściwego rodzaju, **każda akcja ma `why`**, teksty ≤4 słowa bez kropki, pieczątka ≤12 znaków, ≤1 punch,
-    ≤5 efektów dźwiękowych i tylko na akcjach z prawem do dźwięku, `mood` ≤1 na 6 beatów.
-  - `find_anchor`: kotwica `"blok:słowa[#n]"` → indeks słowa (n-te wystąpienie, ostatnie słowo dopasowane prefiksem).
-  - `compile_timeline(...)`: reguły z czasem: początek beatu z kotwicy, akcja w oknie swojego beatu i kończy się
-    w nim (+150 ms), **jedna zmiana naraz** („głośna” akcja na innej rzeczy nie może zacząć się, gdy poprzednia
-    jeszcze się rusza, min. 400 ms; ciche: exit, label, count, paski źródeł, podmiany 0 ms przy cięciu),
-    nic w trakcie `still`, element musi być na stole, cięcie kadruje widoczny element, ≤2 teksty naraz poza napisami,
-    ≤4 s bez żadnej zmiany na ekranie, każdy element obsady musi wejść. Liczy kamerę (`_camera`: kadr `whole`/`width`
-    stawia środek elementu na y=700 px nad napisami; `cover` wypełnia kadr wnętrzem odbitki z zapasem na przechył;
-    push nigdy nie oddala, punch to szarpnięcie ×zoom od bieżącego kadru), zmiany planu (`sets`), klipy nagrań
-    (pierwszy od wejścia, kolejne na kotwicach), efekty, opadanie muzyki, napisy (bez dublowania pieczątek).
-  - `short_credit`: podpis pod odbitką (licencja; autor tylko gdy licencja go wymaga; przy pracach sama licencja).
-  - `prepare_audio`: kopiuje użyte efekty i normalizuje `manual/music.mp3` odcinka.
-- **`shotplan.py`**: z gotowego timeline v4 pisze `output/shot_plan.md`: na każdy beat słowa lektora, pytanie widza,
-  zadanie obrazu, cięcie z powodem i planem, tabela zmian (sekunda, słowo, zmiana, na czym, znaczenie ze słownika,
-  `why`, czas trwania, dźwięk), fragmenty nagrań, co jest na ekranie na końcu beatu.
-- **`animatic.py`**: plansze 4×2 (`output/animatic_N.png`): klatka 350 ms przed końcem beatu + opis (czas, słowa,
-  pytanie, zadanie, powód cięcia, każda akcja ze znaczeniem). Czcionki DejaVu.
-
-### Kontrola gotowego filmu
-- **`watch.py`**: `python -m studio.watch <mp4> [--fps 2] [--continuous]`: arkusze klatek z czasami
-  (`watch/sheet_NN.jpg`), wykrywanie cięć i długości ujęć, zamrożone fragmenty (≥2,5 s = błąd), czarne i ciche
-  odcinki, krzywa głośności, LUFS zintegrowane i true peak (EBU R128), `report.md`. Kod 1 przy niespełnionej bramce.
-  `--continuous` wyłącza bramkę „cięcie co ≤6 s” dla filmów ze storyboardu (ciągły stół zamiast cięć).
-
-## 6. `schemas/`
-- **`episode.schema.json`**: `episode.json` (PLAN_v5 4): `meta` (slug, tytuł, kadr, `domain`, język, `reviewed`,
-  `allow_share_alike`), `audio` (`target_lufs`, `music_tracks`), `sources` (słownik po id: DOI/PMCID/URL,
-  opcjonalne `type` i `path`), `chapters` (`id`, `title`, `music`, `transition_in`).
-- **`chapter_script.schema.json`**: `chapters/<id>/script.json`: same `blocks` (id od 1, `narration`, `claims`
-  z `source_id` i opcjonalnym `quote`, `no_claim_reason`).
-- **`domain.schema.json`**: profil domeny: `verification` (tryb, akceptowane typy źródeł, wymogi cytatu, liczb
-  i przeglądu), `licensing`, `visual_policy`, `limits` per kadr, `voice_profile`.
-  Bez pól obrazu: plan obrazu jest w `storyboard.json`.
-- **`storyboard.schema.json`**: kontrakt `storyboard.json` (PLAN §4.4, PLAN_v5 5.1/5.3): `version`, `world`, `opening`,
-  `cast` (rodzaje print/footage/drawing/tally/route/chain/label, `layout {zone|rel|beside, scale, tilt_deg,
-  allow_overlap}` albo stare `home {x,y,w}`, `source`, `segments`, `caption`, `hero`…), `camera_drift` w beacie,
-  `freeze_frame` przy `mark`,
-  `beats` (`at`, `question`, `job`, `cut {why, set, camera}`, `actions`). Wymóg `why` w akcjach jest sprawdzany
-  w Pythonie (lepszy komunikat), schemat go opisuje.
-- **`world.schema.json`**: plik świata (plany, kolory, odbitka, etykiety, pasek źródła).
-- **`timeline.v5.schema.json`**: jedyne źródło prawdy kontraktu Python ↔ Remotion; wynik kompilacji jest
-  sprawdzany w pytest, a z niego generowane są typy TS.
-
-## 6a. `domains/`
-- **`science.json`** (`strict_quote`, tylko Europe PMC/DOI), **`history.json`** (`source_required`, wszystkie typy
-  źródeł, bez sieci), **`essay.json`** (`editorial`, blok może być bez twierdzeń). Wszystkie: PD/CC0/CC BY,
-  CC BY-SA tylko na zgodę odcinka, 110–230 słów i 5–12 bloków na `short_9x16`, 300–2500 słów i 6–150 bloków
-  na `long_16x9`, przegląd człowieka przed wydaniem.
-
-## 7. `worlds/`
-- **`naturalist_table.json`**: jedyny świat: jasny stół papieru (`light`) i ciemny plan „dziś” (`dark`), akcent
-  `#D9901A`, pieczątka `#B8321E`, styl odbitki (ramka 14 px, cień, przechył ≤3°), etykiety szeryfowe 46 px wersalikami,
-  pasek źródła 26 px, światło z lewej, `foley` (−24 dB; papier pod odbitkami, ołówek pod rysowaniem i etykietami,
-  pieczątka, tyknięcie pod liczeniem). Nowy kanał/wygląd = nowy plik bez zmian w kodzie (cel etapu 7).
-
-## 8. `remotion/` – render
-
-- **`package.json`**: wszystkie pakiety `remotion` i `@remotion/*` w wersji 4.0.549 (przypięte); fonty Fontsource.
-  `remotion.config.ts`: klatki JPEG, nadpisywanie wyjścia.
-- **`src/index.ts`**, **`src/Root.tsx`**: rejestracja jedynej kompozycji `Stage` (timeline v4);
-  długość z `timeline.duration_ms`, propsy z `output/props.json`.
-- **`src/fonts.ts`**: ładuje kroje i wstrzymuje render, aż wszystkie są gotowe (bez zastępczych fontów).
-- **`src/theme.ts`**: stałe wyglądu.
-
-### `src/stage/` (tryb storyboard)
-- **`types.ts`**: generowany ze schematu timeline v5 (nie edytować ręcznie).
-- **`state.ts`**: stan w danej chwili z listy zdarzeń: `driftAt` (wolny dojazd kamery do 1,5% w beatach `subtle`; `glide`: równy najazd 0,6%/s do +10%; zeruje się po cięciu, wygasa w ruchu kamery, stoi w `still`), `cameraAt` (interpolacja klatek kluczowych kamery, skala
-  w logarytmie, cięcie = skok), `beatAt`, `elementAt` (składa enter/exit/move/label/stamp/mark/count/state/draw:
-  widoczność, miejsce, etykieta, postęp rysowania itd.), wspólna krzywa ruchu `Easing.inOut(cubic)` / `out(cubic)`.
-- **`Stage.tsx`**: rozmiar kadru i bezpieczna strefa z timeline (9:16 lub 16:9), napisy wypalane tylko przy `captions_mode: burned`; jedna ciągła scena: powierzchnia stołu z planu świata, transformacja kamery, element każdego
-  rodzaju (odbitka z ramką, cieniem i przechyłem; nagranie przez `OffthreadVideo` z zamrożeniem ostatniej klatki;
-  licznik; trasa; łańcuch; figura; etykieta rosnąca do swojego pola; `MapRoute`, `TimelineBar`, `QuoteCard`
-  z tekstem dopasowanym do karty, `Chart` słupkowy/liniowy), znaki dowodowe (SVG), pieczątka, pisane etykiety, pasek źródła
-  i podpis pod elementem (pilnowane w kadrze; małe elementy mają podpis obok), ziarno, napisy, znak „DRAFT · beat”.
-- **`figures.tsx`**: figury rysowane w kodzie w manierze ryciny: aksolotl z boku (stany, skrzela, animacja cięcia),
-  kijanka, jaja, akwarium, kropla, tulipan (zwykły → „złamany”: czerwone płomienie wirusa), cebulka tulipana.
-
-### `src/stage/components/`
-- `Captions` (1–3 słowa, sprężyna, aktywne słowo w akcencie; spacje jako prawdziwe odstępy z `word-spacing`,
-  bo kontur 12 px zjadał odstęp kolumn), `Grain` (ziarno).
-- `QuoteCard`, `Chart`: stare komponenty z renderera v3, nieużywane (Stage ma od etapu 5 własne wersje w
-  `Stage.tsx`); do usunięcia.
-
-## 9. `episodes/axolotl/` (pilot)
-| Plik | Rola |
+| Plik | Co robi |
 |---|---|
-| `episode.json` | Meta (domena `science`, kadr `short_9x16`), muzyka `main`, 2 źródła, kolejność 2 rozdziałów. |
-| `chapters/ch01_paris/` | Bloki 1–4 (Paryż 1865: „larwy” się rozmnożyły), storyboard 8 beatów, `timeline.json`, `review.md`. |
-| `chapters/ch02_metamorphosis/` | Bloki 5–8 (przeobrażenie, skrzela, hormon tarczycy), storyboard 8 beatów, `timeline.json`, `review.md`. |
-| `credits.json` | Autor i licencja każdego pliku (wspólne dla rozdziałów). |
-| `manual/music.mp3` | Muzyka (ElevenLabs Music, za zgodą użytkownika). |
-| `assets/`, `audio/`, `output/`, `chapters/*/{voiceover.*,audio,output}` | Nie w repo (`.gitignore`): materiały, głos, cache transkrypcji, rendery rozdziałów i film. |
+| `audio.py` | Nagranie głosu rozdziału, dwuprzebiegowe `loudnorm` głosu i muzyki do wspólnego poziomu, długość pliku, `synth_sfx` i `synth_foley` (efekty generowane w kodzie, pliki w repo). |
+| `mix.py` | `chapter_graph`/`chapter_sound`: głos rozdziału + efekty w czasach z `sfx`; `music_graph`: muzyka przez cały film z przenikaniem przy zmianie utworu, spadkiem w `still` i przyciszaniem pod dialogiem (`sidechaincompress`); `finish`: jedno wzmocnienie do −14 LUFS, limiter, złożenie z obrazem bez ponownego kodowania, pomiary. |
+| `sfx/hit.wav`, `pop.wav`, `whoosh.wav` | Akcenty dźwiękowe (synteza w kodzie). |
+| `sfx/foley/*.wav` | Foley stołu: `paper_slide_1/2`, `pencil_1/2`, `stamp`, `tick`; dobierany przez świat, nie liczy się do limitu efektów. |
 
-## 10. Pozostałe katalogi
-- **`prompts/`**: `research.md` (fact sheet ze źródeł), `script_generator.md` (fact sheet → `episode.json` + skrypty rozdziałów),
-  `voice_profile.md` (10 reguł głosu kanału), `review_claims.md` (werdykty w `review.md`),
-  `owner_notes_template.md` (notatki właściciela kanału).
-- **`docs/`**: `design_spec.md` (specyfikacja wyglądu trybu skryptu; akcent `#F59E0B` różni się od świata storyboardu),
-  `format_notes.md` (notatki o formacie obcego kanału, tylko referencja), `fact_sheets/` (dwa fact sheety przyszłych tematów), ten plik.
-- **`.claude/agents/gemini.md`**: subagent wołający `agy -p` na komputerze użytkownika (Remote Control).
-- **`.claude/skills/review-video/SKILL.md`**: procedura przeglądu wyrenderowanego filmu (arkusze klatek, liczby,
-  lista „AI slop”). **`gemini-review/SKILL.md`**: przegląd przez Gemini (obraz + dźwięk).
-- **`tests/`** (202 testy, `.venv/bin/python -m pytest -q`): `test_storyboard.py` (reguły, kompilacja, kamera,
-  still, miks, plan scen, `why`, nakładanie zmian, liczby na ekranie z twierdzeniem), `test_script.py`,
-  `test_align.py` (dopasowanie słów, cache), `test_captions.py` (strony napisów, mowa, pieczątki, graf miksu),
-  `test_license_policy.py` (CC BY-SA tylko na jawną zgodę), `test_domain.py` (profile, history bez Europe PMC, rygory science, klasy licencji), `test_episode.py` (kontrakt odcinka, hash rozdziału, czas filmu, pauzy w wyrównaniu, prawdziwe sklejenie w ffmpeg), `test_verify.py`, `test_sources.py`, `test_http.py`,
-  `test_watch.py`, `test_package.py` (pakiet publikacji), `test_data_kinds.py` (mapa, oś czasu, karta cytatu, wykres, rozsuwanie dat, nazwy na mapie),
-  `test_layout.py` (strefy w obu formatach, dopasowanie, AABB), `test_timeline_contract.py`
-  (wynik kompilacji vs schemat v5, `types.ts` vs generator), pojedyncze: wycinanka, autor z Commons. `fixtures/`: próbki odpowiedzi API i skryptu.
-  TypeScript: `cd remotion && npx tsc --noEmit`.
+### Sklejanie, kontrola, publikacja
+| Plik | Co robi |
+|---|---|
+| `assemble.py` | `place` (start rozdziałów w filmie; przenikanie nakłada), `music_runs`, `film_drops`, `srt`, `chapters_yt`, `assemble` (obraz: `concat` lub `xfade`, dialog: `acrossfade`, muzyka, głośność) → `final_<kadr>.mp4`, `subtitles.srt`, `chapters_yt.txt`, `final_….json`. |
+| `watch.py` | `python -m studio.watch <mp4> [--fps 2] [--continuous] [--chapter]`: arkusze klatek z czasami (`watch/sheet_NN.jpg`), cięcia i długości ujęć, zamrożony obraz, czerń, cisza, LUFS i true peak, `report.md` z sekcją „Gate”; kod 1 przy niespełnionej bramce. |
+| `package.py` | `python -m studio.package --episode <slug> [--draft]`: `output/upload.md` (tytuł, opis z rozdziałami, źródłami i informacją o AI, tagi, przypięty komentarz z liczbą cytatów na źródło, ustawienia YouTube, lista „Not ready”) i `output/editor_notes.md` (plan ujęć każdego rozdziału z jego startem w filmie i muzyką). |
 
-## 11. Co warto sprawdzić w pierwszej kolejności (znane słabe miejsca)
+### Dane
+| Plik | Co robi |
+|---|---|
+| `data/land-50m.json` | Lokalny TopoJSON lądów świata (world-atlas 2.0.2, ISC) dla map. |
 
-1. ~~Dwa równoległe tryby~~: rozwiązane w etapie 1 v5 (tryb skryptu usunięty, zostaje tylko storyboard → Stage).
-2. **Rejestr figur zduplikowany** w `storyboard.py` (`FIGURES`) i `stage/figures.tsx`; nic nie pilnuje zgodności
-   (plan: `worlds/figures.json` + test, etap 2 w PLAN §13).
-3. **Akcent niespójny** w `design_spec.md`/`theme.ts` vs świat (`MAX_SFX` usunięty w etapie 1).
-4. ~~Typy timeline ręcznie synchronizowane~~: od etapu 2 v5 generowane ze schematu, z testem kontraktu.
-5. **Reguła „jedna zmiana naraz”** (`compile_timeline`): definicja „głośnej” akcji i progi (400 ms, ciche paski źródeł)
-   to decyzja projektowa; sprawdzić, czy nie przepuszcza nałożeń przez akcje z `dur: 0` poza cięciem.
-6. ~~Pliki nieaktualne~~: poprawione/usunięte w etapie 1.
-7. **Render**: `build_video.py` wymusza `--browser-executable` (środowisko bez sieci do pobrania przeglądarki
-   Remotion), co odbiega od zaleceń skilla `remotion-render`.
-8. **Weryfikacja cytatów** dopasowuje tekst po normalizacji; cytaty z prac bez otwartego pełnego tekstu zostają
-   UNVERIFIED i wymagają człowieka (bramka nie-draft to wymusza przez `meta.reviewed`).
-9. **Licencje**: CC BY-SA domyślnie odrzucone; pilot ma jawne `meta.allow_share_alike` dla `cast_photo.jpg`.
+## B3. `schemas/`
+
+| Plik | Co opisuje |
+|---|---|
+| `episode.schema.json` | `episode.json`: meta, audio, sources, chapters, opcjonalny `publish` (summary, tags, synthetic, altered_content). |
+| `chapter_script.schema.json` | `script.json` rozdziału: same bloki. |
+| `storyboard.schema.json` | `storyboard.json`: świat, opening, obsada (wszystkie rodzaje, layout, źródła, segmenty), beaty, akcje, `camera_drift` (subtle/glide/none), `freeze_frame`. |
+| `world.schema.json` | Plik świata: plany, kolory, odbitka, etykiety, pasek źródła, foley, `motion.dur_ms` (wymagane). |
+| `domain.schema.json` | Profil domeny: weryfikacja, licencje, polityka obrazu, limity per kadr, profil głosu. |
+| `timeline.v5.schema.json` | Kontrakt Python ↔ Remotion (z niego `types.ts`). Strona napisów ma opcjonalne `y`. |
+
+## B4. `domains/` i `worlds/`
+
+| Plik | Co ustawia |
+|---|---|
+| `domains/science.json` | `strict_quote`: tylko Europe PMC/DOI, cytat sprawdzany w pełnym tekście, liczby z twierdzeniem. |
+| `domains/history.json` | `source_required`: wszystkie typy źródeł, bez sieci; cytaty do ręcznej kontroli. |
+| `domains/essay.json` | `editorial`: blok może być opinią bez twierdzeń. |
+| (wszystkie) | PD/CC0/CC BY; CC BY-SA na zgodę odcinka; 9:16: 110–230 słów, 5–12 bloków; 16:9: 300–2500 słów, 6–150 bloków. |
+| `worlds/naturalist_table.json` | Jedyny świat: stół papieru (`light`) i plan „dziś” (`dark`), akcent `#D9901A`, pieczątka `#B8321E`, odbitka z ramką 14 px i przechyłem ≤ 3°, etykiety szeryfowe 46 px, pasek źródła 30 px, foley (−24 dB), domyślne czasy akcji (enter 500 ms, push/pull 1400 ms, still 1800 ms…). |
+
+## B5. `remotion/` — render obrazu
+
+| Plik | Co robi |
+|---|---|
+| `package.json` | Pakiety `remotion` i `@remotion/*` przypięte na 4.0.549, fonty Fontsource; skrypty `typecheck`, `gen:types`. |
+| `remotion.config.ts`, `tsconfig.json` | Klatki JPEG, nadpisywanie wyjścia; ustawienia TypeScript. |
+| `src/index.ts`, `src/Root.tsx` | Rejestracja jedynej kompozycji `Stage`; długość z `timeline.duration_ms`, propsy z `output/props.json`. |
+| `src/fonts.ts` | Ładuje kroje (Inter, Inter Tight, Source Serif 4, Caveat) i wstrzymuje render do ich gotowości. |
+| `src/theme.ts` | Stałe wyglądu napisów i kart (kolory, rozmiary, `captionY = 1290`). |
+| `src/stage/types.ts` | Generowany ze schematu timeline (nie edytować ręcznie). |
+| `src/stage/state.ts` | Stan w danej klatce: `cameraAt` (interpolacja kamery, skala w logarytmie, cięcie = skok), `driftAt` (dryf `subtle`/`glide`), `beatAt`, `elementAt` (widoczność, miejsce, etykiety, rysowanie, liczniki, stany figur), krzywe `Easing.inOut(cubic)`. |
+| `src/stage/Stage.tsx` | Jedna ciągła scena: stół z planu świata, transformacja kamery, każdy rodzaj elementu (odbitka, nagranie przez `OffthreadVideo` z zamrożeniem, licznik, trasa, łańcuch, figura, etykieta dopasowana do pola, `MapRoute`, `TimelineBar`, `QuoteCard`, `Chart`), znaki dowodowe SVG, pieczątka, pasek źródła pilnowany w kadrze, ziarno, napisy (tylko 9:16), znak „DRAFT · beat”. |
+| `src/stage/figures.tsx` | Figury rysowane w kodzie: aksolotl z boku (stany gilled/small_gills/land/cut), kijanka, jaja, akwarium, kropla, tulipan (zwykły → „złamany”), cebulka. |
+| `src/stage/components/Captions.tsx` | Strona napisu: 1–3 słowa, sprężyna, aktywne słowo w akcencie, kontur 12 px; wysokość z `page.y` albo `captionY`. |
+| `src/stage/components/Grain.tsx` | Ziarno obrazu. |
+| `src/stage/components/QuoteCard.tsx`, `Chart.tsx` | Stare komponenty, nieużywane (Stage ma własne wersje); do usunięcia. |
+
+## B6. Agenci, skille, prompty, dokumenty
+
+| Plik | Co robi |
+|---|---|
+| `.claude/agents/gemini.md` | Subagent wołający `agy -p` na komputerze użytkownika; wynik zapisuje do pliku, zwraca krótkie streszczenie. |
+| `.claude/skills/review-video/SKILL.md` | Procedura przeglądu filmu: `watch`, arkusze, kolejność kontroli (pierwsze 2 s, synchronizacja, bezruch, czytelność, uczciwość, dźwięk), lista cech „maszynowego” montażu, format uwag. |
+| `.claude/skills/gemini-review/SKILL.md` | Przegląd filmu, rozbiór konkurencji i research przez Gemini (obraz + dźwięk). |
+| `.claude/skills/remotion-*` | Oficjalne skille Remotion (pobierane skryptem). |
+| `prompts/research.md` | Jak zrobić fact sheet ze źródeł. |
+| `prompts/script_generator.md` | Fact sheet → `episode.json` i skrypty rozdziałów. |
+| `prompts/voice_profile.md` | 10 reguł głosu kanału (czyta je `lint.py`). |
+| `prompts/review_claims.md` | Jak wypełniać werdykty w `review.md`. |
+| `prompts/owner_notes_template.md` | Szablon notatek właściciela kanału. |
+| `docs/design_spec.md` | Specyfikacja wyglądu napisów i kart. |
+| `docs/format_notes.md` | Notatki o formacie obcego kanału (referencja). |
+| `docs/fact_sheets/*.md` | Fact sheety przyszłych tematów (`li_ion_fires`, `roman_telescope`). |
+| `docs/REPO_MAP.md` | Ten dokument. |
+| `reports/*.md`, `research_notes/*/*.md` | Raporty z researchu: ludzki głos w shortach naukowych, kierunek wizualny (montaż, ruch, systemy wizualne). |
+
+## B7. `tests/` (216 testów)
+
+`.venv/bin/python -m pytest -q` oraz `cd remotion && npx tsc --noEmit`; oba muszą przejść przed każdym commitem.
+
+| Plik | Co sprawdza |
+|---|---|
+| `test_storyboard.py` | reguły bez czasu i z czasem, kotwice, kamera, `still`, spadki muzyki, foley, plan ujęć, `why`, jedna zmiana naraz (600 ms), tempo ze świata, strefy w obu kadrach, AABB, `glide`, napisy poza bohaterem, `camera_at` zgodne z Remotion, `captionY` zgodne z `theme.ts` |
+| `test_data_kinds.py` | mapa, oś czasu (rozsuwanie dat), karta cytatu, wykres, nazwy na mapie |
+| `test_layout.py` | strefy w obu formatach, dopasowanie, kolizje |
+| `test_timeline_contract.py` | wynik kompilacji vs schemat v5, `types.ts` vs generator |
+| `test_episode.py` | kontrakt odcinka, hash rozdziału, czas filmu, prawdziwe sklejanie w ffmpeg |
+| `test_package.py` | pakiet publikacji: opis, „Not ready”, limity YouTube, przypięty komentarz, notatki montażowe |
+| `test_script.py`, `test_domain.py`, `test_verify.py`, `test_license_policy.py` | skrypt, domeny, weryfikacja cytatów, licencje |
+| `test_align.py`, `test_captions.py` | wyrównanie i cache, strony napisów, mowa, pieczątki, graf miksu |
+| `test_sources.py`, `test_http.py`, `test_wikimedia_author.py` | źródła, sesja HTTP, autor z Commons |
+| `test_watch.py`, `test_cutout_shape.py` | kontrola filmu, wycinanka |
+| `conftest.py`, `fixtures/` | wspólne fixture'y i próbki odpowiedzi API |
+
+---
+
+# Część C. Odcinki i stan
+
+## C1. Odcinki w repo
+
+| Odcinek | Kadr | Domena | Rozdziały | Stan |
+|---|---|---|---|---|
+| `episodes/axolotl` | 9:16 (kompiluje się też na 16:9) | science | `ch01_paris` (Paryż 1865, „larwy” się rozmnożyły), `ch02_metamorphosis` (przeobrażenie, hormon tarczycy) | draft 65,0 s, −14,1 LUFS, `watch` pass; głos i muzyka ElevenLabs; zdjęcie CC BY-SA za zgodą odcinka |
+| `episodes/tulips` | 16:9 | history | `ch01_bulb` (żeglarz i cebulka, Clusius, ceny), `ch02_archives` (co mówią archiwa) | draft 163,1 s, −14,0 LUFS, `watch` pass, `.srt`, rozdziały YouTube, `upload.md` |
+
+W każdym rozdziale w repo: `script.json`, `storyboard.json`, `timeline.json`, `review.md`. Poza repo: nagranie,
+`audio/`, `output/` (rendery, plan ujęć, animatyk), wspólne `assets/` i `output/` odcinka.
+
+## C2. Znane słabe miejsca (warto sprawdzić najpierw)
+
+1. **Rejestr figur zduplikowany** w `storyboard.py` (`FIGURES`) i `figures.tsx`; nic nie pilnuje zgodności (plan v4 etap 2).
+2. **Brak napisu „Schematic”** na rysowanych figurach (wymóg z `review-video`); w Stage nie ma takiego mechanizmu.
+3. **Krzywe ruchu** są nadal w `state.ts`, nie w świecie (przeniesienie wymaga zmiany timeline).
+4. **Napisy omijają bohatera tylko w 9:16** i tylko między wysokościami 1290/1410/1170/330; model kamery pomija dryf
+   i animację wejścia elementu.
+5. **Kafelki `watch`** pokazują obraz ok. 0,25 s późniejszy niż podpis czasu; przyczyny nie sprawdzono.
+6. **Stare komponenty** `QuoteCard.tsx` i `Chart.tsx` w `components/` są nieużywane.
+7. **Render** wymusza `--browser-executable` (środowisko bez pobierania przeglądarki Remotion).
+8. **Cytaty bez otwartego pełnego tekstu** zostają UNVERIFIED i wymagają człowieka (`meta.reviewed`).
+9. **Brak rycin z epoki** w tulipanach: Commons zwraca 429; muzyka rozdziału 1 tulipanów to utwór aksolotla.
+10. **`code_hash`** obejmuje cały `studio/*.py`, więc zmiana np. `package.py` unieważnia cache renderów.
+11. **Context7** (dokumentacja Remotion) nie był sprawdzany w ostatnich etapach (limit zapytań); kod używa tylko API już obecnych w repo.
+
+## C3. Co dalej (`PLAN.md` §13)
+
+- v4 etap 3: zostały sprawdzenie 720×480 na telefonie, scena „paper” (hosty bibliotek), przegląd Gemini.
+- v4 etap 2: przerysowanie aksolotla na poziomie ryciny + wspólny rejestr figur (czeka na decyzję o kierunku).
+- v4 etap 4: skill pisze szkic storyboardu ze skryptu.
+- v4 etapy 5–8: drugi odcinek od zera, prawdziwe efekty dźwiękowe, drugi świat, wzorce konkurencji i publikacja.
