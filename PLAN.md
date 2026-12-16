@@ -404,7 +404,7 @@ reguły i kompilator: `studio/storyboard.py`, testy: `tests/test_storyboard.py`.
 | Model Whisper | działa | `huggingface.co` przekierowuje na `us.aws.cdn.hf.co` (oba dozwolone) |
 | Model `rembg` (u2net, 176 MB) | działa | pobierany z `github.com` |
 | npm, PyPI | działa | |
-| The Met (`collectionapi.metmuseum.org`, `images.metmuseum.org`) | dozwolone (zgoda użytkownika 2026-12-16, PR 3) | `studio/sources/met.py` (wyszukiwanie `/v1.1/search`, bo `/v1/search` = 410 od 2026-10-01): tylko obiekty `isPublicDomain: true` z `primaryImage` (CC0). Rozmiar oryginału nieznany z API → odczyt nagłówka obrazu zapytaniem Range (64 KB); > 2400 px → `primaryImageSmall`. Cache `.cache/met/` |
+| The Met (`collectionapi.metmuseum.org`, `images.metmuseum.org`) | dozwolone (zgoda użytkownika 2026-12-16, PR 3) | `studio/sources/met.py` (wyszukiwanie `/v1.1/search`, bo `/v1/search` = 410 od 2026-10-01): tylko obiekty `isPublicDomain: true` z `primaryImage` (CC0). Zawsze oryginał `primaryImage`, skalowany lokalnie do 2400 px (Pillow) przed zapisem w cache. Cache `.cache/met/` |
 | Pexels (`api.pexels.com`, `images.pexels.com`, `videos.pexels.com`) | dozwolone, opcjonalnie (zgoda użytkownika 2026-12-16, PR 3) | tylko gdy `PEXELS_API_KEY` jest w `.env` (nagłówek `Authorization`, nigdy w URL ani w logach). `studio/sources/pexels.py`, cache `.cache/pexels/`. Licencja „Pexels License” (klasa „Pexels”), wyłącznie w domenach z `allow_stock_broll: true` (essay). Hosty mogą jeszcze nie być w allowliście środowiska: zablokowany = pytaj użytkownika |
 | `www.nature.com`, `science.org`, `svs.gsfc.nasa.gov`, `api.elevenlabs.io`, `fonts.googleapis.com` | **zablokowane** | nie projektuj niczego, co ich wymaga |
 
@@ -1046,7 +1046,10 @@ Plan v5 zamknięty. Dalej punkty z §12/§13, które nie wymagają kredytów ani
   - Met stoi za Imperva: `curl` z domyślnym User-Agentem dostaje stronę blokady (403); nasza sesja `http` z
     własnym User-Agentem przechodzi (200).
   - `primaryImageSmall` ma ok. 500–600 px (np. 515×625 przy oryginale 3298×4000): za mało na odbitkę w kadrze 16:9.
-    Reguła „> 2400 px → mała” pochodzi z zadania; do decyzji użytkownika.
+    Reguła „> 2400 px → mała” pochodzi z zadania; do decyzji użytkownika. **Decyzja użytkownika (2026-12-16):**
+    zawsze pełny `primaryImage`, skalowany w Pythonie (Pillow, Lanczos, JPEG q92) do 2400 px na dłuższym boku przed
+    zapisem w `.cache/met/files/` (`met.shrink`). Odczyt rozmiaru zapytaniem Range usunięty (niepotrzebny).
+    Na żywo: Hogarth „The South Sea Scheme” (396205) → 2400×1915.
   - Pexels: `api.pexels.com` osiągalny (401 bez klucza, od Pexels). Brak `.env` w kontenerze, więc brak
     `PEXELS_API_KEY`: CLI kończy się instrukcją, kod 1, bez zapytania. Prawdziwe zapytanie czeka na klucz.
 

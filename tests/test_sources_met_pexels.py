@@ -47,7 +47,7 @@ def met_net(tmp_path, monkeypatch):
             calls["ranges"].append(url)
             return Resp(_jpeg(*sizes[name]))
         calls["files"].append(url)
-        return Resp(_jpeg(40, 30))
+        return Resp(_jpeg(*sizes.get(name, (40, 30))))
     monkeypatch.setattr(met, "get_json", fake_get_json)
     monkeypatch.setattr(met, "get", fake_get)
     return calls
@@ -69,19 +69,28 @@ def test_met_object_parsing_rejects_what_is_not_open_access():
         met.parse_object({**MET_OBJECTS["436121"], "isPublicDomain": "true"})   # only a JSON true counts
 
 
-def test_met_lookup_takes_the_small_image_only_above_2400px(met_net):
+def test_met_lookup_takes_the_original_image(met_net):
     big = met.lookup(436121)
-    assert big.image_url.endswith("/web-large/DT1567.jpg") and (big.width, big.height) == (5000, 3800)
+    assert big.image_url.endswith("/original/DT1567.jpg")           # never primaryImageSmall (~500 px)
     assert (big.title, big.author, big.date) == ("Still Life with Tulips", "A. Painter", "ca. 1640")
     assert big.page_url.endswith("/436121") and big.license == "CC0"
-    small = met.lookup("437056")
-    assert small.image_url.endswith("/original/DP800.jpg")
+    assert not met_net["ranges"]
+
+
+def test_met_download_scales_the_original_to_2400px_and_caches_the_result(met_net, tmp_path):
+    from PIL import Image
+    met.download(met.lookup(436121).image_url, tmp_path / "big.jpg")        # 5000 x 3800
+    assert Image.open(tmp_path / "big.jpg").size == (2400, 1824)
+    met.download(met.lookup(437056).image_url, tmp_path / "small.jpg")      # 1800 x 2400: as it is
+    assert Image.open(tmp_path / "small.jpg").size == (1800, 2400)
+    cached = list((config.MET_CACHE / "files").rglob("*.jpg"))
+    assert len(cached) == 2 and max(max(Image.open(c).size) for c in cached) == 2400
 
 
 def test_met_replies_sizes_and_files_come_from_the_disk_cache(met_net, tmp_path):
     met.lookup(436121)
     met.lookup(436121)
-    assert len(met_net["api"]) == 1 and len(met_net["ranges"]) == 1
+    assert len(met_net["api"]) == 1
     url = met.lookup(436121).image_url
     met.download(url, tmp_path / "a.jpg")
     met.download(url, tmp_path / "b.jpg")

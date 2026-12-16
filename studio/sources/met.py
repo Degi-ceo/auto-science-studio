@@ -26,7 +26,8 @@ HOSTS = ("collectionapi.metmuseum.org", "images.metmuseum.org")
 LICENSE = "CC0"
 UNKNOWN_ARTIST = "Unknown artist"
 MIN_INTERVAL = 0.1       # the Met asks for at most 80 requests a second
-PROBE_BYTES = 65536      # enough of a JPEG for its size, read with a Range request
+MAX_SIDE = config.THUMB_ABOVE   # the downloaded original is scaled down to this on its longer side (Pillow)
+JPEG_QUALITY = 92
 
 
 @dataclass
@@ -37,9 +38,7 @@ class MetObject:
     date: str
     page_url: str
     license: str
-    image_url: str           # primaryImage, or primaryImageSmall when the original is wider than THUMB_ABOVE
-    width: int = 0           # of the original, when its header could be read (0: not known)
-    height: int = 0
+    image_url: str           # primaryImage (the original); download() scales it to MAX_SIDE
 
 
 def _cached_json(kind: str, url: str, params: dict | None = None, keep=lambda data: True) -> dict:
@@ -58,24 +57,7 @@ def _check_host(url: str) -> None:
         raise FetchError(f"{url}: not a Met host ({', '.join(HOSTS)}); PLAN.md 5 lists the hosts we may call")
 
 
-def probe_size(url: str) -> tuple[int, int]:
-    """Width and height of an image from its first bytes (HTTP Range), cached; (0, 0) when the header does
-    not tell (the caller then takes the original, which assets.py shrinks to MAX_SIDE)."""
-    _check_host(url)
-    path = diskcache.path(config.MET_CACHE, "size", url, ".json")
-    if path.exists():
-        w, h = json.loads(path.read_text())
-        return w, h
-    resp = get(url, headers={"Range": f"bytes=0-{PROBE_BYTES - 1}"}, ok=(200, 206), min_interval=MIN_INTERVAL)
-    try:
-        w, h = Image.open(io.BytesIO(resp.content[:PROBE_BYTES])).size
-    except Exception:
-        return 0, 0
-    diskcache.write_atomic(path, json.dumps([w, h]).encode())
-    return w, h
-
-
-def parse_object(data: dict, size: tuple[int, int] = (0, 0)) -> MetObject:
+def parse_object(data: dict) -> MetObject:
     """One object record -> MetObject. Raises FetchError unless it is public domain with a primary image."""
     oid = data.get("objectID", "?")
     if data.get("isPublicDomain") is not True:
@@ -83,14 +65,11 @@ def parse_object(data: dict, size: tuple[int, int] = (0, 0)) -> MetObject:
     original = (data.get("primaryImage") or "").strip()
     if not original:
         raise FetchError(f"Met object {oid}: no primary image")
-    small = (data.get("primaryImageSmall") or "").strip()
-    width, height = size
-    url = small if width > config.THUMB_ABOVE and small else original
     return MetObject(
         object_id=int(oid), title=(data.get("title") or "").strip() or f"Met object {oid}",
         author=(data.get("artistDisplayName") or "").strip() or UNKNOWN_ARTIST,
         date=(data.get("objectDate") or "").strip(), page_url=(data.get("objectURL") or "").strip(),
-        license=LICENSE, image_url=url, width=width, height=height)
+        license=LICENSE, image_url=original)
 
 
 def _object(object_id: int | str) -> dict:
@@ -101,12 +80,9 @@ def _object(object_id: int | str) -> dict:
     return data
 
 
-def lookup(object_id: int | str, probe: bool = True) -> MetObject:
-    """Title, artist, date, object page, licence (CC0) and the image URL to download for one object."""
-    data = _object(object_id)
-    size = probe_size(data["primaryImage"]) if probe and data.get("primaryImage") and \
-        data.get("isPublicDomain") is True else (0, 0)
-    return parse_object(data, size)
+def lookup(object_id: int | str) -> MetObject:
+    """Title, artist, date, object page, licence (CC0) and the original image URL for one object."""
+    return parse_object(_object(object_id))
 
 
 def search(query: str, limit: int = 10) -> list[MetObject]:
@@ -125,13 +101,31 @@ def search(query: str, limit: int = 10) -> list[MetObject]:
     return out
 
 
+def shrink(data: bytes, max_side: int = MAX_SIDE) -> bytes:
+    """The image scaled down (Lanczos) so its longer side is at most max_side, as JPEG; smaller ones unchanged.
+    primaryImageSmall is only ~500-600 px, too small for a print in a 16:9 frame, so the original is fetched and
+    scaled here (PLAN.md 10, 2026-12-16)."""
+    img = Image.open(io.BytesIO(data))
+    if max(img.size) <= max_side:
+        return data
+    img.thumbnail((max_side, max_side), Image.LANCZOS)
+    out = io.BytesIO()
+    img.convert("RGB").save(out, "JPEG", quality=JPEG_QUALITY, optimize=True)
+    return out.getvalue()
+
+
 def download(url: str, dest: Path) -> None:
-    """The image at `url` (a Met image host only) to `dest`, through the disk cache."""
+    """The image at `url` (a Met image host only) to `dest`, at most MAX_SIDE px, through the disk cache (the
+    scaled file is what is cached)."""
     _check_host(url)
-    cached = diskcache.path(config.MET_CACHE, "files", url, Path(url.split("?")[0]).suffix.lower() or ".jpg")
+    cached = diskcache.path(config.MET_CACHE, "files", f"{url}|{MAX_SIDE}", ".jpg")
     if not cached.exists():
         resp = get(url, timeout=180, min_interval=MIN_INTERVAL)
         if not resp.headers.get("content-type", "").startswith("image/"):
             raise FetchError(f"{url}: download did not return an image")
-        diskcache.write_atomic(cached, resp.content)
+        try:
+            data = shrink(resp.content)
+        except Exception as e:
+            raise FetchError(f"{url}: not a readable image ({e})") from e
+        diskcache.write_atomic(cached, data)
     dest.write_bytes(cached.read_bytes())
