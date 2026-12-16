@@ -447,27 +447,6 @@
           "why": "the claim gets its source"
         },
         {
-          "at": "4:thyroid",
-          "do": "move",
-          "on": "drop",
-          "to": {
-            "rel": {
-              "x": 0.8375,
-              "y": 0.3938,
-              "w": 0.0675
-            },
-            "landscape": {
-              "rel": {
-                "x": 0.6,
-                "y": 0.33,
-                "w": 0.03
-              }
-            }
-          },
-          "dur": 400,
-          "why": "the hormone goes into the animal"
-        },
-        {
           "at": "4:hormone",
           "do": "state",
           "on": "hero",

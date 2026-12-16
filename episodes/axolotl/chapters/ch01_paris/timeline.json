@@ -134,8 +134,8 @@
       "scale": 3.0
     },
     {
-      "at_ms": 2180,
-      "dur_ms": 400,
+      "at_ms": 980,
+      "dur_ms": 600,
       "cut": false,
       "x": 540.0,
       "y": 960.0,
@@ -430,12 +430,12 @@
       "why": "the question is about this animal: show it first, full frame"
     },
     {
-      "at_ms": 2180,
-      "dur_ms": 400,
+      "at_ms": 980,
+      "dur_ms": 600,
       "do": "pull",
       "beat": "hook",
       "on": "table",
-      "why": "'I'm asking because' turns it into a story: the photo settles onto the table"
+      "why": "the question hangs in the pause: the photo settles onto the table"
     },
     {
       "at_ms": 2620,
@@ -636,13 +636,13 @@
       "why": "'agreed with the textbooks': step back to bring in the book"
     },
     {
-      "at_ms": 20360,
+      "at_ms": 21360,
       "dur_ms": 500,
       "do": "enter",
       "beat": "belief",
       "on": "plate",
       "from": "top",
-      "why": "the textbook itself arrives, from above, as the authority"
+      "why": "the textbook arrives from above with its verdict: larvae"
     },
     {
       "at_ms": 21360,
@@ -829,7 +829,7 @@
       "foley": true
     },
     {
-      "at_ms": 20360,
+      "at_ms": 21360,
       "src": "audio/sfx/foley/paper_slide_2.wav",
       "gain_db": -24,
       "foley": true
@@ -1446,5 +1446,5 @@
       ]
     }
   ],
-  "input_hash": "71be9d782e328e54c7bafaafded4781bd01be2cb89cb46fa0e53c763c8cd89de"
+  "input_hash": "5877d567de0e035ab086bc5fd1ed485fa7c0229043815216c7536f57f4a79c22"
 }

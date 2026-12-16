@@ -11,7 +11,8 @@
     "print",
     "label",
     "source_strip",
-    "light_from"
+    "light_from",
+    "motion"
   ],
   "additionalProperties": false,
   "definitions": {
@@ -177,6 +178,105 @@
             "items": {
               "type": "string",
               "pattern": "^[a-z0-9_]+$"
+            }
+          }
+        }
+      }
+    },
+    "motion": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "dur_ms"
+      ],
+      "description": "The world's pace (PLAN 13 Etap 3): default duration of every storyboard action. A storyboard 'dur' overrides it only to fit the voice.",
+      "properties": {
+        "description": {
+          "type": "string"
+        },
+        "dur_ms": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "count",
+            "draw",
+            "enter",
+            "exit",
+            "label",
+            "mark",
+            "move",
+            "pull",
+            "punch",
+            "push",
+            "stamp",
+            "state",
+            "still"
+          ],
+          "properties": {
+            "count": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 5000
+            },
+            "draw": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 5000
+            },
+            "enter": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 5000
+            },
+            "exit": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 5000
+            },
+            "label": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 5000
+            },
+            "mark": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 5000
+            },
+            "move": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 5000
+            },
+            "pull": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 5000
+            },
+            "punch": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 5000
+            },
+            "push": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 5000
+            },
+            "stamp": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 5000
+            },
+            "state": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 5000
+            },
+            "still": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 5000
             }
           }
         }

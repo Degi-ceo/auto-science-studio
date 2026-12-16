@@ -397,3 +397,32 @@ def test_a_beat_can_glide_instead_of_settling():
     assert [b["camera_drift"] for b in tl["beats"]] == ["glide", "subtle"]
     board["beats"][0]["camera_drift"] = "wobble"
     assert _errors(board)
+
+
+def _compile_with_world(board, change):
+    board = _why(board)
+    world, errors = storyboard.check(board, SCRIPT)
+    assert errors == []
+    change(world)
+    words = align.script_words(SCRIPT)
+    return storyboard.compile_timeline(board, world, SCRIPT, words, {"photo": PHOTO}, align.estimate_words(words),
+                                       None, True, None)[0]
+
+
+def test_the_world_sets_how_long_a_change_takes():
+    board = copy.deepcopy(BOARD)
+    tl = _compile_with_world(board, lambda w: w["motion"]["dur_ms"].update(enter=1234))
+    hero = [e for e in tl["events"] if e.get("on") == "hero" and e.get("do") == "enter"]
+    assert hero and hero[0]["dur_ms"] == 1234
+
+
+def test_a_slow_world_turns_neighbouring_changes_into_a_stack():
+    board = copy.deepcopy(BOARD)
+    board["beats"][0]["actions"][1].pop("dur")     # the pull takes the world's pace
+    with pytest.raises(StoryboardError) as e:
+        _compile_with_world(board, lambda w: w["motion"]["dur_ms"].update(pull=3000))
+    assert any("one change at a time" in x for x in e.value.errors)
+
+
+def test_a_change_holds_the_eye_for_the_stack_window():
+    assert storyboard.STACK_MS == 600  # PLAN 13 Etap 3: one loud change in 600 ms

@@ -624,19 +624,6 @@
       "why": "the claim gets its source"
     },
     {
-      "at_ms": 24740,
-      "dur_ms": 400,
-      "do": "move",
-      "beat": "answer",
-      "on": "drop",
-      "to": {
-        "x": 0.8,
-        "y": 0.29,
-        "w": 0.06
-      },
-      "why": "the hormone goes into the animal"
-    },
-    {
       "at_ms": 25180,
       "dur_ms": 950,
       "do": "state",
@@ -1462,5 +1449,5 @@
       ]
     }
   ],
-  "input_hash": "2d05ca238df31532f1712b21bf8e21ab71e2090de2ec890c5c5bd8e0493a2ab1"
+  "input_hash": "c9515a663dcd101720d8de43208e1e9147958b22e280c727eb51b3d163339bb0"
 }

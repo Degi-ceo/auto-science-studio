@@ -260,11 +260,11 @@
           "why": "the question is about this animal: show it first, full frame"
         },
         {
-          "at": "1:I'm",
+          "at": "1:babies?",
           "do": "pull",
           "on": "table",
-          "dur": 400,
-          "why": "'I'm asking because' turns it into a story: the photo settles onto the table"
+          "dur": 600,
+          "why": "the question hangs in the pause: the photo settles onto the table"
         },
         {
           "at": "1:because",
@@ -483,11 +483,11 @@
           "why": "'agreed with the textbooks': step back to bring in the book"
         },
         {
-          "at": "3:textbooks",
+          "at": "3:Larvae",
           "do": "enter",
           "on": "plate",
           "from": "top",
-          "why": "the textbook itself arrives, from above, as the authority"
+          "why": "the textbook arrives from above with its verdict: larvae"
         },
         {
           "at": "3:Larvae",

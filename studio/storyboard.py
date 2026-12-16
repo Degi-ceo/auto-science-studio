@@ -24,22 +24,22 @@ WORLDS_DIR = config.ROOT_DIR / "worlds"
 
 # The effect vocabulary. One meaning each; the animatic prints the meaning next to every use.
 VOCAB: dict[str, dict] = {
-    "enter": {"means": "a new thing is put on the table", "kinds": "*", "dur": 500, "sound": True},
-    "exit": {"means": "it has done its job and leaves", "kinds": "*", "dur": 400, "sound": True},
-    "move": {"means": "it changes place in the story", "kinds": "*", "dur": 700, "sound": True, "need": ["to"]},
-    "state": {"means": "the subject itself changed", "kinds": ["drawing"], "dur": 700, "sound": True, "need": ["to"]},
+    "enter": {"means": "a new thing is put on the table", "kinds": "*", "sound": True},
+    "exit": {"means": "it has done its job and leaves", "kinds": "*", "sound": True},
+    "move": {"means": "it changes place in the story", "kinds": "*", "sound": True, "need": ["to"]},
+    "state": {"means": "the subject itself changed", "kinds": ["drawing"], "sound": True, "need": ["to"]},
     "draw": {"means": "a journey, a span of time, a chain of reasoning or the data drawn out",
-             "kinds": ["route", "chain", "map_route", "timeline_bar", "chart", "quote_card"], "dur": 1400, "sound": True},
-    "stamp": {"means": "fixed fact: place and date", "kinds": ["print"], "dur": 250, "sound": True, "need": ["text"]},
-    "mark": {"means": "this mark is the evidence", "kinds": ["print", "footage", "drawing"], "dur": 600,
+             "kinds": ["route", "chain", "map_route", "timeline_bar", "chart", "quote_card"], "sound": True},
+    "stamp": {"means": "fixed fact: place and date", "kinds": ["print"], "sound": True, "need": ["text"]},
+    "mark": {"means": "this mark is the evidence", "kinds": ["print", "footage", "drawing"],
              "need": ["shape", "point"]},
-    "label": {"means": "a name, date or number", "kinds": ["print", "footage", "drawing", "tally"], "dur": 500,
+    "label": {"means": "a name, date or number", "kinds": ["print", "footage", "drawing", "tally"],
               "need": ["text"]},
-    "count": {"means": "a number to keep", "kinds": ["tally"], "dur": 900, "sound": True, "need": ["to"]},
-    "push": {"means": "look closer at this detail", "kinds": "*", "dur": 1400, "need": ["on"]},
-    "pull": {"means": "here is the context", "kinds": "*", "dur": 1400},
-    "punch": {"means": "this is the surprise", "kinds": "*", "dur": 160, "sound": True, "need": ["on"]},
-    "still": {"means": "this is the question (music drops)", "kinds": [], "dur": 1800},
+    "count": {"means": "a number to keep", "kinds": ["tally"], "sound": True, "need": ["to"]},
+    "push": {"means": "look closer at this detail", "kinds": "*", "need": ["on"]},
+    "pull": {"means": "here is the context", "kinds": "*"},
+    "punch": {"means": "this is the surprise", "kinds": "*", "sound": True, "need": ["on"]},
+    "still": {"means": "this is the question (music drops)", "kinds": []},
 }
 JOBS = {
     "identify": "show what is being named",
@@ -78,7 +78,7 @@ NO_MOOD_MS = 10_000
 FIT_MARGIN = 0.92
 STAMP_HOLD_MS = 1200
 LAND_SLACK_MS = 150    # a change may run this far into the next beat
-STACK_MS = 400         # a loud change holds the eye at least this long, or for as long as it moves
+STACK_MS = 600         # a loud change holds the eye at least this long, or for as long as it moves
 # Changes that pull the eye. Labels, counts, exits and source credits are quiet; a 0 ms swap belongs to its cut.
 LOUD = {"enter", "move", "state", "draw", "stamp", "mark", "push", "pull", "punch"}
 COVER_OVERSCAN = 1.02  # a little extra so no edge pixel of the print shows
@@ -625,7 +625,7 @@ def compile_timeline(sb: dict, world: dict, script: dict, words: list[Word], rec
             if not beats[i]["start_ms"] <= t < beats[i]["end_ms"]:
                 errors.append(f"beat '{beat['id']}' {a['do']} at '{a['at']}' ({t / 1000:.2f}s) falls outside "
                               f"its beat ({beats[i]['start_ms'] / 1000:.2f}-{beats[i]['end_ms'] / 1000:.2f}s)")
-            dur = a.get("dur", VOCAB[a["do"]]["dur"])
+            dur = a.get("dur", world["motion"]["dur_ms"][a["do"]])
             if a["do"] != "still" and t + dur > beats[i]["end_ms"] + LAND_SLACK_MS and i + 1 < len(beats):
                 errors.append(f"beat '{beat['id']}' {a['do']} at '{a['at']}' is still moving when the next beat "
                               f"starts ({(t + dur - beats[i]['end_ms']) / 1000:.2f}s over); shorten 'dur'")
@@ -815,7 +815,7 @@ def compile_timeline(sb: dict, world: dict, script: dict, words: list[Word], rec
         "captions_mode": geo.captions,
         "duration_ms": duration_ms,
         "draft": draft,
-        "world": {k: v for k, v in world.items() if k != "foley"},  # the sounds are in sfx, the picture needs none
+        "world": {k: v for k, v in world.items() if k not in ("foley", "motion")},  # sounds are in sfx, timing in events
         "audio": {"voice": voice, "music": None,
                   "speech": speech_spans(words), "drops": drops},
         "sets": sets,

@@ -72,5 +72,23 @@
         "tick"
       ]
     }
+  },
+  "motion": {
+    "description": "The world's pace: how long each change takes when the storyboard does not say. One motion language for the whole film.",
+    "dur_ms": {
+      "enter": 500,
+      "exit": 400,
+      "move": 700,
+      "state": 700,
+      "draw": 1400,
+      "stamp": 250,
+      "mark": 600,
+      "label": 500,
+      "count": 900,
+      "push": 1400,
+      "pull": 1400,
+      "punch": 160,
+      "still": 1800
+    }
   }
 }

@@ -653,6 +653,10 @@ Stan na 2026-12-15: przejście na architekturę v5 (`PLAN_v5.md` §7), wdrażana
 Plan v5 zamknięty. Dalej punkty z §12/§13, które nie wymagają kredytów ani decyzji użytkownika:
 - [x] Pakiet publikacji (v3 Etap 6, v4 Etap 8, część bez Gemini): `studio/package.py` -> `output/upload.md`
       i `output/editor_notes.md`; pilot tulipanów spakowany.
+- [~] v4 Etap 3 (reguły płynności): `why` i „jedna zmiana naraz” już były; okno podniesione do 600 ms
+      (`STACK_MS`), czasy akcji z `worlds/<id>.json` (`motion.dur_ms`). Aksolotl poprawiony (3 miejsca),
+      render 9:16 65,0 s, `watch --continuous` pass. Zostało: kierunek wejść, 720x480 na telefonie, beat „paper”
+      (hosty), paski autorów 30 px, przegląd Gemini.
 
 ## 10. Dziennik odstępstw i decyzji
 
@@ -889,6 +893,21 @@ Plan v5 zamknięty. Dalej punkty z §12/§13, które nie wymagają kredytów ani
   - Pięć propozycji tytułów i tekstów okładki z v3 Etap 6 pominięte: wymagają wzorców konkurencji (Gemini, Etap 1).
   - Pilot tulipanów: `upload.md` pokazuje „Not ready”: szkic, `reviewed: false`, oraz tylko 2 rozdziały —
     YouTube pokazuje rozdziały od 3 znaczników po co najmniej 10 s, więc znaczniki w opisie nie dadzą rozdziałów.
+
+- 2026-12-16, v4 Etap 3 (reguły płynności), część:
+  - `STACK_MS` 400 -> 600 ms (plan: najwyżej jeden głośny efekt w oknie 600 ms). Aksolotl łamał to w 3 miejscach:
+    `hook` — `pull` przesunięty na „babies?” (zdjęcie osiada w pauzie po pytaniu, 600 ms), `move` zostaje na
+    „because”; `belief` — podręcznik wchodzi na „Larvae” zamiast „textbooks” (0,6 s później, razem z werdyktem);
+    `answer` (ch02) — usunięty `move` kropli do zwierzęcia: trzy efekty w 0,9 s, kropla zostaje obok z nazwą.
+    Tulipany przechodzą bez zmian.
+  - Kontrakt świata: wymagane `motion.dur_ms` (domyślny czas każdej akcji) w `worlds/*.json`; kod nie ma już
+    własnych czasów. `dur` w storyboardzie zostaje, ale tylko do dopasowania do głosu. `motion` nie trafia do
+    `timeline.json` (Remotion dostaje czasy w zdarzeniach), więc kontrakt timeline bez zmian. Krzywe ruchu
+    nadal w `remotion/src/stage/state.ts` (przeniesienie wymagałoby zmiany timeline).
+  - Reguła „kierunek wejścia zgodny z historią” niesprawdzalna automatycznie (kompilator nie wie, skąd rzecz
+    przychodzi w opowieści); zostaje w przeglądzie.
+  - Przegląd aksolotla: napis na chwilę zasłania bohatera przy punch-in (26 s, „babies.”) i przy ruchu kamery
+    (27,5 s). Było tak wcześniej; napisy nie wiedzą o kamerze. Do poprawy osobno.
 
 ## 11. Kiedy wrócić do mocniejszego modelu
 
