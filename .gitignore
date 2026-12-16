@@ -22,3 +22,5 @@ episodes/*/chapters/*/voiceover*
 episodes/*/chapters/*/audio/
 episodes/*/chapters/*/output/
 .cache/wikimedia/
+.cache/met/
+.cache/pexels/

@@ -84,8 +84,12 @@
             "commons_photo",
             "paper_figure",
             "paper_video",
-            "manual"
-          ]
+            "manual",
+            "met_object",
+            "pexels_photo",
+            "pexels_video"
+          ],
+          "description": "commons_photo: a Commons file title; paper_figure / paper_video: PMCID/file; manual: a file in manual/ with credit and license; met_object: a Met object ID (open access, CC0); pexels_photo / pexels_video: a Pexels id (stock, only where the domain's visual_policy allows pexels; needs PEXELS_API_KEY)"
         },
         "target": {
           "type": "string",

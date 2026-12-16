@@ -67,6 +67,8 @@ FIGURES: dict[str, dict] = {
 }
 KIND_ASPECT = {"tally": 0.55, "route": 0.4, "chain": 0.3, "label": 0.14,
                "map_route": 0.6, "timeline_bar": 0.24, "quote_card": 0.46, "chart": 0.6}
+VIDEO_SOURCES = ("paper_video", "pexels_video")
+ID_SOURCES = ("met_object", "pexels_photo", "pexels_video")   # the target is a numeric id
 REAL_KINDS = ("print", "footage", "cutout")   # real material: a source, a caption and a credit strip
 OVERLAY_KINDS = ("title_card",)               # over the whole safe frame, off the table: no place, no collisions
 TITLE_WORDS = 6
@@ -96,6 +98,8 @@ CAPTION_YS = (1290, 1410, 1170, 330)  # tried in this order; 1410 keeps the bott
 CAPTION_STEP_MS = 100
 CAPTION_HIDDEN = 0.2           # mean share of the caption box on a subject before the page moves
 CAPTION_GAIN = 0.4             # ... and it moves only where that drops to this fraction or less
+STRIP_GAP = 12                 # px a caption keeps from a source strip
+STRIP_TOUCH = 0.15             # share of a page a caption may touch a strip (the strip arriving or leaving)
 SUBJECT_KINDS = ("drawing", "print", "footage", "cutout")
 FREEZE_HOLD_MS = 300   # footage holds its frame this long after a mark on it is drawn
 
@@ -287,10 +291,14 @@ def check(sb: dict, script: dict) -> tuple[dict, list[str]]:
                 "cutout": ["source"], "title_card": ["title"]}[k]
         errors += [f"{where}: a {k} needs '{n}'" for n in need if n not in el]
         errors += _check_figure_kind(el, script, where)
-        if k == "footage" and el.get("source", {}).get("type") not in (None, "paper_video", "manual"):
-            errors.append(f"{where}: footage comes from paper_video or manual")
-        if k in ("print", "cutout") and el.get("source", {}).get("type") == "paper_video":
-            errors.append(f"{where}: a paper_video is footage, not a {k}")
+        stype = el.get("source", {}).get("type")
+        if k == "footage" and stype not in (None, *VIDEO_SOURCES, "manual"):
+            errors.append(f"{where}: footage comes from paper_video, pexels_video or manual")
+        if k in ("print", "cutout") and stype in VIDEO_SOURCES:
+            errors.append(f"{where}: a {stype} is footage, not a {k}")
+        if stype in ID_SOURCES and not str(el["source"].get("target", "")).isdigit():
+            errors.append(f"{where}: a {stype} target is the object's numeric id, not "
+                          f"'{el['source'].get('target')}' (python -m studio.find_assets --source ...)")
         if "title" in el and k != "title_card":
             errors.append(f"{where}: only a title_card has a title")
         if k == "title_card":
@@ -547,7 +555,23 @@ def _subject_spans(events: list[dict], cast: dict, home_rects: dict, looks: dict
             where[on], since[on] = new, t + ev["dur_ms"]
     for on, t in since.items():
         spans.setdefault(on, []).append((t, end_ms, where[on], where[on]))
+    # the source strip under (or beside) a print, footage or cutout moves with it: "<id>#strip"
+    for on in list(spans):
+        if looks[on].strip:
+            spans[on + STRIP_KEY] = [(a, b, _strip_rect(r0, looks[on], geo), _strip_rect(r1, looks[on], geo))
+                                     for a, b, r0, r1 in spans[on]]
     return spans
+
+
+STRIP_KEY = "#strip"
+
+
+def _strip_rect(rect: tuple, look: layout.Look, geo: layout.Geometry) -> tuple[float, float, float, float]:
+    """Centre and size of the source strip Stage.tsx writes with an element drawn at `rect` (layout.boxes)."""
+    x, y, w, _ = rect
+    boxes = layout.boxes({"x": x / geo.width, "y": y / geo.height, "w": w / geo.width}, look, None, geo)
+    x0, y0, x1, y1 = boxes[-1]
+    return (x0 + x1) / 2, (y0 + y1) / 2, x1 - x0, y1 - y0
 
 
 def _smooth(p: float) -> float:
@@ -585,10 +609,13 @@ def camera_at(keys: list[dict], ms: int, easing: str = "smooth_cubic") -> tuple[
 
 
 def _subjects_at(ms: int, spans: dict[str, list[tuple[int, int, tuple, tuple]]],
-                 easing: str = "smooth_cubic") -> list[tuple]:
-    """Table rects of the subjects on screen at `ms`; spans: id -> [(from, to, rect_from, rect_to)]."""
+                 easing: str = "smooth_cubic", strips: bool = False) -> list[tuple]:
+    """Table rects of the subjects (or, with `strips`, of their source strips) on screen at `ms`;
+    spans: id -> [(from, to, rect_from, rect_to)]."""
     out = []
-    for parts in spans.values():
+    for key, parts in spans.items():
+        if key.endswith(STRIP_KEY) != strips:
+            continue
         for a, b, r0, r1 in parts:
             if a <= ms < b:
                 p = 1.0 if r0 == r1 else EASINGS[easing](min(1.0, (ms - a) / max(1, b - a)))
@@ -631,24 +658,33 @@ def _covered(cy: float, width: float, rects: list[tuple], W: int, half_h: float 
 
 def place_captions(pages: list[dict], camera: list[dict], spans: dict, geo: layout.Geometry,
                    metrics: CaptionMetrics = CaptionMetrics(), easing: str = "smooth_cubic") -> list[dict]:
-    """Give a page `y` (its centre in frame pixels) when the default height would cover a subject."""
+    """Give a page `y` (its centre in frame pixels) when the default height would cover a subject, or touch the
+    source strip of one (a strip is thin, so any contact counts, within STRIP_GAP)."""
     W, H, m = geo.width, geo.height, metrics
     for page in pages:
         chars = sum(len(w["text"]) for w in page["words"]) + len(page["words"]) - 1
         width = min(W - 2 * 64, chars * m.char_w * m.px * 1.08 + 24)
-        samples = []
+        samples, strips = [], []
         for t in range(page["start_ms"], max(page["end_ms"], page["start_ms"] + 1), CAPTION_STEP_MS):
             cx, cy, s = camera_at(camera, t, easing)
-            samples.append([((x - cx) * s + W / 2, (y - cy) * s + H / 2, w * s, h * s)
-                            for x, y, w, h in _subjects_at(t, spans, easing)])
+            on_frame = lambda rects: [((x - cx) * s + W / 2, (y - cy) * s + H / 2, w * s, h * s)
+                                      for x, y, w, h in rects]
+            samples.append(on_frame(_subjects_at(t, spans, easing)))
+            strips.append(on_frame(_subjects_at(t, spans, easing, strips=True)))
         # how much of each caption box, on average over the page, sits on a subject
         hidden = {y: sum(_covered(y, width, r, W, m.half_h) for r in samples) / len(samples) for y in CAPTION_YS}
-        if hidden[CAPTION_Y] <= CAPTION_HIDDEN:
+        # in what share of the page the caption box (grown by STRIP_GAP) touches a source strip
+        touched = {y: sum(_covered(y, width + 2 * STRIP_GAP, r, W, m.half_h + STRIP_GAP) > 0 for r in strips)
+                   / len(strips) for y in CAPTION_YS}
+        clear = [y for y in CAPTION_YS if touched[y] <= STRIP_TOUCH]
+        if hidden[CAPTION_Y] <= CAPTION_HIDDEN and CAPTION_Y in clear:
             continue
-        best = min(CAPTION_YS, key=lambda y: (hidden[y], CAPTION_YS.index(y)))
+        best = min(clear or CAPTION_YS, key=lambda y: (hidden[y], CAPTION_YS.index(y)))
         covers = sorted(_covered(best, width, r, W, m.half_h) for r in samples)
         mostly = covers[int(0.8 * (len(covers) - 1))]   # ignore a frame or two at the edges of the page
-        if hidden[best] <= hidden[CAPTION_Y] * CAPTION_GAIN and mostly <= CAPTION_HIDDEN:
+        better = hidden[best] <= hidden[CAPTION_Y] * CAPTION_GAIN or (
+            CAPTION_Y not in clear and best in clear and hidden[best] <= CAPTION_HIDDEN)
+        if best != CAPTION_Y and better and mostly <= CAPTION_HIDDEN:
             page["y"] = best
     return pages
 

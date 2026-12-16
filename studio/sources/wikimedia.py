@@ -1,13 +1,12 @@
 """Wikimedia Commons: fetch a file by its exact title, with licence and author."""
-import hashlib
 import html
 import json
-import os
 import re
 from dataclasses import dataclass
 from pathlib import Path
 
 from studio import config
+from studio.sources import diskcache
 from studio.sources.http import FetchError, get, get_json
 
 API = "https://commons.wikimedia.org/w/api.php"
@@ -84,15 +83,10 @@ def check_usable(f: CommonsFile) -> None:
 # no request at all. A reply is cached only when every page in it was found. Delete the folder to refresh.
 
 def _cache_path(kind: str, key: str, suffix: str) -> Path:
-    digest = hashlib.sha256(key.encode()).hexdigest()
-    return config.WIKIMEDIA_CACHE / kind / f"{digest[:2]}" / f"{digest}{suffix}"
+    return diskcache.path(config.WIKIMEDIA_CACHE, kind, key, suffix)
 
 
-def _write_atomic(path: Path, data: bytes) -> None:
-    path.parent.mkdir(parents=True, exist_ok=True)
-    tmp = path.with_name(f".{path.name}.{os.getpid()}.tmp")
-    tmp.write_bytes(data)
-    tmp.replace(path)
+_write_atomic = diskcache.write_atomic
 
 
 def _require_contact() -> None:

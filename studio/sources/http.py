@@ -42,10 +42,14 @@ def backoff(attempt: int, base: float = BACKOFF_S) -> float:
     return random.uniform(top / 2, top)
 
 
-def get(url: str, *, params: dict | None = None, timeout: int = 60, min_interval: float = 2.0) -> requests.Response:
+def get(url: str, *, params: dict | None = None, timeout: int = 60, min_interval: float = 2.0,
+        headers: dict | None = None, ok: tuple[int, ...] = (200,)) -> requests.Response:
     """GET with a gap of `min_interval` seconds between calls. Timeouts, connection errors, HTTP 429 and HTTP 5xx
     are retried up to ATTEMPTS times: after the server's Retry-After when it sends one, otherwise after an
-    exponential backoff with jitter. A Retry-After longer than MAX_RETRY_WAIT is an error, not a long sleep."""
+    exponential backoff with jitter. A Retry-After longer than MAX_RETRY_WAIT is an error, not a long sleep.
+
+    `headers` are added to this request only (an API key goes here, never into params, so it is not in any URL
+    an error message shows); `ok` are the statuses that count as success (206 for a Range request)."""
     global _last_call
     problem = ""
     for attempt in range(1, ATTEMPTS + 1):
@@ -54,7 +58,7 @@ def get(url: str, *, params: dict | None = None, timeout: int = 60, min_interval
             time.sleep(wait)
         _last_call = time.monotonic()
         try:
-            resp = _session.get(url, params=params, timeout=timeout)
+            resp = _session.get(url, params=params, timeout=timeout, headers=headers)
         except (requests.Timeout, requests.ConnectionError) as e:
             problem = str(e)
             if attempt < ATTEMPTS:
@@ -71,7 +75,7 @@ def get(url: str, *, params: dict | None = None, timeout: int = 60, min_interval
             if attempt < ATTEMPTS:
                 time.sleep(wait)
             continue
-        if resp.status_code != 200:
+        if resp.status_code not in ok:
             raise FetchError(f"{resp.url}: HTTP {resp.status_code}")
         return resp
     raise FetchError(f"{url}: gave up after {ATTEMPTS} attempts ({problem})")

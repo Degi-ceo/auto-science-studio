@@ -404,7 +404,12 @@ reguły i kompilator: `studio/storyboard.py`, testy: `tests/test_storyboard.py`.
 | Model Whisper | działa | `huggingface.co` przekierowuje na `us.aws.cdn.hf.co` (oba dozwolone) |
 | Model `rembg` (u2net, 176 MB) | działa | pobierany z `github.com` |
 | npm, PyPI | działa | |
-| `www.nature.com`, `science.org`, `api.pexels.com`, `svs.gsfc.nasa.gov`, `api.elevenlabs.io`, `fonts.googleapis.com` | **zablokowane** | nie projektuj niczego, co ich wymaga |
+| The Met (`collectionapi.metmuseum.org`, `images.metmuseum.org`) | dozwolone (zgoda użytkownika 2026-12-16, PR 3) | `studio/sources/met.py`: tylko obiekty `isPublicDomain: true` z `primaryImage` (CC0). Rozmiar oryginału nieznany z API → odczyt nagłówka obrazu zapytaniem Range (64 KB); > 2400 px → `primaryImageSmall`. Cache `.cache/met/` |
+| Pexels (`api.pexels.com`, `images.pexels.com`, `videos.pexels.com`) | dozwolone, opcjonalnie (zgoda użytkownika 2026-12-16, PR 3) | tylko gdy `PEXELS_API_KEY` jest w `.env` (nagłówek `Authorization`, nigdy w URL ani w logach). `studio/sources/pexels.py`, cache `.cache/pexels/`. Licencja „Pexels License” (klasa „Pexels”), wyłącznie w domenach z `allow_stock_broll: true` (essay). Hosty mogą jeszcze nie być w allowliście środowiska: zablokowany = pytaj użytkownika |
+| `www.nature.com`, `science.org`, `svs.gsfc.nasa.gov`, `api.elevenlabs.io`, `fonts.googleapis.com` | **zablokowane** | nie projektuj niczego, co ich wymaga |
+
+Zgoda na hosty z PR 3 obejmuje **wyłącznie** pięć domen Met i Pexels powyżej; żadnych innych. Testy (pytest)
+nie wołają sieci: Met i Pexels są zamockowane na fixture'ach w `tests/fixtures/`.
 
 Pułapki, na które słabszy model zwykle wpada:
 
@@ -988,11 +993,51 @@ Plan v5 zamknięty. Dalej punkty z §12/§13, które nie wymagają kredytów ani
     700 px i wychodziły poza kadr. Teraz zawijają się do krawędzi bezpiecznego kadru (`layout.BESIDE_TEXT_W`,
     ten sam rachunek w `boxes` i Stage).
   - Znane ograniczenie: `place_captions` omija ciała elementów, nie ich paski źródła; pasek tuż nad napisem
-    może się z nim prawie stykać (klatka demo dossier 6,4 s). Bez zmian w tym PR.
+    może się z nim prawie stykać (klatka demo dossier 6,4 s). Bez zmian w tym PR. **Naprawione w PR 3.**
   - Weryfikacja: Context7 przekroczył limit — API (`Easing.poly/out/inOut/bezier`, `staticFile`) sprawdzone w
     lokalnych `.d.ts` Remotion 4.0.549. Pilot aksolotla przebudowany `--draft --offline` (9:16, naturalist),
     `watch --continuous`: Gate pass. Demo (storyboard z testu: odbitka + cutout Duméril z `u2net` + karta
     „6 MONTHS LATER” + tally) wyrenderowane w obu światach: `docs/previews/stage52/`.
+- 2026-12-16, PR 3 „Multi-Niche Sourcing & Storyboard Auto-Planner” (Stage v5.3):
+  - **Napisy omijają paski źródła.** `_subject_spans` dodaje do każdego elementu z paskiem (`looks[on].strip`)
+    osobny zakres `"<id>#strip"` (ostatnie pole `layout.boxes`). `place_captions` liczy osobno udział próbek, w
+    których pudełko napisu powiększone o `STRIP_GAP` = 12 px dotyka paska; wysokość „czysta” to ≤ `STRIP_TOUCH`
+    = 15% strony. Pasek jest cienki, więc próg zasłonięcia (20%) go nie łapał. Napis zostaje na domyślnej
+    wysokości, gdy ta jest czysta i mało zasłonięta; inaczej przechodzi na najlepszą czystą. Skutek w repo: 3 strony
+    napisów pilota aksolotla (3,1–6,8 s) przeszły na y 1410 (klatki obejrzane); demo dossier 6,4 s:
+    `docs/previews/stage53/dossier_t06.40_caption_clear_of_strip.jpg`.
+  - **Nowe źródła obrazu** `met_object` (The Met, CC0), `pexels_photo`, `pexels_video` (cel = numeryczne id).
+    Wspólny cache dyskowy `studio/sources/diskcache.py` (wikimedia też z niego korzysta). `http.get` przyjmuje
+    `headers` i listę dozwolonych statusów (`ok=(200, 206)` dla zapytań Range). `config` wczytuje `.env`
+    (prosty KEY=VALUE, nie nadpisuje zmiennych środowiska). Wideo z Pexels: plik HD mp4 najbliższy kadrowi
+    (1080×1920 albo 1920×1080, porównanie dłuższego i krótszego boku) → `transcode_video`; klucz cache zawiera
+    `|WxH`. Brak klucza = `AssetError` z instrukcją **przed** pobraniem czegokolwiek (`assets.required_keys`,
+    także w `--stage validate`).
+  - **Licencja Pexels** to osobna klasa „Pexels” (ranga 3, nie CC0): przechodzi tylko, gdy domena ma ją w
+    `licensing.allowed`; bez domeny jest odrzucana jak każda licencja spoza CC0/PD/CC BY.
+  - **Interpretacja zadania (do potwierdzenia przez użytkownika):** listy „providers” z zadania trafiły do
+    nowego pola `domain.visual_policy.providers` (skąd wolno brać obraz), a nie do `verification.providers`
+    (skąd pochodzą cytaty twierdzeń). Gdybym je wpisał do weryfikacji, science straciłaby ścisłe źródła cytatów.
+    science: wikimedia, europepmc, doi, manual; history: + met; essay: + met, pexels (`allow_stock_broll: true`,
+    licencja „Pexels”). `domain.check_visual_sources` w walidacji odrzuca źródło spoza listy; `load_domain`
+    odrzuca pexels bez `allow_stock_broll` i bez klasy „Pexels”.
+  - **`studio/find_assets.py`**: `--source commons|met|pexels`, `--video`, `--orientation`; każdy wynik kończy się
+    gotowym `source: {...}` do wklejenia w obsadę.
+  - **`studio/draft_storyboard.py`**: pierwszy storyboard ze skryptu i czasów słów (wyrównany głos albo estymata
+    z `--draft`). Bity 3,5–5,5 s cięte po zdaniach, każdy z pytaniem, zadaniem, kotwicą i `why`; strefy na zmianę
+    (grid_2x1_a/b, left_half/right_half, top_center/bottom_center); co 15–20 s karta tytułowa (zmiana sekcji)
+    albo `pull`. Twierdzenia → `quote_card` (cytat słowo w słowo, obcięty na słowie) / `chart` (≥ 3 wartości z
+    twierdzenia, wszystkie potwierdzone) / `tally`; liczby tylko potwierdzone. Pętla naprawcza ≤ 5 rund na
+    prawdziwym `check()` + `compile_timeline()`: kolizja → strefa podpowiedziana przez kompilator; za dużo
+    tekstów → bez drugiej etykiety; > 4 s bez zmiany → nowe słowo w wolnej strefie, rozwinięcie cytatu/wykresu
+    albo mikro-`push` (zoom 1,15) cofany `pull` na początku następnego bitu; nakładanie się akcji → późniejsze
+    słowo. Błędy, których nie umie naprawić = wyjście ≠ 0. Nie nadpisuje `storyboard.json` bez `--overwrite`.
+    Słowa bez kotwicy (np. „He”, które `find_anchor` dopasowuje do „heard”) zostają w poprzednim bicie.
+    Szkic jest tylko tekstowy; prawdziwy materiał i reżyserię dokłada skill `.claude/skills/plan-storyboard`.
+  - Integracja (offline): kopia `episodes/tulips` → szkic `ch01_bulb` w `modern_dossier` na wyrównanym głosie:
+    2 rundy, 0 błędów, 17 bitów; `--stage validate` i `--stage timeline` (16:9 i 9:16) bez błędów AABB.
+    Oryginał w repo bez zmian; kopia usunięta.
+  - Timeline'y tulipanów w repo przekompilowane (były sprzed PR 2: brakowało pól świata `wash`/`gill`/`ink`).
 
 ## 11. Kiedy wrócić do mocniejszego modelu
 

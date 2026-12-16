@@ -4,6 +4,25 @@ import re
 from pathlib import Path
 
 ROOT_DIR = Path(__file__).resolve().parent.parent
+
+
+def load_dotenv(path: Path = ROOT_DIR / ".env") -> None:
+    """KEY=VALUE lines of .env into the environment; a variable already set wins. No quoting rules beyond
+    stripping one pair of quotes; lines starting with # are comments. Values are never printed."""
+    if not path.is_file():
+        return
+    for line in path.read_text(encoding="utf-8").splitlines():
+        line = line.strip()
+        if not line or line.startswith("#") or "=" not in line:
+            continue
+        key, value = line.split("=", 1)
+        value = value.strip()
+        if len(value) >= 2 and value[0] == value[-1] and value[0] in "'\"":
+            value = value[1:-1]
+        os.environ.setdefault(key.strip(), value)
+
+
+load_dotenv()
 EPISODES_DIR = ROOT_DIR / "episodes"
 CHAPTER_SCHEMA_PATH = ROOT_DIR / "schemas" / "chapter_script.schema.json"
 EPISODE_SCHEMA_PATH = ROOT_DIR / "schemas" / "episode.schema.json"
@@ -61,6 +80,8 @@ USER_AGENT = user_agent()
 THUMB_WIDTH = 2000
 THUMB_ABOVE = 2400
 WIKIMEDIA_CACHE = CACHE_DIR / "wikimedia"
+MET_CACHE = CACHE_DIR / "met"          # The Met Collection API (CC0 open access), sources/met.py
+PEXELS_CACHE = CACHE_DIR / "pexels"    # Pexels API (Pexels License, needs PEXELS_API_KEY), sources/pexels.py
 MIN_IMAGE_WIDTH = 1200
 
 # Browser used by Remotion. Override with STUDIO_BROWSER on other machines.
@@ -76,7 +97,11 @@ _LICENSE_RULES = [
     # The version is optional: Europe PMC gives the open-access licence as plain "CC BY".
     (1, re.compile(r"^cc by( \d(\.\d)?( [a-z-]+)?)?$", re.I)),
     (2, re.compile(r"^cc by-sa( \d(\.\d)?( [a-z-]+)?)?$", re.I)),
+    # Pexels: free to use, no attribution required, but not CC0 (no selling unaltered copies, no implied
+    # endorsement by people shown). Only a domain that lists "Pexels" takes it (stock b-roll, essays).
+    (3, re.compile(r"^pexels license$", re.I)),
 ]
+PEXELS_RANK = 3
 
 
 def license_rank(short_name: str | None) -> int | None:
@@ -95,7 +120,7 @@ def license_class(short_name: str | None) -> str | None:
     rank = license_rank(short_name)
     if rank == 0:
         return "CC0" if short_name.strip().lower().startswith("cc0") else "PD"
-    return {1: "CC BY", SHARE_ALIKE_RANK: "CC BY-SA"}.get(rank)
+    return {1: "CC BY", SHARE_ALIKE_RANK: "CC BY-SA", PEXELS_RANK: "Pexels"}.get(rank)
 
 
 def episode_dir(slug: str) -> Path:

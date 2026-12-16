@@ -1,0 +1,10 @@
+{"_note": "Synthetic reply in the shape of https://api.pexels.com/v1/search, for tests.",
+ "page": 1, "per_page": 2, "total_results": 2,
+ "photos": [
+  {"id": 1001, "width": 3000, "height": 4500, "url": "https://www.pexels.com/photo/tulips-1001/",
+   "photographer": "Jan Example", "photographer_url": "https://www.pexels.com/@jan", "alt": "Red tulips in a field",
+   "src": {"original": "https://images.pexels.com/photos/1001/pexels-photo-1001.jpeg",
+           "large2x": "https://images.pexels.com/photos/1001/pexels-photo-1001.jpeg?h=1300", "portrait": "https://images.pexels.com/photos/1001/p.jpeg?h=1200"}},
+  {"id": 1002, "width": 4000, "height": 6000, "url": "https://www.pexels.com/photo/1002/",
+   "photographer": "", "alt": "", "src": {}}
+ ]}

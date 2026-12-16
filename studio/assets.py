@@ -11,7 +11,7 @@ import numpy as np
 from PIL import Image
 
 from studio import config
-from studio.sources import europepmc, wikimedia
+from studio.sources import europepmc, met, pexels, wikimedia
 from studio.sources.http import FetchError
 
 MAX_SIDE = 2400
@@ -162,6 +162,59 @@ def _fetch_commons(block_id: int, vtype: str, target: str, assets_dir: Path,
                        f.license_url, f.page_url, credit_line(f.author, f.license))
 
 
+def _fetch_met(target: str, assets_dir: Path, crop: dict | None, stem: str) -> AssetRecord:
+    """A Met open-access object (CC0): its primary image, shrunk to MAX_SIDE."""
+    obj = met.lookup(target)
+    raw = assets_dir / f"{stem}_raw.jpg"
+    met.download(obj.image_url, raw)
+    dest = assets_dir / f"{stem}.jpg"
+    try:
+        w, h = _save_image(raw.read_bytes(), dest, crop)
+    finally:
+        raw.unlink(missing_ok=True)
+    who = f"{obj.author}, The Met" + (f" ({obj.date})" if obj.date else "")
+    return AssetRecord(0, "met_object", target, f"assets/{dest.name}", w, h, obj.author, obj.license, "",
+                       obj.page_url, credit_line(who, obj.license))
+
+
+def _fetch_pexels(v: dict, assets_dir: Path, stem: str, size: tuple[int, int]) -> AssetRecord:
+    """A Pexels photo (shrunk to MAX_SIDE) or video (the HD MP4 closest to `size`, made silent H.264)."""
+    target, crop = v["target"], v.get("crop")
+    if v["type"] == "pexels_video":
+        item = pexels.video(target, size)
+        tmp = assets_dir / f"{stem}_raw.mp4"
+        dest = assets_dir / f"{stem}.mp4"
+        pexels.download(item, tmp)
+        try:
+            w, h, dur = transcode_video(tmp, dest)
+        finally:
+            tmp.unlink(missing_ok=True)
+        _check_segments(v, dur)
+    else:
+        item = pexels.photo(target)
+        raw = assets_dir / f"{stem}_raw.jpg"
+        pexels.download(item, raw)
+        dest = assets_dir / f"{stem}.jpg"
+        try:
+            w, h = _save_image(raw.read_bytes(), dest, crop)
+        finally:
+            raw.unlink(missing_ok=True)
+        dur = 0
+    return AssetRecord(0, v["type"], target, f"assets/{dest.name}", w, h, item.author, item.license,
+                       item.license_url, item.page_url, credit_line(f"{item.author} / Pexels", item.license),
+                       duration_ms=dur)
+
+
+def required_keys(cast: list[dict]) -> list[str]:
+    """API keys the cast's sources need and the environment lacks, as errors with what to do."""
+    if any(el.get("source", {}).get("type", "").startswith("pexels_") for el in cast):
+        try:
+            pexels.api_key()
+        except pexels.MissingKey as e:
+            return [str(e)]
+    return []
+
+
 def _fetch_figure(block_id: int, target: str, assets_dir: Path, crop: dict | None = None,
                   stem: str = "") -> AssetRecord:
     pmcid, filename = target.split("/", 1)
@@ -208,6 +261,9 @@ def check_license(rec: AssetRecord, allow_share_alike: bool, allowed: frozenset[
     if allowed is not None and rank != config.SHARE_ALIKE_RANK and cls not in allowed:
         raise FetchError(f"{rec.target}: licence '{rec.license}' ({cls}) is not allowed in this domain "
                          f"(allows {', '.join(sorted(allowed))})")
+    if rank == config.PEXELS_RANK and (allowed is None or "Pexels" not in allowed):
+        raise FetchError(f"{rec.target}: the Pexels License is not CC0; only a domain whose licensing lists "
+                         "\"Pexels\" (stock b-roll) takes it")
     if rank == config.SHARE_ALIKE_RANK and not allow_share_alike:
         raise FetchError(f"{rec.target}: licence '{rec.license}' is share-alike, which is off by default "
                          "(risk in monetised videos); allow it for this episode with "
@@ -229,7 +285,8 @@ def _cut_out(rec: AssetRecord, ep_dir: Path) -> AssetRecord:
 
 def fetch_visual(block_id: int, v: dict, ep_dir: Path, stem: str, cache: dict,
                  allow_share_alike: bool = config.ALLOW_SHARE_ALIKE,
-                 allowed: frozenset[str] | None = None, cutout: bool = False) -> AssetRecord:
+                 allowed: frozenset[str] | None = None, cutout: bool = False,
+                 size: tuple[int, int] = (1080, 1920)) -> AssetRecord:
     """Fetch one file (or reuse it from `cache`, which is updated). Raises FetchError.
 
     `cutout`: the storyboard element is a cutout, so the picture (from Commons, a paper or manual/) is cut
@@ -242,6 +299,8 @@ def fetch_visual(block_id: int, v: dict, ep_dir: Path, stem: str, cache: dict,
     key = f"{stem}|{vt}|{v['target']}|{json.dumps(crop, sort_keys=True)}" + ("|cutout" if cutout and vt != "cutout" else "")
     if "segments" in v:
         key += "|" + json.dumps(v["segments"], sort_keys=True)
+    if vt == "pexels_video":
+        key += f"|{size[0]}x{size[1]}"   # the file is chosen for the frame size
     hit = cache.get(key)
     if hit and (ep_dir / hit["path"]).exists():
         rec = AssetRecord(**hit)
@@ -254,8 +313,14 @@ def fetch_visual(block_id: int, v: dict, ep_dir: Path, stem: str, cache: dict,
         rec = _fetch_figure(block_id, v["target"], assets_dir, crop, stem)
     elif vt == "paper_video":
         rec = _fetch_paper_video(block_id, v, assets_dir, stem)
-    else:
+    elif vt == "met_object":
+        rec = _fetch_met(v["target"], assets_dir, crop, stem)
+    elif vt in ("pexels_photo", "pexels_video"):
+        rec = _fetch_pexels(v, assets_dir, stem, size)
+    elif vt == "manual":
         rec = _manual(block_id, v, ep_dir, assets_dir, stem)
+    else:
+        raise FetchError(f"unknown source type {vt}")
     if cutout and rec.type != "cutout":
         rec = _cut_out(rec, ep_dir)
     check_license(rec, allow_share_alike, allowed)
@@ -265,8 +330,15 @@ def fetch_visual(block_id: int, v: dict, ep_dir: Path, stem: str, cache: dict,
 
 def fetch_cast(cast: list[dict], ep_dir: Path,
                allow_share_alike: bool = config.ALLOW_SHARE_ALIKE,
-               allowed: frozenset[str] | None = None) -> dict[str, AssetRecord]:
-    """Assets of a storyboard's cast (prints and footage), keyed by element id. Files are cast_<id>.*"""
+               allowed: frozenset[str] | None = None, fmt: str = "short_9x16") -> dict[str, AssetRecord]:
+    """Assets of a storyboard's cast (prints and footage), keyed by element id. Files are cast_<id>.*
+
+    `fmt` is the frame format: stock video is chosen for its size. A source that needs an API key the
+    environment lacks (Pexels) stops the whole fetch before any download."""
+    missing = required_keys(cast)
+    if missing:
+        raise AssetError(missing)
+    size = (config.FORMATS[fmt]["width"], config.FORMATS[fmt]["height"])
     assets_dir = ep_dir / "assets"
     assets_dir.mkdir(exist_ok=True)
     meta_path = assets_dir / "_meta.json"
@@ -281,7 +353,7 @@ def fetch_cast(cast: list[dict], ep_dir: Path,
             v["segments"] = [{"start": s["start"], "end": s["end"]} for s in el["segments"]]
         try:
             rec = fetch_visual(0, v, ep_dir, f"cast_{el['id']}", cache, allow_share_alike, allowed,
-                               cutout=el["kind"] == "cutout")
+                               cutout=el["kind"] == "cutout", size=size)
         except FetchError as e:
             problems.append(f"cast '{el['id']}': {e}")
             continue

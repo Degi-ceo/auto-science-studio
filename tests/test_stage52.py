@@ -2,6 +2,7 @@
 captions, cutout edge) and a second world, modern_dossier. All decisions are made here, in Python, and carried by
 timeline.json; these tests need no render."""
 import copy
+import dataclasses
 import json
 import re
 
@@ -71,12 +72,12 @@ def _errors(board):
     return storyboard.check(board, SCRIPT)[1]
 
 
-def _compile(board, fmt="short_9x16"):
+def _compile(board, fmt="short_9x16", cutout=CUTOUT):
     world, errors = storyboard.check(board, SCRIPT)
     assert errors == []
     words = align.script_words(SCRIPT)
     duration = align.estimate_words(words)
-    return storyboard.compile_timeline(board, world, SCRIPT, words, {"photo": PHOTO, "axo": CUTOUT}, duration,
+    return storyboard.compile_timeline(board, world, SCRIPT, words, {"photo": PHOTO, "axo": cutout}, duration,
                                        None, True, fmt)[0]
 
 
@@ -338,3 +339,50 @@ def test_texts_beside_a_small_element_wrap_inside_the_safe_frame():
         assert text[3] - text[1] > look.strip_size * layout.LINE_H        # it wrapped, it did not run off
     stage = (config.REMOTION_DIR / "src" / "stage" / "Stage.tsx").read_text()
     assert f"Math.min({layout.BESIDE_TEXT_W}," in stage
+
+
+# --- captions keep clear of source strips (PR 3) -----------------------------------------------------
+
+def test_a_caption_moves_off_a_source_strip_it_would_touch():
+    geo = layout.geometry("short_9x16")
+    look = layout.Look(3.26, 8, strip="Auguste Duméril, cut from a photo · CC0")
+    w = 342.0
+    body = (300.0, 655.0, w, (w - 16) * 3.26 + 16)                       # a tall cutout, its foot at ~1194
+    strip = storyboard._strip_rect(body, look, geo)
+    spans = {"axo": [(0, 10_000, body, body)], "axo" + storyboard.STRIP_KEY: [(0, 10_000, strip, strip)]}
+    still = [{"at_ms": 0, "dur_ms": 0, "cut": True, "x": 540.0, "y": 960.0, "scale": 1.0}]
+    page = {"start_ms": 1000, "end_ms": 1800, "words": [{"text": "babies.", "start_ms": 1000, "end_ms": 1800}]}
+    top = storyboard.CAPTION_Y - storyboard.CAPTION_HALF_H
+    assert strip[1] + strip[3] / 2 > top - storyboard.STRIP_GAP                # the strip would touch the caption
+    assert body[1] + body[3] / 2 < top                                         # ... the body would not
+    moved = storyboard.place_captions([dict(page)], still, spans, geo)[0]
+    assert moved.get("y") not in (None, storyboard.CAPTION_Y)
+    del spans["axo" + storyboard.STRIP_KEY]
+    assert "y" not in storyboard.place_captions([dict(page)], still, spans, geo)[0]
+
+
+def test_the_dossier_demo_caption_no_longer_touches_the_cutout_strip():
+    """The PR 2 demo frame at 6.4 s: a tall cutout (Duméril, 531 x 1731) in left_half, its strip just above
+    the caption."""
+    def big(b):
+        b["cast"][2]["layout"] = {"zone": "left_half"}
+        b["cast"][3]["layout"] = {"zone": "right_half"}
+        b["beats"][1]["actions"][3]["point"] = {"x": 0.5, "y": 0.14}
+    tall = dataclasses.replace(CUTOUT, width=531, height=1731)
+    tl = _compile(_board("modern_dossier", big), cutout=tall)
+    page = next(p for p in tl["captions"] if p["start_ms"] <= 6400 < p["end_ms"])
+    assert page.get("y", storyboard.CAPTION_Y) != storyboard.CAPTION_Y
+
+
+@pytest.mark.parametrize("change, message", [
+    (lambda b: b["cast"][0].update(source={"type": "pexels_video", "target": "2001"}), "is footage, not a print"),
+    (lambda b: b["cast"][0].update(source={"type": "met_object", "target": "Still life"}), "numeric id"),
+    (lambda b: b["cast"][0].update(source={"type": "pexels_photo", "target": "File:A.jpg"}), "numeric id"),
+])
+def test_new_source_types_are_checked(change, message):
+    assert any(message in e for e in _errors(_board(change=change)))
+
+
+def test_a_met_print_passes_the_rules():
+    assert _errors(_board(change=lambda b: b["cast"][0].update(
+        source={"type": "met_object", "target": "436121"}))) == []

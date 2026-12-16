@@ -186,7 +186,7 @@ Z czasem (`storyboard.compile_timeline`):
 |---|---|
 | `config.py` | Ścieżki (`ROOT_DIR`, `EPISODES_DIR`, `SFX_DIR`, schematy), `FPS = 30`, formaty kadru (`FORMATS`: 9:16 i 16:9, rozmiar, bezpieczna strefa, `picture_y`, tryb napisów), `STAMP_MAX_CHARS`, `MAX_PUNCH`, rozszerzenia wideo, parametry wyrównania (`WHISPER_MODEL`, min. pokrycie 0,85, `EST_WPM`), User-Agent, przeglądarka renderu, polityka licencji (`license_rank`, `license_class`, CC BY-SA domyślnie odrzucone). |
 | `episode.py` | Kontrakt odcinka v5. `load_episode` (wszystkie kontrole bez sieci naraz → `EpisodeError` z pełną listą), klasy `Episode` i `Chapter` (widok rozdziału `{meta, sources, blocks}`, który czytają dalsze kroki), `input_hash` i `code_hash` (cache rozdziałów; `code_hash` liczy tylko `RENDER_MODULES` i `remotion/src/`). |
-| `domain.py` | Profile domen z `domains/`: `load_domain`, `source_type` (DOI/PMCID/URL/manual), `limits(domain, kadr)`, `licence_policy` (domena + zgoda odcinka na CC BY-SA). |
+| `domain.py` | Profile domen z `domains/`: `load_domain`, `source_type` (DOI/PMCID/URL/manual), `limits(domain, kadr)`, `licence_policy` (domena + zgoda odcinka na CC BY-SA), `VISUAL_PROVIDER` i `check_visual_sources` (źródło obrazu musi być w `visual_policy.providers` domeny: science bez Met i Pexels, history + Met, essay + Met i Pexels). |
 
 ### Skrypt i weryfikacja
 | Plik | Co robi |
@@ -198,15 +198,19 @@ Z czasem (`storyboard.compile_timeline`):
 ### Źródła (`studio/sources/`)
 | Plik | Co robi |
 |---|---|
-| `http.py` | Jedna sesja HTTP: odstęp między zapytaniami, do 4 prób przy timeoucie, 429 i 5xx: `Retry-After` (liczba lub data) albo wykładniczy odstęp z rozrzutem (`backoff`); `get_json` zamienia nie-JSON w `FetchError`. |
+| `http.py` | Jedna sesja HTTP (`get(..., headers=None, ok=(200,))`): odstęp między zapytaniami, do 4 prób przy timeoucie, 429 i 5xx: `Retry-After` (liczba lub data) albo wykładniczy odstęp z rozrzutem (`backoff`); `get_json` zamienia nie-JSON w `FetchError`. |
 | `wikimedia.py` | Commons: `lookup` (plik po tytule z licencją i autorem, czyszczenie HTML), `check_usable` (licencja, szerokość), `search`, `download`. Oryginał > 2400 px pobierany jako miniatura 2000 px. Cache dyskowy `.cache/wikimedia/` (odpowiedzi API i pliki); żywe zapytanie wymaga `STUDIO_CONTACT`. |
 | `europepmc.py` | Metadane, pełny tekst JATS → tekst, lista rycin i nagrań z archiwum pracy, pobranie ryciny. |
+| `diskcache.py` | Wspólny cache dyskowy źródeł: `path(root, kind, key, suffix)` (sha256, podkatalog z 2 znaków), `write_atomic`. |
+| `met.py` | The Met (CC0): `search(query, limit)` (`hasImages`, `isPublicDomain`; zostają tylko obiekty `isPublicDomain: true` z `primaryImage`), `lookup(id)` → `MetObject` (tytuł, autor lub „Unknown artist”, data, strona obiektu, licencja CC0, obraz: `primaryImageSmall`, gdy oryginał > 2400 px — rozmiar z nagłówka pobranego zapytaniem Range), `download` (tylko hosty Met, tylko obraz). Cache `.cache/met/`. |
+| `pexels.py` | Pexels (opcjonalnie, `PEXELS_API_KEY` z `.env`, nagłówek `Authorization`): `search_photos`, `search_videos`, `photo(id)`, `video(id)`, `pick_video_file` (HD mp4 najbliższy kadrowi), `download`. Brak klucza = `MissingKey` z instrukcją. Licencja „Pexels License”. Cache `.cache/pexels/` (klucz cache bez klucza API). |
 
 ### Materiały
 | Plik | Co robi |
 |---|---|
-| `assets.py` | Pobiera materiał każdego elementu obsady i zapisuje `AssetRecord` (typ, ścieżka, wymiary, autor, licencja, podpis): zdjęcie z Commons (z `crop`), wycinanka (`rembg` + `u2net`, największy kształt), rycina z pracy, nagranie z pracy (→ nieme H.264 30 fps), plik z `manual/`. `fetch_cast`, cache, `check_license`. |
-| `find_assets.py` | CLI dla autora: kandydaci z Commons z licencjami, ryciny pracy po PMCID. |
+| `assets.py` | Pobiera materiał każdego elementu obsady i zapisuje `AssetRecord` (typ, ścieżka, wymiary, autor, licencja, podpis): zdjęcie z Commons (z `crop`), obiekt z The Met (`met_object`), zdjęcie/wideo z Pexels (`pexels_photo`/`pexels_video`, wideo dopasowane do kadru i transkodowane), wycinanka (`rembg` + `u2net`, największy kształt), rycina z pracy, nagranie z pracy (→ nieme H.264 30 fps), plik z `manual/`. `fetch_cast(..., fmt)`, cache, `check_license` (klasa „Pexels” tylko, gdy domena ją dopuszcza), `required_keys` (brak klucza API przed pobraniem). |
+| `find_assets.py` | CLI dla autora: `--source commons|met|pexels` (`--video`, `--orientation`, `--figures` po PMCID). Każdy kandydat z licencją i gotowym `source: {"type", "target"}` do obsady. |
+| `draft_storyboard.py` | Pierwszy `storyboard.json` rozdziału ze skryptu i czasów słów (`--episode --chapter [--world] [--format] [--draft] [--overwrite] [--out]`): bity 3,5–5,5 s z pytaniem, zadaniem, kotwicą i `why`; zmienne strefy; co 15–20 s karta tytułowa albo `pull`; twierdzenia → `quote_card` / `chart` / `tally`; pętla naprawcza ≤ 5 rund na `check()` + `compile_timeline()` (strefa z podpowiedzi AABB, limit tekstów, mikro-zmiana lub mikro-`push` przy bezruchu > 4 s). Szkic tylko tekstowy; dalej skill `plan-storyboard`. |
 | `credits.py` | `credits.json` (autor i licencja każdego pliku) i `output/description.txt` (tytuł, źródła, autorzy). |
 
 ### Czas i napisy
@@ -218,7 +222,7 @@ Z czasem (`storyboard.compile_timeline`):
 ### Storyboard i obraz
 | Plik | Co robi |
 |---|---|
-| `storyboard.py` | Serce systemu: `storyboard.json` → `timeline.json`. `VOCAB` (słownik akcji: znaczenie, dozwolone rodzaje, prawo do dźwięku, wymagane pola), `JOBS`, `CUT_REASONS`, `FIGURES` (figury i stany), `KIND_ASPECT`, stałe reguł (`MAX_TEXTS`, `MAX_STILL_MS`, `STACK_MS = 600`, `LOUD`, `CAPTION_*`). `load_world`, `check` (reguły bez czasu), `find_anchor`, `compile_timeline` (reguły z czasem, kamera `_camera`, cięcia, zmiany planu, klipy nagrań, foley `foley_for`, spadki muzyki, AABB, napisy), `camera_at` (kamera w chwili t, jak w `state.ts`), `place_captions` (napis na inną wysokość, gdy zasłania bohatera), `date_positions` (rozsuwanie bliskich dat), `short_credit` (podpis pod odbitką), `check_foley`, `prepare_audio`. Domyślne czasy akcji bierze ze świata (`motion.dur_ms`). |
+| `storyboard.py` | Serce systemu: `storyboard.json` → `timeline.json`. `VOCAB` (słownik akcji: znaczenie, dozwolone rodzaje, prawo do dźwięku, wymagane pola), `JOBS`, `CUT_REASONS`, `FIGURES` (figury i stany), `KIND_ASPECT`, stałe reguł (`MAX_TEXTS`, `MAX_STILL_MS`, `STACK_MS = 600`, `LOUD`, `CAPTION_*`). `load_world`, `check` (reguły bez czasu), `find_anchor`, `compile_timeline` (reguły z czasem, kamera `_camera`, cięcia, zmiany planu, klipy nagrań, foley `foley_for`, spadki muzyki, AABB, napisy), `camera_at` (kamera w chwili t, jak w `state.ts`), `place_captions` (napis na inną wysokość, gdy zasłania bohatera albo dotyka paska źródła: `STRIP_GAP`, `STRIP_TOUCH`), `date_positions` (rozsuwanie bliskich dat), `short_credit` (podpis pod odbitką), `check_foley`, `prepare_audio`. Domyślne czasy akcji bierze ze świata (`motion.dur_ms`). |
 | `layout.py` | Formaty kadru (`geometry`), strefy (`ZONES`, siatki układają się wg orientacji), `resolve` (zone/rel/beside → miejsce w ułamkach kadru, z paskiem źródła i etykietą), `check_overlaps` (bramka AABB z podpowiedzią wolnej strefy), `Look`. |
 | `geo.py` | Mapa dla `map_route` z `studio/data/land-50m.json` (Natural Earth): region dopasowany do proporcji, rzut, kontury lądu, łuki trasy, `place_labels` (nazwy przystanków bez nakładania, wewnątrz mapy). |
 | `gen_types.py` | Generuje `remotion/src/stage/types.ts` ze schematu timeline v5 (`--check` w teście). |
@@ -260,9 +264,9 @@ Z czasem (`storyboard.compile_timeline`):
 
 | Plik | Co ustawia |
 |---|---|
-| `domains/science.json` | `strict_quote`: tylko Europe PMC/DOI, cytat sprawdzany w pełnym tekście, liczby z twierdzeniem. |
-| `domains/history.json` | `source_required`: wszystkie typy źródeł, bez sieci; cytaty do ręcznej kontroli. |
-| `domains/essay.json` | `editorial`: blok może być opinią bez twierdzeń. |
+| `domains/science.json` | `strict_quote`: tylko Europe PMC/DOI, cytat sprawdzany w pełnym tekście, liczby z twierdzeniem. Obraz: wikimedia, europepmc, doi, manual; bez stocku. |
+| `domains/history.json` | `source_required`: wszystkie typy źródeł, bez sieci; cytaty do ręcznej kontroli. Obraz: jak science + The Met. |
+| `domains/essay.json` | `editorial`: blok może być opinią bez twierdzeń. Obraz: + The Met i Pexels (`allow_stock_broll: true`, licencja „Pexels”). |
 | (wszystkie) | PD/CC0/CC BY; CC BY-SA na zgodę odcinka; 9:16: 110–230 słów, 5–12 bloków; 16:9: 300–2500 słów, 6–150 bloków. |
 | `worlds/naturalist_table.json` | Świat domyślny: stół papieru (`light`) i plan „dziś” (`dark`), akcent `#D9901A`, pieczątka `#B8321E`, odbitka z ramką 14 px i przechyłem ≤ 3°, etykiety szeryfowe 46 px, pasek źródła 30 px, foley (−24 dB), domyślne czasy akcji (enter 500 ms, push/pull 1400 ms, still 1800 ms…).; od PR 2 też `motion.easing` smooth_cubic, `texture`, `captions` (podkreślenie), `cutout` (poszarpana krawędź, boil 7 kl./s), `depth`, `title_card`. |
 | `worlds/modern_dossier.json` | Drugi świat (PR 2): ciemne biurko #14171C / #0B0D10, akcent #38BDF8, pieczątka #F43F5E, Inter Tight, `editorial_snap`, napisy z pigułką, cutout bez boil. Ten sam storyboard kompiluje się w obu światach. |
@@ -289,6 +293,7 @@ Z czasem (`storyboard.compile_timeline`):
 |---|---|
 | `.claude/agents/gemini.md` | Subagent wołający `agy -p` na komputerze użytkownika; wynik zapisuje do pliku, zwraca krótkie streszczenie. |
 | `.claude/skills/review-video/SKILL.md` | Procedura przeglądu filmu: `watch`, arkusze, kolejność kontroli (pierwsze 2 s, synchronizacja, bezruch, czytelność, uczciwość, dźwięk), lista cech „maszynowego” montażu, format uwag. |
+| `.claude/skills/plan-storyboard/SKILL.md` | Planowanie storyboardu rozdziału: `find_assets` (Commons/Met/Pexels wg domeny) → `draft_storyboard` → reżyseria agenta (prawdziwy materiał zamiast etykiet, pytania widza, dowody) → `build_video --stage validate/timeline`, stills. |
 | `.claude/skills/gemini-review/SKILL.md` | Przegląd filmu, rozbiór konkurencji i research przez Gemini (obraz + dźwięk). |
 | `.claude/skills/remotion-*` | Oficjalne skille Remotion (pobierane skryptem). |
 | `prompts/research.md` | Jak zrobić fact sheet ze źródeł. |
@@ -302,14 +307,16 @@ Z czasem (`storyboard.compile_timeline`):
 | `docs/REPO_MAP.md` | Ten dokument. |
 | `reports/*.md`, `research_notes/*/*.md` | Raporty z researchu: ludzki głos w shortach naukowych, kierunek wizualny (montaż, ruch, systemy wizualne). |
 
-## B7. `tests/` (216 testów)
+## B7. `tests/` (328 testów)
 
 `.venv/bin/python -m pytest -q` oraz `cd remotion && npx tsc --noEmit`; oba muszą przejść przed każdym commitem.
 
 | Plik | Co sprawdza |
 |---|---|
 | `test_storyboard.py` | reguły bez czasu i z czasem, kotwice, kamera, `still`, spadki muzyki, foley, plan ujęć, `why`, jedna zmiana naraz (600 ms), tempo ze świata, strefy w obu kadrach, AABB, `glide`, napisy poza bohaterem, `camera_at` zgodne z Remotion, `captionY` zgodne z `theme.ts` |
-| `test_stage52.py` | PR 2: oba światy, ten sam storyboard w obu, easing, metryki napisów, `cutout` (reguły, AABB z krawędzią, wycinanie w `assets`), `title_card` (reguły, auto-wyjście, brak kolizji), `focus_track`, brak kolorów świata w rendererze i Pythonie, paleta animatyku, teksty obok małych elementów w kadrze |
+| `test_stage52.py` | PR 2 (+ PR 3: napis omija pasek źródła, nowe typy źródeł): oba światy, ten sam storyboard w obu, easing, metryki napisów, `cutout` (reguły, AABB z krawędzią, wycinanie w `assets`), `title_card` (reguły, auto-wyjście, brak kolizji), `focus_track`, brak kolorów świata w rendererze i Pythonie, paleta animatyku, teksty obok małych elementów w kadrze |
+| `test_sources_met_pexels.py` | PR 3: Met i Pexels na fixture'ach (bez sieci): filtr domeny publicznej, mały obraz > 2400 px, cache, kontrola hosta, brak klucza, klucz tylko w nagłówku, wybór pliku HD, licencja „Pexels”, `.env`, `assets` (Met, Pexels foto/wideo, klucz przed pobraniem), wyjście `find_assets` |
+| `test_draft_storyboard.py` | PR 3: szkic storyboardu dla 4 rozdziałów w obu światach i kadrach przechodzi `check()` i `compile_timeline()`; długość bitów, strefy, rytm przerw, cytaty słowo w słowo, wykres z twierdzenia, naprawy (strefa, teksty, bezruch, mikro-push z `pull`), CLI bez nadpisywania |
 | `test_data_kinds.py` | mapa, oś czasu (rozsuwanie dat), karta cytatu, wykres, nazwy na mapie |
 | `test_layout.py` | strefy w obu formatach, dopasowanie, kolizje |
 | `test_timeline_contract.py` | wynik kompilacji vs schemat v5, `types.ts` vs generator |

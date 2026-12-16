@@ -103,7 +103,8 @@
             "enum": [
               "PD",
               "CC0",
-              "CC BY"
+              "CC BY",
+              "Pexels"
             ]
           }
         },
@@ -119,7 +120,8 @@
       "required": [
         "allow_generated_illustrations",
         "allow_stock_broll",
-        "credit_placement"
+        "credit_placement",
+        "providers"
       ],
       "properties": {
         "allow_generated_illustrations": {
@@ -133,6 +135,22 @@
           "enum": [
             "caption_and_description"
           ]
+        },
+        "providers": {
+          "type": "array",
+          "minItems": 1,
+          "uniqueItems": true,
+          "items": {
+            "enum": [
+              "wikimedia",
+              "europepmc",
+              "doi",
+              "manual",
+              "met",
+              "pexels"
+            ]
+          },
+          "description": "where pictures and footage may come from: wikimedia (commons_photo), europepmc / doi (paper_figure, paper_video), manual (manual/), met (met_object, The Met open access, CC0), pexels (pexels_photo, pexels_video: stock, needs allow_stock_broll and the \"Pexels\" licence class)"
         }
       }
     },

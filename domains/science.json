@@ -22,7 +22,13 @@
   "visual_policy": {
     "allow_generated_illustrations": false,
     "allow_stock_broll": false,
-    "credit_placement": "caption_and_description"
+    "credit_placement": "caption_and_description",
+    "providers": [
+      "wikimedia",
+      "europepmc",
+      "doi",
+      "manual"
+    ]
   },
   "limits": {
     "short_9x16": {

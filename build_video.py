@@ -132,6 +132,9 @@ def main() -> None:
         except storyboard.StoryboardError as e:
             problems += [f"{ch.id}: {x}" for x in e.errors]
     problems += same_cast_sources(boards)
+    for cid, b in boards.items():   # pictures only from the domain's providers; stock only where allowed
+        problems += [f"{cid}: {x}" for x in domain.check_visual_sources(b["cast"], ep.domain)]
+        problems += [f"{cid}: {x}" for x in assets.required_keys(b["cast"])]
     if problems:
         fail("a storyboard breaks the plan rules", problems)
     for ch in chosen:
@@ -149,7 +152,7 @@ def main() -> None:
     policy = domain.licence_policy(ep.domain, ep.meta)
     try:
         records = assets.fetch_cast(list(cast_all.values()), ep_dir, allow_share_alike=policy.allow_share_alike,
-                                    allowed=policy.allowed)
+                                    allowed=policy.allowed, fmt=fmt)
     except assets.AssetError as e:
         fail("missing assets", e.problems)
     credits.write_credits(records, ep_dir)

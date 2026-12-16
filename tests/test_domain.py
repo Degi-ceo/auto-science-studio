@@ -45,7 +45,9 @@ def history_script(good_script):
 def test_every_profile_loads(name):
     d = domain.load_domain(name)
     assert d["id"] == name
-    assert set(d["licensing"]["allowed"]) <= {"PD", "CC0", "CC BY"}
+    assert set(d["licensing"]["allowed"]) <= {"PD", "CC0", "CC BY", "Pexels"}
+    # the stock licence only where stock pictures are allowed
+    assert ("Pexels" in d["licensing"]["allowed"]) == ("pexels" in d["visual_policy"]["providers"])
     assert d["visual_policy"]["allow_generated_illustrations"] is False
 
 
@@ -173,3 +175,41 @@ def test_episode_overrides_share_alike_default():
     assert domain.licence_policy(dom, {}).allow_share_alike is False
     assert domain.licence_policy(dom, {"allow_share_alike": True}).allow_share_alike is True
     assert domain.licence_policy(dom, {}).allowed == frozenset({"PD", "CC0", "CC BY"})
+
+
+# --- picture providers per domain (PR 3) --------------------------------------------------------------
+
+def _cast(stype, target="12345"):
+    return [{"id": "x", "kind": "footage" if stype.endswith("video") else "print",
+             "source": {"type": stype, "target": target}}]
+
+
+def test_visual_providers_per_domain():
+    assert domain.load_domain("science")["visual_policy"]["providers"] == ["wikimedia", "europepmc", "doi", "manual"]
+    assert "met" in domain.load_domain("history")["visual_policy"]["providers"]
+    essay = domain.load_domain("essay")["visual_policy"]
+    assert {"met", "pexels"} <= set(essay["providers"]) and essay["allow_stock_broll"] is True
+
+
+@pytest.mark.parametrize("stype", ["pexels_photo", "pexels_video"])
+def test_pexels_is_blocked_in_science_and_history_and_allowed_in_essay(stype):
+    assert any("not allowed in the science domain" in e
+               for e in domain.check_visual_sources(_cast(stype), domain.load_domain("science")))
+    assert domain.check_visual_sources(_cast(stype), domain.load_domain("history"))
+    assert domain.check_visual_sources(_cast(stype), domain.load_domain("essay")) == []
+
+
+def test_met_is_for_history_and_essay_not_science():
+    assert domain.check_visual_sources(_cast("met_object"), domain.load_domain("science"))
+    for d in ("history", "essay"):
+        assert domain.check_visual_sources(_cast("met_object"), domain.load_domain(d)) == []
+    assert domain.check_visual_sources(_cast("commons_photo", "File:A.jpg"), domain.load_domain("science")) == []
+
+
+def test_stock_needs_the_domain_to_allow_it(tmp_path, monkeypatch):
+    essay = json.loads((domain.DOMAINS_DIR / "essay.json").read_text())
+    essay["visual_policy"]["allow_stock_broll"] = False
+    (tmp_path / "essay.json").write_text(json.dumps(essay))
+    monkeypatch.setattr(domain, "DOMAINS_DIR", tmp_path)
+    with pytest.raises(domain.DomainError, match="allow_stock_broll"):
+        domain.load_domain("essay")

@@ -5,6 +5,7 @@ import pytest
 import requests
 
 from studio.sources import http
+from studio.sources.http import FetchError
 
 
 class FakeResp:
@@ -21,11 +22,16 @@ def no_sleep(monkeypatch):
     monkeypatch.setattr(http.time, "sleep", lambda s: None)
 
 
+sent: list = []
+
+
 def feed(monkeypatch, replies):
     calls = []
+    sent.clear()
 
-    def fake_get(url, params=None, timeout=None):
+    def fake_get(url, params=None, timeout=None, headers=None):
         calls.append(url)
+        sent.append(headers)
         r = replies.pop(0)
         if isinstance(r, Exception):
             raise r
@@ -113,3 +119,12 @@ def test_user_agent_names_the_bot_the_contact_and_the_library():
     ua = config.user_agent("ops@example.org")
     assert ua.startswith("AutoScienceStudioBot/") and "(ops@example.org)" in ua and "python-requests/" in ua
     assert "()" not in config.user_agent("")
+
+
+def test_headers_go_with_one_request_and_206_can_count_as_success(monkeypatch):
+    feed(monkeypatch, [FakeResp(206, body="x")])
+    http.get("https://images.example/a.jpg", headers={"Range": "bytes=0-9"}, ok=(200, 206), min_interval=0)
+    assert sent == [{"Range": "bytes=0-9"}] and "Range" not in http._session.headers
+    feed(monkeypatch, [FakeResp(206, body="x")])
+    with pytest.raises(FetchError):
+        http.get("https://images.example/a.jpg", min_interval=0)        # 206 is not success by default

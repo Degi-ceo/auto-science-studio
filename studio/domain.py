@@ -44,6 +44,11 @@ def load_domain(domain_id: str) -> dict:
         errors.append(f"domains/{domain_id}.json: strict_quote means require_quote_match is true")
     if v["mode"] != STRICT and v["require_quote_match"]:
         errors.append(f"domains/{domain_id}.json: only strict_quote matches quotes against the source text")
+    vis = d["visual_policy"]
+    if "pexels" in vis["providers"] and not vis["allow_stock_broll"]:
+        errors.append(f"domains/{domain_id}.json: pexels is stock b-roll; it needs allow_stock_broll true")
+    if "pexels" in vis["providers"] and "Pexels" not in d["licensing"]["allowed"]:
+        errors.append(f"domains/{domain_id}.json: pexels needs the \"Pexels\" licence class in licensing.allowed")
     if not (config.ROOT_DIR / d["voice_profile"]).exists():
         errors.append(f"domains/{domain_id}.json: voice_profile {d['voice_profile']} does not exist")
     if errors:
@@ -82,3 +87,36 @@ def licence_policy(domain: dict, meta: dict) -> LicencePolicy:
     """The domain's licences; an episode may switch share-alike on or off explicitly (meta.allow_share_alike)."""
     lic = domain["licensing"]
     return LicencePolicy(frozenset(lic["allowed"]), meta.get("allow_share_alike", lic["allow_share_alike"]))
+
+
+# Where a storyboard source's picture comes from (domain visual_policy.providers).
+VISUAL_PROVIDER = {
+    "commons_photo": "wikimedia",
+    "paper_figure": "europepmc",
+    "paper_video": "europepmc",
+    "manual": "manual",
+    "met_object": "met",
+    "pexels_photo": "pexels",
+    "pexels_video": "pexels",
+}
+STOCK_PROVIDERS = ("pexels",)
+
+
+def check_visual_sources(cast: list[dict], domain: dict) -> list[str]:
+    """Every cast source comes from a provider the domain's visual_policy lists; stock only where it allows
+    stock b-roll. One error per element."""
+    vis = domain["visual_policy"]
+    errors = []
+    for el in cast:
+        if "source" not in el:
+            continue
+        kind = el["source"]["type"]
+        provider = VISUAL_PROVIDER.get(kind)
+        if provider is None:
+            errors.append(f"cast '{el['id']}': unknown source type {kind}")
+        elif provider not in vis["providers"]:
+            errors.append(f"cast '{el['id']}': a {kind} source ({provider}) is not allowed in the {domain['id']} "
+                          f"domain (pictures from: {', '.join(vis['providers'])})")
+        elif provider in STOCK_PROVIDERS and not vis["allow_stock_broll"]:
+            errors.append(f"cast '{el['id']}': {kind} is stock b-roll, which the {domain['id']} domain does not allow")
+    return errors

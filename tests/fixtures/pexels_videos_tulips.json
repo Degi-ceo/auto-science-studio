@@ -1,0 +1,15 @@
+{"_note": "Synthetic reply in the shape of https://api.pexels.com/videos/search, for tests.",
+ "page": 1, "per_page": 2, "total_results": 2,
+ "videos": [
+  {"id": 2001, "width": 2160, "height": 3840, "duration": 12, "url": "https://www.pexels.com/video/2001/",
+   "user": {"id": 9, "name": "Ana Example", "url": "https://www.pexels.com/@ana"},
+   "video_files": [
+     {"id": 1, "quality": "uhd", "file_type": "video/mp4", "width": 2160, "height": 3840, "fps": 25, "link": "https://videos.pexels.com/video-files/2001/uhd.mp4"},
+     {"id": 2, "quality": "hd", "file_type": "video/mp4", "width": 720, "height": 1280, "fps": 25, "link": "https://videos.pexels.com/video-files/2001/hd720.mp4"},
+     {"id": 3, "quality": "hd", "file_type": "video/mp4", "width": 1080, "height": 1920, "fps": 25, "link": "https://videos.pexels.com/video-files/2001/hd1080.mp4"},
+     {"id": 4, "quality": "sd", "file_type": "video/mp4", "width": 540, "height": 960, "fps": 25, "link": "https://videos.pexels.com/video-files/2001/sd.mp4"}
+   ]},
+  {"id": 2002, "width": 640, "height": 360, "duration": 5, "url": "https://www.pexels.com/video/2002/",
+   "user": {"name": "Low Res"},
+   "video_files": [{"id": 5, "quality": "sd", "file_type": "video/mp4", "width": 640, "height": 360, "link": "https://videos.pexels.com/video-files/2002/sd.mp4"}]}
+ ]}
