@@ -214,14 +214,32 @@ def check_license(rec: AssetRecord, allow_share_alike: bool, allowed: frozenset[
                          "meta.allow_share_alike in episode.json")
 
 
+def _cut_out(rec: AssetRecord, ep_dir: Path) -> AssetRecord:
+    """A fetched image -> the subject alone (u2net, largest shape) as PNG; the picture it came from is removed."""
+    src = ep_dir / rec.path
+    if src.suffix.lower() == ".mp4":
+        raise FetchError(f"{rec.target}: a cutout is cut from a picture, not from a video")
+    dest = src.with_suffix(".png") if src.suffix.lower() != ".png" else src.with_name(src.stem + "_cut.png")
+    w, h = make_cutout(src, dest)
+    if dest != src:
+        src.unlink(missing_ok=True)
+    rec.path, rec.width, rec.height, rec.type = str(dest.relative_to(ep_dir)), w, h, "cutout"
+    return rec
+
+
 def fetch_visual(block_id: int, v: dict, ep_dir: Path, stem: str, cache: dict,
                  allow_share_alike: bool = config.ALLOW_SHARE_ALIKE,
-                 allowed: frozenset[str] | None = None) -> AssetRecord:
-    """Fetch one file (or reuse it from `cache`, which is updated). Raises FetchError."""
+                 allowed: frozenset[str] | None = None, cutout: bool = False) -> AssetRecord:
+    """Fetch one file (or reuse it from `cache`, which is updated). Raises FetchError.
+
+    `cutout`: the storyboard element is a cutout, so the picture (from Commons, a paper or manual/) is cut
+    from its background with u2net. A Commons photo uses the type `cutout` the script visuals already know."""
     assets_dir = ep_dir / "assets"
+    if cutout and v["type"] == "commons_photo":
+        v = {**v, "type": "cutout"}
     vt = v["type"]
     crop = v.get("crop")
-    key = f"{stem}|{vt}|{v['target']}|{json.dumps(crop, sort_keys=True)}"
+    key = f"{stem}|{vt}|{v['target']}|{json.dumps(crop, sort_keys=True)}" + ("|cutout" if cutout and vt != "cutout" else "")
     if "segments" in v:
         key += "|" + json.dumps(v["segments"], sort_keys=True)
     hit = cache.get(key)
@@ -238,6 +256,8 @@ def fetch_visual(block_id: int, v: dict, ep_dir: Path, stem: str, cache: dict,
         rec = _fetch_paper_video(block_id, v, assets_dir, stem)
     else:
         rec = _manual(block_id, v, ep_dir, assets_dir, stem)
+    if cutout and rec.type != "cutout":
+        rec = _cut_out(rec, ep_dir)
     check_license(rec, allow_share_alike, allowed)
     cache[key] = asdict(rec)
     return rec
@@ -260,7 +280,8 @@ def fetch_cast(cast: list[dict], ep_dir: Path,
         if el.get("segments"):
             v["segments"] = [{"start": s["start"], "end": s["end"]} for s in el["segments"]]
         try:
-            rec = fetch_visual(0, v, ep_dir, f"cast_{el['id']}", cache, allow_share_alike, allowed)
+            rec = fetch_visual(0, v, ep_dir, f"cast_{el['id']}", cache, allow_share_alike, allowed,
+                               cutout=el["kind"] == "cutout")
         except FetchError as e:
             problems.append(f"cast '{el['id']}': {e}")
             continue

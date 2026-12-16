@@ -19,6 +19,7 @@ TEXT_GAP = 14        # px between an element and its source strip (Stage.tsx)
 LABEL_GAP = 10       # px between the strip and a written label (Stage.tsx)
 BESIDE_W = 0.3       # default width of a `beside` element, as a share of the safe width
 SMALL_W = 200        # px: an element narrower than this gets its texts beside it (Stage.tsx)
+BESIDE_TEXT_W = 700  # px: the widest text block beside a small element, cut to the safe frame (Stage.tsx)
 CHAR_W = 0.55        # average glyph width as a share of the font size (Inter / Source Serif)
 LINE_H = 1.25
 
@@ -97,14 +98,16 @@ def _text_w(text: str, size: float) -> float:
     return len(text) * CHAR_W * size
 
 
-def text_block(w: float, look: Look, label: str | None, geo: Geometry) -> tuple[float, float]:
+def text_block(w: float, look: Look, label: str | None, geo: Geometry,
+               beside_w: float | None = None) -> tuple[float, float]:
     """Width and height of the strip (and label) Stage.tsx writes under an element `w` px wide.
 
-    The strip is at most 300 px wider than the element and never wider than the safe frame.
+    The strip is at most 300 px wider than the element and never wider than the safe frame; beside a small
+    element it wraps in `beside_w` (BESIDE_TEXT_W, or less: the room to the safe frame's edge).
     """
     width = height = 0.0
     if look.strip:
-        strip_w = min(w + 300, geo.safe[2] - geo.safe[0])
+        strip_w = max(1.0, beside_w) if beside_w is not None else min(w + 300, geo.safe[2] - geo.safe[0])
         lines = max(1, math.ceil(_text_w(look.strip, look.strip_size) / strip_w))
         width, height = min(strip_w, _text_w(look.strip, look.strip_size)), lines * look.strip_size * LINE_H
     if label:
@@ -202,10 +205,12 @@ def boxes(place: dict, look: Look, label: str | None, geo: Geometry) -> list[Box
     a = math.radians(abs(look.rotate))
     bw, bh = w * math.cos(a) + h * math.sin(a), w * math.sin(a) + h * math.cos(a)
     out = [(cx - bw / 2, cy - bh / 2, cx + bw / 2, cy + bh / 2)]
-    tw, th = text_block(w, look, label, geo)
+    small, right = w < SMALL_W, cx > geo.width / 2
+    room = (cx - w / 2 - 24 - geo.safe[0]) if right else (geo.safe[2] - (cx + w / 2 + 24))
+    tw, th = text_block(w, look, label, geo, min(BESIDE_TEXT_W, room) if small else None)
     if th:
-        if w < SMALL_W:  # texts beside, on the side with more room
-            if cx > geo.width / 2:
+        if small:  # texts beside, on the side with more room, wrapped inside the safe frame
+            if right:
                 out.append((cx - w / 2 - 24 - tw, cy - th / 2, cx - w / 2 - 24, cy + th / 2))
             else:
                 out.append((cx + w / 2 + 24, cy - th / 2, cx + w / 2 + 24 + tw, cy + th / 2))

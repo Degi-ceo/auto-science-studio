@@ -264,7 +264,8 @@ Z czasem (`storyboard.compile_timeline`):
 | `domains/history.json` | `source_required`: wszystkie typy źródeł, bez sieci; cytaty do ręcznej kontroli. |
 | `domains/essay.json` | `editorial`: blok może być opinią bez twierdzeń. |
 | (wszystkie) | PD/CC0/CC BY; CC BY-SA na zgodę odcinka; 9:16: 110–230 słów, 5–12 bloków; 16:9: 300–2500 słów, 6–150 bloków. |
-| `worlds/naturalist_table.json` | Jedyny świat: stół papieru (`light`) i plan „dziś” (`dark`), akcent `#D9901A`, pieczątka `#B8321E`, odbitka z ramką 14 px i przechyłem ≤ 3°, etykiety szeryfowe 46 px, pasek źródła 30 px, foley (−24 dB), domyślne czasy akcji (enter 500 ms, push/pull 1400 ms, still 1800 ms…). |
+| `worlds/naturalist_table.json` | Świat domyślny: stół papieru (`light`) i plan „dziś” (`dark`), akcent `#D9901A`, pieczątka `#B8321E`, odbitka z ramką 14 px i przechyłem ≤ 3°, etykiety szeryfowe 46 px, pasek źródła 30 px, foley (−24 dB), domyślne czasy akcji (enter 500 ms, push/pull 1400 ms, still 1800 ms…).; od PR 2 też `motion.easing` smooth_cubic, `texture`, `captions` (podkreślenie), `cutout` (poszarpana krawędź, boil 7 kl./s), `depth`, `title_card`. |
+| `worlds/modern_dossier.json` | Drugi świat (PR 2): ciemne biurko #14171C / #0B0D10, akcent #38BDF8, pieczątka #F43F5E, Inter Tight, `editorial_snap`, napisy z pigułką, cutout bez boil. Ten sam storyboard kompiluje się w obu światach. |
 
 ## B5. `remotion/` — render obrazu
 
@@ -279,8 +280,8 @@ Z czasem (`storyboard.compile_timeline`):
 | `src/stage/state.ts` | Stan w danej klatce: `cameraAt` (interpolacja kamery, skala w logarytmie, cięcie = skok), `driftAt` (dryf `subtle`/`glide`), `beatAt`, `elementAt` (widoczność, miejsce, etykiety, rysowanie, liczniki, stany figur), krzywe `Easing.inOut(cubic)`. |
 | `src/stage/Stage.tsx` | Jedna ciągła scena: stół z planu świata, transformacja kamery, każdy rodzaj elementu (odbitka, nagranie przez `OffthreadVideo` z zamrożeniem, licznik, trasa, łańcuch, figura, etykieta dopasowana do pola, `MapRoute`, `TimelineBar`, karta cytatu, wykres), znaki dowodowe SVG, pieczątka, pasek źródła pilnowany w kadrze, ziarno, napisy (tylko 9:16), znak „DRAFT · beat”. |
 | `src/stage/figures.tsx` | Figury rysowane w kodzie: aksolotl z boku (stany gilled/small_gills/land/cut), kijanka, jaja, akwarium, kropla, tulipan (zwykły → „złamany”), cebulka. |
-| `src/stage/components/Captions.tsx` | Strona napisu: 1–3 słowa, sprężyna, aktywne słowo w akcencie, kontur 12 px; wysokość z `page.y` albo `captionY`. |
-| `src/stage/components/Grain.tsx` | Ziarno obrazu. |
+| `src/stage/components/Captions.tsx` | Strona napisu: 1–3 słowa, sprężyna; styl ze `world.captions` (font, poświata w kolorze stołu, cień, aktywne słowo na pigułce albo podkreślone, bez konturu); wysokość z `page.y` albo `captionY`. |
+| `src/stage/components/Grain.tsx` | `Texture`: ziarno i włókna papieru ze `world.texture`, zmieniane skokowo `step_fps` (deterministycznie od klatki), winieta. |
 
 ## B6. Agenci, skille, prompty, dokumenty
 
@@ -308,6 +309,7 @@ Z czasem (`storyboard.compile_timeline`):
 | Plik | Co sprawdza |
 |---|---|
 | `test_storyboard.py` | reguły bez czasu i z czasem, kotwice, kamera, `still`, spadki muzyki, foley, plan ujęć, `why`, jedna zmiana naraz (600 ms), tempo ze świata, strefy w obu kadrach, AABB, `glide`, napisy poza bohaterem, `camera_at` zgodne z Remotion, `captionY` zgodne z `theme.ts` |
+| `test_stage52.py` | PR 2: oba światy, ten sam storyboard w obu, easing, metryki napisów, `cutout` (reguły, AABB z krawędzią, wycinanie w `assets`), `title_card` (reguły, auto-wyjście, brak kolizji), `focus_track`, brak kolorów świata w rendererze i Pythonie, paleta animatyku, teksty obok małych elementów w kadrze |
 | `test_data_kinds.py` | mapa, oś czasu (rozsuwanie dat), karta cytatu, wykres, nazwy na mapie |
 | `test_layout.py` | strefy w obu formatach, dopasowanie, kolizje |
 | `test_timeline_contract.py` | wynik kompilacji vs schemat v5, `types.ts` vs generator |

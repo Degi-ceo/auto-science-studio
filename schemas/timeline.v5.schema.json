@@ -22,6 +22,7 @@
     "cast",
     "beats",
     "events",
+    "focus",
     "sfx",
     "captions"
   ],
@@ -86,7 +87,9 @@
         "surface_edge",
         "ink",
         "ink_soft",
-        "grain"
+        "grain",
+        "wash",
+        "gill"
       ],
       "additionalProperties": false,
       "properties": {
@@ -108,6 +111,16 @@
         },
         "grain": {
           "type": "number"
+        },
+        "wash": {
+          "type": "string",
+          "pattern": "^#[0-9A-Fa-f]{6}$",
+          "description": "wash (fill) of drawn figures on this set"
+        },
+        "gill": {
+          "type": "string",
+          "pattern": "^#[0-9A-Fa-f]{6}$",
+          "description": "second wash of drawn figures (gills, petals) on this set"
         }
       }
     },
@@ -122,7 +135,13 @@
         "print",
         "label",
         "source_strip",
-        "light_from"
+        "light_from",
+        "motion",
+        "texture",
+        "captions",
+        "cutout",
+        "depth",
+        "title_card"
       ],
       "additionalProperties": false,
       "properties": {
@@ -152,7 +171,9 @@
             "border",
             "border_color",
             "shadow",
-            "max_rotate"
+            "max_rotate",
+            "ink",
+            "ink_soft"
           ],
           "additionalProperties": false,
           "properties": {
@@ -168,6 +189,16 @@
             },
             "max_rotate": {
               "type": "number"
+            },
+            "ink": {
+              "type": "string",
+              "pattern": "^#[0-9A-Fa-f]{6}$",
+              "description": "ink of text printed on paper (quote cards), whatever the set"
+            },
+            "ink_soft": {
+              "type": "string",
+              "pattern": "^#[0-9A-Fa-f]{6}$",
+              "description": "softer ink on paper (citations)"
             }
           }
         },
@@ -181,10 +212,7 @@
           "additionalProperties": false,
           "properties": {
             "font": {
-              "enum": [
-                "serif",
-                "sans"
-              ]
+              "$ref": "#/definitions/Font"
             },
             "size": {
               "type": "integer"
@@ -215,6 +243,271 @@
             "right",
             "top"
           ]
+        },
+        "texture": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "opacity",
+            "step_fps",
+            "blend",
+            "vignette"
+          ],
+          "description": "One paper-and-grain layer over the whole scene that ties photos, cutouts and type into one medium. It changes step_fps times a second, decided by the frame number (no randomness). The set's own `grain` sets the fine grain; `opacity` the coarse paper fibre.",
+          "properties": {
+            "opacity": {
+              "type": "number",
+              "minimum": 0,
+              "maximum": 0.3
+            },
+            "step_fps": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 30
+            },
+            "blend": {
+              "enum": [
+                "multiply",
+                "overlay",
+                "soft-light",
+                "screen"
+              ]
+            },
+            "vignette": {
+              "type": "number",
+              "minimum": 0,
+              "maximum": 0.6
+            }
+          }
+        },
+        "captions": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "font",
+            "weight",
+            "size",
+            "case",
+            "halo_px",
+            "shadow",
+            "active",
+            "active_fill",
+            "active_text"
+          ],
+          "description": "Burned-in captions (9:16). Text in the set's ink with a soft halo in the set's surface colour and a soft drop shadow, no hard outline; the spoken word sits in a pill or on an underline.",
+          "properties": {
+            "font": {
+              "$ref": "#/definitions/Font"
+            },
+            "weight": {
+              "type": "integer",
+              "minimum": 500,
+              "maximum": 900
+            },
+            "size": {
+              "type": "integer",
+              "minimum": 64,
+              "maximum": 110
+            },
+            "case": {
+              "enum": [
+                "upper",
+                "as_written"
+              ]
+            },
+            "halo_px": {
+              "type": "number",
+              "minimum": 0,
+              "maximum": 40
+            },
+            "shadow": {
+              "type": "string"
+            },
+            "active": {
+              "enum": [
+                "pill",
+                "underline"
+              ]
+            },
+            "active_fill": {
+              "type": "string",
+              "pattern": "^#[0-9A-Fa-f]{6}$"
+            },
+            "active_text": {
+              "type": "string",
+              "pattern": "^#[0-9A-Fa-f]{6}$"
+            }
+          }
+        },
+        "cutout": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "outline_px",
+            "outline_color",
+            "roughness",
+            "shadow",
+            "boil"
+          ],
+          "description": "How a cutout (a subject cut from its photo) lies on the table: a paper edge around its shape, a shadow away from the light, and an optional stop-motion boil.",
+          "properties": {
+            "outline_px": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 40
+            },
+            "outline_color": {
+              "type": "string",
+              "pattern": "^#[0-9A-Fa-f]{6}$"
+            },
+            "roughness": {
+              "type": "number",
+              "minimum": 0,
+              "maximum": 1,
+              "description": "how torn the paper edge is, as a share of outline_px"
+            },
+            "shadow": {
+              "type": "string"
+            },
+            "boil": {
+              "anyOf": [
+                {
+                  "type": "null"
+                },
+                {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "required": [
+                    "fps",
+                    "rotate_deg",
+                    "shift_px"
+                  ],
+                  "properties": {
+                    "fps": {
+                      "type": "integer",
+                      "minimum": 4,
+                      "maximum": 12
+                    },
+                    "rotate_deg": {
+                      "type": "number",
+                      "minimum": 0,
+                      "maximum": 2
+                    },
+                    "shift_px": {
+                      "type": "number",
+                      "minimum": 0,
+                      "maximum": 6
+                    }
+                  }
+                }
+              ],
+              "description": "null: still; otherwise the cutout jitters fps times a second, by at most these"
+            }
+          }
+        },
+        "depth": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "blur_px",
+            "brightness",
+            "opacity",
+            "ms"
+          ],
+          "description": "How an element in the background looks when something else takes the eye (timeline focus).",
+          "properties": {
+            "blur_px": {
+              "type": "number",
+              "minimum": 0,
+              "maximum": 8
+            },
+            "brightness": {
+              "type": "number",
+              "minimum": 0.5,
+              "maximum": 1
+            },
+            "opacity": {
+              "type": "number",
+              "minimum": 0.4,
+              "maximum": 1
+            },
+            "ms": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 1500
+            }
+          }
+        },
+        "title_card": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "font",
+            "weight",
+            "case",
+            "scrim",
+            "hold_ms"
+          ],
+          "description": "A full-frame card of a few words over the table: a break in rhythm in 9:16, a chapter card in 16:9.",
+          "properties": {
+            "font": {
+              "$ref": "#/definitions/Font"
+            },
+            "weight": {
+              "type": "integer",
+              "minimum": 500,
+              "maximum": 900
+            },
+            "case": {
+              "enum": [
+                "upper",
+                "as_written"
+              ]
+            },
+            "scrim": {
+              "type": "number",
+              "minimum": 0.5,
+              "maximum": 1,
+              "description": "opacity of the set's surface_edge laid over the table"
+            },
+            "hold_ms": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "portrait",
+                "landscape"
+              ],
+              "description": "how long the card stays when the storyboard does not take it off",
+              "properties": {
+                "portrait": {
+                  "type": "integer",
+                  "minimum": 400,
+                  "maximum": 4000
+                },
+                "landscape": {
+                  "type": "integer",
+                  "minimum": 400,
+                  "maximum": 6000
+                }
+              }
+            }
+          }
+        },
+        "motion": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "easing"
+          ],
+          "properties": {
+            "easing": {
+              "enum": [
+                "smooth_cubic",
+                "editorial_snap"
+              ],
+              "description": "How every change on the table and every camera move eases (state.ts, storyboard.camera_at). smooth_cubic: eases in and out; editorial_snap: leaves at once and settles quickly."
+            }
+          }
         }
       },
       "description": "The world file as loaded (schemas/world.schema.json)."
@@ -270,7 +563,9 @@
         "map_route",
         "timeline_bar",
         "quote_card",
-        "chart"
+        "chart",
+        "cutout",
+        "title_card"
       ]
     },
     "Clip": {
@@ -491,6 +786,10 @@
               }
             }
           }
+        },
+        "title": {
+          "type": "string",
+          "description": "title_card: the words on the card"
         }
       }
     },
@@ -705,6 +1004,40 @@
           "description": "A quiet sound of the world (paper, pencil, stamp) laid by the compiler; not an accent."
         }
       }
+    },
+    "Font": {
+      "enum": [
+        "serif",
+        "sans",
+        "display"
+      ],
+      "description": "serif: Source Serif 4; sans: Inter; display: Inter Tight"
+    },
+    "Focus": {
+      "type": "object",
+      "required": [
+        "at_ms",
+        "on",
+        "state"
+      ],
+      "additionalProperties": false,
+      "description": "Where the eye goes (studio/storyboard.py focus_track): from at_ms the element eases to this state over the world's depth.ms. Before its first entry an element is normal.",
+      "properties": {
+        "at_ms": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "on": {
+          "type": "string"
+        },
+        "state": {
+          "enum": [
+            "active",
+            "normal",
+            "background"
+          ]
+        }
+      }
     }
   },
   "properties": {
@@ -864,6 +1197,12 @@
       "type": "array",
       "items": {
         "$ref": "#/definitions/StageEvent"
+      }
+    },
+    "focus": {
+      "type": "array",
+      "items": {
+        "$ref": "#/definitions/Focus"
       }
     },
     "sfx": {

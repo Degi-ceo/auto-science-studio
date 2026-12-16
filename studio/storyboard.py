@@ -30,10 +30,10 @@ VOCAB: dict[str, dict] = {
     "state": {"means": "the subject itself changed", "kinds": ["drawing"], "sound": True, "need": ["to"]},
     "draw": {"means": "a journey, a span of time, a chain of reasoning or the data drawn out",
              "kinds": ["route", "chain", "map_route", "timeline_bar", "chart", "quote_card"], "sound": True},
-    "stamp": {"means": "fixed fact: place and date", "kinds": ["print"], "sound": True, "need": ["text"]},
-    "mark": {"means": "this mark is the evidence", "kinds": ["print", "footage", "drawing"],
+    "stamp": {"means": "fixed fact: place and date", "kinds": ["print", "cutout"], "sound": True, "need": ["text"]},
+    "mark": {"means": "this mark is the evidence", "kinds": ["print", "footage", "drawing", "cutout"],
              "need": ["shape", "point"]},
-    "label": {"means": "a name, date or number", "kinds": ["print", "footage", "drawing", "tally"],
+    "label": {"means": "a name, date or number", "kinds": ["print", "footage", "drawing", "tally", "cutout"],
               "need": ["text"]},
     "count": {"means": "a number to keep", "kinds": ["tally"], "sound": True, "need": ["to"]},
     "push": {"means": "look closer at this detail", "kinds": "*", "need": ["on"]},
@@ -67,6 +67,9 @@ FIGURES: dict[str, dict] = {
 }
 KIND_ASPECT = {"tally": 0.55, "route": 0.4, "chain": 0.3, "label": 0.14,
                "map_route": 0.6, "timeline_bar": 0.24, "quote_card": 0.46, "chart": 0.6}
+REAL_KINDS = ("print", "footage", "cutout")   # real material: a source, a caption and a credit strip
+OVERLAY_KINDS = ("title_card",)               # over the whole safe frame, off the table: no place, no collisions
+TITLE_WORDS = 6
 TEXT_KINDS = ("label", "route", "chain", "map_route", "timeline_bar", "quote_card", "chart")  # kinds that are on-screen text by themselves
 MAX_TEXTS = 2          # on-screen texts at once, besides captions and source strips
 MAX_STILL_MS = 4000    # longest stretch with nothing changing on screen
@@ -93,7 +96,7 @@ CAPTION_YS = (1290, 1410, 1170, 330)  # tried in this order; 1410 keeps the bott
 CAPTION_STEP_MS = 100
 CAPTION_HIDDEN = 0.2           # mean share of the caption box on a subject before the page moves
 CAPTION_GAIN = 0.4             # ... and it moves only where that drops to this fraction or less
-SUBJECT_KINDS = ("drawing", "print", "footage")
+SUBJECT_KINDS = ("drawing", "print", "footage", "cutout")
 FREEZE_HOLD_MS = 300   # footage holds its frame this long after a mark on it is drawn
 
 
@@ -177,7 +180,7 @@ def _shown_numbers(sb: dict) -> list[tuple[str, str]]:
     for el in sb["cast"]:
         if el.get("style") == "source":
             continue
-        texts = [el.get("text"), el.get("from"), el.get("to"), *el.get("items", []),
+        texts = [el.get("text"), el.get("title"), el.get("from"), el.get("to"), *el.get("items", []),
                  *(s["place"] for s in el.get("stops", [])), *(d["text"] for d in el.get("dates", [])),
                  *(p["label"] for p in el.get("chart", {}).get("points", [])), el.get("chart", {}).get("unit")]
         for t in texts:
@@ -280,24 +283,32 @@ def check(sb: dict, script: dict) -> tuple[dict, list[str]]:
         k = el["kind"]
         need = {"print": ["source"], "footage": ["source", "segments"], "drawing": ["figure"], "tally": ["count"],
                 "route": ["from", "to"], "chain": ["items"], "label": ["text"], "map_route": ["stops"],
-                "timeline_bar": ["dates"], "quote_card": ["quote", "source_id"], "chart": ["chart"]}[k]
+                "timeline_bar": ["dates"], "quote_card": ["quote", "source_id"], "chart": ["chart"],
+                "cutout": ["source"], "title_card": ["title"]}[k]
         errors += [f"{where}: a {k} needs '{n}'" for n in need if n not in el]
         errors += _check_figure_kind(el, script, where)
         if k == "footage" and el.get("source", {}).get("type") not in (None, "paper_video", "manual"):
             errors.append(f"{where}: footage comes from paper_video or manual")
-        if k == "print" and el.get("source", {}).get("type") == "paper_video":
-            errors.append(f"{where}: a paper_video is footage, not a print")
+        if k in ("print", "cutout") and el.get("source", {}).get("type") == "paper_video":
+            errors.append(f"{where}: a paper_video is footage, not a {k}")
+        if "title" in el and k != "title_card":
+            errors.append(f"{where}: only a title_card has a title")
+        if k == "title_card":
+            if len(el.get("title", "").split()) > TITLE_WORDS:
+                errors.append(f"{where}: a title card holds at most {TITLE_WORDS} words")
+            if el.get("layout") or "home" in el or el.get("hero"):
+                errors.append(f"{where}: a title card fills the safe frame; it takes no layout, home or hero")
         if el.get("source", {}).get("type") == "manual" and not {"credit", "license"} <= set(el["source"]):
             errors.append(f"{where}: a manual source needs credit and license")
-        if k in ("print", "footage") and not el.get("caption"):
+        if k in REAL_KINDS and not el.get("caption"):
             errors.append(f"{where}: real material needs a caption saying what it is and when")
-        if el.get("hero") and k != "drawing" and k != "print":
-            errors.append(f"{where}: the hero is a drawing or a print")
+        if el.get("hero") and k not in ("drawing", "print", "cutout"):
+            errors.append(f"{where}: the hero is a drawing, a print or a cutout")
         lay = el.get("layout", {})
         positioned = [k for k in ("zone", "rel", "beside", *layout.ORIENTATIONS) if k in lay]
         if "home" in el and positioned:
             errors.append(f"{where}: a place is either 'home' or layout {positioned[0]}, not both")
-        elif "home" not in el:
+        elif "home" not in el and k not in OVERLAY_KINDS:
             for o in layout.ORIENTATIONS:
                 here = [k for k in ("zone", "rel", "beside") if k in layout.for_orientation(lay, o)]
                 if len(here) != 1:
@@ -339,6 +350,8 @@ def check(sb: dict, script: dict) -> tuple[dict, list[str]]:
     def camera_ok(cam: dict, where: str) -> None:
         if cam["on"] != "table" and cam["on"] not in cast:
             errors.append(f"{where}: camera on unknown element '{cam['on']}'")
+        elif cam["on"] in cast and cast[cam["on"]]["kind"] in OVERLAY_KINDS:
+            errors.append(f"{where}: the camera frames the table; a title card is over it, not on it")
 
     def anchor_ok(a: str, where: str) -> None:
         if not any(b["id"] == int(a.split(":")[0]) for b in script["blocks"]):
@@ -392,7 +405,9 @@ def check(sb: dict, script: dict) -> tuple[dict, list[str]]:
                 errors.append(f"{aw}: 'on' must name a cast element, got {on!r}")
             else:
                 el = cast[on]
-                if spec["kinds"] != "*" and el["kind"] not in spec["kinds"]:
+                if el["kind"] in OVERLAY_KINDS and a["do"] not in ("enter", "exit"):
+                    errors.append(f"{aw}: a title card only enters and leaves")
+                elif spec["kinds"] != "*" and el["kind"] not in spec["kinds"]:
                     errors.append(f"{aw}: {a['do']} works on {', '.join(spec['kinds'])}, not on a {el['kind']}")
                 if a["do"] == "move" and el.get("hero"):
                     errors.append(f"{aw}: the hero keeps its place; change its state instead")
@@ -540,8 +555,18 @@ def _smooth(p: float) -> float:
     return 4 * p ** 3 if p < 0.5 else 1 - (-2 * p + 2) ** 3 / 2
 
 
-def camera_at(keys: list[dict], ms: int) -> tuple[float, float, float]:
+def _snap(p: float) -> float:
+    """Easing.out(Easing.poly(4)): leaves at once, settles quickly."""
+    return 1 - (1 - p) ** 4
+
+
+# The world's motion.easing: how moves and camera moves ease. state.ts EASE holds the same curves.
+EASINGS = {"smooth_cubic": _smooth, "editorial_snap": _snap}
+
+
+def camera_at(keys: list[dict], ms: int, easing: str = "smooth_cubic") -> tuple[float, float, float]:
     """The camera at `ms`, as state.ts cameraAt computes it (without the small drift)."""
+    ease = EASINGS[easing]
     def at(t: int, upto: int) -> tuple[float, float, float]:
         v = (keys[0]["x"], keys[0]["y"], keys[0]["scale"])
         for i in range(1, upto):
@@ -552,28 +577,49 @@ def camera_at(keys: list[dict], ms: int) -> tuple[float, float, float]:
                 v = (k["x"], k["y"], k["scale"])
                 continue
             x0, y0, s0 = at(k["at_ms"], i)
-            p = _smooth(min(1.0, max(0.0, (t - k["at_ms"]) / k["dur_ms"])))
+            p = ease(min(1.0, max(0.0, (t - k["at_ms"]) / k["dur_ms"])))
             v = (x0 + (k["x"] - x0) * p, y0 + (k["y"] - y0) * p,
                  math.exp(math.log(s0) + (math.log(k["scale"]) - math.log(s0)) * p))
         return v
     return at(ms, len(keys))
 
 
-def _subjects_at(ms: int, spans: dict[str, list[tuple[int, int, tuple, tuple]]]) -> list[tuple]:
+def _subjects_at(ms: int, spans: dict[str, list[tuple[int, int, tuple, tuple]]],
+                 easing: str = "smooth_cubic") -> list[tuple]:
     """Table rects of the subjects on screen at `ms`; spans: id -> [(from, to, rect_from, rect_to)]."""
     out = []
     for parts in spans.values():
         for a, b, r0, r1 in parts:
             if a <= ms < b:
-                p = 1.0 if r0 == r1 else _smooth(min(1.0, (ms - a) / max(1, b - a)))
+                p = 1.0 if r0 == r1 else EASINGS[easing](min(1.0, (ms - a) / max(1, b - a)))
                 out.append(tuple(u + (v - u) * p for u, v in zip(r0, r1)))
     return out
 
 
 
-def _covered(cy: float, width: float, rects: list[tuple], W: int) -> float:
+# average glyph width, in em, of each caption font at caption weights (Captions.tsx draws them)
+CAPTION_CHAR_WS = {"sans": 0.58, "display": 0.54, "serif": 0.52}
+UPPER_WIDER = 1.12
+
+
+@dataclass(frozen=True)
+class CaptionMetrics:
+    """The size of a caption page on the frame, from the world's caption style."""
+    px: float = CAPTION_PX
+    half_h: float = CAPTION_HALF_H
+    char_w: float = CAPTION_CHAR_W
+
+
+def caption_metrics(style: dict) -> CaptionMetrics:
+    """One line at `size`, line height 1.12, grown by its halo or the pill round the spoken word."""
+    size = style["size"]
+    char_w = CAPTION_CHAR_WS[style["font"]] * (UPPER_WIDER if style["case"] == "upper" else 1)
+    return CaptionMetrics(size, round(size * 0.56 + max(style["halo_px"], size * 0.18)), char_w)
+
+
+def _covered(cy: float, width: float, rects: list[tuple], W: int, half_h: float = CAPTION_HALF_H) -> float:
     """Share of a caption box centred at (W/2, cy) covered by the screen rects."""
-    x0, x1, y0, y1 = W / 2 - width / 2, W / 2 + width / 2, cy - CAPTION_HALF_H, cy + CAPTION_HALF_H
+    x0, x1, y0, y1 = W / 2 - width / 2, W / 2 + width / 2, cy - half_h, cy + half_h
     area = (x1 - x0) * (y1 - y0)
     worst = 0.0
     for cx, ry, w, h in rects:
@@ -583,23 +629,24 @@ def _covered(cy: float, width: float, rects: list[tuple], W: int) -> float:
     return worst
 
 
-def place_captions(pages: list[dict], camera: list[dict], spans: dict, geo: layout.Geometry) -> list[dict]:
+def place_captions(pages: list[dict], camera: list[dict], spans: dict, geo: layout.Geometry,
+                   metrics: CaptionMetrics = CaptionMetrics(), easing: str = "smooth_cubic") -> list[dict]:
     """Give a page `y` (its centre in frame pixels) when the default height would cover a subject."""
-    W, H = geo.width, geo.height
+    W, H, m = geo.width, geo.height, metrics
     for page in pages:
         chars = sum(len(w["text"]) for w in page["words"]) + len(page["words"]) - 1
-        width = min(W - 2 * 64, chars * CAPTION_CHAR_W * CAPTION_PX * 1.08 + 24)
+        width = min(W - 2 * 64, chars * m.char_w * m.px * 1.08 + 24)
         samples = []
         for t in range(page["start_ms"], max(page["end_ms"], page["start_ms"] + 1), CAPTION_STEP_MS):
-            cx, cy, s = camera_at(camera, t)
+            cx, cy, s = camera_at(camera, t, easing)
             samples.append([((x - cx) * s + W / 2, (y - cy) * s + H / 2, w * s, h * s)
-                            for x, y, w, h in _subjects_at(t, spans)])
+                            for x, y, w, h in _subjects_at(t, spans, easing)])
         # how much of each caption box, on average over the page, sits on a subject
-        hidden = {y: sum(_covered(y, width, r, W) for r in samples) / len(samples) for y in CAPTION_YS}
+        hidden = {y: sum(_covered(y, width, r, W, m.half_h) for r in samples) / len(samples) for y in CAPTION_YS}
         if hidden[CAPTION_Y] <= CAPTION_HIDDEN:
             continue
         best = min(CAPTION_YS, key=lambda y: (hidden[y], CAPTION_YS.index(y)))
-        covers = sorted(_covered(best, width, r, W) for r in samples)
+        covers = sorted(_covered(best, width, r, W, m.half_h) for r in samples)
         mostly = covers[int(0.8 * (len(covers) - 1))]   # ignore a frame or two at the edges of the page
         if hidden[best] <= hidden[CAPTION_Y] * CAPTION_GAIN and mostly <= CAPTION_HIDDEN:
             page["y"] = best
@@ -690,9 +737,73 @@ def _figure(el: dict, aspect: float, script: dict) -> dict:
 
 def strip_text(el: dict, rec) -> str:
     """The source strip Stage.tsx writes under real material: caption, then the short credit."""
-    if el["kind"] not in ("print", "footage"):
+    if el["kind"] not in REAL_KINDS:
         return ""
     return " · ".join(t for t in (el.get("caption"), short_credit(rec) if rec is not None else "") if t)
+
+
+# --- focus: where the eye goes (depth of field) ---------------------------------------------------
+# One thing at a time is sharp. When a new thing arrives or the camera points at one (enter, push, punch,
+# mark, stamp), it takes the eye and everything else on the table steps back: blurred and dimmed by the
+# world's `depth`. Any other change on a thing brings it forward again. A pull (the context) or a still
+# (the question) brings everything back to normal. A map or route under the story is a backdrop and never
+# steps back; a source credit and a title card are not part of it.
+FOCUS_TAKERS = ("enter", "push", "punch", "mark", "stamp")
+FOCUS_RESET = ("pull", "still")
+BACKDROP_KINDS = ("map_route", "route")
+
+
+def _in_focus_play(el: dict) -> bool:
+    return el["kind"] not in OVERLAY_KINDS and el.get("style") != "source"
+
+
+def focus_track(events: list[dict], cast: dict) -> list[dict]:
+    """Focus changes in time order: {at_ms, on, state} with state active, normal or background.
+
+    An element has no entry until it first enters; Stage.tsx shows it normal until then and eases each
+    change over the world's depth.ms.
+    """
+    out: list[dict] = []
+    state: dict[str, str] = {}   # element on the table -> its focus now
+
+    def put(on: str, t: int, new: str) -> None:
+        if state.get(on) != new:
+            state[on] = new
+            out.append({"at_ms": t, "on": on, "state": new})
+
+    for ev in sorted(events, key=lambda e: e["at_ms"]):   # stable: same-instant events keep their order
+        t, do, on = ev["at_ms"], ev["do"], ev.get("on")
+        if do in FOCUS_RESET:
+            for other in list(state):
+                put(other, t, "normal")
+            continue
+        if on not in cast or not _in_focus_play(cast[on]):
+            continue
+        if do == "exit":
+            state.pop(on, None)
+            continue
+        put(on, t, "active")
+        if do in FOCUS_TAKERS:
+            for other in list(state):
+                if other != on and cast[other]["kind"] not in BACKDROP_KINDS:
+                    put(other, t, "background")
+    return out
+
+
+def title_card_exits(timed: list["Timed"], cast: dict, world: dict, geo: layout.Geometry) -> list["Timed"]:
+    """A title card the storyboard does not take off leaves after the world's hold for this orientation."""
+    hold = world["title_card"]["hold_ms"][geo.orientation]
+    out = []
+    for x in timed:
+        on = x.a.get("on")
+        if x.a["do"] != "enter" or cast.get(on, {}).get("kind") not in OVERLAY_KINDS:
+            continue
+        if any(y.a["do"] == "exit" and y.a.get("on") == on and y.t > x.t for y in timed):
+            continue
+        out.append(Timed(x.t + max(x.dur, 0) + hold, x.beat,
+                         {"do": "exit", "on": on, "why": f"a title card holds {hold} ms (world title_card)"},
+                         world["motion"]["dur_ms"]["exit"]))
+    return out
 
 
 def compile_timeline(sb: dict, world: dict, script: dict, words: list[Word], records: dict, duration_ms: int,
@@ -738,6 +849,7 @@ def compile_timeline(sb: dict, world: dict, script: dict, words: list[Word], rec
                 errors.append(f"beat '{beat['id']}' {a['do']} at '{a['at']}' is still moving when the next beat "
                               f"starts ({(t + dur - beats[i]['end_ms']) / 1000:.2f}s over); shorten 'dur'")
             timed.append(Timed(t, i, a, dur))
+    timed += title_card_exits(timed, cast, world, geo)
     timed.sort(key=lambda x: (x.t, x.beat))
     loud = [x for x in timed if x.a["do"] in LOUD and x.dur > 0
             and cast.get(x.a.get("on"), {}).get("style") != "source"]
@@ -748,16 +860,22 @@ def compile_timeline(sb: dict, world: dict, script: dict, words: list[Word], rec
                               f"{q.t / 1000:.2f}s starts while {p.a['do']} on '{p.a.get('on', 'table')}' "
                               f"({p.t / 1000:.2f}s) is still moving; one change at a time, let the story lead")
 
-    border = {cid: world["print"]["border"] if el["kind"] in ("print", "footage") else 0 for cid, el in cast.items()}
+    edge = {"print": world["print"]["border"], "footage": world["print"]["border"],
+            "cutout": world["cutout"]["outline_px"]}   # a cutout's paper edge lies outside its shape
+    border = {cid: edge.get(el["kind"], 0) for cid, el in cast.items()}
     tilt = {cid: el.get("layout", {}).get("tilt_deg", el.get("rotate", 0)) for cid, el in cast.items()}
     frame = {cid: (border[cid], tilt[cid]) for cid, el in cast.items() if border[cid]}
-    looks = {cid: layout.Look(_aspect(el, records.get(cid)), border[cid], tilt[cid],
-                              strip_text(el, records.get(cid)), world["source_strip"]["size"], world["label"]["size"])
+    sl, st, sr, sb_ = geo.safe
+    overlay_place = {"x": round((sl + sr) / 2 / W, 4), "y": round((st + sb_) / 2 / H, 4), "w": round((sr - sl) / W, 4)}
+    looks = {cid: layout.Look((sb_ - st) / (sr - sl) if el["kind"] in OVERLAY_KINDS else _aspect(el, records.get(cid)),
+                              border[cid], tilt[cid], strip_text(el, records.get(cid)), world["source_strip"]["size"],
+                              world["label"]["size"])
              for cid, el in cast.items()}
     homes: dict[str, dict] = {}
     for cid, el in sorted(cast.items(),  # beside comes last
                           key=lambda kv: "beside" in layout.for_orientation(kv[1].get("layout", {}), geo.orientation)):
-        homes[cid] = layout.resolve(el.get("home") or el["layout"], looks[cid], geo, homes)
+        homes[cid] = (dict(overlay_place) if el["kind"] in OVERLAY_KINDS
+                      else layout.resolve(el.get("home") or el["layout"], looks[cid], geo, homes))
     rects = {cid: _rect(homes[cid], looks[cid].aspect, geo, border[cid]) for cid in cast}
     home_rects = dict(rects)
     places = dict(homes)  # where each element is now, as the film goes
@@ -865,10 +983,12 @@ def compile_timeline(sb: dict, world: dict, script: dict, words: list[Word], rec
     for key in list(open_text):
         close_text(key, duration_ms)
 
+    easing = world["motion"]["easing"]
     captions = [p for p in caption_pages(words) if not on_a_stamp(p, stamps)]
     if geo.captions == "burned":
         captions = place_captions(captions, camera, _subject_spans(events, cast, home_rects, looks, border, geo,
-                                                                   duration_ms), geo)
+                                                                   duration_ms), geo,
+                                  caption_metrics(world["captions"]), easing)
 
     # footage plays its segments: the first when it enters, the others on their words
     cast_out = []
@@ -907,7 +1027,8 @@ def compile_timeline(sb: dict, world: dict, script: dict, words: list[Word], rec
 
     allow = {cid for cid, el in cast.items() if el.get("layout", {}).get("allow_overlap")}
     moves = [layout.Change(e["at_ms"], e["beat"], e["do"], e["on"], e.get("to"), e.get("text"))
-             for e in events if e["do"] in ("enter", "exit", "move", "label")]
+             for e in events if e["do"] in ("enter", "exit", "move", "label")
+             and cast[e["on"]]["kind"] not in OVERLAY_KINDS]   # a title card covers the table on purpose
     errors += layout.check_overlaps(moves, homes, looks, allow, geo)
 
     for a0, b0 in _gaps(changes, duration_ms, MAX_STILL_MS):
@@ -929,7 +1050,8 @@ def compile_timeline(sb: dict, world: dict, script: dict, words: list[Word], rec
         "captions_mode": geo.captions,
         "duration_ms": duration_ms,
         "draft": draft,
-        "world": {k: v for k, v in world.items() if k not in ("foley", "motion")},  # sounds are in sfx, timing in events
+        # sounds are in sfx and timing in events; of the motion only the curve goes to the renderer
+        "world": {k: v for k, v in world.items() if k not in ("foley", "motion")} | {"motion": {"easing": easing}},
         "audio": {"voice": voice, "music": None,
                   "speech": speech_spans(words), "drops": drops},
         "sets": sets,
@@ -938,6 +1060,7 @@ def compile_timeline(sb: dict, world: dict, script: dict, words: list[Word], rec
         "beats": [{k: v for k, v in b.items() if k != "cut"} | {
             "cut": b["cut"]["why"] if b["cut"] else None} for b in beats],
         "events": events,
+        "focus": focus_track(events, cast),
         "sfx": sfx,
         "captions": captions,
     }

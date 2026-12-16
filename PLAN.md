@@ -943,6 +943,57 @@ Plan v5 zamknięty. Dalej punkty z §12/§13, które nie wymagają kredytów ani
     (wcześniej zawsze miniatura 1920 z listy „standardowych” szerokości).
   - Usunięte nieużywane `remotion/src/stage/components/QuoteCard.tsx` i `Chart.tsx` (Stage ma własne wersje).
 
+- 2026-12-16, PR 2 „Editorial Look & Feel” (Stage v5.2). Zmiany kontraktów `world.schema.json`,
+  `storyboard.schema.json` i `timeline.v5.schema.json` (`types.ts` z `python -m studio.gen_types`).
+  Bez nowych hostów (PLAN §5 bez zmian), bez kredytów, bez pobierania; `figures.tsx` zamrożony.
+  - **Świat niesie styl.** `world.schema.json`: wymagane nowe obiekty
+    - `motion.easing`: `smooth_cubic` (dotychczasowy ruch) | `editorial_snap` (`Easing.out(Easing.poly(4))` dla ruchu,
+      `poly(5)` dla wejść; ten sam wzór w `storyboard.EASINGS`, więc kamera i podpisy liczone w Pythonie zgadzają się
+      z klatkami);
+    - `texture` {opacity, step_fps, blend, vignette}: druga warstwa włókien papieru; ziarno i włókna zmieniają się
+      skokowo `step_fps` razy na sekundę (seed = numer kroku), bez `Math.random`;
+    - `captions` {font, weight, size, case, halo_px, shadow, active pill|underline, active_fill, active_text}:
+      napisy 9:16 bez 12-pikselowego obrysu — tekst w `set.ink`, miękka poświata w kolorze stołu i cień, aktywne
+      słowo na pigułce albo podkreślone; `place_captions` liczy wysokość i szerokość strony z tego stylu
+      (`caption_metrics`);
+    - `cutout` {outline_px, outline_color, roughness, shadow, boil}, `depth` {blur_px, brightness, opacity, ms},
+      `title_card` {font, weight, case, scrim, hold_ms {portrait, landscape}};
+    - `sets.*.wash`/`gill` (kolory rysunków — wcześniej stałe w Stage), `print.ink`/`ink_soft` (tusz kart cytatu
+      i animatyku), `label.font` jako enum `serif|sans|display`.
+    `timeline.world` niesie te obiekty; z `motion` tylko `easing` (czasy zostają w kompilatorze).
+  - **`cutout`** (rodzaj obsady): wycięty z prawdziwego zdjęcia/ryciny (`source` + `caption` wymagane, nie
+    `paper_video`), może być bohaterem, przyjmuje `stamp`, `mark`, `label`. `assets.fetch_cast` wycina tło `u2net`
+    (największy kształt; nieczyste wycięcie = błąd, jak dotąd) dla każdego typu źródła; klucz cache `|cutout`.
+    Krawędź do AABB: `world.cutout.outline_px` zamiast ramki odbitki. Stage: filtr SVG (feMorphology dilate ->
+    feTurbulence/feDisplacementMap = poszarpana biała krawędź -> pod obrazem), `drop-shadow` ze świata, opcjonalny
+    „boil” (naturalist: 7 kl./s, ±0,4°, ±1,5 px; ziarno = hash id + krok; dossier: brak).
+  - **`title_card`** (rodzaj): `title` ≤ 6 słów (liczba w tytule wymaga twierdzenia), bez layoutu, tylko `enter`
+    i `exit`, nie może być celem kamery. Rysowana poza kamerą na całym bezpiecznym kadrze, przyciemnia stół
+    (`scrim`). Bez `exit` w storyboardzie kompilator dodaje wyjście po `hold_ms` (9:16 1000 ms, 16:9 2500 ms),
+    `why` „a title card holds N ms (world title_card)”. Nie bierze udziału w AABB (brak fałszywych alarmów).
+  - **Focus / głębia ostrości**: `timeline.focus` [{at_ms, on, state: active|normal|background}] z
+    `storyboard.focus_track`. `enter/push/punch/mark/stamp` na elemencie = on `active`, pozostałe na stole ->
+    `background` (poza `map_route`/`route` jako tłem i paskami źródeł); każda inna akcja na elemencie przywraca
+    go na `active`; `pull` i `still` -> wszystko `normal`; `exit` usuwa z listy. Stage: `blur(px/scale)`,
+    `brightness`, `opacity` ze `world.depth`, przejście `depth.ms`. `punch` dodałem do listy z zadania (jest
+    głośnym akcentem tak samo jak `push`).
+  - **Drugi świat `worlds/modern_dossier.json`**: #14171C / #0B0D10, akcent #38BDF8, pieczątka #F43F5E, etykiety
+    i napisy Inter Tight, `editorial_snap`, krótsze czasy (enter 320 ms), napisy z pigułką, cutout bez boil.
+    Klucze zestawów zostają `light`/`dark`, więc ten sam storyboard kompiluje się w obu światach (test).
+    Audyt: brak 6-cyfrowych kolorów i `Math.random` w `Stage.tsx`, `state.ts`, `Captions.tsx`, `Grain.tsx`
+    (test); kolory światów nie występują w `studio/*.py` (test); animatyk bierze paletę z `print`/`stamp`/`accent`.
+    Zostały stałe niezależne od świata: font cyfr/pieczątki (display), font pasków źródeł (body), gradient
+    powierzchni, kolory w zamrożonym `figures.tsx` (tulipany).
+  - Poprawka przy okazji (wyszła na klatkach z cutoutem): teksty obok elementu węższego niż 200 px miały stałe
+    700 px i wychodziły poza kadr. Teraz zawijają się do krawędzi bezpiecznego kadru (`layout.BESIDE_TEXT_W`,
+    ten sam rachunek w `boxes` i Stage).
+  - Znane ograniczenie: `place_captions` omija ciała elementów, nie ich paski źródła; pasek tuż nad napisem
+    może się z nim prawie stykać (klatka demo dossier 6,4 s). Bez zmian w tym PR.
+  - Weryfikacja: Context7 przekroczył limit — API (`Easing.poly/out/inOut/bezier`, `staticFile`) sprawdzone w
+    lokalnych `.d.ts` Remotion 4.0.549. Pilot aksolotla przebudowany `--draft --offline` (9:16, naturalist),
+    `watch --continuous`: Gate pass. Demo (storyboard z testu: odbitka + cutout Duméril z `u2net` + karta
+    „6 MONTHS LATER” + tally) wyrenderowane w obu światach: `docs/previews/stage52/`.
+
 ## 11. Kiedy wrócić do mocniejszego modelu
 
 Sonnet powinien wystarczyć do M0–M7. Przełączenie ma sens tylko dla:

@@ -1,9 +1,18 @@
 // What every element looks like at a given moment, folded from the timeline's event list.
 import {Easing} from 'remotion';
-import {Beat, CameraKey, CastMember, Place, Point, StageEvent} from './types';
+import {Beat, CameraKey, CastMember, Focus, Place, Point, StageEvent, World} from './types';
 
 const smooth = Easing.inOut(Easing.cubic);
 export const out = Easing.out(Easing.cubic);
+
+// The world's motion.easing (studio/storyboard.py EASINGS holds the same move curves):
+// `move` eases moves, state changes, drawing and the camera; `appear` eases an element onto the table.
+export type EasingName = World['motion']['easing'];
+type Curve = (p: number) => number;
+export const EASE: Record<EasingName, {move: Curve; appear: Curve}> = {
+  smooth_cubic: {move: smooth, appear: out},
+  editorial_snap: {move: Easing.out(Easing.poly(4)), appear: Easing.out(Easing.poly(5))},
+};
 
 export const progress = (ms: number, at: number, dur: number): number =>
   dur <= 0 ? (ms >= at ? 1 : 0) : Math.min(1, Math.max(0, (ms - at) / dur));
@@ -52,7 +61,8 @@ export const driftAt = (keys: CameraKey[], beats: Beat[], drops: [number, number
 };
 
 // The camera at `ms`: each move starts from wherever the camera was when the move began.
-export const cameraAt = (keys: CameraKey[], ms: number): Cam => {
+export const cameraAt = (keys: CameraKey[], ms: number, easing: EasingName = 'smooth_cubic'): Cam => {
+  const ease = EASE[easing].move;
   const at = (t: number, upto: number): Cam => {
     let v: Cam = keys[0];
     for (let i = 1; i < upto; i++) {
@@ -63,7 +73,7 @@ export const cameraAt = (keys: CameraKey[], ms: number): Cam => {
         continue;
       }
       const start = at(k.at_ms, i);
-      const p = smooth(progress(t, k.at_ms, k.dur_ms));
+      const p = ease(progress(t, k.at_ms, k.dur_ms));
       v = {
         x: lerp(start.x, k.x, p),
         y: lerp(start.y, k.y, p),
@@ -90,17 +100,21 @@ export interface ElState {
   count?: {from: number; to: number; p: number; highlight: number; hp: number};
   state?: {from: string; to: string; p: number};
   draw: number;
+  background: number; // 0 sharp .. 1 in the background (backgroundAt)
 }
 
-export const elementAt = (el: CastMember, events: StageEvent[], ms: number, beat: Beat): ElState => {
+export const elementAt = (el: CastMember, events: StageEvent[], ms: number, beat: Beat,
+  easing: EasingName = 'smooth_cubic'): ElState => {
+  const {move, appear} = EASE[easing];
   const s: ElState = {
     visible: false,
     appear: 0,
     leave: 0,
-    from: el.kind === 'print' || el.kind === 'footage' ? 'bottom' : 'fade',
+    from: el.kind === 'print' || el.kind === 'footage' || el.kind === 'cutout' ? 'bottom' : 'fade',
     place: el.home,
     marks: [],
     draw: 0,
+    background: 0,
   };
   let lastState = el.state;
   let lastCount = 0;
@@ -114,7 +128,7 @@ export const elementAt = (el: CastMember, events: StageEvent[], ms: number, beat
           s.stamp = undefined;
         }
         s.visible = true;
-        s.appear = out(p);
+        s.appear = appear(p);
         s.leave = 0;
         if (e.from) s.from = e.from;
         break;
@@ -124,7 +138,7 @@ export const elementAt = (el: CastMember, events: StageEvent[], ms: number, beat
         break;
       case 'move': {
         const to = e.to as Place;
-        const q = smooth(p);
+        const q = move(p);
         s.place = {x: lerp(s.place.x, to.x, q), y: lerp(s.place.y, to.y, q), w: lerp(s.place.w, to.w, q)};
         break;
       }
@@ -142,11 +156,11 @@ export const elementAt = (el: CastMember, events: StageEvent[], ms: number, beat
         lastCount = e.to as number;
         break;
       case 'state':
-        s.state = {from: lastState ?? '', to: e.to as string, p: smooth(p)};
+        s.state = {from: lastState ?? '', to: e.to as string, p: move(p)};
         lastState = e.to as string;
         break;
       case 'draw':
-        s.draw = smooth(p);
+        s.draw = move(p);
         break;
       default:
         break;
@@ -154,4 +168,17 @@ export const elementAt = (el: CastMember, events: StageEvent[], ms: number, beat
   }
   if (!s.state && el.state) s.state = {from: el.state, to: el.state, p: 1};
   return s;
+};
+
+// How far an element has stepped into the background at `ms`: 0 sharp (active or normal), 1 background.
+// Each focus change eases from where the element was over the world's depth.ms (studio/storyboard.py focus_track).
+export const backgroundAt = (focus: Focus[], id: string, ms: number, depthMs: number): number => {
+  let v = 0;
+  for (const f of focus) {
+    if (f.on !== id) continue;
+    if (f.at_ms > ms) break;
+    const target = f.state === 'background' ? 1 : 0;
+    v = lerp(v, target, smooth(progress(ms, f.at_ms, depthMs)));
+  }
+  return v;
 };

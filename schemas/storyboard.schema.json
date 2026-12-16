@@ -297,8 +297,11 @@
               "map_route",
               "timeline_bar",
               "quote_card",
-              "chart"
-            ]
+              "chart",
+              "cutout",
+              "title_card"
+            ],
+            "description": "cutout: a subject cut from its photo (u2net), laid on the table with a paper edge; title_card: a few words over the whole safe frame, off the table"
           },
           "home": {
             "$ref": "#/definitions/place",
@@ -309,7 +312,7 @@
           },
           "hero": {
             "type": "boolean",
-            "description": "The one subject whose state tells the story. It never moves from home."
+            "description": "The one subject whose state tells the story (a drawing, print or cutout). It never moves from home."
           },
           "source": {
             "$ref": "#/definitions/source"
@@ -324,7 +327,7 @@
           "caption": {
             "type": "string",
             "maxLength": 60,
-            "description": "What it is and when: shown small under a print or footage."
+            "description": "What it is and when: shown small under a print, footage or cutout."
           },
           "rotate": {
             "type": "number",
@@ -480,6 +483,12 @@
                 }
               }
             }
+          },
+          "title": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 40,
+            "description": "title_card: at most 6 words (a break in rhythm or a chapter card); numbers need a claim"
           }
         }
       }

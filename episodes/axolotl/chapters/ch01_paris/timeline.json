@@ -22,14 +22,18 @@
         "surface_edge": "#E4DAC6",
         "ink": "#2B2620",
         "ink_soft": "#6B6256",
-        "grain": 0.06
+        "grain": 0.06,
+        "wash": "#CDB99A",
+        "gill": "#B5655A"
       },
       "dark": {
         "surface": "#13202B",
         "surface_edge": "#0B141C",
         "ink": "#E9E2D3",
         "ink_soft": "#9AA6B0",
-        "grain": 0.04
+        "grain": 0.04,
+        "wash": "#3E5566",
+        "gill": "#C98A80"
       }
     },
     "accent": "#D9901A",
@@ -38,7 +42,9 @@
       "border": 14,
       "border_color": "#FBF8F1",
       "shadow": "4px 10px 22px rgba(30, 20, 10, 0.35)",
-      "max_rotate": 3
+      "max_rotate": 3,
+      "ink": "#2B2620",
+      "ink_soft": "#6B6256"
     },
     "label": {
       "font": "serif",
@@ -48,7 +54,54 @@
     "source_strip": {
       "size": 30
     },
-    "light_from": "left"
+    "light_from": "left",
+    "texture": {
+      "opacity": 0.07,
+      "step_fps": 8,
+      "blend": "multiply",
+      "vignette": 0.18
+    },
+    "captions": {
+      "font": "sans",
+      "weight": 800,
+      "size": 88,
+      "case": "as_written",
+      "halo_px": 14,
+      "shadow": "0px 3px 10px rgba(43, 38, 32, 0.28)",
+      "active": "underline",
+      "active_fill": "#D9901A",
+      "active_text": "#FFFDF8"
+    },
+    "cutout": {
+      "outline_px": 12,
+      "outline_color": "#FBF8F1",
+      "roughness": 0.45,
+      "shadow": "6px 10px 9px rgba(30, 20, 10, 0.34)",
+      "boil": {
+        "fps": 7,
+        "rotate_deg": 0.4,
+        "shift_px": 1.5
+      }
+    },
+    "depth": {
+      "blur_px": 2.2,
+      "brightness": 0.9,
+      "opacity": 0.78,
+      "ms": 450
+    },
+    "title_card": {
+      "font": "serif",
+      "weight": 600,
+      "case": "upper",
+      "scrim": 0.9,
+      "hold_ms": {
+        "portrait": 1000,
+        "landscape": 2500
+      }
+    },
+    "motion": {
+      "easing": "smooth_cubic"
+    }
   },
   "audio": {
     "voice": "chapters/ch01_paris/audio/voice.wav",
@@ -723,6 +776,158 @@
       "do": "still",
       "beat": "problem",
       "why": "'only adults do': hold the contradiction"
+    }
+  ],
+  "focus": [
+    {
+      "at_ms": 0,
+      "on": "photo",
+      "state": "active"
+    },
+    {
+      "at_ms": 980,
+      "on": "photo",
+      "state": "normal"
+    },
+    {
+      "at_ms": 2320,
+      "on": "photo",
+      "state": "active"
+    },
+    {
+      "at_ms": 3100,
+      "on": "paris",
+      "state": "active"
+    },
+    {
+      "at_ms": 3100,
+      "on": "photo",
+      "state": "background"
+    },
+    {
+      "at_ms": 7340,
+      "on": "route",
+      "state": "active"
+    },
+    {
+      "at_ms": 8180,
+      "on": "marks",
+      "state": "active"
+    },
+    {
+      "at_ms": 11740,
+      "on": "tank",
+      "state": "active"
+    },
+    {
+      "at_ms": 11740,
+      "on": "marks",
+      "state": "background"
+    },
+    {
+      "at_ms": 11920,
+      "on": "marks",
+      "state": "active"
+    },
+    {
+      "at_ms": 12540,
+      "on": "marks",
+      "state": "normal"
+    },
+    {
+      "at_ms": 12540,
+      "on": "tank",
+      "state": "normal"
+    },
+    {
+      "at_ms": 14420,
+      "on": "marks",
+      "state": "active"
+    },
+    {
+      "at_ms": 15080,
+      "on": "dumeril",
+      "state": "active"
+    },
+    {
+      "at_ms": 15080,
+      "on": "marks",
+      "state": "background"
+    },
+    {
+      "at_ms": 16460,
+      "on": "hero",
+      "state": "active"
+    },
+    {
+      "at_ms": 18240,
+      "on": "hero",
+      "state": "normal"
+    },
+    {
+      "at_ms": 19740,
+      "on": "plate",
+      "state": "active"
+    },
+    {
+      "at_ms": 19740,
+      "on": "hero",
+      "state": "background"
+    },
+    {
+      "at_ms": 19740,
+      "on": "hero",
+      "state": "active"
+    },
+    {
+      "at_ms": 20760,
+      "on": "tadpole",
+      "state": "active"
+    },
+    {
+      "at_ms": 20760,
+      "on": "hero",
+      "state": "background"
+    },
+    {
+      "at_ms": 20760,
+      "on": "plate",
+      "state": "background"
+    },
+    {
+      "at_ms": 22040,
+      "on": "tick",
+      "state": "active"
+    },
+    {
+      "at_ms": 23860,
+      "on": "eggs",
+      "state": "active"
+    },
+    {
+      "at_ms": 23860,
+      "on": "tick",
+      "state": "background"
+    },
+    {
+      "at_ms": 24960,
+      "on": "hero",
+      "state": "normal"
+    },
+    {
+      "at_ms": 24960,
+      "on": "eggs",
+      "state": "normal"
+    },
+    {
+      "at_ms": 25440,
+      "on": "hero",
+      "state": "active"
+    },
+    {
+      "at_ms": 28010,
+      "on": "hero",
+      "state": "normal"
     }
   ],
   "sfx": [
@@ -1412,5 +1617,5 @@
       ]
     }
   ],
-  "input_hash": "d57885db86c82ff913a8ff1bc0f46aeb6743586040994ffe31dc4b1df65766bf"
+  "input_hash": "6949ca1126971ce0c3225b8da841ba201567f26c141da7c4889ca913c15e19fa"
 }

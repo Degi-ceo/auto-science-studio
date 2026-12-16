@@ -3,11 +3,11 @@
 import React from 'react';
 import {AbsoluteFill, Freeze, OffthreadVideo, Sequence, interpolate, staticFile, useCurrentFrame, useVideoConfig} from 'remotion';
 import {Captions} from './components/Captions';
-import {Grain} from './components/Grain';
-import {useFonts} from '../fonts';
+import {Texture} from './components/Grain';
+import {fontFamily, useFonts} from '../fonts';
 import {font} from '../theme';
 import {AxolotlSide, Bulb, Drop, Eggs, Ink, Tadpole, Tank, Tulip} from './figures';
-import {ElState, beatAt, cameraAt, driftAt, elementAt} from './state';
+import {ElState, backgroundAt, beatAt, cameraAt, driftAt, elementAt} from './state';
 import {CastMember, StageTimeline, World, WorldSet} from './types';
 
 const clamp = {extrapolateLeft: 'clamp', extrapolateRight: 'clamp'} as const;
@@ -21,9 +21,11 @@ interface Ctx {
   ink: Ink;
   fps: number;
   ms: number;
+  frame: number;
+  scale: number; // the camera's scale now: screen-space sizes (blur) are divided by it
 }
 
-const labelFont = (w: World) => (w.label.font === 'serif' ? font.serif : font.body);
+const labelFont = (w: World) => fontFamily(w.label.font);
 const cased = (w: World, t: string) => (w.label.case === 'upper' ? t.toUpperCase() : t);
 
 // --- pieces shared by all kinds ------------------------------------------------------------------
@@ -329,14 +331,14 @@ const QuoteCard: React.FC<{el: CastMember; st: ElState; w: number; h: number; ct
   return (
     <div style={{position: 'absolute', inset: 0, background: ctx.world.print.border_color, boxShadow: ctx.world.print.shadow,
       padding: `${h * 0.1}px ${w * 0.08}px`, boxSizing: 'border-box', display: 'flex', flexDirection: 'column', justifyContent: 'center'}}>
-      <div style={{position: 'absolute', left: w * 0.03, top: -size * 0.35, fontFamily: font.serif, fontSize: size * 3, lineHeight: 1, color: ctx.world.accent}}>“</div>
-      <div style={{fontFamily: font.serif, fontStyle: 'italic', fontSize: size, lineHeight: 1.35, color: '#2B2620'}}>
+      <div style={{position: 'absolute', left: w * 0.03, top: -size * 0.35, fontFamily: labelFont(ctx.world), fontSize: size * 3, lineHeight: 1, color: ctx.world.accent}}>“</div>
+      <div style={{fontFamily: labelFont(ctx.world), fontStyle: ctx.world.label.font === 'serif' ? 'italic' : 'normal', fontSize: size, lineHeight: 1.35, color: ctx.world.print.ink}}>
         <span style={{backgroundImage: `linear-gradient(${ctx.world.accent}55, ${ctx.world.accent}55)`, backgroundRepeat: 'no-repeat',
           backgroundSize: `${st.draw * 100}% 0.32em`, backgroundPosition: '0 88%', boxDecorationBreak: 'clone', WebkitBoxDecorationBreak: 'clone'}}>
           {text}
         </span>
       </div>
-      <div style={{marginTop: size * 0.7, fontFamily: font.body, fontWeight: 600, fontSize: Math.max(ctx.world.source_strip.size, size * 0.5), color: '#6B6256', letterSpacing: 1}}>
+      <div style={{marginTop: size * 0.7, fontFamily: font.body, fontWeight: 600, fontSize: Math.max(ctx.world.source_strip.size, size * 0.5), color: ctx.world.print.ink_soft, letterSpacing: 1}}>
         — {el.citation}
       </div>
     </div>
@@ -398,6 +400,82 @@ const Chart: React.FC<{el: CastMember; st: ElState; w: number; h: number; ctx: C
   );
 };
 
+// --- cutout: a subject cut from its photo, laid on the table with a paper edge -------------------------
+// The edge is the shape grown by outline_px (feMorphology) and torn a little (feTurbulence +
+// feDisplacementMap), filled with the world's paper; the shadow falls away from the light (CSS drop-shadow).
+// The boil is a stop-motion jitter: a few times a second a new small turn and shift, from the frame and the id.
+
+// a number in [0, 1) from the element id, the boil step and a channel: the same every render
+const hashId = (id: string) => [...id].reduce((h, c) => (Math.imul(h ^ c.charCodeAt(0), 16777619) >>> 0), 2166136261);
+const unit = (seed: number, step: number, k: number) => {
+  let x = (seed ^ Math.imul(step + 1, 0x9e3779b1) ^ Math.imul(k + 1, 0x85ebca6b)) >>> 0;
+  x = Math.imul(x ^ (x >>> 16), 0x7feb352d) >>> 0;
+  x = Math.imul(x ^ (x >>> 15), 0x846ca68b) >>> 0;
+  return ((x ^ (x >>> 16)) >>> 0) / 4294967296;
+};
+
+const Cutout: React.FC<{el: CastMember; w: number; h: number; ctx: Ctx}> = ({el, w, h, ctx}) => {
+  const c = ctx.world.cutout;
+  const b = c.outline_px;
+  const seed = hashId(el.id);
+  const fid = `cutout-${el.id}`;
+  let turn = 0;
+  let dx = 0;
+  let dy = 0;
+  if (c.boil) {
+    const step = Math.floor((ctx.frame * c.boil.fps) / ctx.fps);
+    turn = (unit(seed, step, 0) * 2 - 1) * c.boil.rotate_deg;
+    dx = (unit(seed, step, 1) * 2 - 1) * c.boil.shift_px;
+    dy = (unit(seed, step, 2) * 2 - 1) * c.boil.shift_px;
+  }
+  return (
+    <div style={{position: 'absolute', inset: 0, transform: `translate(${dx}px, ${dy}px) rotate(${turn}deg)`,
+      filter: `drop-shadow(${c.shadow})`}}>
+      <svg width={w} height={h} style={{position: 'absolute', left: 0, top: 0, overflow: 'visible'}}>
+        <defs>
+          <filter id={fid} x="-20%" y="-20%" width="140%" height="140%" colorInterpolationFilters="sRGB">
+            <feMorphology in="SourceAlpha" operator="dilate" radius={b} result="grown" />
+            <feTurbulence type="fractalNoise" baseFrequency={0.03} numOctaves={2} seed={seed % 1000} result="noise" />
+            <feDisplacementMap in="grown" in2="noise" scale={2 * b * c.roughness} xChannelSelector="R" yChannelSelector="G" result="torn" />
+            <feFlood floodColor={c.outline_color} result="paper" />
+            <feComposite in="paper" in2="torn" operator="in" result="edge" />
+            <feMerge>
+              <feMergeNode in="edge" />
+              <feMergeNode in="SourceGraphic" />
+            </feMerge>
+          </filter>
+        </defs>
+        <image href={staticFile(el.src!)} x={b} y={b} width={w - 2 * b} height={h - 2 * b} preserveAspectRatio="none" filter={`url(#${fid})`} />
+      </svg>
+    </div>
+  );
+};
+
+// --- title card: a few words over the whole safe frame, off the table (drawn outside the camera) ---------
+const TitleCard: React.FC<{el: CastMember; st: ElState; ctx: Ctx}> = ({el, st, ctx}) => {
+  const tc = ctx.world.title_card;
+  const [l, t, r, b] = ctx.safe;
+  const text = tc.case === 'upper' ? (el.title ?? '').toUpperCase() : el.title ?? '';
+  const longest = Math.max(...text.split(/\s+/).map((x) => x.length), 1);
+  // the longest word fits the safe width; display capitals take about 0.66 em a letter
+  const size = Math.min((r - l) * 0.9 / (longest * 0.66), (b - t) * 0.16, ctx.H > ctx.W ? 190 : 150);
+  const p = st.appear * (1 - st.leave);
+  return (
+    <AbsoluteFill style={{pointerEvents: 'none'}}>
+      <AbsoluteFill style={{background: ctx.set.surface_edge, opacity: tc.scrim * p}} />
+      <div style={{position: 'absolute', left: l, top: t, width: r - l, height: b - t, display: 'flex', flexDirection: 'column',
+        alignItems: 'center', justifyContent: 'center', gap: size * 0.32, opacity: Math.min(1, p * 1.4),
+        transform: `scale(${0.94 + 0.06 * st.appear})`}}>
+        <div style={{fontFamily: fontFamily(tc.font), fontWeight: tc.weight, fontSize: size, lineHeight: 1.04, color: ctx.set.ink,
+          textAlign: 'center', letterSpacing: tc.case === 'upper' ? size * 0.02 : 0}}>
+          {text}
+        </div>
+        <div style={{width: Math.min(r - l, size * 3) * st.appear, height: Math.max(6, size * 0.07), background: ctx.world.accent}} />
+      </div>
+    </AbsoluteFill>
+  );
+};
+
 const Figure: React.FC<{el: CastMember; st: ElState; ctx: Ctx}> = ({el, st, ctx}) => {
   if (el.figure === 'axolotl') {
     const s = st.state ?? {from: 'gilled', to: 'gilled', p: 1};
@@ -418,30 +496,38 @@ const Figure: React.FC<{el: CastMember; st: ElState; ctx: Ctx}> = ({el, st, ctx}
 const Element: React.FC<{el: CastMember; st: ElState; ctx: Ctx}> = ({el, st, ctx}) => {
   const {W, H, safe} = ctx;
   const w = st.place.w * W;
-  const real = el.kind === 'print' || el.kind === 'footage';
-  const b = real ? ctx.world.print.border : 0;
-  const h = real ? (w - 2 * b) * el.aspect + 2 * b : w * el.aspect;
+  const real = el.kind === 'print' || el.kind === 'footage'; // framed: a paper border round the picture
+  const sourced = real || el.kind === 'cutout'; // real material: a source strip under it
+  const b = real ? ctx.world.print.border : el.kind === 'cutout' ? ctx.world.cutout.outline_px : 0;
+  const h = sourced ? (w - 2 * b) * el.aspect + 2 * b : w * el.aspect;
   const cx = st.place.x * W;
   const cy = st.place.y * H;
   const slide = 1 - st.appear;
   const dx = st.from === 'left' ? -900 * slide : st.from === 'right' ? 900 * slide : 0;
   const dy = st.from === 'bottom' ? 700 * slide : st.from === 'top' ? -700 * slide : 0;
   const opacity = (st.from === 'fade' ? st.appear : Math.min(1, st.appear * 3)) * (1 - st.leave);
+  // depth of field: an element in the background (studio/storyboard.py focus_track) is soft, darker and fainter
+  const d = ctx.world.depth;
+  const bg = st.background;
+  const depth = bg > 0.001 ? {filter: `blur(${((d.blur_px * bg) / ctx.scale).toFixed(2)}px) brightness(${(1 - (1 - d.brightness) * bg).toFixed(3)})`} : {};
+  const faded = 1 - (1 - d.opacity) * bg;
   // credit is "licence" or "author · licence" (studio/storyboard.py short_credit): the licence is the last part
   // and never breaks across lines (no lone "4.0" on its own line)
   const creditParts = (el.credit ?? '').split(' · ').filter(Boolean);
   const licence = creditParts.pop();
   const stripText = [el.caption, ...creditParts].filter(Boolean).join(' · ');
-  const strip = real && (stripText || licence) ? {text: stripText, licence} : null;
+  const strip = sourced && (stripText || licence) ? {text: stripText, licence} : null;
   const stripSize = ctx.world.source_strip.size;
   // the strip and label sit under the element, kept inside the safe frame (studio/layout.py text_block);
   // small elements get them beside
   const beside = w < 200;
   const onRight = cx > W / 2;
+  // beside a small element the texts wrap before the safe frame's edge (studio/layout.py BESIDE_TEXT_W)
+  const besideW = Math.max(1, Math.min(700, onRight ? cx - w / 2 - 24 - safe[0] : safe[2] - (cx + w / 2 + 24)));
   const stripW = Math.min(w + 300, safe[2] - safe[0]);
   const stripLeft = Math.min(Math.max(cx - stripW / 2, safe[0]), safe[2] - stripW) - (cx - w / 2);
   return (
-    <div style={{position: 'absolute', left: cx - w / 2 + dx, top: cy - h / 2 + dy + 40 * st.leave, width: w, height: h, opacity}}>
+    <div style={{position: 'absolute', left: cx - w / 2 + dx, top: cy - h / 2 + dy + 40 * st.leave, width: w, height: h, opacity: opacity * faded, ...depth}}>
       <div
         style={{
           position: 'absolute', inset: 0, rotate: `${el.rotate ?? 0}deg`,
@@ -450,6 +536,7 @@ const Element: React.FC<{el: CastMember; st: ElState; ctx: Ctx}> = ({el, st, ctx
       >
         <div style={{position: 'relative', width: '100%', height: '100%', overflow: real ? 'hidden' : 'visible'}}>
           {el.kind === 'print' && <img src={staticFile(el.src!)} style={{width: '100%', height: '100%', objectFit: 'cover', display: 'block'}} />}
+          {el.kind === 'cutout' && <Cutout el={el} w={w} h={h} ctx={ctx} />}
           {el.kind === 'footage' && <Footage el={el} w={w - 2 * b} h={h - 2 * b} />}
           {el.kind === 'drawing' && <Figure el={el} st={st} ctx={ctx} />}
           {el.kind === 'tally' && <Tally el={el} st={st} w={w} h={h} ctx={ctx} />}
@@ -473,10 +560,10 @@ const Element: React.FC<{el: CastMember; st: ElState; ctx: Ctx}> = ({el, st, ctx
           </div>
         )}
       </div>
-      <div style={{position: 'absolute', top: beside ? h / 2 - ctx.world.label.size * 0.6 : h + 14, left: beside ? (onRight ? -724 : w + 24) : stripLeft, width: beside ? 700 : stripW,
+      <div style={{position: 'absolute', top: beside ? h / 2 - ctx.world.label.size * 0.6 : h + 14, left: beside ? (onRight ? -24 - besideW : w + 24) : stripLeft, width: beside ? besideW : stripW,
         display: 'flex', flexDirection: 'column', alignItems: beside ? (onRight ? 'flex-end' : 'flex-start') : 'center', gap: 10}}>
         {strip && (
-          <div style={{fontFamily: font.body, fontWeight: 500, fontSize: stripSize, color: ctx.set.ink_soft, textAlign: 'center'}}>
+          <div style={{fontFamily: font.body, fontWeight: 500, fontSize: stripSize, color: ctx.set.ink_soft, textAlign: beside ? (onRight ? 'right' : 'left') : 'center'}}>
             {strip.text}
             {strip.licence && (
               <span style={{whiteSpace: 'nowrap'}}>{strip.text ? ' · ' : ''}{strip.licence}</span>
@@ -510,7 +597,6 @@ export const Stage: React.FC<{timeline: StageTimeline}> = ({timeline}) => {
   if (!tl.camera?.length) return <AbsoluteFill style={{background: '#000'}} />;
   const setName = [...tl.sets].reverse().find((s) => s.at_ms <= ms)?.set ?? tl.sets[0].set;
   const set = tl.world.sets[setName];
-  const dark = setName !== 'light';
   const W = tl.width;
   const H = tl.height;
   const ctx: Ctx = {
@@ -521,11 +607,19 @@ export const Stage: React.FC<{timeline: StageTimeline}> = ({timeline}) => {
     set,
     fps,
     ms,
-    ink: {ink: set.ink, soft: set.ink_soft, wash: dark ? '#3E5566' : '#CDB99A', gill: dark ? '#C98A80' : '#B5655A'},
+    frame,
+    scale: 1,
+    ink: {ink: set.ink, soft: set.ink_soft, wash: set.wash, gill: set.gill},
   };
-  const cam0 = cameraAt(tl.camera, ms);
+  const easing = tl.world.motion.easing;
+  const cam0 = cameraAt(tl.camera, ms, easing);
   const cam = {...cam0, scale: cam0.scale * driftAt(tl.camera, tl.beats, tl.audio.drops, ms)};
+  ctx.scale = cam.scale;
   const beat = beatAt(tl.beats, ms);
+  const onTable = tl.cast.filter((el) => el.kind !== 'title_card');
+  const overlays = tl.cast.filter((el) => el.kind === 'title_card');
+  const stateOf = (el: CastMember) => ({...elementAt(el, tl.events, ms, beat, easing),
+    background: backgroundAt(tl.focus, el.id, ms, tl.world.depth.ms)});
   return (
     <AbsoluteFill style={{background: set.surface, overflow: 'hidden'}}>
       <Surface set={set} world={tl.world} />
@@ -535,13 +629,17 @@ export const Stage: React.FC<{timeline: StageTimeline}> = ({timeline}) => {
           transform: `translate(${W / 2}px, ${H / 2}px) scale(${cam.scale}) translate(${-cam.x}px, ${-cam.y}px)`,
         }}
       >
-        {tl.cast.map((el) => {
-          const st = elementAt(el, tl.events, ms, beat);
+        {onTable.map((el) => {
+          const st = stateOf(el);
           return st.visible ? <Element key={el.id} el={el} st={st} ctx={ctx} /> : null;
         })}
       </div>
-      <Grain amount={set.grain} vignette={0.18} />
-      {tl.captions_mode === 'burned' && <Captions pages={tl.captions} />}
+      {overlays.map((el) => {
+        const st = stateOf(el);
+        return st.visible ? <TitleCard key={el.id} el={el} st={st} ctx={ctx} /> : null;
+      })}
+      <Texture grain={set.grain} texture={tl.world.texture} />
+      {tl.captions_mode === 'burned' && <Captions pages={tl.captions} style={tl.world.captions} set={set} />}
       {tl.draft && (
         <div style={{position: 'absolute', top: 40, right: 40, fontFamily: font.body, fontSize: 26, color: set.ink_soft, opacity: 0.6}}>
           DRAFT · {beat.id}

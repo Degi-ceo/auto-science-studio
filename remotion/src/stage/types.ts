@@ -22,6 +22,10 @@ export interface WorldSet {
   ink: string;
   ink_soft: string;
   grain: number;
+  /** wash (fill) of drawn figures on this set */
+  wash: string;
+  /** second wash of drawn figures (gills, petals) on this set */
+  gill: string;
 }
 
 /** The world file as loaded (schemas/world.schema.json). */
@@ -36,9 +40,13 @@ export interface World {
     border_color: string;
     shadow: string;
     max_rotate: number;
+    /** ink of text printed on paper (quote cards), whatever the set */
+    ink: string;
+    /** softer ink on paper (citations) */
+    ink_soft: string;
   };
   label: {
-    font: 'serif' | 'sans';
+    font: Font;
     size: number;
     case: 'upper' | 'as_written';
   };
@@ -46,6 +54,63 @@ export interface World {
     size: number;
   };
   light_from: 'left' | 'right' | 'top';
+  /** One paper-and-grain layer over the whole scene that ties photos, cutouts and type into one medium. It changes step_fps times a second, decided by the frame number (no randomness). The set's own `grain` sets the fine grain; `opacity` the coarse paper fibre. */
+  texture: {
+    opacity: number;
+    step_fps: number;
+    blend: 'multiply' | 'overlay' | 'soft-light' | 'screen';
+    vignette: number;
+  };
+  /** Burned-in captions (9:16). Text in the set's ink with a soft halo in the set's surface colour and a soft drop shadow, no hard outline; the spoken word sits in a pill or on an underline. */
+  captions: {
+    font: Font;
+    weight: number;
+    size: number;
+    case: 'upper' | 'as_written';
+    halo_px: number;
+    shadow: string;
+    active: 'pill' | 'underline';
+    active_fill: string;
+    active_text: string;
+  };
+  /** How a cutout (a subject cut from its photo) lies on the table: a paper edge around its shape, a shadow away from the light, and an optional stop-motion boil. */
+  cutout: {
+    outline_px: number;
+    outline_color: string;
+    /** how torn the paper edge is, as a share of outline_px */
+    roughness: number;
+    shadow: string;
+    /** null: still; otherwise the cutout jitters fps times a second, by at most these */
+    boil: null | {
+      fps: number;
+      rotate_deg: number;
+      shift_px: number;
+    };
+  };
+  /** How an element in the background looks when something else takes the eye (timeline focus). */
+  depth: {
+    blur_px: number;
+    brightness: number;
+    opacity: number;
+    ms: number;
+  };
+  /** A full-frame card of a few words over the table: a break in rhythm in 9:16, a chapter card in 16:9. */
+  title_card: {
+    font: Font;
+    weight: number;
+    case: 'upper' | 'as_written';
+    /** opacity of the set's surface_edge laid over the table */
+    scrim: number;
+    /** how long the card stays when the storyboard does not take it off */
+    hold_ms: {
+      portrait: number;
+      landscape: number;
+    };
+  };
+  motion: {
+    /** How every change on the table and every camera move eases (state.ts, storyboard.camera_at). smooth_cubic: eases in and out; editorial_snap: leaves at once and settles quickly. */
+    easing: 'smooth_cubic' | 'editorial_snap';
+  };
 }
 
 /** Centre and width as fractions of the frame width and height (resolved by studio/layout.py). */
@@ -61,7 +126,7 @@ export interface Point {
   y: number;
 }
 
-export type Kind = 'print' | 'footage' | 'drawing' | 'tally' | 'route' | 'chain' | 'label' | 'map_route' | 'timeline_bar' | 'quote_card' | 'chart';
+export type Kind = 'print' | 'footage' | 'drawing' | 'tally' | 'route' | 'chain' | 'label' | 'map_route' | 'timeline_bar' | 'quote_card' | 'chart' | 'cutout' | 'title_card';
 
 /** Footage plays [from_ms, to_ms] of its file from at_ms, then holds its last frame until the next clip. */
 export interface Clip {
@@ -121,6 +186,8 @@ export interface CastMember {
       share: number;
     }[];
   };
+  /** title_card: the words on the card */
+  title?: string;
 }
 
 export type Do = 'enter' | 'exit' | 'move' | 'state' | 'draw' | 'stamp' | 'mark' | 'label' | 'count' | 'push' | 'pull' | 'punch' | 'still';
@@ -173,6 +240,16 @@ export interface Sfx {
   foley?: boolean;
 }
 
+/** serif: Source Serif 4; sans: Inter; display: Inter Tight */
+export type Font = 'serif' | 'sans' | 'display';
+
+/** Where the eye goes (studio/storyboard.py focus_track): from at_ms the element eases to this state over the world's depth.ms. Before its first entry an element is normal. */
+export interface Focus {
+  at_ms: number;
+  on: string;
+  state: 'active' | 'normal' | 'background';
+}
+
 /** The one contract between studio/storyboard.py and remotion/src/stage/. Python output is validated against it in pytest; remotion/src/stage/types.ts is generated from it (npm run gen:types). */
 export interface StageTimeline {
   version: 5;
@@ -200,6 +277,7 @@ export interface StageTimeline {
   cast: CastMember[];
   beats: Beat[];
   events: StageEvent[];
+  focus: Focus[];
   sfx: Sfx[];
   captions: CaptionPage[];
   /** SHA256 of everything this chapter's render depends on (studio/episode.py input_hash); the render is reused while it matches. */
