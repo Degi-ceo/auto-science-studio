@@ -1,7 +1,10 @@
 """The Metropolitan Museum of Art Collection API: open-access (public-domain, CC0) objects with their images.
 
-    https://collectionapi.metmuseum.org/public/collection/v1/search?q=...&hasImages=true&isPublicDomain=true
+    https://collectionapi.metmuseum.org/public/collection/v1.1/search?q=...&hasImages=true&isPublicDomain=true&limit=..&offset=0
     https://collectionapi.metmuseum.org/public/collection/v1/objects/<id>
+
+The v1 search (all matching ids in one reply) was retired on 2026-10-01 (HTTP 410); v1.1 is paginated with
+limit/offset and returns {"total", "objectIDs"}. Objects stay on v1.
 
 No API key. Only objects with isPublicDomain true and a primaryImage are used: the Met releases those under CC0.
 API replies and images are kept in .cache/met/ (config.MET_CACHE), so a rebuild makes no request.
@@ -18,6 +21,7 @@ from studio.sources import diskcache
 from studio.sources.http import FetchError, get, get_json
 
 API = "https://collectionapi.metmuseum.org/public/collection/v1"
+SEARCH = "https://collectionapi.metmuseum.org/public/collection/v1.1/search"   # v1/search: 410 since 2026-10-01
 HOSTS = ("collectionapi.metmuseum.org", "images.metmuseum.org")
 LICENSE = "CC0"
 UNKNOWN_ARTIST = "Unknown artist"
@@ -107,8 +111,8 @@ def lookup(object_id: int | str, probe: bool = True) -> MetObject:
 
 def search(query: str, limit: int = 10) -> list[MetObject]:
     """Public-domain objects with an image for a query, in the Met's order. Used by find_assets."""
-    found = _cached_json("search", f"{API}/search",
-                         {"q": query, "hasImages": "true", "isPublicDomain": "true"},
+    found = _cached_json("search", SEARCH,
+                         {"q": query, "hasImages": "true", "isPublicDomain": "true", "limit": limit * 3, "offset": 0},
                          keep=lambda d: "objectIDs" in d)
     out: list[MetObject] = []
     for oid in (found.get("objectIDs") or [])[: limit * 3]:

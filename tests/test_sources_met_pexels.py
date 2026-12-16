@@ -34,7 +34,9 @@ def met_net(tmp_path, monkeypatch):
     def fake_get_json(url, params=None, **kw):
         calls["api"].append(url)
         if url.endswith("/search"):
+            assert url == met.SEARCH and "/v1.1/" in url      # v1/search answers 410 since 2026-10-01
             assert params["hasImages"] == "true" and params["isPublicDomain"] == "true"
+            assert params["offset"] == 0 and params["limit"] > 0
             return json.loads((FIXTURES / "met_search_tulip.json").read_text())
         oid = url.rsplit("/", 1)[1]
         return MET_OBJECTS.get(oid, {"message": "ObjectID not found"})

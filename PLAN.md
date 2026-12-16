@@ -404,7 +404,7 @@ reguły i kompilator: `studio/storyboard.py`, testy: `tests/test_storyboard.py`.
 | Model Whisper | działa | `huggingface.co` przekierowuje na `us.aws.cdn.hf.co` (oba dozwolone) |
 | Model `rembg` (u2net, 176 MB) | działa | pobierany z `github.com` |
 | npm, PyPI | działa | |
-| The Met (`collectionapi.metmuseum.org`, `images.metmuseum.org`) | dozwolone (zgoda użytkownika 2026-12-16, PR 3) | `studio/sources/met.py`: tylko obiekty `isPublicDomain: true` z `primaryImage` (CC0). Rozmiar oryginału nieznany z API → odczyt nagłówka obrazu zapytaniem Range (64 KB); > 2400 px → `primaryImageSmall`. Cache `.cache/met/` |
+| The Met (`collectionapi.metmuseum.org`, `images.metmuseum.org`) | dozwolone (zgoda użytkownika 2026-12-16, PR 3) | `studio/sources/met.py` (wyszukiwanie `/v1.1/search`, bo `/v1/search` = 410 od 2026-10-01): tylko obiekty `isPublicDomain: true` z `primaryImage` (CC0). Rozmiar oryginału nieznany z API → odczyt nagłówka obrazu zapytaniem Range (64 KB); > 2400 px → `primaryImageSmall`. Cache `.cache/met/` |
 | Pexels (`api.pexels.com`, `images.pexels.com`, `videos.pexels.com`) | dozwolone, opcjonalnie (zgoda użytkownika 2026-12-16, PR 3) | tylko gdy `PEXELS_API_KEY` jest w `.env` (nagłówek `Authorization`, nigdy w URL ani w logach). `studio/sources/pexels.py`, cache `.cache/pexels/`. Licencja „Pexels License” (klasa „Pexels”), wyłącznie w domenach z `allow_stock_broll: true` (essay). Hosty mogą jeszcze nie być w allowliście środowiska: zablokowany = pytaj użytkownika |
 | `www.nature.com`, `science.org`, `svs.gsfc.nasa.gov`, `api.elevenlabs.io`, `fonts.googleapis.com` | **zablokowane** | nie projektuj niczego, co ich wymaga |
 
@@ -1038,6 +1038,17 @@ Plan v5 zamknięty. Dalej punkty z §12/§13, które nie wymagają kredytów ani
     2 rundy, 0 błędów, 17 bitów; `--stage validate` i `--stage timeline` (16:9 i 9:16) bez błędów AABB.
     Oryginał w repo bez zmian; kopia usunięta.
   - Timeline'y tulipanów w repo przekompilowane (były sprzed PR 2: brakowało pól świata `wash`/`gill`/`ink`).
+- 2026-12-16, test dymny PR 3 na żywo (bez kredytów):
+  - Met: `GET /public/collection/v1/search` zwraca **HTTP 410** („retired on 2026-10-01”, odpowiedź samego Met, nie
+    proxy). Wyszukiwanie przeszło na `/v1.1/search` (stronicowane `limit`/`offset`, odpowiedź `{total, objectIDs}`);
+    `/v1/objects/<id>` działa bez zmian. Po poprawce: `find_assets "rembrandt portrait" --source met` → 8 obiektów
+    CC0; `lookup` + Range + `download` z `images.metmuseum.org` działają; cache w `.cache/met/{search,objects,size,files}`.
+  - Met stoi za Imperva: `curl` z domyślnym User-Agentem dostaje stronę blokady (403); nasza sesja `http` z
+    własnym User-Agentem przechodzi (200).
+  - `primaryImageSmall` ma ok. 500–600 px (np. 515×625 przy oryginale 3298×4000): za mało na odbitkę w kadrze 16:9.
+    Reguła „> 2400 px → mała” pochodzi z zadania; do decyzji użytkownika.
+  - Pexels: `api.pexels.com` osiągalny (401 bez klucza, od Pexels). Brak `.env` w kontenerze, więc brak
+    `PEXELS_API_KEY`: CLI kończy się instrukcją, kod 1, bez zapytania. Prawdziwe zapytanie czeka na klucz.
 
 ## 11. Kiedy wrócić do mocniejszego modelu
 
