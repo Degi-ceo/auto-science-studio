@@ -219,7 +219,7 @@ def test_assemble_joins_pictures_and_sound(tmp_path, xf):
     for i, (colour, tone) in enumerate((("red", 440), ("blue", 660))):
         video = tmp_path / f"ch{i}.mp4"
         _clip(video, 3, colour, tone)
-        tl = {"audio": {"drops": []}, "captions": [{"start_ms": 100, "end_ms": 900, "words": [{"text": f"w{i}"}]}]}
+        tl = {"audio": {"drops": [], "voice": f"audio/ch{i}.wav"}, "captions": [{"start_ms": 100, "end_ms": 900, "words": [{"text": f"w{i}"}]}]}
         parts.append(assemble.Part(_ch(f"ch0{i + 1}", "main", xf if i else 0, f"Part {i + 1}"), video,
                                    video.with_suffix(".wav"), tl, 3.0))
     out = ep_dir / "output" / "final.mp4"
@@ -230,6 +230,25 @@ def test_assemble_joins_pictures_and_sound(tmp_path, xf):
     assert abs(figures["final"]["i"] - (-14.0)) <= 1.0
     assert (out.parent / "subtitles.srt").read_text().count("-->") == 2
     assert (out.parent / "chapters_yt.txt").read_text().startswith("0:00 Part 1\n")
+
+
+def test_a_silent_draft_keeps_its_effect_levels(tmp_path):
+    """No voice in any chapter: the effects are not pushed up to -14 LUFS (they were, by some 33 dB)."""
+    ep_dir = tmp_path / "ep"
+    ep_dir.mkdir()
+    ep = episode.Episode(ep_dir, {"meta": {}, "audio": {}}, {}, [])
+    video = tmp_path / "ch.mp4"
+    subprocess.run(["ffmpeg", "-v", "error", "-y", "-f", "lavfi", "-i", "color=black:s=64x96:r=30:d=3",
+                    "-c:v", "libx264", "-pix_fmt", "yuv420p", str(video)], check=True)
+    # a quiet rustle, like world foley at about -24 dB
+    subprocess.run(["ffmpeg", "-v", "error", "-y", "-f", "lavfi", "-i", "anoisesrc=d=3:c=pink:r=48000:a=0.05",
+                    "-ac", "2", "-c:a", "pcm_s24le", str(video.with_suffix(".wav"))], check=True)
+    tl = {"audio": {"drops": [], "voice": None}, "captions": []}
+    part = assemble.Part(_ch("ch01", None, 0, "Part 1"), video, video.with_suffix(".wav"), tl, 3.0)
+    figures = assemble.assemble(ep, [part], ep_dir / "output" / "final.mp4")
+    assert figures["normalized"] is False and figures["gain_db"] == 0
+    assert abs(figures["final"]["i"] - figures["premix"]["i"]) < 1.0
+    assert figures["final"]["i"] < -20
 
 
 def test_code_hash_follows_only_the_render_code(tmp_path, monkeypatch):

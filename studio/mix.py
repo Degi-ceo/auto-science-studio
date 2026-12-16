@@ -133,18 +133,21 @@ def loudness(path: Path) -> dict:
                           "ebur128=peak=true", "-f", "null", "-"]).stderr)
 
 
-def finish(premix: Path, picture: Path, dest: Path, target_i: float) -> dict:
+def finish(premix: Path, picture: Path, dest: Path, target_i: float, voiced: bool = True) -> dict:
     """One gain to the target loudness, a limiter for the peaks it pushes over, joined with the picture
-    without re-encoding it. Raises AudioError when the result misses the target. Returns measurements."""
+    without re-encoding it. Raises AudioError when the result misses the target. Returns measurements.
+
+    A film with no voice at all (a silent `--draft`) keeps its levels: the effects stay where their
+    world put them (e.g. -24 dB) instead of being pushed some 30 dB up to the voice's target loudness."""
     before = loudness(premix)
     # (loudnorm's second pass silently turns into a compressor when a single peak is in the way.)
-    gain = target_i - before["i"]
+    gain = target_i - before["i"] if voiced else 0.0
     _run(["ffmpeg", "-hide_banner", "-nostats", "-y", "-i", str(picture), "-i", str(premix),
           "-af", f"volume={gain:.2f}dB,alimiter=limit={CEILING}:attack=2:release=50:level=false",
           "-map", "0:v:0", "-map", "1:a:0", "-c:v", "copy", "-ar", str(SR),
           "-c:a", "aac", "-b:a", "192k", "-movflags", "+faststart", "-shortest", str(dest)])
     after = loudness(dest)
-    if abs(after["i"] - target_i) > 1.0 or after["tp"] > -1.0:
+    if voiced and (abs(after["i"] - target_i) > 1.0 or after["tp"] > -1.0):
         raise AudioError(f"final sound is {after['i']} LUFS, true peak {after['tp']} dBTP "
                          f"(target {target_i} ± 1 LUFS, peak at most -1 dBTP)")
-    return {"premix": before, "final": after, "gain_db": round(gain, 2)}
+    return {"premix": before, "final": after, "gain_db": round(gain, 2), "normalized": voiced}

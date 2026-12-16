@@ -20,9 +20,13 @@ What it does, all in Python and all checked by the same compiler that builds the
    action that stacks on another moves to a later word or goes. It stops at 0 errors, or exits non-zero with
    the errors left.
 
-The draft has no real material (prints, footage, cutouts): those need a chosen file. The skill
-.claude/skills/plan-storyboard/SKILL.md says how to go on: find_assets -> replace or add real material ->
-direct the edit -> build_video.
+Without --fetch-candidates the draft has no real material (prints, footage, cutouts): those need a chosen
+file. With --fetch-candidates, every 2-3 beats a beat whose picture would be a bare key word asks the sources
+its domain allows (met, commons, archive; visual_policy.providers) for real material, searched with that beat's
+key words: the first result whose licence the domain takes becomes a print (Met, Commons) or footage (Internet
+Archive, a segment from about a tenth into the film), in the same zone, and goes through the same repair loop.
+They are candidates: look at each one before the build. The skill .claude/skills/plan-storyboard/SKILL.md says
+how to go on: find_assets -> replace or add real material -> direct the edit -> build_video.
 """
 import argparse
 import copy
@@ -31,10 +35,14 @@ import re
 import sys
 from dataclasses import dataclass, field
 from pathlib import Path
+from typing import Callable
 
 from studio import align, audio, config, episode, storyboard
+from studio import domain as domains
 from studio.align import Word, norm
+from studio.assets import AssetRecord
 from studio.script import numbers
+from studio.sources.http import FetchError
 
 MAX_ROUNDS = 5
 PUSH_ZOOM = 1.15             # the micro push of a still stretch with nothing new to show
@@ -51,6 +59,28 @@ who whom whose how why where while also only even still now said says say like w
 done can could would should will shall may might must thing things way ways two three four five six seven
 eight nine ten eleven twelve twenty thirty forty fifty hundred hundreds thousand thousands million millions
 billion first second third""".split())
+
+
+CANDIDATE_EVERY = 2          # at least this many beats between two beats that get real material
+CANDIDATE_PROVIDERS = ("archive", "met", "wikimedia")   # tried in turn, starting one further at each beat
+FILM_START_SHARE = 0.1       # footage starts about a tenth into the film (past its titles)
+
+
+@dataclass
+class Candidate:
+    """A file a source offers for a beat: its storyboard source, how it is shown and its licence."""
+    source: dict                 # {"type": ..., "target": ...}
+    kind: str                    # print | footage
+    caption: str
+    author: str
+    license: str
+    page_url: str
+    width: int = 0               # 0: not known before the download (the Met)
+    height: int = 0
+    duration_s: float = 0.0      # footage only
+
+
+Finder = Callable[[str, str], "Candidate | None"]   # (query, provider) -> the first usable candidate, or None
 
 
 class DraftError(Exception):
@@ -71,6 +101,7 @@ class El:
     role: str                 # key | more | quote | chart | tally | card
     why: str
     draw_at: int | None = None  # word index of a draw (quote_card, chart)
+    candidate: Candidate | None = None   # real material found for it (--fetch-candidates)
 
 
 @dataclass
@@ -372,6 +403,131 @@ def _word_at(ctx: Ctx, b: Beat, t: int) -> int | None:
     return None
 
 
+# --- real material for some beats (--fetch-candidates) ----------------------------------------------
+
+def beat_query(ctx: Ctx, b: Beat, main: El) -> str:
+    """Search words for a beat: its names first (a run of capitalised words), then its key word, then long
+    words only while there are fewer than two terms. No numbers, no repeats, at most three terms; a beat
+    without a name gets no search ("")."""
+    phrases = key_phrases(ctx, b, set())
+    names = [t for _, t, k in phrases if k == "name"]
+    if not names:
+        return ""            # plain words ("picture stayed") find unrelated films and prints: no search
+    key = main.fields.get("text", "")
+    ordered = names + ([key] if key else []) + [t for _, t, k in phrases if k == "word"]
+    terms: list[str] = []
+    seen: set[str] = set()
+    for t in ordered:
+        toks = {w.lower() for w in t.split()}
+        if not t or numbers(t) or toks <= seen or (terms and len(terms) >= 2 and t not in names):
+            continue
+        terms.append(t)
+        seen |= toks
+        if len(terms) == 3:
+            break
+    return " ".join(terms)[:80].strip()
+
+
+def _segment(c: Candidate, ctx: Ctx, b: Beat, enter: int) -> list[dict] | None:
+    """The part of a film the beat shows: from about a tenth in, as long as the beat (plus a little)."""
+    end_t = ctx.t(b.end) if b.end < len(ctx.words) else ctx.duration
+    length = round(max(2.0, (end_t - ctx.t(enter)) / 1000 + 0.5), 1)
+    start = round(min(60.0, c.duration_s * FILM_START_SHARE), 1)
+    if c.duration_s and start + length > c.duration_s:
+        start = round(max(0.0, c.duration_s - length), 1)
+    if c.duration_s and start + length > c.duration_s:
+        return None
+    return [{"start": start, "end": round(start + length, 1)}]
+
+
+def fetch_candidates(beats: list[Beat], ctx: Ctx, finder: Finder, providers: list[str], log=print) -> int:
+    """Real material in place of the bare key word of every CANDIDATE_EVERY+ beats. Returns how many."""
+    order = [p for p in CANDIDATE_PROVIDERS if p in providers]
+    if not order:
+        log("[candidates] the domain allows none of met, wikimedia, archive: nothing to search")
+        return 0
+    last, found, turn = -CANDIDATE_EVERY, 0, 0
+    for n, b in enumerate(beats):
+        main = next((e for e in b.els if e.role == "key" and e.kind == "label"), None)
+        if main is None or n - last < CANDIDATE_EVERY:
+            continue
+        query = beat_query(ctx, b, main)
+        if not query:
+            continue
+        got = None
+        for k in range(len(order)):
+            provider = order[(turn + k) % len(order)]
+            try:
+                got = finder(query, provider)
+            except FetchError as e:
+                log(f"[candidates] {b.id} '{query}' {provider}: {e}")
+                got = None
+            if got is not None:
+                break
+        turn += 1
+        if got is None:
+            log(f"[candidates] {b.id} '{query}': nothing usable; the key word stays")
+            continue
+        cap = got.caption if len(got.caption) <= 60 else got.caption[:59].rsplit(" ", 1)[0].rstrip(" ·,;:") + "…"
+        fields = {"source": got.source, "caption": cap}
+        if got.kind == "footage":
+            seg = _segment(got, ctx, b, main.enter)
+            if seg is None:
+                log(f"[candidates] {b.id}: {got.source['target']} is shorter than the beat; the key word stays")
+                continue
+            fields["segments"] = seg
+        suffix = "film" if got.kind == "footage" else "print"
+        b.els[b.els.index(main)] = El(f"{b.id}_{suffix}", got.kind, fields, main.zone, main.enter, "media",
+                                      f"real material for '{query}' ({got.license}, {got.page_url}); check it",
+                                      candidate=got)
+        log(f"[candidates] {b.id} '{query}': {got.kind} {got.source['type']} {got.source['target']} ({got.license})")
+        last, found = n, found + 1
+    return found
+
+
+def candidate_records(beats: list[Beat]) -> dict:
+    """Stand-in asset records with the candidates' real proportions, so the compiler lays them out true."""
+    out = {}
+    for b in beats:
+        for e in b.els:
+            c = e.candidate
+            if c and c.width and c.height:
+                out[e.id] = AssetRecord(0, c.source["type"], c.source["target"], "", c.width, c.height, c.author,
+                                        c.license, "", c.page_url, c.caption)
+    return out
+
+
+def live_finder(allowed: frozenset[str], allow_share_alike: bool = False) -> Finder:
+    """The real sources: The Met (CC0), Commons and the Internet Archive, each giving its first result whose
+    licence class the domain takes."""
+    from studio.sources import archive, met, wikimedia
+
+    def ok(lic: str) -> bool:
+        cls = config.license_class(lic)
+        return cls is not None and (cls in allowed or (cls == "CC BY-SA" and allow_share_alike))
+
+    def find(query: str, provider: str) -> Candidate | None:
+        if provider == "met":
+            for o in met.search(query, limit=3) or met.search(query.split()[0], limit=3):
+                if ok(o.license):
+                    return Candidate({"type": "met_object", "target": str(o.object_id)}, "print",
+                                     f"{o.title} · {o.author}", o.author, o.license, o.page_url)
+        elif provider == "wikimedia":
+            for f in wikimedia.search(query, 5, allow_share_alike=allow_share_alike):
+                if ok(f.license):
+                    return Candidate({"type": "commons_photo", "target": f.title}, "print",
+                                     f.title.removeprefix("File:").rsplit(".", 1)[0], f.author, f.license,
+                                     f.page_url, f.width, f.height)
+        elif provider == "archive":
+            for it in archive.search(query, limit=3, allow_share_alike=allow_share_alike):
+                if ok(it.license):
+                    return Candidate({"type": "archive_video", "target": it.identifier}, "footage",
+                                     f"{it.title}" + (f", {it.date[:4]}" if it.date else ""), it.author,
+                                     it.license, it.page_url, it.width, it.height, it.duration_s)
+        return None
+    return find
+
+
 # --- the plan as storyboard.json --------------------------------------------------------------------
 
 def render(beats: list[Beat], ctx: Ctx, world_id: str) -> dict:
@@ -574,13 +730,17 @@ def _micro_push(beats: list[Beat], ctx: Ctx, b: Beat, mid: float) -> bool:
 # --- driver -------------------------------------------------------------------------------------------
 
 def draft(script: dict, words: list[Word], duration: int, world_id: str, fmt: str,
-          rounds: int = MAX_ROUNDS, log=print) -> tuple[dict, dict]:
+          rounds: int = MAX_ROUNDS, log=print, finder: Finder | None = None,
+          providers: list[str] | None = None) -> tuple[dict, dict]:
     """Plan, then check and compile up to `rounds` times, repairing between. Returns (storyboard, timeline).
+    With a `finder`, some beats get real material from `providers` first (fetch_candidates).
     Raises DraftError with the errors left."""
     world = storyboard.load_world(world_id)
     ctx = Ctx(script, words, duration, world, fmt, anchors_for(words), storyboard._claimed_numbers(script),
               {s["id"] for s in script.get("sources", [])})
     beats = plan(ctx)
+    if finder is not None:
+        fetch_candidates(beats, ctx, finder, providers or list(CANDIDATE_PROVIDERS), log)
     used = {e.fields.get("text", "").lower() for b in beats for e in b.els}
     errors: list[str] = []
     for n in range(1, rounds + 1):
@@ -588,7 +748,8 @@ def draft(script: dict, words: list[Word], duration: int, world_id: str, fmt: st
         wd, errors = storyboard.check(sb, script)
         if not errors:
             try:
-                tl, _ = storyboard.compile_timeline(sb, wd, script, words, {}, duration, None, True, fmt)
+                tl, _ = storyboard.compile_timeline(sb, wd, script, words, candidate_records(beats), duration,
+                                                    None, True, fmt)
                 log(f"[draft] round {n}: 0 errors ({len(sb['beats'])} beats, {len(sb['cast'])} elements)")
                 return sb, tl
             except storyboard.StoryboardError as e:
@@ -623,6 +784,8 @@ def main(argv: list[str] | None = None) -> None:
     ap.add_argument("--draft", action="store_true", help="estimate word times instead of aligning the recording")
     ap.add_argument("--overwrite", action="store_true", help="replace an existing storyboard.json")
     ap.add_argument("--out", help="write here instead of the chapter's storyboard.json")
+    ap.add_argument("--fetch-candidates", action="store_true",
+                    help="search the domain's sources (met, commons, archive) for real material for some beats")
     args = ap.parse_args(argv)
 
     ep_dir = config.EPISODES_DIR / args.episode if not Path(args.episode).is_dir() else Path(args.episode)
@@ -638,7 +801,12 @@ def main(argv: list[str] | None = None) -> None:
     words, duration, how = timing(ch, fmt, args.draft)
     print(f"[draft] {ch.id}: {len(words)} words, {duration / 1000:.1f}s ({how}), world {args.world}, {fmt}")
     try:
-        sb, tl = draft(ch.view, words, duration, args.world, fmt)
+        finder, providers = None, None
+        if args.fetch_candidates:
+            providers = list(ep.domain["visual_policy"]["providers"])
+            pol = domains.licence_policy(ep.domain, ep.meta)
+            finder = live_finder(pol.allowed, pol.allow_share_alike)
+        sb, tl = draft(ch.view, words, duration, args.world, fmt, finder=finder, providers=providers)
     except (DraftError, storyboard.StoryboardError) as e:
         print("[ERROR] the draft still breaks the plan rules after repairs:", file=sys.stderr)
         for x in e.errors:
@@ -650,6 +818,9 @@ def main(argv: list[str] | None = None) -> None:
         kinds[el["kind"]] = kinds.get(el["kind"], 0) + 1
     print(f"[draft] wrote {out}: {len(sb['beats'])} beats; "
           + ", ".join(f"{n} {k}" for k, n in sorted(kinds.items())))
+    media = [el for el in sb["cast"] if el.get("source")]
+    for el in media:
+        print(f"[draft] candidate {el['id']}: {el['source']['type']} {el['source']['target']} — look at it first")
     print("[draft] next: real material (python -m studio.find_assets), then direct the edit "
           "(.claude/skills/plan-storyboard/SKILL.md)")
 

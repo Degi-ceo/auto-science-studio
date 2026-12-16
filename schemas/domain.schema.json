@@ -147,10 +147,11 @@
               "doi",
               "manual",
               "met",
-              "pexels"
+              "pexels",
+              "archive"
             ]
           },
-          "description": "where pictures and footage may come from: wikimedia (commons_photo), europepmc / doi (paper_figure, paper_video), manual (manual/), met (met_object, The Met open access, CC0), pexels (pexels_photo, pexels_video: stock, needs allow_stock_broll and the \"Pexels\" licence class)"
+          "description": "where pictures and footage may come from: wikimedia (commons_photo), europepmc / doi (paper_figure, paper_video), manual (manual/), met (met_object, The Met open access, CC0), pexels (pexels_photo, pexels_video: stock, needs allow_stock_broll and the \"Pexels\" licence class), archive (archive_video: Internet Archive films, PD / CC0 / CC BY)"
         }
       }
     },

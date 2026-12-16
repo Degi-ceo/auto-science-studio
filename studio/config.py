@@ -82,6 +82,7 @@ THUMB_ABOVE = 2400
 WIKIMEDIA_CACHE = CACHE_DIR / "wikimedia"
 MET_CACHE = CACHE_DIR / "met"          # The Met Collection API (CC0 open access), sources/met.py
 PEXELS_CACHE = CACHE_DIR / "pexels"    # Pexels API (Pexels License, needs PEXELS_API_KEY), sources/pexels.py
+ARCHIVE_CACHE = CACHE_DIR / "archive"  # Internet Archive films (PD, CC0, CC BY), sources/archive.py
 MIN_IMAGE_WIDTH = 1200
 
 # Browser used by Remotion. Override with STUDIO_BROWSER on other machines.

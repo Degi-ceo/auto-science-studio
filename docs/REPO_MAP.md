@@ -186,7 +186,7 @@ Z czasem (`storyboard.compile_timeline`):
 |---|---|
 | `config.py` | Ścieżki (`ROOT_DIR`, `EPISODES_DIR`, `SFX_DIR`, schematy), `FPS = 30`, formaty kadru (`FORMATS`: 9:16 i 16:9, rozmiar, bezpieczna strefa, `picture_y`, tryb napisów), `STAMP_MAX_CHARS`, `MAX_PUNCH`, rozszerzenia wideo, parametry wyrównania (`WHISPER_MODEL`, min. pokrycie 0,85, `EST_WPM`), User-Agent, przeglądarka renderu, polityka licencji (`license_rank`, `license_class`, CC BY-SA domyślnie odrzucone). |
 | `episode.py` | Kontrakt odcinka v5. `load_episode` (wszystkie kontrole bez sieci naraz → `EpisodeError` z pełną listą), klasy `Episode` i `Chapter` (widok rozdziału `{meta, sources, blocks}`, który czytają dalsze kroki), `input_hash` i `code_hash` (cache rozdziałów; `code_hash` liczy tylko `RENDER_MODULES` i `remotion/src/`). |
-| `domain.py` | Profile domen z `domains/`: `load_domain`, `source_type` (DOI/PMCID/URL/manual), `limits(domain, kadr)`, `licence_policy` (domena + zgoda odcinka na CC BY-SA), `VISUAL_PROVIDER` i `check_visual_sources` (źródło obrazu musi być w `visual_policy.providers` domeny: science bez Met i Pexels, history + Met, essay + Met i Pexels). |
+| `domain.py` | Profile domen z `domains/`: `load_domain`, `source_type` (DOI/PMCID/URL/manual), `limits(domain, kadr)`, `licence_policy` (domena + zgoda odcinka na CC BY-SA), `VISUAL_PROVIDER` i `check_visual_sources` (źródło obrazu musi być w `visual_policy.providers` domeny: science bez Met, Archive i Pexels, history + Met i Archive, essay + Met, Archive i Pexels). |
 
 ### Skrypt i weryfikacja
 | Plik | Co robi |
@@ -204,13 +204,14 @@ Z czasem (`storyboard.compile_timeline`):
 | `diskcache.py` | Wspólny cache dyskowy źródeł: `path(root, kind, key, suffix)` (sha256, podkatalog z 2 znaków), `write_atomic`. |
 | `met.py` | The Met (CC0): `search(query, limit)` (`/v1.1/search`, `hasImages`, `isPublicDomain`; zostają tylko obiekty `isPublicDomain: true` z `primaryImage`), `lookup(id)` → `MetObject` (tytuł, autor lub „Unknown artist”, data, strona obiektu, licencja CC0, obraz: zawsze oryginał `primaryImage`), `download` (tylko hosty Met, tylko obraz; `shrink` skaluje do 2400 px Pillow przed zapisem w cache). Cache `.cache/met/`. |
 | `pexels.py` | Pexels (opcjonalnie, `PEXELS_API_KEY` z `.env`, nagłówek `Authorization`): `search_photos`, `search_videos`, `photo(id)`, `video(id)`, `pick_video_file` (HD mp4 najbliższy kadrowi), `download`. Brak klucza = `MissingKey` z instrukcją. Licencja „Pexels License”. Cache `.cache/pexels/` (klucz cache bez klucza API). |
+| `archive.py` | Internet Archive (filmy): `search(query, media_type="movies", limit)` (`advancedsearch.php`, filtr licencji, domyślnie tylko kolekcje `prelinger`/`universal_newsreels`/`FedFlix`, dekada z zapytania jako zakres lat z powrotem bez niej), `lookup(id)` → `ArchiveItem` (licencja z `licenseurl` przez `licence_of`: PD, CC0, CC BY; NC/ND/brak/re-upload z platform odrzucone; BY-SA tylko z override), `pick_file` (MP4 > WebM > Ogg, 720–1080 px, ≤ 150 MB), `download` (host `archive.org` i `ia*/dn*.us|ca.archive.org`, też po przekierowaniu). Cache `.cache/archive/`. |
 
 ### Materiały
 | Plik | Co robi |
 |---|---|
 | `assets.py` | Pobiera materiał każdego elementu obsady i zapisuje `AssetRecord` (typ, ścieżka, wymiary, autor, licencja, podpis): zdjęcie z Commons (z `crop`), obiekt z The Met (`met_object`), zdjęcie/wideo z Pexels (`pexels_photo`/`pexels_video`, wideo dopasowane do kadru i transkodowane), wycinanka (`rembg` + `u2net`, największy kształt), rycina z pracy, nagranie z pracy (→ nieme H.264 30 fps), plik z `manual/`. `fetch_cast(..., fmt)`, cache, `check_license` (klasa „Pexels” tylko, gdy domena ją dopuszcza), `required_keys` (brak klucza API przed pobraniem). |
-| `find_assets.py` | CLI dla autora: `--source commons|met|pexels` (`--video`, `--orientation`, `--figures` po PMCID). Każdy kandydat z licencją i gotowym `source: {"type", "target"}` do obsady. |
-| `draft_storyboard.py` | Pierwszy `storyboard.json` rozdziału ze skryptu i czasów słów (`--episode --chapter [--world] [--format] [--draft] [--overwrite] [--out]`): bity 3,5–5,5 s z pytaniem, zadaniem, kotwicą i `why`; zmienne strefy; co 15–20 s karta tytułowa albo `pull`; twierdzenia → `quote_card` / `chart` / `tally`; pętla naprawcza ≤ 5 rund na `check()` + `compile_timeline()` (strefa z podpowiedzi AABB, limit tekstów, mikro-zmiana lub mikro-`push` przy bezruchu > 4 s). Szkic tylko tekstowy; dalej skill `plan-storyboard`. |
+| `find_assets.py` | CLI dla autora: `--source commons|met|pexels|archive` (`--any-collection` dla Archive) (`--video`, `--orientation`, `--figures` po PMCID). Każdy kandydat z licencją i gotowym `source: {"type", "target"}` do obsady. |
+| `draft_storyboard.py` | Pierwszy `storyboard.json` rozdziału ze skryptu i czasów słów (`--episode --chapter [--world] [--format] [--draft] [--overwrite] [--out]`): bity 3,5–5,5 s z pytaniem, zadaniem, kotwicą i `why`; zmienne strefy; co 15–20 s karta tytułowa albo `pull`; twierdzenia → `quote_card` / `chart` / `tally`; pętla naprawcza ≤ 5 rund na `check()` + `compile_timeline()` (strefa z podpowiedzi AABB, limit tekstów, mikro-zmiana lub mikro-`push` przy bezruchu > 4 s). Bez flag szkic jest tylko tekstowy; `--fetch-candidates` co 2–3 bity wstawia kandydata `print`/`footage` z dostawców domeny (met, commons, archive) w miejsce etykiety z nazwą (do obejrzenia). Dalej skill `plan-storyboard`. |
 | `credits.py` | `credits.json` (autor i licencja każdego pliku) i `output/description.txt` (tytuł, źródła, autorzy). |
 
 ### Czas i napisy
@@ -233,7 +234,7 @@ Z czasem (`storyboard.compile_timeline`):
 | Plik | Co robi |
 |---|---|
 | `audio.py` | Nagranie głosu rozdziału, dwuprzebiegowe `loudnorm` głosu i muzyki do wspólnego poziomu, skracanie pauz > 320 ms do 180 ms przed wyrównaniem gdy format ma `tighten_pauses` (9:16), długość pliku, `synth_sfx` i `synth_foley` (efekty generowane w kodzie, pliki w repo). |
-| `mix.py` | `chapter_graph`/`chapter_sound`: głos rozdziału + efekty w czasach z `sfx`; `music_graph`: muzyka przez cały film z przenikaniem przy zmianie utworu, spadkiem w `still` i przyciszaniem pod dialogiem (`sidechaincompress`); `finish`: jedno wzmocnienie do −14 LUFS, limiter, złożenie z obrazem bez ponownego kodowania, pomiary. |
+| `mix.py` | `chapter_graph`/`chapter_sound`: głos rozdziału + efekty w czasach z `sfx`; `music_graph`: muzyka przez cały film z przenikaniem przy zmianie utworu, spadkiem w `still` i przyciszaniem pod dialogiem (`sidechaincompress`); `finish`: jedno wzmocnienie do −14 LUFS (bez wzmocnienia, gdy film nie ma głosu: niemy draft), limiter, złożenie z obrazem bez ponownego kodowania, pomiary. |
 | `sfx/hit.wav`, `pop.wav`, `whoosh.wav` | Akcenty dźwiękowe (synteza w kodzie). |
 | `sfx/foley/*.wav` | Foley stołu: `paper_slide_1/2`, `pencil_1/2`, `stamp`, `tick`; dobierany przez świat, nie liczy się do limitu efektów. |
 
@@ -265,8 +266,8 @@ Z czasem (`storyboard.compile_timeline`):
 | Plik | Co ustawia |
 |---|---|
 | `domains/science.json` | `strict_quote`: tylko Europe PMC/DOI, cytat sprawdzany w pełnym tekście, liczby z twierdzeniem. Obraz: wikimedia, europepmc, doi, manual; bez stocku. |
-| `domains/history.json` | `source_required`: wszystkie typy źródeł, bez sieci; cytaty do ręcznej kontroli. Obraz: jak science + The Met. |
-| `domains/essay.json` | `editorial`: blok może być opinią bez twierdzeń. Obraz: + The Met i Pexels (`allow_stock_broll: true`, licencja „Pexels”). |
+| `domains/history.json` | `source_required`: wszystkie typy źródeł, bez sieci; cytaty do ręcznej kontroli. Obraz: jak science + The Met i Internet Archive (filmy). |
+| `domains/essay.json` | `editorial`: blok może być opinią bez twierdzeń. Obraz: + The Met, Internet Archive (filmy) i Pexels (`allow_stock_broll: true`, licencja „Pexels”). |
 | (wszystkie) | PD/CC0/CC BY; CC BY-SA na zgodę odcinka; 9:16: 110–230 słów, 5–12 bloków; 16:9: 300–2500 słów, 6–150 bloków. |
 | `worlds/naturalist_table.json` | Świat domyślny: stół papieru (`light`) i plan „dziś” (`dark`), akcent `#D9901A`, pieczątka `#B8321E`, odbitka z ramką 14 px i przechyłem ≤ 3°, etykiety szeryfowe 46 px, pasek źródła 30 px, foley (−24 dB), domyślne czasy akcji (enter 500 ms, push/pull 1400 ms, still 1800 ms…).; od PR 2 też `motion.easing` smooth_cubic, `texture`, `captions` (podkreślenie), `cutout` (poszarpana krawędź, boil 7 kl./s), `depth`, `title_card`. |
 | `worlds/modern_dossier.json` | Drugi świat (PR 2): ciemne biurko #14171C / #0B0D10, akcent #38BDF8, pieczątka #F43F5E, Inter Tight, `editorial_snap`, napisy z pigułką, cutout bez boil. Ten sam storyboard kompiluje się w obu światach. |
@@ -293,7 +294,7 @@ Z czasem (`storyboard.compile_timeline`):
 |---|---|
 | `.claude/agents/gemini.md` | Subagent wołający `agy -p` na komputerze użytkownika; wynik zapisuje do pliku, zwraca krótkie streszczenie. |
 | `.claude/skills/review-video/SKILL.md` | Procedura przeglądu filmu: `watch`, arkusze, kolejność kontroli (pierwsze 2 s, synchronizacja, bezruch, czytelność, uczciwość, dźwięk), lista cech „maszynowego” montażu, format uwag. |
-| `.claude/skills/plan-storyboard/SKILL.md` | Planowanie storyboardu rozdziału: `find_assets` (Commons/Met/Pexels wg domeny) → `draft_storyboard` → reżyseria agenta (prawdziwy materiał zamiast etykiet, pytania widza, dowody) → `build_video --stage validate/timeline`, stills. |
+| `.claude/skills/plan-storyboard/SKILL.md` | Planowanie storyboardu rozdziału: `find_assets` (Commons/Met/Archive/Pexels wg domeny), `--fetch-candidates` → `draft_storyboard` → reżyseria agenta (prawdziwy materiał zamiast etykiet, pytania widza, dowody) → `build_video --stage validate/timeline`, stills. |
 | `.claude/skills/gemini-review/SKILL.md` | Przegląd filmu, rozbiór konkurencji i research przez Gemini (obraz + dźwięk). |
 | `.claude/skills/remotion-*` | Oficjalne skille Remotion (pobierane skryptem). |
 | `prompts/research.md` | Jak zrobić fact sheet ze źródeł. |
@@ -316,7 +317,8 @@ Z czasem (`storyboard.compile_timeline`):
 | `test_storyboard.py` | reguły bez czasu i z czasem, kotwice, kamera, `still`, spadki muzyki, foley, plan ujęć, `why`, jedna zmiana naraz (600 ms), tempo ze świata, strefy w obu kadrach, AABB, `glide`, napisy poza bohaterem, `camera_at` zgodne z Remotion, `captionY` zgodne z `theme.ts` |
 | `test_stage52.py` | PR 2 (+ PR 3: napis omija pasek źródła, nowe typy źródeł): oba światy, ten sam storyboard w obu, easing, metryki napisów, `cutout` (reguły, AABB z krawędzią, wycinanie w `assets`), `title_card` (reguły, auto-wyjście, brak kolizji), `focus_track`, brak kolorów świata w rendererze i Pythonie, paleta animatyku, teksty obok małych elementów w kadrze |
 | `test_sources_met_pexels.py` | PR 3: Met i Pexels na fixture'ach (bez sieci): filtr domeny publicznej, mały obraz > 2400 px, cache, kontrola hosta, brak klucza, klucz tylko w nagłówku, wybór pliku HD, licencja „Pexels”, `.env`, `assets` (Met, Pexels foto/wideo, klucz przed pobraniem), wyjście `find_assets` |
-| `test_draft_storyboard.py` | PR 3: szkic storyboardu dla 4 rozdziałów w obu światach i kadrach przechodzi `check()` i `compile_timeline()`; długość bitów, strefy, rytm przerw, cytaty słowo w słowo, wykres z twierdzenia, naprawy (strefa, teksty, bezruch, mikro-push z `pull`), CLI bez nadpisywania |
+| `test_sources_archive.py` | Internet Archive na fixture'ach (bez sieci): licencje (PD, CC0, CC BY przechodzą; NC, ND, SA bez override, brak, re-upload odrzucone), wybór pliku i limit 150 MB, cache, kolekcje kuratorowane, dekada z powrotem, kontrola hosta po przekierowaniu, `archive_video` tylko w history/essay, `assets` (niemy H.264 do końca segmentu) |
+| `test_draft_storyboard.py` | PR 3: szkic storyboardu dla 4 rozdziałów w obu światach i kadrach przechodzi `check()` i `compile_timeline()`; długość bitów, strefy, rytm przerw, cytaty słowo w słowo, wykres z twierdzenia, naprawy (strefa, teksty, bezruch, mikro-push z `pull`), CLI bez nadpisywania; kandydaci z fałszywej wyszukiwarki (co 2–3 bity, tylko dostawcy domeny, błąd źródła zostawia etykietę) |
 | `test_data_kinds.py` | mapa, oś czasu (rozsuwanie dat), karta cytatu, wykres, nazwy na mapie |
 | `test_layout.py` | strefy w obu formatach, dopasowanie, kolizje |
 | `test_timeline_contract.py` | wynik kompilacji vs schemat v5, `types.ts` vs generator |

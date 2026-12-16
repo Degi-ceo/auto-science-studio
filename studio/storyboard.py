@@ -67,7 +67,7 @@ FIGURES: dict[str, dict] = {
 }
 KIND_ASPECT = {"tally": 0.55, "route": 0.4, "chain": 0.3, "label": 0.14,
                "map_route": 0.6, "timeline_bar": 0.24, "quote_card": 0.46, "chart": 0.6}
-VIDEO_SOURCES = ("paper_video", "pexels_video")
+VIDEO_SOURCES = ("paper_video", "pexels_video", "archive_video")
 ID_SOURCES = ("met_object", "pexels_photo", "pexels_video")   # the target is a numeric id
 REAL_KINDS = ("print", "footage", "cutout")   # real material: a source, a caption and a credit strip
 OVERLAY_KINDS = ("title_card",)               # over the whole safe frame, off the table: no place, no collisions
@@ -293,7 +293,7 @@ def check(sb: dict, script: dict) -> tuple[dict, list[str]]:
         errors += _check_figure_kind(el, script, where)
         stype = el.get("source", {}).get("type")
         if k == "footage" and stype not in (None, *VIDEO_SOURCES, "manual"):
-            errors.append(f"{where}: footage comes from paper_video, pexels_video or manual")
+            errors.append(f"{where}: footage comes from paper_video, pexels_video, archive_video or manual")
         if k in ("print", "cutout") and stype in VIDEO_SOURCES:
             errors.append(f"{where}: a {stype} is footage, not a {k}")
         if stype in ID_SOURCES and not str(el["source"].get("target", "")).isdigit():

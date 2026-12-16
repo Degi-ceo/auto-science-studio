@@ -11,7 +11,7 @@ import numpy as np
 from PIL import Image
 
 from studio import config
-from studio.sources import europepmc, met, pexels, wikimedia
+from studio.sources import archive, europepmc, met, pexels, wikimedia
 from studio.sources.http import FetchError
 
 MAX_SIDE = 2400
@@ -101,10 +101,11 @@ def make_cutout(src: Path, dest: Path) -> tuple[int, int]:
     return out.size
 
 
-def transcode_video(src: Path, dest: Path) -> tuple[int, int, int]:
-    """Re-encode to silent H.264 at the project frame rate. Returns (width, height, duration_ms)."""
+def transcode_video(src: Path, dest: Path, limit_s: float | None = None) -> tuple[int, int, int]:
+    """Re-encode to silent H.264 at the project frame rate. Returns (width, height, duration_ms).
+    `limit_s`: keep only the first seconds (a long archive film whose storyboard uses its start)."""
     run = subprocess.run(
-        ["ffmpeg", "-v", "error", "-y", "-i", str(src), "-an",
+        ["ffmpeg", "-v", "error", "-y", "-i", str(src), *(["-t", f"{limit_s:.3f}"] if limit_s else []), "-an",
          "-vf", f"fps={config.FPS},scale=trunc(iw/2)*2:trunc(ih/2)*2",
          "-c:v", "libx264", "-crf", "17", "-preset", "medium", "-pix_fmt", "yuv420p",
          "-movflags", "+faststart", str(dest)], capture_output=True, text=True)
@@ -160,6 +161,24 @@ def _fetch_commons(block_id: int, vtype: str, target: str, assets_dir: Path,
         raw.unlink(missing_ok=True)
     return AssetRecord(block_id, vtype, target, f"assets/{dest.name}", w, h, f.author, f.license,
                        f.license_url, f.page_url, credit_line(f.author, f.license))
+
+
+def _fetch_archive(v: dict, assets_dir: Path, stem: str, allow_share_alike: bool) -> AssetRecord:
+    """An Internet Archive film: its chosen derivative, made silent H.264 at the project frame rate. Only the
+    part up to the last segment's end (plus a second) is kept, so a 12-minute film is not transcoded whole."""
+    item = archive.lookup(v["target"], allow_share_alike)
+    tmp = assets_dir / f"{stem}_raw{Path(item.file_name).suffix.lower()}"
+    dest = assets_dir / f"{stem}.mp4"
+    archive.download(item.download_url, tmp)
+    until = max((s["end"] for s in v.get("segments", [])), default=None)
+    try:
+        w, h, dur = transcode_video(tmp, dest, until + 1 if until else None)
+    finally:
+        tmp.unlink(missing_ok=True)
+    _check_segments(v, dur)
+    return AssetRecord(0, "archive_video", v["target"], f"assets/{dest.name}", w, h, item.author, item.license,
+                       item.license_url, item.page_url, credit_line(f"Internet Archive: {item.author}", item.license),
+                       duration_ms=dur)
 
 
 def _fetch_met(target: str, assets_dir: Path, crop: dict | None, stem: str) -> AssetRecord:
@@ -317,6 +336,8 @@ def fetch_visual(block_id: int, v: dict, ep_dir: Path, stem: str, cache: dict,
         rec = _fetch_met(v["target"], assets_dir, crop, stem)
     elif vt in ("pexels_photo", "pexels_video"):
         rec = _fetch_pexels(v, assets_dir, stem, size)
+    elif vt == "archive_video":
+        rec = _fetch_archive(v, assets_dir, stem, allow_share_alike)
     elif vt == "manual":
         rec = _manual(block_id, v, ep_dir, assets_dir, stem)
     else:

@@ -406,10 +406,12 @@ reguły i kompilator: `studio/storyboard.py`, testy: `tests/test_storyboard.py`.
 | npm, PyPI | działa | |
 | The Met (`collectionapi.metmuseum.org`, `images.metmuseum.org`) | dozwolone (zgoda użytkownika 2026-12-16, PR 3) | `studio/sources/met.py` (wyszukiwanie `/v1.1/search`, bo `/v1/search` = 410 od 2026-10-01): tylko obiekty `isPublicDomain: true` z `primaryImage` (CC0). Zawsze oryginał `primaryImage`, skalowany lokalnie do 2400 px (Pillow) przed zapisem w cache. Cache `.cache/met/` |
 | Pexels (`api.pexels.com`, `images.pexels.com`, `videos.pexels.com`) | dozwolone, opcjonalnie (zgoda użytkownika 2026-12-16, PR 3) | tylko gdy `PEXELS_API_KEY` jest w `.env` (nagłówek `Authorization`, nigdy w URL ani w logach). `studio/sources/pexels.py`, cache `.cache/pexels/`. Licencja „Pexels License” (klasa „Pexels”), wyłącznie w domenach z `allow_stock_broll: true` (essay). Hosty mogą jeszcze nie być w allowliście środowiska: zablokowany = pytaj użytkownika |
+| Internet Archive (`archive.org`; pliki z przekierowania `/download/` na serwery `ia<N>.us.archive.org`, `dn<N>.us.archive.org`, `dn<N>.ca.archive.org`) | dozwolone (zgoda użytkownika 2026-12-17, PR v5/archive) | `studio/sources/archive.py`: `advancedsearch.php`, `metadata/<id>`, `download/<id>/<plik>`. Host sprawdzany wzorcem `^(archive\.org|(ia\|dn)\d+\.(us\|ca)\.archive\.org)$`, także po przekierowaniu. Licencja z `licenseurl`: PD (Public Domain Mark, `licenses/publicdomain`), CC0, CC BY; nigdy NC/ND, brak licencji ani re-upload z YouTube/innych platform; BY-SA tylko z `meta.allow_share_alike`. Wyszukiwanie domyślnie w kolekcjach kuratorowanych (`prelinger`, `universal_newsreels`, `FedFlix`). Plik ≤ 150 MB. Cache `.cache/archive/`. Sprawdzone na żywo 2026-12-17: wyszukiwanie, metadane i pobranie (przekierowanie na `dn*.ca.archive.org`) działają |
 | `www.nature.com`, `science.org`, `svs.gsfc.nasa.gov`, `api.elevenlabs.io`, `fonts.googleapis.com` | **zablokowane** | nie projektuj niczego, co ich wymaga |
 
-Zgoda na hosty z PR 3 obejmuje **wyłącznie** pięć domen Met i Pexels powyżej; żadnych innych. Testy (pytest)
-nie wołają sieci: Met i Pexels są zamockowane na fixture'ach w `tests/fixtures/`.
+Zgoda na hosty z PR 3 obejmuje **wyłącznie** pięć domen Met i Pexels powyżej; zgoda z 2026-12-17 dodaje tylko
+Internet Archive (`archive.org` i serwery pobierania `ia*/dn*.us.archive.org`, `dn*.ca.archive.org`); żadnych innych.
+Testy (pytest) nie wołają sieci: Met, Pexels i Internet Archive są zamockowane na fixture'ach w `tests/fixtures/`.
 
 Pułapki, na które słabszy model zwykle wpada:
 
@@ -1075,6 +1077,31 @@ Plan v5 zamknięty. Dalej punkty z §12/§13, które nie wymagają kredytów ani
     −14 LUFS, więc w drafcie słychać wzmocnione efekty świata — do rozważenia: nie normalizować głośności draftu bez głosu.
   - Pexels: `api.pexels.com` osiągalny (401 bez klucza, od Pexels). Brak `.env` w kontenerze, więc brak
     `PEXELS_API_KEY`: CLI kończy się instrukcją, kod 1, bez zapytania. Prawdziwe zapytanie czeka na klucz.
+
+- 2026-12-17, PR `v5/archive-and-auto-assets` (gałąź od `claude/v2-plan`, bo PR #2 nie był jeszcze zmergowany do
+  `main`, gdy praca się zaczęła):
+  - **Miks niemego draftu** (`mix.finish(..., voiced=False)`, `assemble`): gdy żaden rozdział nie ma głosu, nie ma
+    normalizacji do −14 LUFS — efekty świata zostają na swoich poziomach (zamiast +33 dB), limiter zostaje. Wynik ma
+    `"normalized": false`. Test `test_a_silent_draft_keeps_its_effect_levels`.
+  - **Internet Archive** (`archive_video`, nowy dostawca `archive` w `history` i `essay`; `science` bez zmian):
+    kontrakt `storyboard.schema.json` (enum `source.type`) i `domain.schema.json` (enum `providers`) rozszerzone.
+    - Licencja z `licenseurl`, ściśle (§5).
+    - Na żywo okazało się, że otwarte uploady pełne są cudzych filmów z deklarowanym „CC0”/„CC BY”: re-upload
+      z YouTube (`yt-5s.com-…`, `videoplayback…`) i film fabularny Shaw Brothers z „CC BY 4.0”. Dlatego:
+      re-uploady z platform są odrzucane zawsze, a wyszukiwanie domyślnie idzie tylko w kolekcjach kuratorowanych
+      (`prelinger`, `universal_newsreels`, `FedFlix`); `find_assets --any-collection` otwiera resztę z ostrzeżeniem
+      przy każdym wyniku. To odstępstwo od zadania („filtr otwartych licencji” bez kolekcji) — zawęża wyniki.
+    - Plik: MP4 przed WebM przed Ogg, 720–1080 px, ≤ 150 MB; oryginały MPEG2 nigdy. `transcode_video` dostał
+      `limit_s`: z długiego filmu transkodowany jest tylko początek do końca ostatniego segmentu (+1 s).
+    - Test na żywo: `find_assets "stock exchange 1920s" --source archive` → „What Makes Us Tick” (1952, Prelinger,
+      Public Domain, 640×480, 69 MB). W latach 20. nic nie przechodzi (filmy fabularne > 150 MB), więc wyszukiwanie
+      powtarza się bez zawężenia dekady. Pobranie + transkodowanie do niemego H.264 30 fps sprawdzone (15 s).
+  - **`draft_storyboard --fetch-candidates`**: co 2–3 bity, w bicie z samą etykietą i nazwą własną, szuka u
+    dostawców domeny (archive → met → wikimedia, z rotacją) i wstawia `print` / `footage` w tej samej strefie;
+    proporcje znalezionych plików idą do kompilatora (AABB liczy się na prawdziwych rozmiarach, gdy są znane).
+    Zapytanie: nazwy, potem słowo kluczowe, bez liczb i powtórzeń; bit bez nazwy nie jest szukany. Test na żywo
+    na `south_sea_1720`: 6 kandydatów, 0 błędów po 2. rundzie naprawy, ale trafne tylko 2 z 6 (np. „George” →
+    George Washington). To są kandydaci, nie wybór — skill `plan-storyboard` każe obejrzeć każdego.
 
 ## 11. Kiedy wrócić do mocniejszego modelu
 

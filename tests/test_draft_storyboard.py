@@ -178,3 +178,77 @@ def test_claims_without_a_quote_are_fine_where_the_domain_needs_none():
     assert "1559" in storyboard._claimed_numbers(view)
     sb, _ = ds.draft(view, words, duration, "modern_dossier", "long_16x9", log=lambda *_: None)
     assert not any(c["kind"] == "quote_card" for c in sb["cast"])      # no quote, no quote card
+
+
+# --- --fetch-candidates: real material for some beats, with a fake finder (no network) ---------------
+
+def _fake_finder(calls, film_s=600.0):
+    def find(query, provider):
+        calls.append((query, provider))
+        if provider == "archive":
+            return ds.Candidate({"type": "archive_video", "target": "WhatMake1952"}, "footage", "What Makes Us Tick, 1952",
+                                "Sutherland", "Public Domain", "https://archive.org/details/WhatMake1952", 640, 480,
+                                film_s)
+        if provider == "met":
+            return ds.Candidate({"type": "met_object", "target": "436121"}, "print", "Tulips · Unknown artist",
+                                "Unknown artist", "CC0", "https://www.metmuseum.org/art/collection/search/436121")
+        return None
+    return find
+
+
+@pytest.mark.parametrize("ep_id,ch_id", [("tulips", "ch01_bulb"), ("south_sea_1720", "ch01_monument")])
+@pytest.mark.parametrize("fmt", ["long_16x9", "short_9x16"])
+def test_candidates_replace_bare_key_words_every_few_beats_and_still_compile(ep_id, ch_id, fmt):
+    _, ch, words, duration = _chapter(ep_id, ch_id)
+    calls = []
+    sb, _ = ds.draft(ch.view, words, duration, "modern_dossier", fmt, log=lambda *_: None,
+                     finder=_fake_finder(calls), providers=["wikimedia", "met", "archive"])
+    media = [el for el in sb["cast"] if el.get("source")]
+    assert media and calls
+    assert {el["kind"] for el in media} <= {"print", "footage"}
+    beat_of = {el["id"]: el["id"].rsplit("_", 1)[0] for el in media}
+    order = [b["id"] for b in sb["beats"]]
+    idx = sorted(order.index(beat_of[el["id"]]) for el in media)
+    assert all(b - a >= ds.CANDIDATE_EVERY for a, b in zip(idx, idx[1:]))      # every 2-3 beats, not every beat
+    for el in media:
+        assert el["caption"] and "layout" in el
+        if el["kind"] == "footage":
+            seg = el["segments"][0]
+            assert seg["start"] == 60.0 and seg["end"] > seg["start"]           # a tenth into a 10-minute film
+    wd, errors = storyboard.check(sb, ch.view)
+    assert errors == []
+
+
+def test_candidates_come_only_from_the_domains_providers_and_rotate():
+    _, ch, words, duration = _chapter("south_sea_1720", "ch01_monument")
+    calls = []
+    ds.draft(ch.view, words, duration, "modern_dossier", "short_9x16", log=lambda *_: None,
+             finder=_fake_finder(calls), providers=["wikimedia", "met"])          # science-like: no archive
+    assert calls and {p for _, p in calls} <= {"met", "wikimedia"}
+    firsts = [p for (q, p), prev in zip(calls, [None] + calls) if prev is None or prev[0] != q]
+    assert len(set(firsts)) == 2 or len(firsts) == 1                            # beats start on different sources
+
+
+def test_a_film_shorter_than_its_beat_and_a_finder_error_leave_the_key_word():
+    _, ch, words, duration = _chapter("south_sea_1720", "ch01_monument")
+    logs = []
+
+    def broken(query, provider):
+        raise ds.FetchError("HTTP 503")
+    sb, _ = ds.draft(ch.view, words, duration, "modern_dossier", "short_9x16", log=logs.append,
+                     finder=broken, providers=["archive"])
+    assert not any(el.get("source") for el in sb["cast"])
+    assert any("HTTP 503" in x for x in logs) and any("the key word stays" in x for x in logs)
+    sb, _ = ds.draft(ch.view, words, duration, "modern_dossier", "short_9x16", log=lambda *_: None,
+                     finder=_fake_finder([], film_s=1.0), providers=["archive"])
+    assert not any(el.get("source") for el in sb["cast"])
+
+
+def test_the_search_words_are_the_beats_key_word_and_names():
+    _, ch, words, duration = _chapter("south_sea_1720", "ch01_monument")
+    ctx = _ctx(ch.view, words, duration, fmt="short_9x16")
+    beats = ds.plan(ctx)
+    b = next(b for b in beats if any(e.role == "key" and e.kind == "label" for e in b.els))
+    main = next(e for e in b.els if e.role == "key")
+    q = ds.beat_query(ctx, b, main)
+    assert q.startswith(main.fields["text"]) and len(q) <= 80 and not numbers(q)

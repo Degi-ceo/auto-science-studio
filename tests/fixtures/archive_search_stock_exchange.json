@@ -1,0 +1,32 @@
+{
+ "responseHeader": {
+  "status": 0
+ },
+ "response": {
+  "numFound": 7,
+  "start": 0,
+  "docs": [
+   {
+    "identifier": "huge_film"
+   },
+   {
+    "identifier": "noncommercial_film"
+   },
+   {
+    "identifier": "WhatMake1952"
+   },
+   {
+    "identifier": "unlicensed_film"
+   },
+   {
+    "identifier": "cc_by_film"
+   },
+   {
+    "identifier": "sharealike_film"
+   },
+   {
+    "identifier": "noderivs_film"
+   }
+  ]
+ }
+}

@@ -178,7 +178,8 @@ def assemble(ep: Episode, parts: list[Part], dest: Path) -> dict:
         for f in inputs:
             cmd += ["-i", str(f)]
         _run([*cmd, "-filter_complex", graph, "-map", "[pre]", "-c:a", "pcm_s24le", str(premix)])
-        figures = mix.finish(premix, picture, dest, ep.target_lufs())
+        voiced = any((p.timeline.get("audio") or {}).get("voice") for p in parts)
+        figures = mix.finish(premix, picture, dest, ep.target_lufs(), voiced=voiced)
     (dest.parent / "subtitles.srt").write_text(srt(parts), encoding="utf-8")
     (dest.parent / "chapters_yt.txt").write_text(chapters_yt(parts), encoding="utf-8")
     figures["length_s"] = round(length, 3)

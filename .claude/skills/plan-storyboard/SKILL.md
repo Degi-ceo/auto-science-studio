@@ -19,19 +19,30 @@ object and document the chapter names.
 .venv/bin/python -m studio.find_assets "Carolus Clusius portrait"                   # Wikimedia Commons
 .venv/bin/python -m studio.find_assets "tulip still life" --source met              # The Met, CC0 only
 .venv/bin/python -m studio.find_assets "tulip field" --source pexels --video --orientation landscape
+.venv/bin/python -m studio.find_assets "stock exchange 1920s" --source archive      # Internet Archive films
 ```
 
 - Each result line ends in `source: {"type": ..., "target": ...}`: paste it into a cast element
   (`print`, `footage`, `cutout`).
 - Which sources an episode may use is set by its domain (`visual_policy.providers`):
   - science: Wikimedia, Europe PMC, DOI, manual. No stock (`allow_stock_broll: false`).
-  - history: the same, plus the Met.
-  - essay: the same, plus the Met and Pexels.
+  - history: the same, plus the Met and the Internet Archive.
+  - essay: the same, plus the Met, the Internet Archive and Pexels.
   
   `build_video.py --stage validate` refuses a source the domain does not allow.
 - Pexels needs `PEXELS_API_KEY` in `.env`. Without it the command stops with instructions. Never
   put the key in chat or code.
 - Stock footage (Pexels) is mood and context, never evidence: it may not illustrate a claim.
+- Internet Archive (`archive_video`, kind `footage` with `segments`):
+  - the search stays in curated collections (Prelinger Archives, Universal Newsreels, FedFlix);
+    `--any-collection` opens all of it, where the licence is only what an uploader claims;
+  - the licence comes from the item's `licenseurl`: public domain, CC0 and CC BY pass; NC, ND, no
+    licence and re-uploads of YouTube and other platform videos never; BY-SA only with
+    `meta.allow_share_alike`;
+  - the file is at most 150 MB, 720–1080 px high where there is one, and is made silent H.264 at
+    30 fps, cut after the last segment;
+  - open the item page and watch the segment before using it: a 1950s sponsored film has its own
+    point of view.
 - Only the hosts in PLAN.md section 5 are reachable. If a host is blocked, ask the user; do not
   look for a way round it.
 
@@ -52,7 +63,17 @@ object and document the chapter names.
   - names, years and key words as labels.
 - It then repairs itself (at most 5 rounds) until the compiler reports 0 errors, or it exits non-zero
   with the errors left.
-- The draft is a skeleton, not the film. It has text only: no prints, no footage, no cutouts.
+- Without `--fetch-candidates` the draft is a skeleton, not the film. It has text only: no prints,
+  no footage, no cutouts.
+- `--fetch-candidates` searches the domain's sources (met, commons, archive; in turn, one further at
+  each beat) for every 2nd or 3rd beat whose picture would be a bare key word and has a name in it.
+  The first result whose licence the domain takes becomes a `print` (Met, Commons) or `footage`
+  (Archive, a segment from about a tenth into the film) in the same zone, and goes through the same
+  repair loop.
+  - These are candidates found by key words alone, not choices. In a test on `south_sea_1720`, 2 of 6
+    were on topic: "George" found George Washington, "South Sea" found South Sea Islanders.
+  - Check every one (the draft prints them): open its page, look at it. Replace a wrong one with a
+    find_assets search of your own, or delete it and keep the label.
 
 ## 3. Direct the edit (you, the agent)
 

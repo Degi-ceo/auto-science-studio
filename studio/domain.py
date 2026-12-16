@@ -98,6 +98,7 @@ VISUAL_PROVIDER = {
     "met_object": "met",
     "pexels_photo": "pexels",
     "pexels_video": "pexels",
+    "archive_video": "archive",
 }
 STOCK_PROVIDERS = ("pexels",)
 

@@ -1,0 +1,298 @@
+{
+ "WhatMake1952": {
+  "metadata": {
+   "identifier": "WhatMake1952",
+   "title": "What Makes Us Tick",
+   "creator": "Sutherland (John) Productions",
+   "date": "1952",
+   "mediatype": "movies",
+   "licenseurl": "http://creativecommons.org/licenses/publicdomain/",
+   "collection": "prelinger"
+  },
+  "files": [
+   {
+    "name": "WhatMake1952.mp4",
+    "format": "h.264",
+    "size": "72412945",
+    "width": "640",
+    "height": "480",
+    "length": "695.36",
+    "source": "derivative"
+   },
+   {
+    "name": "WhatMake1952.mpeg",
+    "format": "MPEG2",
+    "size": "321083094",
+    "width": "640",
+    "height": "480",
+    "length": "695.32",
+    "source": "original"
+   },
+   {
+    "name": "WhatMake1952.ogv",
+    "format": "Ogg Video",
+    "size": "49005276",
+    "width": "400",
+    "height": "304",
+    "length": "695.36",
+    "source": "derivative"
+   },
+   {
+    "name": "WhatMake1952.thumbs/WhatMake1952_000001.jpg",
+    "format": "Thumbnail",
+    "size": "1129",
+    "source": "derivative"
+   },
+   {
+    "name": "WhatMake1952.thumbs/WhatMake1952_000030.jpg",
+    "format": "Thumbnail",
+    "size": "1152",
+    "source": "derivative"
+   },
+   {
+    "name": "WhatMake1952.thumbs/WhatMake1952_000060.jpg",
+    "format": "Thumbnail",
+    "size": "7885",
+    "source": "derivative"
+   },
+   {
+    "name": "WhatMake1952.thumbs/WhatMake1952_000090.jpg",
+    "format": "Thumbnail",
+    "size": "4939",
+    "source": "derivative"
+   },
+   {
+    "name": "WhatMake1952.thumbs/WhatMake1952_000120.jpg",
+    "format": "Thumbnail",
+    "size": "7316",
+    "source": "derivative"
+   },
+   {
+    "name": "WhatMake1952.thumbs/WhatMake1952_000150.jpg",
+    "format": "Thumbnail",
+    "size": "7531",
+    "source": "derivative"
+   },
+   {
+    "name": "WhatMake1952.thumbs/WhatMake1952_000180.jpg",
+    "format": "Thumbnail",
+    "size": "4000",
+    "source": "derivative"
+   },
+   {
+    "name": "WhatMake1952.thumbs/WhatMake1952_000210.jpg",
+    "format": "Thumbnail",
+    "size": "7245",
+    "source": "derivative"
+   },
+   {
+    "name": "WhatMake1952.thumbs/WhatMake1952_000240.jpg",
+    "format": "Thumbnail",
+    "size": "7334",
+    "source": "derivative"
+   }
+  ]
+ },
+ "noncommercial_film": {
+  "metadata": {
+   "identifier": "noncommercial_film",
+   "title": "Test film",
+   "mediatype": "movies",
+   "creator": "Test Films",
+   "date": "1931",
+   "licenseurl": "https://creativecommons.org/licenses/by-nc/4.0/"
+  },
+  "files": [
+   {
+    "name": "a.mp4",
+    "format": "h.264",
+    "size": "10000000",
+    "width": "1280",
+    "height": "720",
+    "length": "60.0",
+    "source": "derivative"
+   }
+  ]
+ },
+ "noderivs_film": {
+  "metadata": {
+   "identifier": "noderivs_film",
+   "title": "Test film",
+   "mediatype": "movies",
+   "creator": "Test Films",
+   "date": "1931",
+   "licenseurl": "http://creativecommons.org/licenses/by-nd/3.0/"
+  },
+  "files": [
+   {
+    "name": "a.mp4",
+    "format": "h.264",
+    "size": "10000000",
+    "width": "1280",
+    "height": "720",
+    "length": "60.0",
+    "source": "derivative"
+   }
+  ]
+ },
+ "sharealike_film": {
+  "metadata": {
+   "identifier": "sharealike_film",
+   "title": "Test film",
+   "mediatype": "movies",
+   "creator": "Test Films",
+   "date": "1931",
+   "licenseurl": "https://creativecommons.org/licenses/by-sa/4.0/"
+  },
+  "files": [
+   {
+    "name": "a.mp4",
+    "format": "h.264",
+    "size": "10000000",
+    "width": "1280",
+    "height": "720",
+    "length": "60.0",
+    "source": "derivative"
+   }
+  ]
+ },
+ "unlicensed_film": {
+  "metadata": {
+   "identifier": "unlicensed_film",
+   "title": "Test film",
+   "mediatype": "movies",
+   "creator": "Test Films",
+   "date": "1931"
+  },
+  "files": [
+   {
+    "name": "a.mp4",
+    "format": "h.264",
+    "size": "10000000",
+    "width": "1280",
+    "height": "720",
+    "length": "60.0",
+    "source": "derivative"
+   }
+  ]
+ },
+ "huge_film": {
+  "metadata": {
+   "identifier": "huge_film",
+   "title": "Test film",
+   "mediatype": "movies",
+   "creator": "Test Films",
+   "date": "1931",
+   "licenseurl": "https://creativecommons.org/publicdomain/mark/1.0/"
+  },
+  "files": [
+   {
+    "name": "huge.mp4",
+    "format": "h.264",
+    "size": "419430400",
+    "width": "1920",
+    "height": "1080",
+    "length": "60.0",
+    "source": "derivative"
+   },
+   {
+    "name": "huge.mpeg",
+    "format": "MPEG2",
+    "size": "943718400",
+    "height": "1080"
+   }
+  ]
+ },
+ "cc_by_film": {
+  "metadata": {
+   "identifier": "cc_by_film",
+   "title": "Test film",
+   "mediatype": "movies",
+   "creator": "Test Films",
+   "date": "1931",
+   "licenseurl": "http://creativecommons.org/licenses/by/3.0/us/",
+   "collection": [
+    "opensource_movies",
+    "community"
+   ]
+  },
+  "files": [
+   {
+    "name": "cc_by_film.mp4",
+    "format": "h.264",
+    "size": "146800640",
+    "width": "3840",
+    "height": "2160",
+    "length": "60.0",
+    "source": "derivative"
+   },
+   {
+    "name": "cc_by_film_1080.mp4",
+    "format": "h.264",
+    "size": "94371840",
+    "width": "1920",
+    "height": "1080",
+    "length": "60.0",
+    "source": "derivative"
+   },
+   {
+    "name": "cc_by_film_720.mp4",
+    "format": "h.264",
+    "size": "41943040",
+    "width": "1280",
+    "height": "720",
+    "length": "60.0",
+    "source": "derivative"
+   },
+   {
+    "name": "cc_by_film_512kb.mp4",
+    "format": "h.264",
+    "size": "8388608",
+    "width": "426",
+    "height": "240",
+    "length": "60.0",
+    "source": "derivative"
+   },
+   {
+    "name": "cc_by_film.ogv",
+    "format": "Ogg Video",
+    "size": "31457280",
+    "height": "1080"
+   }
+  ]
+ },
+ "youtube-ows-SomeProtest-Ab12": {
+  "metadata": {
+   "identifier": "youtube-ows-SomeProtest-Ab12",
+   "title": "Some protest",
+   "mediatype": "movies",
+   "licenseurl": "http://creativecommons.org/licenses/by/3.0/"
+  },
+  "files": [
+   {
+    "name": "a.mp4",
+    "format": "h.264",
+    "size": "1000000",
+    "height": "720",
+    "length": "60"
+   }
+  ]
+ },
+ "yt-5s.com-review-480p": {
+  "metadata": {
+   "identifier": "yt-5s.com-review-480p",
+   "title": "review",
+   "mediatype": "movies",
+   "licenseurl": "http://creativecommons.org/publicdomain/zero/1.0/"
+  },
+  "files": [
+   {
+    "name": "a.mp4",
+    "format": "h.264",
+    "size": "1000000",
+    "height": "480",
+    "length": "60"
+   }
+  ]
+ }
+}
