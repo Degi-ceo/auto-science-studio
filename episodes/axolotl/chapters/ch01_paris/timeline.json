@@ -46,7 +46,7 @@
       "case": "upper"
     },
     "source_strip": {
-      "size": 26
+      "size": 30
     },
     "light_from": "left"
   },
@@ -170,7 +170,7 @@
       "dur_ms": 160,
       "cut": false,
       "x": 540.0,
-      "y": 524.8,
+      "y": 511.0,
       "scale": 1.25
     },
     {
@@ -205,7 +205,7 @@
       "caption": "Jardin des Plantes, Paris · period photo",
       "home": {
         "x": 0.63,
-        "y": 0.45,
+        "y": 0.4536,
         "w": 0.58
       },
       "rotate": 2,
@@ -287,7 +287,7 @@
       "caption": "Axolotl eggs hatching · drawing, 1931",
       "home": {
         "x": 0.5,
-        "y": 0.165,
+        "y": 0.1578,
         "w": 0.5
       },
       "rotate": -1,
@@ -1352,7 +1352,8 @@
           "start_ms": 26120,
           "end_ms": 26520
         }
-      ]
+      ],
+      "y": 330
     },
     {
       "start_ms": 27280,
@@ -1373,7 +1374,8 @@
           "start_ms": 27640,
           "end_ms": 27740
         }
-      ]
+      ],
+      "y": 330
     },
     {
       "start_ms": 27740,
@@ -1446,5 +1448,5 @@
       ]
     }
   ],
-  "input_hash": "5877d567de0e035ab086bc5fd1ed485fa7c0229043815216c7536f57f4a79c22"
+  "input_hash": "6be35059e86efe0ef5b5d8f1fccaccccb32cb6c741722025a31848228f860d7c"
 }

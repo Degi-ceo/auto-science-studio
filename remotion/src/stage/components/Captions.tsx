@@ -22,7 +22,7 @@ export const Captions: React.FC<{pages: CaptionPage[]}> = ({pages}) => {
         position: 'absolute',
         left: layout.margin,
         right: layout.margin,
-        top: layout.captionY,
+        top: page.y ?? layout.captionY, // the compiler moves a page off the subject
         transform: `translateY(-50%) scale(${0.82 + 0.18 * pop})`,
         opacity: Math.min(1, pop * 2),
         textAlign: 'center',

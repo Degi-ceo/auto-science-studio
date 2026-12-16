@@ -426,3 +426,32 @@ def test_a_slow_world_turns_neighbouring_changes_into_a_stack():
 
 def test_a_change_holds_the_eye_for_the_stack_window():
     assert storyboard.STACK_MS == 600  # PLAN 13 Etap 3: one loud change in 600 ms
+
+
+def test_the_caption_height_matches_the_theme():
+    theme = (layout.config.ROOT_DIR / "remotion" / "src" / "theme.ts").read_text()
+    assert f"captionY: {storyboard.CAPTION_Y}," in theme
+
+
+def _page(start, end, text="babies."):
+    return {"start_ms": start, "end_ms": end, "words": [{"text": text, "start_ms": start, "end_ms": end}]}
+
+
+def test_a_caption_moves_off_a_subject_the_camera_brings_under_it():
+    geo = layout.geometry("short_9x16")
+    hero = (540.0, 806.0, 929.0, 390.0)  # a drawing above the caption band
+    spans = {"hero": [(0, 10_000, hero, hero)]}
+    still = [{"at_ms": 0, "dur_ms": 0, "cut": True, "x": 540.0, "y": 960.0, "scale": 1.0}]
+    punched = still + [{"at_ms": 900, "dur_ms": 160, "cut": False, "x": 540.0, "y": 525.0, "scale": 1.25}]
+    assert "y" not in storyboard.place_captions([_page(1000, 1800)], still, spans, geo)[0]
+    page = storyboard.place_captions([_page(1000, 1800)], punched, spans, geo)[0]
+    assert page["y"] != storyboard.CAPTION_Y and page["y"] + storyboard.CAPTION_HALF_H <= geo.height - 420
+
+
+def test_the_camera_moves_like_remotion():
+    keys = [{"at_ms": 0, "dur_ms": 0, "cut": True, "x": 0.0, "y": 0.0, "scale": 1.0},
+            {"at_ms": 1000, "dur_ms": 1000, "cut": False, "x": 100.0, "y": 0.0, "scale": 4.0}]
+    assert storyboard.camera_at(keys, 500) == (0.0, 0.0, 1.0)
+    x, _, s = storyboard.camera_at(keys, 1500)
+    assert x == pytest.approx(50.0) and s == pytest.approx(2.0)  # half way, scale moves in log space
+    assert storyboard.camera_at(keys, 3000) == pytest.approx((100.0, 0.0, 4.0))

@@ -46,7 +46,7 @@
       "case": "upper"
     },
     "source_strip": {
-      "size": 26
+      "size": 30
     },
     "light_from": "left"
   },
@@ -2794,5 +2794,5 @@
       ]
     }
   ],
-  "input_hash": "08df006ce51044551a2b4019ca58a6345da87e403838c0cb477c205f8ff28c34"
+  "input_hash": "0be991a5ee2dacdce829e44b3a0f4cd712d817f4062f3b5f35b22389f8887ca4"
 }

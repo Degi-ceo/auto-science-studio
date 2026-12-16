@@ -82,6 +82,18 @@ STACK_MS = 600         # a loud change holds the eye at least this long, or for 
 # Changes that pull the eye. Labels, counts, exits and source credits are quiet; a 0 ms swap belongs to its cut.
 LOUD = {"enter", "move", "state", "draw", "stamp", "mark", "push", "pull", "punch"}
 COVER_OVERSCAN = 1.02  # a little extra so no edge pixel of the print shows
+# Captions (burned, 9:16) stay off the subject (PLAN 13 Etap 3): where each page would cover a drawing, print or
+# footage at any moment it is shown, it goes to the nearest free height. Sizes follow theme.ts (size.caption,
+# Captions OUTLINE); CAPTION_Y is layout.captionY there (a test keeps them equal).
+CAPTION_Y = 1290
+CAPTION_PX = 88
+CAPTION_HALF_H = 66            # half the height of one line with its outline
+CAPTION_CHAR_W = 0.58          # average glyph width, in em, of Inter 800
+CAPTION_YS = (1290, 1410, 1170, 330)  # tried in this order; 1410 keeps the bottom 420 px clear
+CAPTION_STEP_MS = 100
+CAPTION_HIDDEN = 0.2           # mean share of the caption box on a subject before the page moves
+CAPTION_GAIN = 0.4             # ... and it moves only where that drops to this fraction or less
+SUBJECT_KINDS = ("drawing", "print", "footage")
 FREEZE_HOLD_MS = 300   # footage holds its frame this long after a mark on it is drawn
 
 
@@ -498,6 +510,102 @@ def _camera(cam: dict, rects: dict, geo: layout.Geometry, zoom: float = 1.0, fra
     return {"x": round(x, 1), "y": round(y, 1), "scale": round(s, 4)}
 
 
+def _subject_spans(events: list[dict], cast: dict, home_rects: dict, looks: dict, border: dict,
+                   geo: layout.Geometry, end_ms: int) -> dict:
+    """When each drawing, print or footage is on the table, and where: id -> [(from, to, rect_from, rect_to)]."""
+    spans: dict[str, list] = {}
+    where = dict(home_rects)
+    since: dict[str, int] = {}
+    for ev in sorted(events, key=lambda e: e["at_ms"]):
+        on = ev.get("on")
+        if on not in cast or cast[on]["kind"] not in SUBJECT_KINDS:
+            continue
+        t = ev["at_ms"]
+        if ev["do"] == "enter":
+            since[on] = t
+        elif ev["do"] == "exit" and on in since:
+            spans.setdefault(on, []).append((since.pop(on), t + ev["dur_ms"], where[on], where[on]))
+        elif ev["do"] == "move" and on in since:
+            new = _rect(ev["to"], looks[on].aspect, geo, border[on])
+            spans.setdefault(on, []).append((since[on], t, where[on], where[on]))
+            spans[on].append((t, t + ev["dur_ms"], where[on], new))
+            where[on], since[on] = new, t + ev["dur_ms"]
+    for on, t in since.items():
+        spans.setdefault(on, []).append((t, end_ms, where[on], where[on]))
+    return spans
+
+
+def _smooth(p: float) -> float:
+    """Easing.inOut(Easing.cubic), as Remotion moves the camera."""
+    return 4 * p ** 3 if p < 0.5 else 1 - (-2 * p + 2) ** 3 / 2
+
+
+def camera_at(keys: list[dict], ms: int) -> tuple[float, float, float]:
+    """The camera at `ms`, as state.ts cameraAt computes it (without the small drift)."""
+    def at(t: int, upto: int) -> tuple[float, float, float]:
+        v = (keys[0]["x"], keys[0]["y"], keys[0]["scale"])
+        for i in range(1, upto):
+            k = keys[i]
+            if k["at_ms"] > t:
+                break
+            if k["cut"] or k["dur_ms"] <= 0:
+                v = (k["x"], k["y"], k["scale"])
+                continue
+            x0, y0, s0 = at(k["at_ms"], i)
+            p = _smooth(min(1.0, max(0.0, (t - k["at_ms"]) / k["dur_ms"])))
+            v = (x0 + (k["x"] - x0) * p, y0 + (k["y"] - y0) * p,
+                 math.exp(math.log(s0) + (math.log(k["scale"]) - math.log(s0)) * p))
+        return v
+    return at(ms, len(keys))
+
+
+def _subjects_at(ms: int, spans: dict[str, list[tuple[int, int, tuple, tuple]]]) -> list[tuple]:
+    """Table rects of the subjects on screen at `ms`; spans: id -> [(from, to, rect_from, rect_to)]."""
+    out = []
+    for parts in spans.values():
+        for a, b, r0, r1 in parts:
+            if a <= ms < b:
+                p = 1.0 if r0 == r1 else _smooth(min(1.0, (ms - a) / max(1, b - a)))
+                out.append(tuple(u + (v - u) * p for u, v in zip(r0, r1)))
+    return out
+
+
+
+def _covered(cy: float, width: float, rects: list[tuple], W: int) -> float:
+    """Share of a caption box centred at (W/2, cy) covered by the screen rects."""
+    x0, x1, y0, y1 = W / 2 - width / 2, W / 2 + width / 2, cy - CAPTION_HALF_H, cy + CAPTION_HALF_H
+    area = (x1 - x0) * (y1 - y0)
+    worst = 0.0
+    for cx, ry, w, h in rects:
+        ix = max(0.0, min(x1, cx + w / 2) - max(x0, cx - w / 2))
+        iy = max(0.0, min(y1, ry + h / 2) - max(y0, ry - h / 2))
+        worst = max(worst, ix * iy / area)
+    return worst
+
+
+def place_captions(pages: list[dict], camera: list[dict], spans: dict, geo: layout.Geometry) -> list[dict]:
+    """Give a page `y` (its centre in frame pixels) when the default height would cover a subject."""
+    W, H = geo.width, geo.height
+    for page in pages:
+        chars = sum(len(w["text"]) for w in page["words"]) + len(page["words"]) - 1
+        width = min(W - 2 * 64, chars * CAPTION_CHAR_W * CAPTION_PX * 1.08 + 24)
+        samples = []
+        for t in range(page["start_ms"], max(page["end_ms"], page["start_ms"] + 1), CAPTION_STEP_MS):
+            cx, cy, s = camera_at(camera, t)
+            samples.append([((x - cx) * s + W / 2, (y - cy) * s + H / 2, w * s, h * s)
+                            for x, y, w, h in _subjects_at(t, spans)])
+        # how much of each caption box, on average over the page, sits on a subject
+        hidden = {y: sum(_covered(y, width, r, W) for r in samples) / len(samples) for y in CAPTION_YS}
+        if hidden[CAPTION_Y] <= CAPTION_HIDDEN:
+            continue
+        best = min(CAPTION_YS, key=lambda y: (hidden[y], CAPTION_YS.index(y)))
+        covers = sorted(_covered(best, width, r, W) for r in samples)
+        mostly = covers[int(0.8 * (len(covers) - 1))]   # ignore a frame or two at the edges of the page
+        if hidden[best] <= hidden[CAPTION_Y] * CAPTION_GAIN and mostly <= CAPTION_HIDDEN:
+            page["y"] = best
+    return pages
+
+
 def _gaps(spans: list[tuple[int, int]], end: int, limit: int) -> list[tuple[int, int]]:
     out, reach = [], 0
     for a, b in sorted(spans):
@@ -651,6 +759,7 @@ def compile_timeline(sb: dict, world: dict, script: dict, words: list[Word], rec
                           key=lambda kv: "beside" in layout.for_orientation(kv[1].get("layout", {}), geo.orientation)):
         homes[cid] = layout.resolve(el.get("home") or el["layout"], looks[cid], geo, homes)
     rects = {cid: _rect(homes[cid], looks[cid].aspect, geo, border[cid]) for cid in cast}
+    home_rects = dict(rects)
     places = dict(homes)  # where each element is now, as the film goes
     visible: set[str] = set()
     entered_at: dict[str, int] = {}
@@ -756,6 +865,11 @@ def compile_timeline(sb: dict, world: dict, script: dict, words: list[Word], rec
     for key in list(open_text):
         close_text(key, duration_ms)
 
+    captions = [p for p in caption_pages(words) if not on_a_stamp(p, stamps)]
+    if geo.captions == "burned":
+        captions = place_captions(captions, camera, _subject_spans(events, cast, home_rects, looks, border, geo,
+                                                                   duration_ms), geo)
+
     # footage plays its segments: the first when it enters, the others on their words
     cast_out = []
     for cid, el in cast.items():
@@ -825,7 +939,7 @@ def compile_timeline(sb: dict, world: dict, script: dict, words: list[Word], rec
             "cut": b["cut"]["why"] if b["cut"] else None} for b in beats],
         "events": events,
         "sfx": sfx,
-        "captions": [p for p in caption_pages(words) if not on_a_stamp(p, stamps)],
+        "captions": captions,
     }
     return timeline, []
 

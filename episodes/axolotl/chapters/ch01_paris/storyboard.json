@@ -50,12 +50,13 @@
       "layout": {
         "rel": {
           "x": 0.6462,
-          "y": 0.6586,
+          "y": 0.6646,
           "w": 0.6525
         },
         "tilt_deg": 2,
         "landscape": {
-          "zone": "grid_2x1_b"
+          "zone": "grid_2x1_b",
+          "scale": 0.95
         }
       }
     },
@@ -123,7 +124,7 @@
         },
         "tilt_deg": -2,
         "landscape": {
-          "zone": "grid_3x1_a",
+          "zone": "top_center",
           "scale": 0.8
         }
       }
@@ -169,7 +170,7 @@
       "layout": {
         "rel": {
           "x": 0.5,
-          "y": 0.1869,
+          "y": 0.175,
           "w": 0.5625
         },
         "tilt_deg": -1,

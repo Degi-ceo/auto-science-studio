@@ -655,8 +655,8 @@ Plan v5 zamknięty. Dalej punkty z §12/§13, które nie wymagają kredytów ani
       i `output/editor_notes.md`; pilot tulipanów spakowany.
 - [~] v4 Etap 3 (reguły płynności): `why` i „jedna zmiana naraz” już były; okno podniesione do 600 ms
       (`STACK_MS`), czasy akcji z `worlds/<id>.json` (`motion.dur_ms`). Aksolotl poprawiony (3 miejsca),
-      render 9:16 65,0 s, `watch --continuous` pass. Zostało: kierunek wejść, 720x480 na telefonie, beat „paper”
-      (hosty), paski autorów 30 px, przegląd Gemini.
+      render 9:16 65,0 s, `watch --continuous` pass. Napisy schodzą z bohatera przy ruchach kamery; paski autorów
+      30 px. Zostało: 720x480 na telefonie (upload użytkownika), beat „paper” (hosty), przegląd Gemini.
 
 ## 10. Dziennik odstępstw i decyzji
 
@@ -908,6 +908,18 @@ Plan v5 zamknięty. Dalej punkty z §12/§13, które nie wymagają kredytów ani
     przychodzi w opowieści); zostaje w przeglądzie.
   - Przegląd aksolotla: napis na chwilę zasłania bohatera przy punch-in (26 s, „babies.”) i przy ruchu kamery
     (27,5 s). Było tak wcześniej; napisy nie wiedzą o kamerze. Do poprawy osobno.
+
+- 2026-12-16, v4 Etap 3 c.d.: napisy i paski autorów:
+  - Kontrakt `timeline.json`: `CaptionPage` ma opcjonalne `y` (środek strony w pikselach kadru). Kompilator
+    (`place_captions`) liczy kamerę tak jak `state.ts` (`camera_at`, bez dryfu) i miejsca rysunków, rycin i nagrań
+    w czasie strony; gdy domyślna wysokość 1290 leży na nich średnio > 20% pola napisu, strona idzie na pierwszą
+    z 1410 / 1170 / 330, która zmniejsza to do <= 40% i jest wolna przez większość strony. Tylko format z napisami
+    wypalonymi (9:16). Aksolotl: przesunięte 2 strony („babies.” 26,1 s i „You see the” 27,3 s); druga zahacza
+    o rycinę jaj w ostatnich ~0,15 s, wcześniej leżała na bohaterze całą stronę.
+  - `source_strip.size` 26 -> 30 px w `naturalist_table`. Większy pasek dał kolizje 1-54 px w aksolotlu:
+    `paris` niżej o 0,006 kadru i 0,95 w 16:9, `eggs` wyżej (0,175), `dumeril` w 16:9 w `top_center`.
+  - Uwaga do przeglądów: kafelki `watch` są ok. 0,25 s późniejsze niż podpis (ruch kamery na kafelku „27,5 s”
+    zgadza się z modelem w 27,75 s). Nie sprawdzałem przyczyny w `watch.py`.
 
 ## 11. Kiedy wrócić do mocniejszego modelu
 

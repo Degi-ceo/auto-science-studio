@@ -12,6 +12,8 @@ export interface CaptionPage {
   start_ms: number;
   end_ms: number;
   words: CaptionWord[];
+  /** Centre of the page in frame pixels, when the default height (theme layout.captionY) would cover a subject (studio/storyboard.py place_captions). */
+  y?: number;
 }
 
 export interface WorldSet {

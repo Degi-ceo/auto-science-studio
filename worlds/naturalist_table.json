@@ -31,7 +31,7 @@
     "case": "upper"
   },
   "source_strip": {
-    "size": 26
+    "size": 30
   },
   "light_from": "left",
   "foley": {
