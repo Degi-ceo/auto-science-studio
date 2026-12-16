@@ -39,18 +39,26 @@
       "caption": "Two guineas of George I, 1717",
       "layout": {
         "zone": "grid_2x1_b",
-        "scale": 0.85
+        "scale": 0.72,
+        "landscape": {
+          "zone": "grid_3x1_c",
+          "scale": 0.8
+        }
       }
     },
     {
-      "id": "company",
-      "kind": "label",
-      "text": "South Sea Company",
-      "style": "name",
+      "id": "house",
+      "kind": "print",
+      "source": {
+        "type": "commons_photo",
+        "target": "File:Microcosm of London Plate 101 - South Sea House, Dividend Hall.jpg"
+      },
+      "caption": "South Sea House, Dividend Hall · Rowlandson & Pugin",
       "layout": {
-        "zone": "top_center",
+        "zone": "grid_2x1_a",
         "landscape": {
-          "zone": "grid_2x1_a"
+          "zone": "grid_2x1_a",
+          "scale": 0.85
         }
       }
     },
@@ -218,13 +226,20 @@
           "at": "2:The",
           "do": "pull",
           "why": "back to the whole table",
-          "dur": 600
+          "dur": 400
         },
         {
-          "at": "2:Company",
+          "at": "2:Sea",
           "do": "enter",
-          "why": "the name, as it is said",
-          "on": "company"
+          "why": "the company's own house: where the shares lived",
+          "on": "house"
+        },
+        {
+          "at": "2:trading",
+          "do": "label",
+          "why": "the name of the place, as the company is named",
+          "on": "house",
+          "text": "South Sea House"
         },
         {
           "at": "2:trick",
@@ -255,7 +270,7 @@
           "at": "3:In",
           "do": "exit",
           "why": "new question",
-          "on": "company",
+          "on": "house",
           "dur": 0
         },
         {
@@ -439,7 +454,7 @@
           "dur": 0
         },
         {
-          "at": "7:Gold",
+          "at": "7:gets",
           "do": "enter",
           "why": "the hero returns: real gold",
           "on": "coin"

@@ -1050,6 +1050,29 @@ Plan v5 zamknięty. Dalej punkty z §12/§13, które nie wymagają kredytów ani
     zawsze pełny `primaryImage`, skalowany w Pythonie (Pillow, Lanczos, JPEG q92) do 2400 px na dłuższym boku przed
     zapisem w `.cache/met/files/` (`met.shrink`). Odczyt rozmiaru zapytaniem Range usunięty (niepotrzebny).
     Na żywo: Hogarth „The South Sea Scheme” (396205) → 2400×1915.
+- 2026-12-16, odcinek testowy `south_sea_1720` (essay, modern_dossier, 9:16, 1 rozdział, ~65 s, `--draft`, bez
+  kredytów; Pexels pominięty — Pexels nie wydaje już kluczy automatycznie, `pexels.py` zostaje opcjonalny):
+  - **Regresja z PR 1 w Commons (naprawiona):** PR 1 usunął `STANDARD_WIDTHS`, więc plik ≤ 2400 px szedł jako oryginał z
+    `upload.wikimedia.org` (dla tej chmury HTTP 429, Retry-After 600). Do tego Commons zmienił zachowanie: dla
+    niestandardowej szerokości (nasze 2000 px) zwraca oryginał oznaczony `utm_content=thumbnail_unscaled` zamiast
+    miniatury. Teraz `THUMB_WIDTH = 1920` (szerokość standardowa), miniaturą jest tylko adres z `/thumb/`, a gdy jej
+    brak, `lookup` pyta o kolejną standardową szerokość poniżej oryginału (najwyżej 2 zapytania). Testy w
+    `tests/test_sources.py`. `STUDIO_CONTACT` = adres repozytorium (w `.env`, poza gitem).
+  - Wycinanie postaci z ryciny Hogartha: 4 próby, wszystkie odrzucone przez `make_cutout` („not clean”) — kreska
+    ryciny nie ma tła do oddzielenia. Bohaterem-wycinanką jest moneta „Two guineas of George I” (Met 211376).
+  - Błąd znaleziony przy budowie: `storyboard._claimed_numbers` czytał `c["quote"]` — twierdzenie bez cytatu
+    (dozwolone w essay) wywracało kompilator. Naprawione (`c.get`), test w `test_draft_storyboard.py`.
+  - `draft_storyboard`: mikro-push przed kartą tytułową jest cofany `pull` w tym samym bicie (następny bit nie może
+    zacząć się od `pull`).
+  - Liczby kursu (128, 550, ~1000, 150 funtów) z artykułu Wikipedii o South Sea Company — nie do sprawdzenia z tego
+    kontenera; w `review.md` jako do ręcznej kontroli (warto porównać z Frehen, Goetzmann i Rouwenhorst 2013).
+  - Przegląd renderu (`watch --continuous` + arkusze): pasek źródła rósł razem z pushem kamery i wystawał przycięty
+    u dołu kadru — `Stage.tsx` wygasza go między 1,25× a 1,6× i przywraca przy `pull`. Dwie puste przerwy w kadrze
+    (przed salą South Sea House i przed monetą) skrócone wcześniejszym wejściem elementów.
+  - Bramka `watch` na drafcie bez lektora: obraz przechodzi (brak zamrożonych odcinków), ale dźwięk pada na regule
+    ciszy — draft jest celowo niemy (0 kredytów ElevenLabs). To oczekiwane, nie błąd; bramka zostaje bez zmian, bo
+    dla wersji finalnej cisza ma być błędem. Uwaga: `assemble` podbija niemal pusty premiks (−47 LUFS) o ~33 dB do
+    −14 LUFS, więc w drafcie słychać wzmocnione efekty świata — do rozważenia: nie normalizować głośności draftu bez głosu.
   - Pexels: `api.pexels.com` osiągalny (401 bez klucza, od Pexels). Brak `.env` w kontenerze, więc brak
     `PEXELS_API_KEY`: CLI kończy się instrukcją, kod 1, bez zapytania. Prawdziwe zapytanie czeka na klucz.
 

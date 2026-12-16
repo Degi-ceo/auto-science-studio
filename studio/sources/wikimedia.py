@@ -38,7 +38,7 @@ def clean_html(value: str | None) -> str:
     return re.sub(r"\s+", " ", html.unescape(text)).strip()
 
 
-def parse_page(page: dict) -> CommonsFile:
+def parse_page(page: dict, thumb: bool = False) -> CommonsFile:
     """Turn one page of an imageinfo API response into a CommonsFile. An original wider than THUMB_ABOVE is taken
     as the THUMB_WIDTH thumbnail the query asked for; a narrower one as the original file."""
     title = page.get("title", "?")
@@ -51,7 +51,7 @@ def parse_page(page: dict) -> CommonsFile:
     license_name = clean_html(meta.get("LicenseShortName"))
     width, height = int(info.get("width") or 0), int(info.get("height") or 0)
     url = info.get("url") or ""
-    if width > config.THUMB_ABOVE and info.get("thumburl"):
+    if (thumb or width > config.THUMB_ABOVE) and "/thumb/" in (info.get("thumburl") or ""):
         width, height = int(info.get("thumbwidth") or 0), int(info.get("thumbheight") or 0)
         url = info["thumburl"]
     return CommonsFile(
@@ -96,10 +96,16 @@ def _require_contact() -> None:
                          "page of the operator in every request. Set it in .env (see .env.example).")
 
 
-def _query(extra: dict) -> list[dict]:
+# Wikimedia asks automated clients for these thumbnail widths (https://w.wiki/GHai). Originals on
+# upload.wikimedia.org answer this cloud with HTTP 429 (Retry-After 600), so a file no wider than THUMB_ABOVE is
+# fetched as the largest standard thumbnail narrower than it (PLAN.md 5; removed by mistake in PR 1, restored).
+STANDARD_WIDTHS = [3840, 1920, 1280, 960, 500, 330, 250]
+
+
+def _query(extra: dict, width: int | None = None) -> list[dict]:
     params = {
         "action": "query", "format": "json", "prop": "imageinfo",
-        "iiprop": "url|size|extmetadata", "iiurlwidth": config.THUMB_WIDTH,
+        "iiprop": "url|size|extmetadata", "iiurlwidth": width or config.THUMB_WIDTH,
         "iiextmetadatafilter": _META, **extra,
     }
     path = _cache_path("api", json.dumps(params, sort_keys=True), ".json")
@@ -117,7 +123,16 @@ def lookup(title: str) -> CommonsFile:
     pages = _query({"titles": title})
     if not pages:
         raise FetchError(f"{title}: file not found on Wikimedia Commons")
-    return parse_page(pages[0])
+    info = (pages[0].get("imageinfo") or [{}])[0]
+    f = parse_page(pages[0], thumb="/thumb/" in (info.get("thumburl") or ""))   # a real thumbnail: always take it
+    if "/thumb/" not in f.download_url:
+        # the original itself (not wider than THUMB_ABOVE, or Commons answered "thumbnail_unscaled"): ask for the
+        # largest standard thumbnail below it; originals answer this cloud with 429
+        for w in [w for w in STANDARD_WIDTHS if w < int(info.get("width") or 0) and w != config.THUMB_WIDTH][:2]:
+            again = _query({"titles": title}, width=w)
+            if again and "/thumb/" in ((again[0].get("imageinfo") or [{}])[0].get("thumburl") or ""):
+                return parse_page(again[0], thumb=True)
+    return f
 
 
 def search(query: str, limit: int = 8, allow_share_alike: bool = config.ALLOW_SHARE_ALIKE) -> list[CommonsFile]:

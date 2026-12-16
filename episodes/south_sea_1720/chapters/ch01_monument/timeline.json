@@ -163,7 +163,7 @@
     },
     {
       "at_ms": 13376,
-      "dur_ms": 600,
+      "dur_ms": 400,
       "cut": false,
       "x": 540.0,
       "y": 960.0,
@@ -234,7 +234,7 @@
       "home": {
         "x": 0.5,
         "y": 0.4924,
-        "w": 0.3943
+        "w": 0.334
       },
       "aspect": 0.9959,
       "src": "assets/cast_coin.png",
@@ -243,16 +243,19 @@
       "credit": "CC0"
     },
     {
-      "id": "company",
-      "kind": "label",
-      "text": "South Sea Company",
-      "style": "name",
+      "id": "house",
+      "kind": "print",
+      "caption": "South Sea House, Dividend Hall · Rowlandson & Pugin",
       "home": {
         "x": 0.5,
-        "y": 0.2031,
-        "w": 0.7704
+        "y": 0.1812,
+        "w": 0.5622
       },
-      "aspect": 0.14
+      "aspect": 0.7594,
+      "src": "assets/cast_house.jpg",
+      "width": 1920,
+      "height": 1458,
+      "credit": "Public domain"
     },
     {
       "id": "card_ride",
@@ -505,18 +508,27 @@
     },
     {
       "at_ms": 13376,
-      "dur_ms": 600,
+      "dur_ms": 400,
       "do": "pull",
       "beat": "company",
       "why": "back to the whole table"
     },
     {
-      "at_ms": 14222,
+      "at_ms": 13984,
       "dur_ms": 320,
       "do": "enter",
       "beat": "company",
-      "on": "company",
-      "why": "the name, as it is said"
+      "on": "house",
+      "why": "the company's own house: where the shares lived"
+    },
+    {
+      "at_ms": 15162,
+      "dur_ms": 350,
+      "do": "label",
+      "beat": "company",
+      "on": "house",
+      "text": "South Sea House",
+      "why": "the name of the place, as the company is named"
     },
     {
       "at_ms": 16946,
@@ -540,7 +552,7 @@
       "dur_ms": 0,
       "do": "exit",
       "beat": "rise",
-      "on": "company",
+      "on": "house",
       "why": "new question"
     },
     {
@@ -730,7 +742,7 @@
       "why": "from the price to what was paid"
     },
     {
-      "at_ms": 50878,
+      "at_ms": 48754,
       "dur_ms": 320,
       "do": "enter",
       "beat": "gold",
@@ -820,8 +832,8 @@
       "state": "active"
     },
     {
-      "at_ms": 14222,
-      "on": "company",
+      "at_ms": 13984,
+      "on": "house",
       "state": "active"
     },
     {
@@ -831,7 +843,7 @@
     },
     {
       "at_ms": 16946,
-      "on": "company",
+      "on": "house",
       "state": "background"
     },
     {
@@ -890,7 +902,7 @@
       "state": "active"
     },
     {
-      "at_ms": 50878,
+      "at_ms": 48754,
       "on": "coin",
       "state": "active"
     },
@@ -930,8 +942,20 @@
       "foley": true
     },
     {
+      "at_ms": 13984,
+      "src": "audio/sfx/foley/paper_slide_2.wav",
+      "gain_db": -26,
+      "foley": true
+    },
+    {
       "at_ms": 16946,
       "src": "audio/sfx/foley/paper_slide_1.wav",
+      "gain_db": -26,
+      "foley": true
+    },
+    {
+      "at_ms": 20732,
+      "src": "audio/sfx/foley/paper_slide_2.wav",
       "gain_db": -26,
       "foley": true
     },
@@ -943,7 +967,7 @@
     },
     {
       "at_ms": 30850,
-      "src": "audio/sfx/foley/paper_slide_2.wav",
+      "src": "audio/sfx/foley/paper_slide_1.wav",
       "gain_db": -26,
       "foley": true
     },
@@ -954,7 +978,7 @@
       "foley": true
     },
     {
-      "at_ms": 50878,
+      "at_ms": 48754,
       "src": "audio/sfx/foley/paper_slide_1.wav",
       "gain_db": -26,
       "foley": true
@@ -967,13 +991,13 @@
     },
     {
       "at_ms": 56372,
-      "src": "audio/sfx/foley/paper_slide_1.wav",
+      "src": "audio/sfx/foley/paper_slide_2.wav",
       "gain_db": -26,
       "foley": true
     },
     {
       "at_ms": 60252,
-      "src": "audio/sfx/foley/paper_slide_2.wav",
+      "src": "audio/sfx/foley/paper_slide_1.wav",
       "gain_db": -26,
       "foley": true
     }
@@ -2324,5 +2348,5 @@
       "y": 1410
     }
   ],
-  "input_hash": "c5e55f1c0327b31d01814dd232004295d4efeba8cbbf5d523c96a059dace24eb"
+  "input_hash": "514f7a38bdaf3d7d82b17ef56636dc89e25560f41959396110c9f97ecba4f6eb"
 }

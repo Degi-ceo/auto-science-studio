@@ -67,8 +67,8 @@ def _page(width, title="File:X.jpg"):
     info = {"width": width, "height": width // 2, "url": f"https://upload.wikimedia.org/o/{width}.jpg",
             "descriptionurl": "https://commons.wikimedia.org/wiki/" + title, "extmetadata": meta}
     if width > config.THUMB_WIDTH:
-        info.update(thumburl=f"https://upload.wikimedia.org/thumb/{width}/2000px.jpg",
-                    thumbwidth=2000, thumbheight=1000)
+        info.update(thumburl=f"https://upload.wikimedia.org/thumb/{width}/1920px.jpg",
+                    thumbwidth=1920, thumbheight=960)
     return {"title": title, "imageinfo": [info]}
 
 
@@ -76,7 +76,7 @@ def _page(width, title="File:X.jpg"):
 def test_thumbnail_only_above_2400(width, thumb):
     f = wikimedia.parse_page(_page(width))
     assert ("/thumb/" in f.download_url) is thumb
-    assert f.width == (2000 if thumb else width)
+    assert f.width == (1920 if thumb else width)
 
 
 @pytest.fixture
@@ -102,9 +102,9 @@ def commons(tmp_path, monkeypatch):
     return calls
 
 
-def test_query_asks_for_a_2000px_thumbnail(commons):
+def test_query_asks_for_a_standard_1920px_thumbnail(commons):
     wikimedia.lookup("File:X.jpg")
-    assert commons["api"][0]["iiurlwidth"] == 2000
+    assert commons["api"][0]["iiurlwidth"] == 1920
 
 
 def test_lookup_and_search_are_served_from_the_disk_cache(commons):
@@ -140,3 +140,51 @@ def test_no_contact_no_live_request_but_cache_still_works(commons, monkeypatch):
     with pytest.raises(FetchError, match="STUDIO_CONTACT"):
         wikimedia.lookup("File:Other.jpg")
     assert len(commons["api"]) == 1
+
+
+def test_a_small_original_is_fetched_as_the_largest_standard_thumbnail_below_it(tmp_path, monkeypatch):
+    """upload.wikimedia.org answers originals with 429 for this cloud: a 2036 px original comes as the 1920 px
+    standard thumbnail (removed by mistake in PR 1, restored)."""
+    monkeypatch.setattr(config, "WIKIMEDIA_CACHE", tmp_path / "wikimedia")
+    monkeypatch.setattr(config, "CONTACT", "ops@example.org")
+    asked = []
+
+    def fake_get_json(url, params=None, **kw):
+        asked.append(params["iiurlwidth"])
+        page = _page(2036)
+        info = page["imageinfo"][0]
+        if params["iiurlwidth"] < 2036 and params["iiurlwidth"] != 2000:
+            w = params["iiurlwidth"]
+            info.update(thumburl=f"https://upload.wikimedia.org/thumb/x/{w}px-X.jpg", thumbwidth=w,
+                        thumbheight=w // 2)
+        else:   # the API hands back the original itself
+            info.update(thumburl=info["url"], thumbwidth=2036, thumbheight=1018)
+        return {"query": {"pages": {"1": page}}}
+    monkeypatch.setattr(wikimedia, "get_json", fake_get_json)
+    f = wikimedia.lookup("File:X.jpg")
+    assert asked == [1920]
+    assert "/thumb/" in f.download_url and f.width == 1920
+
+
+def test_an_unscaled_thumbnail_is_not_taken_for_a_thumbnail(tmp_path, monkeypatch):
+    """Commons answers a non-standard width with the original marked utm_content=thumbnail_unscaled (seen
+    2026-12-16): that URL is an original, so the next standard width is asked for."""
+    monkeypatch.setattr(config, "WIKIMEDIA_CACHE", tmp_path / "wikimedia")
+    monkeypatch.setattr(config, "CONTACT", "ops@example.org")
+    asked = []
+
+    def fake_get_json(url, params=None, **kw):
+        w = params["iiurlwidth"]
+        asked.append(w)
+        page = _page(2842)
+        info = page["imageinfo"][0]
+        info["url"] = "https://upload.wikimedia.org/x/X.jpg?utm_content=original"
+        if w == 1920:
+            info.update(thumburl="https://upload.wikimedia.org/x/X.jpg?utm_content=thumbnail_unscaled",
+                        thumbwidth=1920, thumbheight=960)
+        else:
+            info.update(thumburl=f"https://upload.wikimedia.org/thumb/x/{w}px-X.jpg", thumbwidth=w, thumbheight=w // 2)
+        return {"query": {"pages": {"1": page}}}
+    monkeypatch.setattr(wikimedia, "get_json", fake_get_json)
+    f = wikimedia.lookup("File:X.jpg")
+    assert asked == [1920, 1280] and f.download_url.endswith("1280px-X.jpg") and f.width == 1280

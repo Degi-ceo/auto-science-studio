@@ -77,7 +77,7 @@ def user_agent(contact: str = CONTACT) -> str:
 
 USER_AGENT = user_agent()
 # Originals wider than THUMB_ABOVE are fetched as a THUMB_WIDTH thumbnail; narrower ones as they are.
-THUMB_WIDTH = 2000
+THUMB_WIDTH = 1920      # a standard Wikimedia width: a non-standard one now comes back as the original (2026-12)
 THUMB_ABOVE = 2400
 WIKIMEDIA_CACHE = CACHE_DIR / "wikimedia"
 MET_CACHE = CACHE_DIR / "met"          # The Met Collection API (CC0 open access), sources/met.py

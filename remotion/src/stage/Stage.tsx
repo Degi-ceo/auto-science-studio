@@ -518,6 +518,8 @@ const Element: React.FC<{el: CastMember; st: ElState; ctx: Ctx}> = ({el, st, ctx
   const stripText = [el.caption, ...creditParts].filter(Boolean).join(' · ');
   const strip = sourced && (stripText || licence) ? {text: stripText, licence} : null;
   const stripSize = ctx.world.source_strip.size;
+  // a push-in blows the strip up past the frame's edge: it fades out between 1.25x and 1.6x and comes back on the pull
+  const stripFade = Math.min(1, Math.max(0, (1.6 - ctx.scale) / 0.35));
   // the strip and label sit under the element, kept inside the safe frame (studio/layout.py text_block);
   // small elements get them beside
   const beside = w < 200;
@@ -563,7 +565,7 @@ const Element: React.FC<{el: CastMember; st: ElState; ctx: Ctx}> = ({el, st, ctx
       <div style={{position: 'absolute', top: beside ? h / 2 - ctx.world.label.size * 0.6 : h + 14, left: beside ? (onRight ? -24 - besideW : w + 24) : stripLeft, width: beside ? besideW : stripW,
         display: 'flex', flexDirection: 'column', alignItems: beside ? (onRight ? 'flex-end' : 'flex-start') : 'center', gap: 10}}>
         {strip && (
-          <div style={{fontFamily: font.body, fontWeight: 500, fontSize: stripSize, color: ctx.set.ink_soft, textAlign: beside ? (onRight ? 'right' : 'left') : 'center'}}>
+          <div style={{opacity: stripFade, fontFamily: font.body, fontWeight: 500, fontSize: stripSize, color: ctx.set.ink_soft, textAlign: beside ? (onRight ? 'right' : 'left') : 'center'}}>
             {strip.text}
             {strip.licence && (
               <span style={{whiteSpace: 'nowrap'}}>{strip.text ? ' · ' : ''}{strip.licence}</span>

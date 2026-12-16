@@ -33,6 +33,22 @@
   },
   {
     "block_id": 0,
+    "type": "commons_photo",
+    "target": "File:Microcosm of London Plate 101 - South Sea House, Dividend Hall.jpg",
+    "path": "assets/cast_house.jpg",
+    "width": 1920,
+    "height": 1458,
+    "author": "Thomas Rowlandson (1756–1827) and Augustus Charles Pugin (1762–1832) (after) John Bluck (fl. 1791–1819), Joseph Constantine Stadler (fl. 1780–1812), Thomas Sutherland (1785–1838), J. Hill, and Harraden (aquatint engravers) [1]",
+    "license": "Public domain",
+    "license_url": "",
+    "source_url": "https://commons.wikimedia.org/wiki/File:Microcosm_of_London_Plate_101_-_South_Sea_House,_Dividend_Hall.jpg",
+    "credit": "Thomas Rowlandson (1756–1827) and Augustus… / Public domain",
+    "citation": "",
+    "duration_ms": 0,
+    "shot": 3
+  },
+  {
+    "block_id": 0,
     "type": "met_object",
     "target": "396202",
     "path": "assets/cast_reprint.jpg",

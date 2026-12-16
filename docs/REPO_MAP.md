@@ -199,7 +199,7 @@ Z czasem (`storyboard.compile_timeline`):
 | Plik | Co robi |
 |---|---|
 | `http.py` | Jedna sesja HTTP (`get(..., headers=None, ok=(200,))`): odstęp między zapytaniami, do 4 prób przy timeoucie, 429 i 5xx: `Retry-After` (liczba lub data) albo wykładniczy odstęp z rozrzutem (`backoff`); `get_json` zamienia nie-JSON w `FetchError`. |
-| `wikimedia.py` | Commons: `lookup` (plik po tytule z licencją i autorem, czyszczenie HTML), `check_usable` (licencja, szerokość), `search`, `download`. Oryginał > 2400 px pobierany jako miniatura 2000 px. Cache dyskowy `.cache/wikimedia/` (odpowiedzi API i pliki); żywe zapytanie wymaga `STUDIO_CONTACT`. |
+| `wikimedia.py` | Commons: `lookup` (plik po tytule z licencją i autorem, czyszczenie HTML), `check_usable` (licencja, szerokość), `search`, `download`. Zawsze miniatura o standardowej szerokości (1920 px albo następna poniżej oryginału; oryginały z `upload.wikimedia.org` dają tej chmurze 429; tylko adres z `/thumb/` jest miniaturą). Cache dyskowy `.cache/wikimedia/` (odpowiedzi API i pliki); żywe zapytanie wymaga `STUDIO_CONTACT`. |
 | `europepmc.py` | Metadane, pełny tekst JATS → tekst, lista rycin i nagrań z archiwum pracy, pobranie ryciny. |
 | `diskcache.py` | Wspólny cache dyskowy źródeł: `path(root, kind, key, suffix)` (sha256, podkatalog z 2 znaków), `write_atomic`. |
 | `met.py` | The Met (CC0): `search(query, limit)` (`/v1.1/search`, `hasImages`, `isPublicDomain`; zostają tylko obiekty `isPublicDomain: true` z `primaryImage`), `lookup(id)` → `MetObject` (tytuł, autor lub „Unknown artist”, data, strona obiektu, licencja CC0, obraz: zawsze oryginał `primaryImage`), `download` (tylko hosty Met, tylko obraz; `shrink` skaluje do 2400 px Pillow przed zapisem w cache). Cache `.cache/met/`. |
@@ -337,6 +337,7 @@ Z czasem (`storyboard.compile_timeline`):
 | Odcinek | Kadr | Domena | Rozdziały | Stan |
 |---|---|---|---|---|
 | `episodes/axolotl` | 9:16 (kompiluje się też na 16:9) | science | `ch01_paris` (Paryż 1865, „larwy” się rozmnożyły), `ch02_metamorphosis` (przeobrażenie, hormon tarczycy) | draft 65,0 s, −14,1 LUFS, `watch` pass; głos i muzyka ElevenLabs; zdjęcie CC BY-SA za zgodą odcinka |
+| `episodes/south_sea_1720` | 9:16 (kompiluje się też na 16:9) | essay | `ch01_monument` (krach South Sea 1720: ryciny Hogartha i moneta Jerzego I z Met, sala dywidend South Sea House z Commons, wykresy kursu, karty tytułowe) | odcinek testowy PR 3: szkic bez głosu (`--draft`, bez kredytów), liczby do ręcznej kontroli |
 | `episodes/tulips` | 16:9 | history | `ch01_bulb` (żeglarz i cebulka, Clusius, ceny), `ch02_archives` (co mówią archiwa) | draft 163,1 s, −14,0 LUFS, `watch` pass, `.srt`, rozdziały YouTube, `upload.md` |
 
 W każdym rozdziale w repo: `script.json`, `storyboard.json`, `timeline.json`, `review.md`. Poza repo: nagranie,
