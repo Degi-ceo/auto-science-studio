@@ -54,9 +54,9 @@ def test_429_with_http_date_is_retried(monkeypatch):
     assert http.get("https://x", min_interval=0).status_code == 200
 
 
-def test_gives_up_after_three_attempts(monkeypatch):
-    feed(monkeypatch, [FakeResp(503)] * 3)
-    with pytest.raises(http.FetchError, match="3 attempts"):
+def test_gives_up_after_all_attempts(monkeypatch):
+    feed(monkeypatch, [FakeResp(503)] * http.ATTEMPTS)
+    with pytest.raises(http.FetchError, match=f"{http.ATTEMPTS} attempts"):
         http.get("https://x", min_interval=0)
 
 
@@ -70,3 +70,46 @@ def test_non_json_body_is_fetch_error(monkeypatch):
     feed(monkeypatch, [FakeResp(body="<html>busy</html>")])
     with pytest.raises(http.FetchError, match="not JSON"):
         http.get_json("https://x", min_interval=0)
+
+
+def sleeps(monkeypatch):
+    out = []
+    monkeypatch.setattr(http.time, "sleep", out.append)
+    return out
+
+
+def test_429_waits_as_long_as_retry_after_says(monkeypatch):
+    slept = sleeps(monkeypatch)
+    calls = feed(monkeypatch, [FakeResp(429, {"Retry-After": "7"}), FakeResp(429, {"Retry-After": "3"}), FakeResp()])
+    assert http.get("https://x", min_interval=0).status_code == 200
+    assert len(calls) == 3 and slept == [7, 3]
+
+
+def test_503_without_retry_after_backs_off_exponentially_with_jitter(monkeypatch):
+    slept = sleeps(monkeypatch)
+    feed(monkeypatch, [FakeResp(503), FakeResp(503), FakeResp(503), FakeResp()])
+    assert http.get("https://x", min_interval=0).status_code == 200
+    assert len(slept) == 3
+    for n, s in enumerate(slept, start=1):
+        top = http.BACKOFF_S * 2 ** (n - 1)
+        assert top / 2 <= s <= top
+
+
+def test_backoff_is_jittered():
+    waits = {round(http.backoff(3), 6) for _ in range(20)}
+    assert len(waits) > 1 and all(4.0 <= w <= 8.0 for w in waits)
+
+
+def test_no_sleep_after_the_last_attempt(monkeypatch):
+    slept = sleeps(monkeypatch)
+    feed(monkeypatch, [FakeResp(503)] * http.ATTEMPTS)
+    with pytest.raises(http.FetchError):
+        http.get("https://x", min_interval=0)
+    assert len(slept) == http.ATTEMPTS - 1
+
+
+def test_user_agent_names_the_bot_the_contact_and_the_library():
+    from studio import config
+    ua = config.user_agent("ops@example.org")
+    assert ua.startswith("AutoScienceStudioBot/") and "(ops@example.org)" in ua and "python-requests/" in ua
+    assert "()" not in config.user_agent("")

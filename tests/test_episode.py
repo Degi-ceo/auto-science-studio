@@ -230,3 +230,28 @@ def test_assemble_joins_pictures_and_sound(tmp_path, xf):
     assert abs(figures["final"]["i"] - (-14.0)) <= 1.0
     assert (out.parent / "subtitles.srt").read_text().count("-->") == 2
     assert (out.parent / "chapters_yt.txt").read_text().startswith("0:00 Part 1\n")
+
+
+def test_code_hash_follows_only_the_render_code(tmp_path, monkeypatch):
+    root = tmp_path / "repo"
+    (root / "studio").mkdir(parents=True)
+    for m in episode.RENDER_MODULES + ("package.py", "watch.py"):
+        (root / "studio" / m).write_text(f"# {m}\n")
+    (root / "remotion" / "src").mkdir(parents=True)
+    (root / "remotion" / "src" / "Stage.tsx").write_text("export {}\n")
+    monkeypatch.setattr(config, "ROOT_DIR", root)
+    monkeypatch.setattr(config, "REMOTION_DIR", root / "remotion")
+    base = episode.code_hash()
+    (root / "studio" / "package.py").write_text("# changed\n")             # a tool around the render
+    (root / "studio" / "watch.py").write_text("# changed\n")
+    assert episode.code_hash() == base
+    (root / "studio" / "storyboard.py").write_text("# changed\n")          # the compiler
+    assert episode.code_hash() != base
+    base = episode.code_hash()
+    (root / "remotion" / "src" / "Stage.tsx").write_text("export const x = 1\n")   # the stage
+    assert episode.code_hash() != base
+
+
+def test_real_render_modules_exist():
+    for m in episode.RENDER_MODULES:
+        assert (config.ROOT_DIR / "studio" / m).is_file(), m

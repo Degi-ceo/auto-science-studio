@@ -921,6 +921,28 @@ Plan v5 zamknięty. Dalej punkty z §12/§13, które nie wymagają kredytów ani
   - Uwaga do przeglądów: kafelki `watch` są ok. 0,25 s późniejsze niż podpis (ruch kamery na kafelku „27,5 s”
     zgadza się z modelem w 27,75 s). Nie sprawdzałem przyczyny w `watch.py`.
 
+- 2026-12-16, PR 1 (infrastruktura, cache, niezawodność; bez zmian wizualnych):
+  - `code_hash` (cache renderu rozdziału) liczy już tylko moduły, od których zależą klatki:
+    `episode.RENDER_MODULES` = `storyboard, layout, geo, captions, config, episode, domain` + `remotion/src/`.
+    Zmiana `watch`, `package`, `lint`, `find_assets` itd. nie unieważnia renderów. Uwaga: `audio.py`, `align.py`,
+    `mix.py` też są poza listą; ich zmiana nie wymusza nowego renderu (zmiany ich parametrów w `config.py` tak).
+  - `config.FORMATS` ma nowe pole `tighten_pauses` (`short_9x16` True, `long_16x9` False). Przy True
+    `audio.normalize_voice` skraca pauzy wewnątrz nagrania > 320 ms do 180 ms (`PAUSE_ABOVE_MS`, `PAUSE_TO_MS`,
+    cisza < -40 dBFS, przenikanie 5 ms), cisza przed pierwszym i po ostatnim dźwięku zostaje. Dzieje się to przed
+    Whisperem, więc cache transkrypcji (klucz = SHA pliku) dotyczy skróconego WAV. Aksolotl 9:16: ch01 −2,5 s
+    (10 pauz), ch02 −3,7 s (15 pauz), film 58,6 s. Skrócone pauzy zjadły czas dwóch `still`:
+    ch01 „Nobody” 2000 -> 1800 ms, ch02 „I don't” 900 -> 550 ms (pytanie trzyma się krócej).
+  - `watch`: kafelki były ~0,23 s późniejsze niż podpis (filtr `fps` zaokrągla do najbliższego slotu i bierze
+    ostatnią klatkę slotu, przy 30 fps klatkę 15k+7). Teraz `select` po znaczniku czasu: pierwsza klatka
+    >= k/fps. Test z syntetycznym nagraniem z numerami klatek (30 i 25 fps).
+  - Commons: ponowienia przy 429/5xx/timeoucie do 4 prób, `Retry-After` (liczba lub data) albo wykładniczy
+    odstęp z losowym rozrzutem; User-Agent `AutoScienceStudioBot/2.0 (<STUDIO_CONTACT>) python-requests/x`
+    (zasady Wikimedia). Bez `STUDIO_CONTACT` żadne żywe zapytanie do Commons (błąd), działa tylko cache.
+    Cache dyskowy `.cache/wikimedia/` (odpowiedzi API `lookup`/`search` i pobrane pliki; odpowiedź z brakującym
+    plikiem nie trafia do cache). Oryginał szerszy niż 2400 px -> miniatura `iiurlwidth=2000`, węższy -> oryginał
+    (wcześniej zawsze miniatura 1920 z listy „standardowych” szerokości).
+  - Usunięte nieużywane `remotion/src/stage/components/QuoteCard.tsx` i `Chart.tsx` (Stage ma własne wersje).
+
 ## 11. Kiedy wrócić do mocniejszego modelu
 
 Sonnet powinien wystarczyć do M0–M7. Przełączenie ma sens tylko dla:

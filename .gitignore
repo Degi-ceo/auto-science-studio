@@ -21,3 +21,4 @@ episodes/*/voiceover*.mp3
 episodes/*/chapters/*/voiceover*
 episodes/*/chapters/*/audio/
 episodes/*/chapters/*/output/
+.cache/wikimedia/

@@ -168,10 +168,15 @@ def _hash_files(h: "hashlib._Hash", paths: list[Path]) -> None:
         h.update(hashlib.sha256(p.read_bytes()).digest())
 
 
+# The studio modules a chapter's frames depend on. Tools around the render (watch, package, lint, find_assets...)
+# are left out, so editing them does not throw away every rendered chapter.
+RENDER_MODULES = ("storyboard.py", "layout.py", "geo.py", "captions.py", "config.py", "episode.py", "domain.py")
+
+
 def code_hash() -> str:
-    """The code that turns a chapter into pictures and sound: the compiler and the Remotion stage."""
+    """The code that turns a chapter into pictures: the compiler modules and the Remotion stage."""
     h = hashlib.sha256()
-    _hash_files(h, list((config.ROOT_DIR / "studio").glob("*.py")))
+    _hash_files(h, [config.ROOT_DIR / "studio" / m for m in RENDER_MODULES])
     _hash_files(h, [p for p in (config.REMOTION_DIR / "src").rglob("*") if p.is_file()])
     return h.hexdigest()
 

@@ -185,7 +185,7 @@ Z czasem (`storyboard.compile_timeline`):
 | Plik | Co robi |
 |---|---|
 | `config.py` | Ścieżki (`ROOT_DIR`, `EPISODES_DIR`, `SFX_DIR`, schematy), `FPS = 30`, formaty kadru (`FORMATS`: 9:16 i 16:9, rozmiar, bezpieczna strefa, `picture_y`, tryb napisów), `STAMP_MAX_CHARS`, `MAX_PUNCH`, rozszerzenia wideo, parametry wyrównania (`WHISPER_MODEL`, min. pokrycie 0,85, `EST_WPM`), User-Agent, przeglądarka renderu, polityka licencji (`license_rank`, `license_class`, CC BY-SA domyślnie odrzucone). |
-| `episode.py` | Kontrakt odcinka v5. `load_episode` (wszystkie kontrole bez sieci naraz → `EpisodeError` z pełną listą), klasy `Episode` i `Chapter` (widok rozdziału `{meta, sources, blocks}`, który czytają dalsze kroki), `input_hash` i `code_hash` (cache rozdziałów). |
+| `episode.py` | Kontrakt odcinka v5. `load_episode` (wszystkie kontrole bez sieci naraz → `EpisodeError` z pełną listą), klasy `Episode` i `Chapter` (widok rozdziału `{meta, sources, blocks}`, który czytają dalsze kroki), `input_hash` i `code_hash` (cache rozdziałów; `code_hash` liczy tylko `RENDER_MODULES` i `remotion/src/`). |
 | `domain.py` | Profile domen z `domains/`: `load_domain`, `source_type` (DOI/PMCID/URL/manual), `limits(domain, kadr)`, `licence_policy` (domena + zgoda odcinka na CC BY-SA). |
 
 ### Skrypt i weryfikacja
@@ -198,8 +198,8 @@ Z czasem (`storyboard.compile_timeline`):
 ### Źródła (`studio/sources/`)
 | Plik | Co robi |
 |---|---|
-| `http.py` | Jedna sesja HTTP: odstęp między zapytaniami, ponowienia przy timeoucie, `Retry-After` (liczba lub data), `get_json` zamienia nie-JSON w `FetchError`. |
-| `wikimedia.py` | Commons: `lookup` (plik po tytule z licencją i autorem, czyszczenie HTML), `check_usable` (licencja, szerokość), `search`, `download`. |
+| `http.py` | Jedna sesja HTTP: odstęp między zapytaniami, do 4 prób przy timeoucie, 429 i 5xx: `Retry-After` (liczba lub data) albo wykładniczy odstęp z rozrzutem (`backoff`); `get_json` zamienia nie-JSON w `FetchError`. |
+| `wikimedia.py` | Commons: `lookup` (plik po tytule z licencją i autorem, czyszczenie HTML), `check_usable` (licencja, szerokość), `search`, `download`. Oryginał > 2400 px pobierany jako miniatura 2000 px. Cache dyskowy `.cache/wikimedia/` (odpowiedzi API i pliki); żywe zapytanie wymaga `STUDIO_CONTACT`. |
 | `europepmc.py` | Metadane, pełny tekst JATS → tekst, lista rycin i nagrań z archiwum pracy, pobranie ryciny. |
 
 ### Materiały
@@ -228,7 +228,7 @@ Z czasem (`storyboard.compile_timeline`):
 ### Dźwięk
 | Plik | Co robi |
 |---|---|
-| `audio.py` | Nagranie głosu rozdziału, dwuprzebiegowe `loudnorm` głosu i muzyki do wspólnego poziomu, długość pliku, `synth_sfx` i `synth_foley` (efekty generowane w kodzie, pliki w repo). |
+| `audio.py` | Nagranie głosu rozdziału, dwuprzebiegowe `loudnorm` głosu i muzyki do wspólnego poziomu, skracanie pauz > 320 ms do 180 ms przed wyrównaniem gdy format ma `tighten_pauses` (9:16), długość pliku, `synth_sfx` i `synth_foley` (efekty generowane w kodzie, pliki w repo). |
 | `mix.py` | `chapter_graph`/`chapter_sound`: głos rozdziału + efekty w czasach z `sfx`; `music_graph`: muzyka przez cały film z przenikaniem przy zmianie utworu, spadkiem w `still` i przyciszaniem pod dialogiem (`sidechaincompress`); `finish`: jedno wzmocnienie do −14 LUFS, limiter, złożenie z obrazem bez ponownego kodowania, pomiary. |
 | `sfx/hit.wav`, `pop.wav`, `whoosh.wav` | Akcenty dźwiękowe (synteza w kodzie). |
 | `sfx/foley/*.wav` | Foley stołu: `paper_slide_1/2`, `pencil_1/2`, `stamp`, `tick`; dobierany przez świat, nie liczy się do limitu efektów. |
@@ -277,11 +277,10 @@ Z czasem (`storyboard.compile_timeline`):
 | `src/theme.ts` | Stałe wyglądu napisów i kart (kolory, rozmiary, `captionY = 1290`). |
 | `src/stage/types.ts` | Generowany ze schematu timeline (nie edytować ręcznie). |
 | `src/stage/state.ts` | Stan w danej klatce: `cameraAt` (interpolacja kamery, skala w logarytmie, cięcie = skok), `driftAt` (dryf `subtle`/`glide`), `beatAt`, `elementAt` (widoczność, miejsce, etykiety, rysowanie, liczniki, stany figur), krzywe `Easing.inOut(cubic)`. |
-| `src/stage/Stage.tsx` | Jedna ciągła scena: stół z planu świata, transformacja kamery, każdy rodzaj elementu (odbitka, nagranie przez `OffthreadVideo` z zamrożeniem, licznik, trasa, łańcuch, figura, etykieta dopasowana do pola, `MapRoute`, `TimelineBar`, `QuoteCard`, `Chart`), znaki dowodowe SVG, pieczątka, pasek źródła pilnowany w kadrze, ziarno, napisy (tylko 9:16), znak „DRAFT · beat”. |
+| `src/stage/Stage.tsx` | Jedna ciągła scena: stół z planu świata, transformacja kamery, każdy rodzaj elementu (odbitka, nagranie przez `OffthreadVideo` z zamrożeniem, licznik, trasa, łańcuch, figura, etykieta dopasowana do pola, `MapRoute`, `TimelineBar`, karta cytatu, wykres), znaki dowodowe SVG, pieczątka, pasek źródła pilnowany w kadrze, ziarno, napisy (tylko 9:16), znak „DRAFT · beat”. |
 | `src/stage/figures.tsx` | Figury rysowane w kodzie: aksolotl z boku (stany gilled/small_gills/land/cut), kijanka, jaja, akwarium, kropla, tulipan (zwykły → „złamany”), cebulka. |
 | `src/stage/components/Captions.tsx` | Strona napisu: 1–3 słowa, sprężyna, aktywne słowo w akcencie, kontur 12 px; wysokość z `page.y` albo `captionY`. |
 | `src/stage/components/Grain.tsx` | Ziarno obrazu. |
-| `src/stage/components/QuoteCard.tsx`, `Chart.tsx` | Stare komponenty, nieużywane (Stage ma własne wersje); do usunięcia. |
 
 ## B6. Agenci, skille, prompty, dokumenty
 
@@ -341,12 +340,12 @@ W każdym rozdziale w repo: `script.json`, `storyboard.json`, `timeline.json`, `
 3. **Krzywe ruchu** są nadal w `state.ts`, nie w świecie (przeniesienie wymaga zmiany timeline).
 4. **Napisy omijają bohatera tylko w 9:16** i tylko między wysokościami 1290/1410/1170/330; model kamery pomija dryf
    i animację wejścia elementu.
-5. **Kafelki `watch`** pokazują obraz ok. 0,25 s późniejszy niż podpis czasu; przyczyny nie sprawdzono.
-6. **Stare komponenty** `QuoteCard.tsx` i `Chart.tsx` w `components/` są nieużywane.
+5. **Skracanie pauz w 9:16** skraca też pauzy dramatyczne (pytanie, `still`); storyboard musi się zmieścić w krótszym czasie.
+6. **`audio.py`, `align.py`, `mix.py`** są poza `code_hash`: ich zmiana nie wymusza nowego renderu (użyj `--force`).
 7. **Render** wymusza `--browser-executable` (środowisko bez pobierania przeglądarki Remotion).
 8. **Cytaty bez otwartego pełnego tekstu** zostają UNVERIFIED i wymagają człowieka (`meta.reviewed`).
-9. **Brak rycin z epoki** w tulipanach: Commons zwraca 429; muzyka rozdziału 1 tulipanów to utwór aksolotla.
-10. **`code_hash`** obejmuje cały `studio/*.py`, więc zmiana np. `package.py` unieważnia cache renderów.
+9. **Brak rycin z epoki** w tulipanach: Commons zwracał 429 (teraz ponowienia i cache, nie sprawdzone na żywo); muzyka rozdziału 1 tulipanów to utwór aksolotla.
+10. **`STUDIO_CONTACT`** musi być ustawione przed pobieraniem nowych plików z Commons (zasady User-Agent Wikimedia).
 11. **Context7** (dokumentacja Remotion) nie był sprawdzany w ostatnich etapach (limit zapytań); kod używa tylko API już obecnych w repo.
 
 ## C3. Co dalej (`PLAN.md` §13)

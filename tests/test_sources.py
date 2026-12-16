@@ -58,3 +58,85 @@ def test_europepmc_rejects_closed_licence():
     art = europepmc.parse_article({"pmcid": "PMC1", "license": "cc by", "title": "<i>X</i> y",
                                    "authorString": "Doe J, Roe R.", "journalTitle": "J", "pubYear": "2020"})
     assert art.title == "X y" and art.short_citation == "Doe J et al., J (2020)"
+
+
+# --- thumbnails, disk cache, contact (PR 1) ---------------------------------------------------------
+
+def _page(width, title="File:X.jpg"):
+    meta = {"LicenseShortName": {"value": "CC0"}, "Artist": {"value": "A. Painter"}}
+    info = {"width": width, "height": width // 2, "url": f"https://upload.wikimedia.org/o/{width}.jpg",
+            "descriptionurl": "https://commons.wikimedia.org/wiki/" + title, "extmetadata": meta}
+    if width > config.THUMB_WIDTH:
+        info.update(thumburl=f"https://upload.wikimedia.org/thumb/{width}/2000px.jpg",
+                    thumbwidth=2000, thumbheight=1000)
+    return {"title": title, "imageinfo": [info]}
+
+
+@pytest.mark.parametrize("width,thumb", [(5000, True), (2401, True), (2400, False), (2200, False), (1500, False)])
+def test_thumbnail_only_above_2400(width, thumb):
+    f = wikimedia.parse_page(_page(width))
+    assert ("/thumb/" in f.download_url) is thumb
+    assert f.width == (2000 if thumb else width)
+
+
+@pytest.fixture
+def commons(tmp_path, monkeypatch):
+    """Wikimedia with the network replaced by a counter; the cache in a temporary folder."""
+    monkeypatch.setattr(config, "WIKIMEDIA_CACHE", tmp_path / "wikimedia")
+    monkeypatch.setattr(config, "CONTACT", "ops@example.org")
+    calls = {"api": [], "files": []}
+
+    def fake_get_json(url, params=None, **kw):
+        calls["api"].append(params)
+        return {"query": {"pages": {"1": _page(5000, params.get("titles", "File:X.jpg"))}}}
+
+    class Resp:
+        headers = {"content-type": "image/jpeg"}
+        content = b"\xff\xd8jpeg"
+
+    def fake_get(url, **kw):
+        calls["files"].append(url)
+        return Resp()
+    monkeypatch.setattr(wikimedia, "get_json", fake_get_json)
+    monkeypatch.setattr(wikimedia, "get", fake_get)
+    return calls
+
+
+def test_query_asks_for_a_2000px_thumbnail(commons):
+    wikimedia.lookup("File:X.jpg")
+    assert commons["api"][0]["iiurlwidth"] == 2000
+
+
+def test_lookup_and_search_are_served_from_the_disk_cache(commons):
+    a = wikimedia.lookup("File:X.jpg")
+    b = wikimedia.lookup("File:X.jpg")
+    assert a == b and len(commons["api"]) == 1
+    wikimedia.search("axolotl")
+    wikimedia.search("axolotl")
+    assert len(commons["api"]) == 2
+    assert list((config.WIKIMEDIA_CACHE / "api").rglob("*.json"))
+
+
+def test_download_is_served_from_the_disk_cache(commons, tmp_path):
+    f = wikimedia.lookup("File:X.jpg")
+    wikimedia.download(f, tmp_path / "a.jpg")
+    wikimedia.download(f, tmp_path / "b.jpg")
+    assert len(commons["files"]) == 1
+    assert (tmp_path / "b.jpg").read_bytes() == b"\xff\xd8jpeg"
+
+
+def test_missing_file_reply_is_not_cached(commons, monkeypatch):
+    monkeypatch.setattr(wikimedia, "get_json",
+                        lambda url, params=None, **kw: {"query": {"pages": {"-1": {"title": "File:N.jpg", "missing": ""}}}})
+    with pytest.raises(FetchError):
+        wikimedia.lookup("File:N.jpg")
+    assert not (config.WIKIMEDIA_CACHE / "api").exists()
+
+
+def test_no_contact_no_live_request_but_cache_still_works(commons, monkeypatch):
+    wikimedia.lookup("File:X.jpg")
+    monkeypatch.setattr(config, "CONTACT", "")
+    assert wikimedia.lookup("File:X.jpg").title == "File:X.jpg"         # cache hit
+    with pytest.raises(FetchError, match="STUDIO_CONTACT"):
+        wikimedia.lookup("File:Other.jpg")
+    assert len(commons["api"]) == 1

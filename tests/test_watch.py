@@ -1,3 +1,6 @@
+import pytest
+
+from studio import watch
 from studio.watch import parse_cuts, parse_ebur128, shot_lengths
 
 
@@ -25,3 +28,27 @@ def test_parse_gaps_handles_silence_running_to_the_end():
     black, silent = parse_gaps(log, 24.0)
     assert black == [(3.2, 4.1)]
     assert silent == [(1.5, 4.0), (20.25, 24.0)]
+
+
+def _marker_video(path, rate):
+    """Every frame is a flat grey whose level encodes its frame number (mod 30), losslessly."""
+    import subprocess
+    subprocess.run(["ffmpeg", "-v", "error", "-y", "-f", "lavfi", "-i",
+                    f"color=c=black:s=320x320:r={rate}:d=4,format=gray,geq=lum='16+7*mod(N\\,30)'",
+                    "-c:v", "ffv1", str(path)], check=True)
+
+
+def _frame_numbers(files):
+    from PIL import Image
+    return [round((Image.open(f).convert("L").getpixel((150, 150)) - 16) / 7) for f in files]
+
+
+@pytest.mark.parametrize("rate,expected", [
+    ("30", [0, 15, 0, 15, 0, 15, 0, 15]),        # 0.0, 0.5, 1.0 ... s at 30 fps: frames 0, 15, 30, 45 ...
+    ("25", [0, 13, 25, 8, 20, 3, 15, 28]),       # first frame at or after each half second (mod 30)
+])
+def test_each_tile_shows_the_frame_of_its_printed_time(tmp_path, rate, expected):
+    video = tmp_path / "markers.mkv"
+    _marker_video(video, rate)
+    files = watch._frames(video, 2.0, tmp_path)
+    assert _frame_numbers(files) == expected

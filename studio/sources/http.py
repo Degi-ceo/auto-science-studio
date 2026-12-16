@@ -1,5 +1,6 @@
 """One polite HTTP session for all source fetchers."""
 import email.utils
+import random
 import time
 
 import requests
@@ -10,8 +11,9 @@ _session = requests.Session()
 _session.headers["User-Agent"] = config.USER_AGENT
 _last_call = 0.0
 MAX_RETRY_WAIT = 60
-ATTEMPTS = 3
+ATTEMPTS = 4
 RETRY_STATUS = {429, 500, 502, 503, 504}
+BACKOFF_S = 2.0        # first wait when the server gives no Retry-After; doubles on each attempt
 
 
 class FetchError(Exception):
@@ -33,9 +35,17 @@ def retry_after(value: str | None, default: float = 10.0) -> float:
     return max(0.0, when.timestamp() - time.time())
 
 
+def backoff(attempt: int, base: float = BACKOFF_S) -> float:
+    """Exponential wait with full jitter for retry `attempt` (1, 2, ...): uniform in [base*2^(n-1)/2, base*2^(n-1)],
+    so clients that failed together do not come back together."""
+    top = base * 2 ** (attempt - 1)
+    return random.uniform(top / 2, top)
+
+
 def get(url: str, *, params: dict | None = None, timeout: int = 60, min_interval: float = 2.0) -> requests.Response:
-    """GET with a gap of `min_interval` seconds between calls and up to two retries on timeouts,
-    connection errors, HTTP 429 and HTTP 5xx."""
+    """GET with a gap of `min_interval` seconds between calls. Timeouts, connection errors, HTTP 429 and HTTP 5xx
+    are retried up to ATTEMPTS times: after the server's Retry-After when it sends one, otherwise after an
+    exponential backoff with jitter. A Retry-After longer than MAX_RETRY_WAIT is an error, not a long sleep."""
     global _last_call
     problem = ""
     for attempt in range(1, ATTEMPTS + 1):
@@ -47,16 +57,19 @@ def get(url: str, *, params: dict | None = None, timeout: int = 60, min_interval
             resp = _session.get(url, params=params, timeout=timeout)
         except (requests.Timeout, requests.ConnectionError) as e:
             problem = str(e)
-            time.sleep(2 * attempt)
+            if attempt < ATTEMPTS:
+                time.sleep(backoff(attempt))
             continue
         except requests.RequestException as e:
             raise FetchError(f"{url}: {e}") from e
         if resp.status_code in RETRY_STATUS:
-            wait = retry_after(resp.headers.get("Retry-After"), default=5.0 * attempt)
+            header = resp.headers.get("Retry-After")
+            wait = retry_after(header, default=backoff(attempt))
             problem = f"HTTP {resp.status_code}"
             if wait > MAX_RETRY_WAIT:
                 raise FetchError(f"{resp.url}: {problem}, server asks to wait {wait:.0f}s")
-            time.sleep(wait)
+            if attempt < ATTEMPTS:
+                time.sleep(wait)
             continue
         if resp.status_code != 200:
             raise FetchError(f"{resp.url}: HTTP {resp.status_code}")

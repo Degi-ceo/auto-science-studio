@@ -26,10 +26,21 @@ MAX_SHOT_S = 6.0      # gate: no single shot (cut to cut) longer than this
 TARGET_LUFS = -14.0   # YouTube/TikTok playback target
 LUFS_TOLERANCE = 1.0
 MAX_TRUE_PEAK = -1.0
+EPS_S = 0.001         # a frame stamped a hair before its slot (29.97 fps rounding) still belongs to it
+
+
+def frame_filter(fps: float) -> str:
+    """Keep the first frame at or after each k / fps seconds: the frame shown at the time printed on its tile.
+
+    ffmpeg's `fps` filter rounds to the nearest output slot and keeps the last frame that falls in it, so at
+    fps=2 each tile showed the picture about a quarter of a second after its label (7 frames at 30 fps).
+    """
+    return (f"select='eq(n\\,0)+gt(floor((t+{EPS_S})*{fps:g})\\,floor((prev_t+{EPS_S})*{fps:g}))',"
+            f"scale={THUMB_W}:-2")
 
 
 def _frames(video: Path, fps: float, tmp: Path) -> list[Path]:
-    subprocess.run(["ffmpeg", "-v", "error", "-i", str(video), "-vf", f"fps={fps},scale={THUMB_W}:-2",
+    subprocess.run(["ffmpeg", "-v", "error", "-i", str(video), "-vf", frame_filter(fps), "-fps_mode", "passthrough",
                     "-q:v", "4", str(tmp / "f%05d.jpg")], check=True)
     return sorted(tmp.glob("f*.jpg"))
 

@@ -181,10 +181,13 @@ def main() -> None:
         if voice:
             wav = ch.dir / "audio" / "voice.wav"
             try:
-                audio.normalize_voice(voice, wav)
+                cuts = audio.normalize_voice(voice, wav, tighten=config.FORMATS[fmt]["tighten_pauses"])
                 words, coverage = align.align(ch.view, wav)
             except (audio.AudioError, align.AlignError) as e:
                 fail(f"{ch.id}: voice alignment failed", [str(e)])
+            if cuts:
+                saved = sum(b - a for a, b in cuts)
+                print(f"[{ch.id}] pauses: {len(cuts)} tightened to {config.PAUSE_TO_MS} ms, {saved / 1000:.1f}s shorter")
             duration = max(audio.duration_ms(wav), words[-1].end_ms + 300)
             print(f"[{ch.id}] align: {coverage:.0%} of words matched, {duration / 1000:.1f}s")
         else:

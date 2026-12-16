@@ -16,17 +16,25 @@ FPS = 30
 # inside the frame margins and clear of burned-in captions; `picture_y`: where a framed element is centred
 # when the camera looks at it. A 9:16 short burns captions in at y 1290, under the picture band and above
 # the platform's own buttons; a 16:9 video ships them as subtitles.srt.
+# `tighten_pauses`: a short shortens the pauses inside the recording before alignment (audio.normalize_voice);
+# a long video keeps the speaker's own pace.
 FORMATS = {
     "short_9x16": {"width": 1080, "height": 1920, "captions": "burned",
-                   "safe": [60, 100, 1020, 1260], "picture_y": 700},
+                   "safe": [60, 100, 1020, 1260], "picture_y": 700, "tighten_pauses": True},
     "long_16x9": {"width": 1920, "height": 1080, "captions": "srt_only",
-                  "safe": [96, 72, 1824, 1008], "picture_y": 540},
+                  "safe": [96, 72, 1824, 1008], "picture_y": 540, "tighten_pauses": False},
 }
 
 # Script length limits live in domains/<id>.json (PLAN_v5 3).
 STAMP_MAX_CHARS = 12
 MAX_PUNCH = 1  # the hard punch-in is kept for the one surprise of an episode
 VIDEO_EXTENSIONS = (".mp4", ".mov", ".webm", ".m4v", ".wmv", ".avi", ".ogv")
+
+# Pause tightening (FORMATS tighten_pauses): a pause inside the recording longer than PAUSE_ABOVE_MS becomes
+# PAUSE_TO_MS; the silence before the first word and after the last is kept as recorded.
+PAUSE_ABOVE_MS = 320
+PAUSE_TO_MS = 180
+PAUSE_RMS = 0.01          # about -40 dBFS on the normalised voice, as align.SILENCE_RMS
 
 # Alignment
 WHISPER_MODEL = os.getenv("WHISPER_MODEL", "small")
@@ -36,9 +44,23 @@ EST_WPM = 165
 EST_BLOCK_PAUSE_MS = 250
 
 # Network
-CONTACT = os.getenv("STUDIO_CONTACT", "educational video pipeline")
-USER_AGENT = f"AutoScienceStudio/2.0 ({CONTACT})"
-THUMB_WIDTH = 1920
+# Wikimedia's User-Agent policy (https://meta.wikimedia.org/wiki/User-Agent_policy): name the bot, give a way to
+# reach its operator (an e-mail address or a web page) and the library. STUDIO_CONTACT holds that contact; without
+# it the pipeline makes no live request to Wikimedia (sources/wikimedia.py), only cache hits.
+CONTACT = os.getenv("STUDIO_CONTACT", "").strip()
+
+
+def user_agent(contact: str = CONTACT) -> str:
+    import requests
+    who = f" ({contact})" if contact else ""
+    return f"AutoScienceStudioBot/2.0{who} python-requests/{requests.__version__}"
+
+
+USER_AGENT = user_agent()
+# Originals wider than THUMB_ABOVE are fetched as a THUMB_WIDTH thumbnail; narrower ones as they are.
+THUMB_WIDTH = 2000
+THUMB_ABOVE = 2400
+WIKIMEDIA_CACHE = CACHE_DIR / "wikimedia"
 MIN_IMAGE_WIDTH = 1200
 
 # Browser used by Remotion. Override with STUDIO_BROWSER on other machines.

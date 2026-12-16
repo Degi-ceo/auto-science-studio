@@ -1,3 +1,5 @@
+import pytest
+
 from studio import align
 
 SCRIPT = {"blocks": [
@@ -65,3 +67,56 @@ def test_transcript_is_cached_per_recording(tmp_path, monkeypatch):
     wav.write_bytes(b"two")  # a new recording is transcribed again
     al.transcript_cached(wav, "en")
     assert len(calls) == 2
+
+
+# --- pause tightening (PR 1) ------------------------------------------------------------------------
+
+def _speech(parts, sr=48000):
+    """Alternating silence and tone: parts = [silence_ms, tone_ms, silence_ms, ...]."""
+    import numpy as np
+    out = []
+    for i, ms in enumerate(parts):
+        n = sr * ms // 1000
+        t = np.arange(n) / sr
+        out.append(np.zeros(n) if i % 2 == 0 else 0.3 * np.sin(2 * np.pi * 220 * t))
+    return np.concatenate(out)
+
+
+def _pauses_ms(x, sr=48000):
+    from studio import audio
+    return [round((b - a) * 1000 / sr) for a, b in audio.quiet_runs(x, sr)]
+
+
+def test_inner_pauses_over_320ms_become_180ms_edges_kept():
+    from studio import audio
+    x = _speech([200, 300, 500, 300, 250, 300, 900, 300, 400])
+    y, cuts = audio.tighten_pauses(x, 48000)
+    assert len(cuts) == 2
+    assert _pauses_ms(x) == [200, 500, 250, 900, 400]
+    assert _pauses_ms(y) == [200, 180, 250, 180, 400]
+    assert abs(len(x) - len(y) - 48 * (500 - 180 + 900 - 180)) <= 48 * 10
+
+
+def _wav(path, x, sr=48000):
+    import wave
+
+    import numpy as np
+    with wave.open(str(path), "wb") as w:
+        w.setnchannels(1)
+        w.setsampwidth(2)
+        w.setframerate(sr)
+        w.writeframes((x * 32767).astype("<i2").tobytes())
+
+
+@pytest.mark.parametrize("fmt", ["short_9x16", "long_16x9"])
+def test_tightening_runs_for_shorts_only(tmp_path, fmt):
+    from studio import audio, config
+    src = tmp_path / "raw.wav"
+    _wav(src, _speech([200, 800, 700, 800, 300]))
+    dest = tmp_path / "voice.wav"
+    cuts = audio.normalize_voice(src, dest, tighten=config.FORMATS[fmt]["tighten_pauses"])
+    before, after = audio.duration_ms(src), audio.duration_ms(dest)
+    if fmt == "short_9x16":
+        assert len(cuts) == 1 and 500 <= before - after <= 540
+    else:
+        assert cuts == [] and abs(before - after) <= 5

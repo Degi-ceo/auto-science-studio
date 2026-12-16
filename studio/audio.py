@@ -39,8 +39,78 @@ def _loudnorm(src: Path, dest: Path, channels: int) -> None:
           f"loudnorm={TARGET}:{measured}", "-ar", str(SR), "-ac", str(channels), str(dest)])
 
 
-def normalize_voice(src: Path, dest: Path) -> None:
+FADE_MS = 5       # crossfade across a cut, so it does not click
+
+
+def quiet_runs(x: np.ndarray, sr: int, rms: float = config.PAUSE_RMS, frame_ms: int = 10) -> list[tuple[int, int]]:
+    """Stretches (start, end) in samples, whole frames of `frame_ms`, quieter than `rms`."""
+    n = sr * frame_ms // 1000
+    frames = x[: len(x) // n * n].reshape(-1, n)
+    quiet = np.sqrt((frames.astype(np.float64) ** 2).mean(axis=1)) < rms
+    out, start = [], None
+    for i, q in enumerate(np.append(quiet, False)):
+        if q and start is None:
+            start = i
+        elif not q and start is not None:
+            out.append((start * n, min(i * n, len(x))))
+            start = None
+    return out
+
+
+def tighten_pauses(x: np.ndarray, sr: int, above_ms: int = config.PAUSE_ABOVE_MS,
+                   to_ms: int = config.PAUSE_TO_MS) -> tuple[np.ndarray, list[tuple[int, int]]]:
+    """Shorten every pause inside the speech that is longer than `above_ms` to `to_ms`, cutting its middle with a
+    short crossfade. Silence before the first sound and after the last is left alone. Returns the samples and the
+    cuts as (start, end) in samples of the input."""
+    runs = quiet_runs(x, sr)
+    above, keep, fade = sr * above_ms // 1000, sr * to_ms // 1000, sr * FADE_MS // 1000
+    cuts = []
+    for a, b in runs:
+        if a == 0 or b >= len(x) or b - a <= above:
+            continue
+        half = keep // 2
+        cuts.append((a + half, b - (keep - half) - fade))   # the fade overlaps, so the pause comes out at to_ms
+    if not cuts:
+        return x, []
+    parts, pos = [], 0
+    for a, b in cuts:
+        head, tail = x[pos:a].astype(np.float64), x[b:b + fade].astype(np.float64)
+        n = min(fade, len(tail), len(head))
+        if n:
+            ramp = np.linspace(0, 1, n)
+            head[-n:] = head[-n:] * (1 - ramp) + tail[:n] * ramp
+        parts.append(head)
+        pos = b + n
+    parts.append(x[pos:].astype(np.float64))
+    return np.concatenate(parts), cuts
+
+
+def _read_wav(path: Path) -> tuple[np.ndarray, int]:
+    with wave.open(str(path), "rb") as w:
+        if w.getsampwidth() != 2 or w.getnchannels() != 1:
+            raise AudioError(f"{path}: expected 16-bit mono WAV")
+        sr = w.getframerate()
+        x = np.frombuffer(w.readframes(w.getnframes()), dtype="<i2").astype(np.float64) / 32768
+    return x, sr
+
+
+def normalize_voice(src: Path, dest: Path, tighten: bool = False) -> list[tuple[int, int]]:
+    """Loudness-normalise the voice to `dest`; with `tighten` (FORMATS tighten_pauses), shorten its long inner
+    pauses too. This happens before alignment, so the transcript cache keys on the tightened file.
+    Returns the cuts in ms of the normalised recording."""
     _loudnorm(src, dest, 1)
+    if not tighten:
+        return []
+    x, sr = _read_wav(dest)
+    y, cuts = tighten_pauses(x, sr)
+    if cuts:
+        pcm = (np.clip(y, -1, 32767 / 32768) * 32768).astype("<i2")
+        with wave.open(str(dest), "wb") as w:
+            w.setnchannels(1)
+            w.setsampwidth(2)
+            w.setframerate(sr)
+            w.writeframes(pcm.tobytes())
+    return [(a * 1000 // sr, b * 1000 // sr) for a, b in cuts]
 
 
 def normalize_music(src: Path, dest: Path) -> None:

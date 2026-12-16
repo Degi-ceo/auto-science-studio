@@ -1,5 +1,8 @@
 """Wikimedia Commons: fetch a file by its exact title, with licence and author."""
+import hashlib
 import html
+import json
+import os
 import re
 from dataclasses import dataclass
 from pathlib import Path
@@ -37,7 +40,8 @@ def clean_html(value: str | None) -> str:
 
 
 def parse_page(page: dict) -> CommonsFile:
-    """Turn one page of an imageinfo API response into a CommonsFile."""
+    """Turn one page of an imageinfo API response into a CommonsFile. An original wider than THUMB_ABOVE is taken
+    as the THUMB_WIDTH thumbnail the query asked for; a narrower one as the original file."""
     title = page.get("title", "?")
     infos = page.get("imageinfo")
     if not infos:
@@ -46,11 +50,16 @@ def parse_page(page: dict) -> CommonsFile:
     meta = {k: v.get("value", "") for k, v in info.get("extmetadata", {}).items()}
     author = dedupe(clean_html(meta.get("Artist")) or clean_html(meta.get("Credit")))
     license_name = clean_html(meta.get("LicenseShortName"))
+    width, height = int(info.get("width") or 0), int(info.get("height") or 0)
+    url = info.get("url") or ""
+    if width > config.THUMB_ABOVE and info.get("thumburl"):
+        width, height = int(info.get("thumbwidth") or 0), int(info.get("thumbheight") or 0)
+        url = info["thumburl"]
     return CommonsFile(
         title=title,
-        width=int(info.get("thumbwidth") or info.get("width") or 0),
-        height=int(info.get("thumbheight") or info.get("height") or 0),
-        download_url=info.get("thumburl") or info.get("url") or "",
+        width=width,
+        height=height,
+        download_url=url,
         page_url=info.get("descriptionurl") or "",
         author=author,
         license=license_name,
@@ -70,34 +79,51 @@ def check_usable(f: CommonsFile) -> None:
         raise FetchError(f"{f.title}: no download URL")
 
 
-# Wikimedia asks automated clients to use these thumbnail widths (https://w.wiki/GHai).
-# Originals on upload.wikimedia.org are rate-limited hard, so we always fetch a scaled thumbnail.
-STANDARD_WIDTHS = [3840, 1920, 1280, 960, 500, 330, 250]
+# --- disk cache (.cache/wikimedia/) -------------------------------------------------------------------
+# API replies and downloaded files are kept on disk, so a rebuild or a second episode with the same picture makes
+# no request at all. A reply is cached only when every page in it was found. Delete the folder to refresh.
+
+def _cache_path(kind: str, key: str, suffix: str) -> Path:
+    digest = hashlib.sha256(key.encode()).hexdigest()
+    return config.WIKIMEDIA_CACHE / kind / f"{digest[:2]}" / f"{digest}{suffix}"
 
 
-def _query(extra: dict, width: int | None = None) -> list[dict]:
+def _write_atomic(path: Path, data: bytes) -> None:
+    path.parent.mkdir(parents=True, exist_ok=True)
+    tmp = path.with_name(f".{path.name}.{os.getpid()}.tmp")
+    tmp.write_bytes(data)
+    tmp.replace(path)
+
+
+def _require_contact() -> None:
+    """Wikimedia's User-Agent policy asks for a way to reach the operator; without one we do not call them."""
+    if not config.CONTACT:
+        raise FetchError("STUDIO_CONTACT is not set: Wikimedia's User-Agent policy needs an e-mail address or web "
+                         "page of the operator in every request. Set it in .env (see .env.example).")
+
+
+def _query(extra: dict) -> list[dict]:
     params = {
         "action": "query", "format": "json", "prop": "imageinfo",
-        "iiprop": "url|size|extmetadata", "iiurlwidth": width or config.THUMB_WIDTH,
+        "iiprop": "url|size|extmetadata", "iiurlwidth": config.THUMB_WIDTH,
         "iiextmetadatafilter": _META, **extra,
     }
+    path = _cache_path("api", json.dumps(params, sort_keys=True), ".json")
+    if path.exists():
+        return list(json.loads(path.read_text()).get("query", {}).get("pages", {}).values())
+    _require_contact()
     data = get_json(API, params=params)
-    return list(data.get("query", {}).get("pages", {}).values())
+    pages = list(data.get("query", {}).get("pages", {}).values())
+    if pages and all(p.get("imageinfo") for p in pages):
+        _write_atomic(path, json.dumps(data).encode())
+    return pages
 
 
 def lookup(title: str) -> CommonsFile:
     pages = _query({"titles": title})
     if not pages:
         raise FetchError(f"{title}: file not found on Wikimedia Commons")
-    f = parse_page(pages[0])
-    if "/thumb/" not in f.download_url and pages[0].get("imageinfo"):
-        # The original is not wider than the requested size, so the API handed back the
-        # original file. Ask again for the largest standard width below it.
-        original = pages[0]["imageinfo"][0].get("width", 0)
-        smaller = [w for w in STANDARD_WIDTHS if w < original]
-        if smaller:
-            f = parse_page(_query({"titles": title}, width=smaller[0])[0])
-    return f
+    return parse_page(pages[0])
 
 
 def search(query: str, limit: int = 8, allow_share_alike: bool = config.ALLOW_SHARE_ALIKE) -> list[CommonsFile]:
@@ -126,7 +152,11 @@ def search(query: str, limit: int = 8, allow_share_alike: bool = config.ALLOW_SH
 
 def download(f: CommonsFile, dest: Path) -> None:
     check_usable(f)
-    resp = get(f.download_url, timeout=120)
-    if not resp.headers.get("content-type", "").startswith("image/"):
-        raise FetchError(f"{f.title}: download did not return an image")
-    dest.write_bytes(resp.content)
+    cached = _cache_path("files", f.download_url, Path(f.download_url.split("?")[0]).suffix.lower())
+    if not cached.exists():
+        _require_contact()
+        resp = get(f.download_url, timeout=120)
+        if not resp.headers.get("content-type", "").startswith("image/"):
+            raise FetchError(f"{f.title}: download did not return an image")
+        _write_atomic(cached, resp.content)
+    dest.write_bytes(cached.read_bytes())
