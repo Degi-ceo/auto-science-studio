@@ -172,8 +172,8 @@
       "dur_ms": 800,
       "cut": false,
       "x": 960.0,
-      "y": 550.6,
-      "scale": 1.8388
+      "y": 554.5,
+      "scale": 1.6556
     },
     {
       "at_ms": 10071,
@@ -203,9 +203,9 @@
       "at_ms": 25942,
       "dur_ms": 700,
       "cut": false,
-      "x": 415.7,
-      "y": 569.6,
-      "scale": 2.3884
+      "x": 403.2,
+      "y": 575.5,
+      "scale": 2.1511
     },
     {
       "at_ms": 29948,
@@ -236,8 +236,8 @@
       "dur_ms": 900,
       "cut": false,
       "x": 960.0,
-      "y": 445.2,
-      "scale": 1.8389
+      "y": 437.5,
+      "scale": 1.6557
     },
     {
       "at_ms": 66504,
@@ -267,7 +267,7 @@
       "home": {
         "x": 0.5,
         "y": 0.4773,
-        "w": 0.5338
+        "w": 0.5931
       },
       "aspect": 0.6817,
       "src": "assets/cast_landing.jpg",
@@ -282,7 +282,7 @@
       "home": {
         "x": 0.5,
         "y": 0.4773,
-        "w": 0.5073
+        "w": 0.5637
       },
       "aspect": 0.7177,
       "src": "assets/cast_ge.jpg",
@@ -333,7 +333,7 @@
       "home": {
         "x": 0.275,
         "y": 0.4773,
-        "w": 0.39
+        "w": 0.4333
       },
       "aspect": 0.7177,
       "src": "assets/cast_ge2.jpg",
@@ -359,8 +359,8 @@
       "caption": "Specimen of the Atlantic Cable, 1856–65 · The Met",
       "home": {
         "x": 0.275,
-        "y": 0.4611,
-        "w": 0.2708
+        "y": 0.4773,
+        "w": 0.3385
       },
       "aspect": 1.3236,
       "src": "assets/cast_cable2.png",
@@ -464,7 +464,7 @@
       "home": {
         "x": 0.5,
         "y": 0.4773,
-        "w": 0.4922
+        "w": 0.5469
       },
       "aspect": 0.74,
       "src": "assets/cast_news.jpg",
@@ -2523,5 +2523,5 @@
       ]
     }
   ],
-  "input_hash": "b2c9def9ad8f78313f8673b6b78f378b28967cc6aceb9a5a82b8a080bdce2717"
+  "input_hash": "861e05d1428bc8b5e3d8b2f8f6a59962e89b784b0eaa1ab43887cb552679ba3b"
 }
