@@ -555,3 +555,64 @@ def test_an_empty_table_after_a_cut_is_found():
               ev(9000, "exit", "b", 400), ev(10_200, "enter", "c")]                 # 0.8 s after the fade
     assert storyboard.empty_stretches(events, 12_000) == [(9400, 10_200)]
     assert storyboard.empty_stretches([ev(600, "enter", "a")], 3000) == [(0, 600)]
+
+
+# --- owner's review of south_sea_1720: hush, labels and slides that captions avoid -------------------------
+
+def test_a_hush_silences_the_music_and_lets_the_picture_go_on():
+    board = copy.deepcopy(BOARD)
+    board["beats"][1]["actions"].insert(0, {"at": "2:Six", "do": "hush", "dur": 1500})
+    tl = _compile(board)
+    (a, b), = tl["audio"]["hushes"]
+    assert b - a == 1500 and tl["audio"]["drops"] == []
+    assert all(e["do"] != "hush" for e in tl["events"])           # sound only: nothing on the table
+    assert any(a <= e["at_ms"] < b for e in tl["events"])         # ... and the picture keeps changing under it
+
+
+def test_a_hush_takes_no_element():
+    board = copy.deepcopy(BOARD)
+    board["beats"][1]["actions"].insert(0, {"at": "2:Six", "do": "hush", "on": "hero"})
+    assert any("takes no 'on'" in e for e in _errors(board))
+
+
+def test_hushes_in_film_time_go_silent_in_the_mix():
+    from studio import assemble, mix
+    from studio.episode import Chapter
+    ch = Chapter("ch01", "ch01", None, "main", "none", {})
+    parts = [assemble.Part(ch, None, None, {"audio": {"drops": [], "hushes": [[1000, 2500]]}}, 10.0)]
+    assert assemble.film_drops(parts, "hushes") == [[1000, 2500]]
+    graph = mix.music_graph([(1, 0.0, 10.0, True, True)], 10.0, [], 1.0, [[1000, 2500]])
+    assert "volume='1-1*clip(" in graph                          # all the way down, not the still's -12 dB
+
+
+def test_an_element_sliding_in_moves_its_strip_through_the_frame():
+    geo = layout.geometry("short_9x16")
+    look = layout.Look(1.0, 8, strip="Two guineas · CC0")
+    cast = {"coin": {"kind": "cutout"}}
+    rect = (540.0, 940.0, 360.0, 360.0)
+    events = [{"at_ms": 1000, "dur_ms": 320, "do": "enter", "on": "coin"}]
+    spans = storyboard._subject_spans(events, cast, {"coin": rect}, {"coin": look}, {"coin": 8}, geo, 5000)
+    first = storyboard._rect_at(spans["coin"], 1000, "smooth_cubic")
+    assert first[1] == rect[1] + 700                              # Stage.tsx: from the bottom, 700 px below
+    assert storyboard._rect_at(spans["coin"], 2000, "smooth_cubic") == rect
+    faded = [dict(events[0], **{"from": "fade"})]
+    spans = storyboard._subject_spans(faded, cast, {"coin": rect}, {"coin": look}, {"coin": 8}, geo, 5000)
+    assert storyboard._rect_at(spans["coin"], 1000, "smooth_cubic") == rect
+
+
+def test_a_caption_moves_off_a_label_written_under_an_element():
+    geo = layout.geometry("short_9x16")
+    look = layout.Look(1.0, 8, strip="Two guineas · CC0")
+    cast = {"coin": {"kind": "cutout"}}
+    rect = (540.0, 940.0, 360.0, 360.0)
+    events = [{"at_ms": 0, "dur_ms": 0, "do": "enter", "on": "coin"},
+              {"at_ms": 1200, "dur_ms": 350, "do": "label", "on": "coin", "text": "debt for shares"}]
+    spans = storyboard._subject_spans(events, cast, {"coin": rect}, {"coin": look}, {"coin": 8}, geo, 5000)
+    label = [k for k in spans if "#label" in k]
+    assert len(label) == 1 and spans[label[0]][0][0] == 1200      # from the label on, to the end
+    still = [{"at_ms": 0, "dur_ms": 0, "cut": True, "x": 540.0, "y": 960.0, "scale": 1.0}]
+    page = {"start_ms": 1100, "end_ms": 2000, "words": [{"text": "nation's", "start_ms": 1100, "end_ms": 2000}]}
+    moved = storyboard.place_captions([dict(page)], still, spans, geo)[0]
+    assert moved.get("y") not in (None, storyboard.CAPTION_Y)
+    del spans[label[0]]
+    assert "y" not in storyboard.place_captions([dict(page)], still, spans, geo)[0]

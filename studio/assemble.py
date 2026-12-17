@@ -71,9 +71,10 @@ def music_runs(parts: list[Part], length: float) -> list[tuple[str, float, float
     return out
 
 
-def film_drops(parts: list[Part]) -> list[list[int]]:
+def film_drops(parts: list[Part], key: str = "drops") -> list[list[int]]:
+    """The chapters' music dips (`drops`, or `hushes`), in film time."""
     return [[round(p.start_s * 1000) + a, round(p.start_s * 1000) + b]
-            for p in parts for a, b in p.timeline["audio"].get("drops", [])]
+            for p in parts for a, b in p.timeline["audio"].get(key, [])]
 
 
 def _srt_time(ms: int) -> str:
@@ -173,7 +174,8 @@ def assemble(ep: Episode, parts: list[Part], dest: Path) -> dict:
         for name, a, b, fi, fo in runs:
             inputs.append(music_file(ep, name))
             indexed.append((len(inputs) - 1, a, b, fi, fo))
-        graph = mix.music_graph(indexed, length, film_drops(parts), MUSIC_CROSSFADE_S)
+        graph = mix.music_graph(indexed, length, film_drops(parts), MUSIC_CROSSFADE_S,
+                                 film_drops(parts, "hushes"))
         cmd = ["ffmpeg", "-hide_banner", "-nostats", "-y"]
         for f in inputs:
             cmd += ["-i", str(f)]

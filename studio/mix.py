@@ -10,10 +10,11 @@ from pathlib import Path
 from studio.audio import AudioError, SR, _run
 
 FORMAT = f"aformat=sample_fmts=fltp:sample_rates={SR}:channel_layouts=stereo"
-MUSIC_DB = -6      # music (already at the voice's loudness) in pauses
+MUSIC_DB = -5      # music (already at the voice's loudness) in pauses
 SFX_DB = -18
-# threshold about -30 dBFS so ordinary speech triggers it; slow release so pauses inside a sentence do not pump
-DUCK = "sidechaincompress=threshold=0.03:ratio=3:attack=20:release=500:makeup=1"
+# threshold about -30 dBFS so ordinary speech triggers it; slow release so pauses inside a sentence do not pump.
+# Ratio 2 (was 3) with MUSIC_DB -5 (was -6): about 3.5 dB more music under the voice (owner's review, south_sea).
+DUCK = "sidechaincompress=threshold=0.03:ratio=2:attack=20:release=500:makeup=1"
 FADE_OUT_S = 1.2
 CEILING = 0.79  # about -2 dBFS, leaves room for the peaks AAC encoding adds
 
@@ -37,8 +38,9 @@ def sfx_events(timeline: dict) -> list[tuple[int, str, float]]:
     return [(e["at_ms"], e["src"], e.get("gain_db", SFX_DB)) for e in timeline["sfx"]]
 
 
-def drop_gain(drops: list[list[int]]) -> str | None:
-    """ffmpeg volume expression: 1 normally, lower inside each still, with short ramps."""
+def drop_gain(drops: list[list[int]], depth: float = DROP_DEPTH) -> str | None:
+    """ffmpeg volume expression: 1 normally, lower by `depth` inside each span (a still; a hush at depth 1 is
+    silence), with short ramps."""
     if not drops:
         return None
     r = DROP_RAMP_S
@@ -46,7 +48,7 @@ def drop_gain(drops: list[list[int]]) -> str | None:
     expr = ramps[0]
     for x in ramps[1:]:
         expr = f"max({expr}\\,{x})"
-    return f"volume='1-{DROP_DEPTH}*{expr}':eval=frame"
+    return f"volume='1-{depth:g}*{expr}':eval=frame"
 
 
 def chapter_graph(timeline: dict) -> tuple[list[str], str]:
@@ -68,12 +70,13 @@ def chapter_graph(timeline: dict) -> tuple[list[str], str]:
 
 
 def music_graph(runs: list[tuple[int, float, float, bool, bool]], dur: float, drops: list[list[int]],
-                fade_s: float) -> str:
+                fade_s: float, hushes: list[list[int]] = ()) -> str:
     """The ffmpeg graph that lays music under the dialogue of the whole film.
 
     Input 0 is the dialogue (voice and effects); each run is (input index, start s, end s, fades in,
     fades out): one track playing on over consecutive chapters that chose it, crossfading `fade_s`
-    into the next. The music dips at stills (`drops`, in film time) and ducks under the dialogue."""
+    into the next. The music dips at stills (`drops`, in film time), stops at hushes and ducks under the
+    dialogue."""
     parts = [f"[0:a]{FORMAT},asplit=2[sc][dlg]"]
     if not runs:
         parts.append("[sc]anullsink")
@@ -94,6 +97,8 @@ def music_graph(runs: list[tuple[int, float, float, bool, bool]], dur: float, dr
         labels.append(f"[m{n}]")
     bed = f"{''.join(labels)}amix=inputs={len(labels)}:normalize=0,apad,atrim=0:{dur:.3f}"
     if g := drop_gain(drops):
+        bed += f",{g}"
+    if g := drop_gain(list(hushes), 1.0):
         bed += f",{g}"
     parts.append(bed + "[music]")
     parts.append(f"[music][sc]{DUCK}[duck]")

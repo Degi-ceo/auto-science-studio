@@ -594,7 +594,8 @@
                     "push",
                     "pull",
                     "punch",
-                    "still"
+                    "still",
+                    "hush"
                   ]
                 },
                 "on": {

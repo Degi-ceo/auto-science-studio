@@ -132,7 +132,13 @@
         63460
       ]
     ],
-    "drops": []
+    "drops": [],
+    "hushes": [
+      [
+        41420,
+        42920
+      ]
+    ]
   },
   "sets": [
     {
@@ -428,6 +434,15 @@
       "job": "identify",
       "question": "What did people lose?",
       "camera_drift": "subtle",
+      "end_ms": 52000,
+      "cut": null
+    },
+    {
+      "id": "date",
+      "start_ms": 52000,
+      "job": "identify",
+      "question": "When was it struck?",
+      "camera_drift": "subtle",
       "end_ms": 55040,
       "cut": null
     },
@@ -552,7 +567,8 @@
       "do": "enter",
       "beat": "company",
       "on": "coin",
-      "why": "the money in the trick: real gold coin of the time"
+      "from": "fade",
+      "why": "the money in the trick: real gold coin of the time; it fades in, so its source strip never slides through the caption"
     },
     {
       "at_ms": 18700,
@@ -625,7 +641,8 @@
       "do": "enter",
       "beat": "climb",
       "on": "coin",
-      "why": "the question is about your money: the coin is back"
+      "from": "fade",
+      "why": "the question is about your money: the coin is back; it fades in, so its source strip never slides through the caption"
     },
     {
       "at_ms": 31860,
@@ -727,6 +744,14 @@
       "why": "a new part of the story: the fall"
     },
     {
+      "at_ms": 42420,
+      "dur_ms": 320,
+      "do": "enter",
+      "beat": "fall",
+      "on": "fall",
+      "why": "the chart comes in under the title card, ready when the card leaves"
+    },
+    {
       "at_ms": 42740,
       "dur_ms": 260,
       "do": "exit",
@@ -736,19 +761,11 @@
     },
     {
       "at_ms": 43220,
-      "dur_ms": 320,
-      "do": "enter",
-      "beat": "fall",
-      "on": "fall",
-      "why": "the same chart, now with September"
-    },
-    {
-      "at_ms": 44880,
-      "dur_ms": 1200,
+      "dur_ms": 2200,
       "do": "draw",
       "beat": "fall",
       "on": "fall",
-      "why": "the bars again, down to the last one"
+      "why": "the bars grow as soon as the card has gone, January first, September landing on '150'"
     },
     {
       "at_ms": 47220,
@@ -764,7 +781,8 @@
       "do": "enter",
       "beat": "gold",
       "on": "coin",
-      "why": "the hero returns: real gold"
+      "from": "fade",
+      "why": "the hero returns: real gold; it fades in, so its source strip never slides through the caption"
     },
     {
       "at_ms": 51140,
@@ -783,7 +801,7 @@
       "at_ms": 52000,
       "dur_ms": 180,
       "do": "stamp",
-      "beat": "gold",
+      "beat": "date",
       "on": "coin",
       "text": "1717",
       "why": "the coin's date is a fixed fact"
@@ -792,7 +810,7 @@
       "at_ms": 54260,
       "dur_ms": 350,
       "do": "label",
-      "beat": "gold",
+      "beat": "date",
       "on": "coin",
       "text": "a promise on paper",
       "why": "what the gold bought"
@@ -914,7 +932,7 @@
       "state": "normal"
     },
     {
-      "at_ms": 43220,
+      "at_ms": 42420,
       "on": "fall",
       "state": "active"
     },
@@ -1322,7 +1340,8 @@
           "start_ms": 14240,
           "end_ms": 14520
         }
-      ]
+      ],
+      "y": 1170
     },
     {
       "start_ms": 14520,
@@ -1433,7 +1452,8 @@
           "start_ms": 18940,
           "end_ms": 19240
         }
-      ]
+      ],
+      "y": 1410
     },
     {
       "start_ms": 19240,
@@ -1454,7 +1474,8 @@
           "start_ms": 19640,
           "end_ms": 20040
         }
-      ]
+      ],
+      "y": 1410
     },
     {
       "start_ms": 20540,
@@ -2190,7 +2211,8 @@
           "start_ms": 54260,
           "end_ms": 54640
         }
-      ]
+      ],
+      "y": 1410
     },
     {
       "start_ms": 55040,
@@ -2391,5 +2413,5 @@
       "y": 1410
     }
   ],
-  "input_hash": "4e43d4997468705716c1aabe68e373bc05715b0ea22e93e7268ff597b18fa163"
+  "input_hash": "a27278db790c8ff7a28c30e4620dd5ab141789243b5e0c0b51ff4f0a775471b9"
 }

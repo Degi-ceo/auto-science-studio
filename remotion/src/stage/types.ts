@@ -270,6 +270,8 @@ export interface StageTimeline {
     music: string | null;
     speech: [number, number][];
     drops: [number, number][];
+    /** Spans [from, to] in ms where the music goes silent (storyboard 'hush'); the picture goes on. Optional: older timelines have none. */
+    hushes?: [number, number][];
   };
   sets: {
     at_ms: number;

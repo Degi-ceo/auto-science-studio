@@ -262,8 +262,9 @@
         {
           "at": "2:trick",
           "do": "enter",
-          "why": "the money in the trick: real gold coin of the time",
-          "on": "coin"
+          "why": "the money in the trick: real gold coin of the time; it fades in, so its source strip never slides through the caption",
+          "on": "coin",
+          "from": "fade"
         },
         {
           "at": "2:debt",
@@ -335,8 +336,9 @@
         {
           "at": "4:Would",
           "do": "enter",
-          "why": "the question is about your money: the coin is back",
-          "on": "coin"
+          "why": "the question is about your money: the coin is back; it fades in, so its source strip never slides through the caption",
+          "on": "coin",
+          "from": "fade"
         },
         {
           "at": "4:Look",
@@ -426,6 +428,12 @@
       "actions": [
         {
           "at": "6:Then",
+          "do": "hush",
+          "why": "the music stops on 'the music stopped': the words land alone",
+          "dur": 1500
+        },
+        {
+          "at": "6:Then",
           "do": "exit",
           "why": "the party is over",
           "on": "scheme",
@@ -445,17 +453,17 @@
           "on": "card_fall"
         },
         {
-          "at": "6:By",
+          "at": "6:stopped",
           "do": "enter",
-          "why": "the same chart, now with September",
+          "why": "the chart comes in under the title card, ready when the card leaves",
           "on": "fall"
         },
         {
-          "at": "6:worth",
+          "at": "6:By",
           "do": "draw",
-          "why": "the bars again, down to the last one",
+          "why": "the bars grow as soon as the card has gone, January first, September landing on '150'",
           "on": "fall",
-          "dur": 1200
+          "dur": 2200
         }
       ]
     },
@@ -475,8 +483,9 @@
         {
           "at": "7:And",
           "do": "enter",
-          "why": "the hero returns: real gold",
-          "on": "coin"
+          "why": "the hero returns: real gold; it fades in, so its source strip never slides through the caption",
+          "on": "coin",
+          "from": "fade"
         },
         {
           "at": "7:coin",
@@ -488,7 +497,15 @@
             "x": 0.6,
             "y": 0.45
           }
-        },
+        }
+      ]
+    },
+    {
+      "id": "date",
+      "at": "7:First",
+      "question": "When was it struck?",
+      "job": "identify",
+      "actions": [
         {
           "at": "7:First",
           "do": "stamp",

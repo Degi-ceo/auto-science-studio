@@ -1155,6 +1155,24 @@
             "maxItems": 2,
             "additionalItems": false
           }
+        },
+        "hushes": {
+          "description": "Spans [from, to] in ms where the music goes silent (storyboard 'hush'); the picture goes on. Optional: older timelines have none.",
+          "type": "array",
+          "items": {
+            "type": "array",
+            "items": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "integer"
+              }
+            ],
+            "minItems": 2,
+            "maxItems": 2,
+            "additionalItems": false
+          }
         }
       }
     },

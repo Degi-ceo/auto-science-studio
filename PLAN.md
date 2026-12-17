@@ -1175,6 +1175,23 @@ Plan v5 zamknięty. Dalej punkty z §12/§13, które nie wymagają kredytów ani
     (ceny 128/550/1000, Diabeł i Fortuna, 150 £) czekają na właściciela; `meta.reviewed` zostaje `false`.
   - Draft z głosem i muzyką: 63,8 s, −14,1 LUFS, −2,3 dBTP, `watch --continuous` przechodzi (głośność i cisza
     sprawdzane, film jest normalizowany).
+- 2026-12-17 — przegląd draftu `south_sea_1720` przez właściciela (5 poprawek, 0 kredytów):
+  - **Napisy omijają etykiety i wjazd elementu.** `_subject_spans` modeluje teraz wjazd z boku (Stage.tsx: 700 px od
+    dołu, krzywa `appear` świata, kroki 40 ms) i etykietę pod elementem (`<id>#label…#strip`, od `label` do kolejnej
+    etykiety lub wyjścia). `STRIP_TOUCH` 0,15 → 0: napis nie dotyka paska ani etykiety nawet w trakcie wjazdu.
+    18 s: „nation's debt for” idzie na 1410, etykieta DEBT FOR SHARES zostaje czysta. 17 s: pasek monety
+    przejeżdżał przez każdą wysokość napisu, więc moneta przy „trick:” wchodzi przez `from: fade`.
+  - 52 s: pieczątka `1717` ma własny beat `date` od „First”; znaczniki żyją do końca beatu, więc kółko znika, zanim
+    pieczątka spadnie.
+  - 43 s: wykres `fall` wchodzi pod kartą THE FALL (na „stopped”), słupki rosną od „By” (220 ms po zejściu karty)
+    do „150” (`dur` 2200). Wcześniej przez 1,6 s była sama pusta siatka.
+  - **Zmiana kontraktu:** nowa akcja `hush` (`storyboard.schema.json`; domyślnie 1500 ms, bez `on`): muzyka
+    schodzi do ciszy (rampy 0,35 s), obraz idzie dalej, inaczej niż `still`, który zatrzymuje obraz i ścisza tylko
+    o 12 dB. Timeline dostaje opcjonalne `audio.hushes` (`timeline.v5.schema.json`, `types.ts`). Użyte na
+    „Then the music stopped.” (41,42–42,92 s; podkład tam −59 dB).
+  - Miks dla wszystkich odcinków: `MUSIC_DB` −6 → −5, przyciszanie pod głosem `ratio` 3 → 2. Na tym filmie muzyka
+    pod głosem +3,3 dB (−31,5 → −28,2 dB), w pauzach +2,8 dB. Integracja nadal −14,1 LUFS.
+  - Podsumowanie w `episode.json` bez „A test episode…”.
 
 ## 11. Kiedy wrócić do mocniejszego modelu
 

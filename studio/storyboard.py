@@ -40,6 +40,7 @@ VOCAB: dict[str, dict] = {
     "pull": {"means": "here is the context", "kinds": "*"},
     "punch": {"means": "this is the surprise", "kinds": "*", "sound": True, "need": ["on"]},
     "still": {"means": "this is the question (music drops)", "kinds": []},
+    "hush": {"means": "the music stops; the words land alone", "kinds": []},
 }
 JOBS = {
     "identify": "show what is being named",
@@ -83,6 +84,7 @@ MOOD_SHARE = 6         # at most one mood beat in this many
 NO_MOOD_MS = 10_000
 FIT_MARGIN = 0.92
 STAMP_HOLD_MS = 1200
+HUSH_MS = 1500         # a hush without 'dur': the music is out this long (mix.py ramps it out and back)
 LAND_SLACK_MS = 150    # a change may run this far into the next beat
 STACK_MS = 600         # a loud change holds the eye at least this long, or for as long as it moves
 # Changes that pull the eye. Labels, counts, exits and source credits are quiet; a 0 ms swap belongs to its cut.
@@ -100,7 +102,7 @@ CAPTION_STEP_MS = 100
 CAPTION_HIDDEN = 0.2           # mean share of the caption box on a subject before the page moves
 CAPTION_GAIN = 0.4             # ... and it moves only where that drops to this fraction or less
 STRIP_GAP = 12                 # px a caption keeps from a source strip
-STRIP_TOUCH = 0.15             # share of a page a caption may touch a strip (the strip arriving or leaving)
+STRIP_TOUCH = 0.0              # a caption never touches a strip or label, not even while it slides in (owner's review)
 MARK_GAP = 16                  # px a caption keeps from an evidence mark
 MARK_TOUCH = 0.15              # share of a page a caption may touch a mark (the mark drawing on or the camera arriving)
 MARK_R_MAX = 260               # Stage.tsx: a mark is at most this many px on screen ...
@@ -412,9 +414,9 @@ def check(sb: dict, script: dict) -> tuple[dict, list[str]]:
                 if n not in a:
                     errors.append(f"{aw}: needs '{n}'")
             on = a.get("on")
-            if a["do"] == "still":
+            if a["do"] in ("still", "hush"):
                 if on:
-                    errors.append(f"{aw}: still holds the whole picture, it takes no 'on'")
+                    errors.append(f"{aw}: {a['do']} is about the whole film, it takes no 'on'")
             elif a["do"] == "pull" and on in (None, "table"):
                 pass
             elif on not in cast:
@@ -544,17 +546,35 @@ def _camera(cam: dict, rects: dict, geo: layout.Geometry, zoom: float = 1.0, fra
 
 
 def _subject_spans(events: list[dict], cast: dict, home_rects: dict, looks: dict, border: dict,
-                   geo: layout.Geometry, end_ms: int) -> dict:
-    """When each drawing, print or footage is on the table, and where: id -> [(from, to, rect_from, rect_to)]."""
+                   geo: layout.Geometry, end_ms: int, easing: str = "smooth_cubic") -> dict:
+    """When each drawing, print or footage is on the table, and where: id -> [(from, to, rect_from, rect_to)].
+    Also its source strip ("<id>#strip") and each label written under it, text a caption must not touch."""
     spans: dict[str, list] = {}
     where = dict(home_rects)
     since: dict[str, int] = {}
+    labels: dict[str, list] = {}   # id -> [(from, to or None, text)]
     for ev in sorted(events, key=lambda e: e["at_ms"]):
         on = ev.get("on")
         if on not in cast or cast[on]["kind"] not in SUBJECT_KINDS:
             continue
         t = ev["at_ms"]
-        if ev["do"] == "enter":
+        if ev["do"] in ("label", "exit") and labels.get(on) and labels[on][-1][1] is None:
+            # a label holds until the next label or the end of the exit (state.ts elementAt)
+            la, _, text = labels[on][-1]
+            labels[on][-1] = (la, t + (ev["dur_ms"] if ev["do"] == "exit" else 0), text)
+        if ev["do"] == "label":
+            labels.setdefault(on, []).append((t, None, ev["text"]))
+        if ev["do"] == "enter" and on not in since:
+            # the element slides in from its side (Stage.tsx Element): the rect along the slide, in short steps
+            side = ev.get("from") or ("bottom" if cast[on]["kind"] in REAL_KINDS else "fade")
+            dx, dy = ENTER_SLIDE.get(side, (0, 0))
+            if ev["dur_ms"] > 0 and (dx or dy):
+                x, y, w, h = where[on]
+                for a in range(t, t + ev["dur_ms"], ENTER_STEP_MS):
+                    k = 1 - APPEAR[easing]((a - t) / ev["dur_ms"])
+                    r = (x + dx * k, y + dy * k, w, h)
+                    spans.setdefault(on, []).append((a, min(a + ENTER_STEP_MS, t + ev["dur_ms"]), r, r))
+                t += ev["dur_ms"]
             since[on] = t
         elif ev["do"] == "exit" and on in since:
             spans.setdefault(on, []).append((since.pop(on), t + ev["dur_ms"], where[on], where[on]))
@@ -570,10 +590,31 @@ def _subject_spans(events: list[dict], cast: dict, home_rects: dict, looks: dict
         if looks[on].strip:
             spans[on + STRIP_KEY] = [(a, b, _strip_rect(r0, looks[on], geo), _strip_rect(r1, looks[on], geo))
                                      for a, b, r0, r1 in spans[on]]
+    # the label Stage.tsx writes as the last line under the element: text a caption must not touch either
+    for on, ls in labels.items():
+        for la, lb, text in ls:
+            lb = end_ms if lb is None else lb
+            parts = [(max(a, la), min(b, lb), _label_rect(r0, looks[on], text, geo), _label_rect(r1, looks[on], text, geo))
+                     for a, b, r0, r1 in spans.get(on, []) if a < lb and b > la]
+            spans.setdefault(f"{on}#label{len(spans)}{STRIP_KEY}", []).extend(parts)
     return spans
 
 
 STRIP_KEY = "#strip"
+ENTER_STEP_MS = 40
+ENTER_SLIDE = {"bottom": (0, 700), "top": (0, -700), "left": (-900, 0), "right": (900, 0)}  # Stage.tsx Element
+
+
+# state.ts EASE[easing].appear: how an element eases onto the table
+APPEAR = {"smooth_cubic": lambda p: 1 - (1 - p) ** 3, "editorial_snap": lambda p: 1 - (1 - p) ** 5}
+
+
+def _label_rect(rect: tuple, look: layout.Look, text: str, geo: layout.Geometry) -> tuple[float, float, float, float]:
+    """Centre and size of a label Stage.tsx writes under an element drawn at `rect`: the text block's last line."""
+    x, y, w, _ = rect
+    x0, _, x1, y1 = layout.boxes({"x": x / geo.width, "y": y / geo.height, "w": w / geo.width}, look, text, geo)[-1]
+    lw, lh = min(x1 - x0, layout._text_w(text, look.label_size)), look.label_size * layout.LINE_H
+    return (x0 + x1) / 2, y1 - lh / 2, lw, lh
 
 
 def _strip_rect(rect: tuple, look: layout.Look, geo: layout.Geometry) -> tuple[float, float, float, float]:
@@ -1007,8 +1048,8 @@ def compile_timeline(sb: dict, world: dict, script: dict, words: list[Word], rec
             if not beats[i]["start_ms"] <= t < beats[i]["end_ms"]:
                 errors.append(f"beat '{beat['id']}' {a['do']} at '{a['at']}' ({t / 1000:.2f}s) falls outside "
                               f"its beat ({beats[i]['start_ms'] / 1000:.2f}-{beats[i]['end_ms'] / 1000:.2f}s)")
-            dur = a.get("dur", world["motion"]["dur_ms"][a["do"]])
-            if a["do"] != "still" and t + dur > beats[i]["end_ms"] + LAND_SLACK_MS and i + 1 < len(beats):
+            dur = a.get("dur", HUSH_MS if a["do"] == "hush" else world["motion"]["dur_ms"][a["do"]])
+            if a["do"] not in ("still", "hush") and t + dur > beats[i]["end_ms"] + LAND_SLACK_MS and i + 1 < len(beats):
                 errors.append(f"beat '{beat['id']}' {a['do']} at '{a['at']}' is still moving when the next beat "
                               f"starts ({(t + dur - beats[i]['end_ms']) / 1000:.2f}s over); shorten 'dur'")
             timed.append(Timed(t, i, a, dur))
@@ -1049,7 +1090,7 @@ def compile_timeline(sb: dict, world: dict, script: dict, words: list[Word], rec
     stamps: list[tuple[int, int, set[str]]] = []
     camera = [{"at_ms": 0, "dur_ms": 0, "cut": True, **_camera(sb["opening"]["camera"], rects, geo, frame=frame)}]
     sets = [{"at_ms": 0, "set": sb["opening"].get("set", "light")}]
-    events, sfx, drops, changes = [], [], [], []
+    events, sfx, drops, hushes, changes = [], [], [], [], []
     still_until = -1
     foley = foley_for(world)
     foley_db = world.get("foley", {}).get("gain_db")
@@ -1079,6 +1120,9 @@ def compile_timeline(sb: dict, world: dict, script: dict, words: list[Word], rec
             do_cut(pending_cuts.pop(0))
         a, t, do, on = x.a, x.t, x.a["do"], x.a.get("on")
         where = f"beat '{beats[x.beat]['id']}' {do}" + (f" on '{on}'" if on else "") + f" at {t / 1000:.2f}s"
+        if do == "hush":   # sound only: the picture goes on
+            hushes.append([t, t + x.dur])
+            continue
         if t < still_until:
             errors.append(f"{where}: happens during a still; the question must hold")
         ev = {"at_ms": t, "dur_ms": x.dur, "do": do, "beat": beats[x.beat]["id"]}
@@ -1148,7 +1192,7 @@ def compile_timeline(sb: dict, world: dict, script: dict, words: list[Word], rec
 
     easing = world["motion"]["easing"]
     captions = [p for p in caption_pages(words) if not on_a_stamp(p, stamps)]
-    spans = _subject_spans(events, cast, home_rects, looks, border, geo, duration_ms)
+    spans = _subject_spans(events, cast, home_rects, looks, border, geo, duration_ms, easing)
     off = texts_off_frame(events, camera, spans, looks, geo, easing)
     if off:
         raise StoryboardError(off)
@@ -1224,7 +1268,8 @@ def compile_timeline(sb: dict, world: dict, script: dict, words: list[Word], rec
         # sounds are in sfx and timing in events; of the motion only the curve goes to the renderer
         "world": {k: v for k, v in world.items() if k not in ("foley", "motion")} | {"motion": {"easing": easing}},
         "audio": {"voice": voice, "music": None,
-                  "speech": speech_spans(words), "drops": drops},
+                  "speech": speech_spans(words), "drops": drops,
+                  "hushes": hushes},
         "sets": sets,
         "camera": camera,
         "cast": cast_out,
