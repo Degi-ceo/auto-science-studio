@@ -176,7 +176,7 @@
       "job": "identify",
       "actions": [
         {
-          "at": "1:Mackay",
+          "at": "1:Start",
           "do": "enter",
           "on": "mackay",
           "why": "the storyteller, named"
@@ -286,18 +286,6 @@
           "do": "pull",
           "why": "back out",
           "dur": 900
-        },
-        {
-          "at": "2:Look",
-          "do": "exit",
-          "on": "goldgar",
-          "why": "her words come next"
-        },
-        {
-          "at": "2:Look",
-          "do": "exit",
-          "on": "dug",
-          "why": "her words come next"
         }
       ],
       "camera_drift": "glide"
@@ -308,6 +296,20 @@
       "question": "Was anyone ruined?",
       "job": "prove",
       "actions": [
+        {
+          "at": "3:Not",
+          "do": "exit",
+          "on": "goldgar",
+          "why": "her words come next",
+          "dur": 0
+        },
+        {
+          "at": "3:Not",
+          "do": "exit",
+          "on": "dug",
+          "why": "her words come next",
+          "dur": 0
+        },
         {
           "at": "3:Not",
           "do": "enter",
@@ -539,7 +541,7 @@
           "dur": 0
         },
         {
-          "at": "6:sailor",
+          "at": "6:So",
           "do": "enter",
           "on": "q",
           "why": "the opening story, now a question"

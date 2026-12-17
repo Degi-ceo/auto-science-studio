@@ -63,10 +63,18 @@ def unsupported_numbers(block: dict, script: dict | None = None) -> list[str]:
 _FETCHED: dict[tuple, tuple[str | None, str | None]] = {}
 
 
+CHECKED = (OK_FULLTEXT, OK_ABSTRACT, NOT_FOUND)   # results of a lookup, which offline cannot redo
+
+
 def verify_script(script: dict, domain: dict, offline: bool = False,
-                  ep_dir: Path | None = None) -> tuple[list[dict], list[str]]:
-    """Returns (rows for review.md, blocking problems). Contacts Europe PMC only in strict_quote mode."""
+                  ep_dir: Path | None = None, review: Path | None = None) -> tuple[list[dict], list[str]]:
+    """Returns (rows for review.md, blocking problems). Contacts Europe PMC only in strict_quote mode.
+
+    Offline, a quote check from the last online run (in `review`) is kept while the narration, claim and
+    quote are unchanged; it is not lowered to UNVERIFIED because the source could not be fetched now."""
     v = domain["verification"]
+    earlier = previous_statuses(review) if offline and review is not None else {}
+    kept = 0
     texts: dict[str, tuple[str | None, str | None]] = {}
     missing: set[str] = set()
     for s in script["sources"]:
@@ -101,6 +109,9 @@ def verify_script(script: dict, domain: dict, offline: bool = False,
             elif v["require_quote_match"]:
                 full, abstract = texts.get(c["source_id"], (None, None))
                 status = quote_status(quote, full, abstract)
+                before = earlier.get((str(b["id"]), _cell(b["narration"]), _cell(c["text"]), _cell(quote)))
+                if offline and before in CHECKED:
+                    status, kept = before, kept + 1
             else:
                 status = NOT_CHECKED if quote.strip() else NO_QUOTE
             if status == NOT_FOUND:
@@ -108,6 +119,8 @@ def verify_script(script: dict, domain: dict, offline: bool = False,
                                 f"{quote[:70]}")
             rows.append({"block": b["id"], "narration": b["narration"], "claim": c["text"],
                          "quote": quote, "source": c["source_id"], "status": status})
+    if kept:
+        print(f"[verify] offline: {kept} quote checks kept from the last online run in {review.name}")
     return rows, problems
 
 
@@ -127,6 +140,18 @@ def previous_verdicts(path: Path) -> dict[tuple, str]:
         cells = [c.strip() for c in re.split(r"(?<!\\)\|", line)[1:-1]]
         if len(cells) == 7 and cells[0].isdigit() and cells[6]:
             out[(cells[0], cells[1], cells[2], cells[3])] = cells[6]
+    return out
+
+
+def previous_statuses(path: Path) -> dict[tuple, str]:
+    """Quote checks already written in review.md, keyed like previous_verdicts."""
+    out: dict[tuple, str] = {}
+    if not path.exists():
+        return out
+    for line in path.read_text(encoding="utf-8").splitlines():
+        cells = [c.strip() for c in re.split(r"(?<!\\)\|", line)[1:-1]]
+        if len(cells) == 7 and cells[0].isdigit():
+            out[(cells[0], cells[1], cells[2], cells[3])] = cells[5]
     return out
 
 

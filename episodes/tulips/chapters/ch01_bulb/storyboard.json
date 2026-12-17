@@ -189,7 +189,7 @@
       "job": "question",
       "actions": [
         {
-          "at": "1:sailor",
+          "at": "1:Have",
           "do": "enter",
           "on": "sailor",
           "why": "who the story is about"
@@ -328,10 +328,10 @@
           "at": "3:The ones",
           "do": "pull",
           "why": "back to the whole table",
-          "dur": 600
+          "dur": 0
         },
         {
-          "at": "3:wanted",
+          "at": "3:The ones",
           "do": "enter",
           "on": "tulip",
           "why": "the flower everybody wanted"
@@ -395,10 +395,10 @@
           "at": "4:Then",
           "do": "pull",
           "why": "back to the table",
-          "dur": 600
+          "dur": 0
         },
         {
-          "at": "4:prices",
+          "at": "4:Then",
           "do": "enter",
           "on": "bulb",
           "why": "what was being priced: one bulb"

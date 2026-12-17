@@ -75,6 +75,7 @@ TITLE_WORDS = 6
 TEXT_KINDS = ("label", "route", "chain", "map_route", "timeline_bar", "quote_card", "chart")  # kinds that are on-screen text by themselves
 MAX_TEXTS = 2          # on-screen texts at once, besides captions and source strips
 MAX_STILL_MS = 4000    # longest stretch with nothing changing on screen
+MAX_EMPTY_MS = 400     # longest stretch with nothing but the bare table (and captions) on screen
 MAX_SOUNDS = 5         # sound effects per film (accents; the world's foley does not count)
 FOLEY_DIR = config.SFX_DIR / "foley"
 CAMERA_ACTIONS = ("push", "pull", "punch", "still")  # the camera is not on the table: no foley under these
@@ -729,6 +730,21 @@ def texts_off_frame(events: list[dict], camera: list[dict], spans: dict, looks: 
     return errors
 
 
+def empty_stretches(events: list[dict], duration_ms: int, limit: int = MAX_EMPTY_MS) -> list[tuple[int, int]]:
+    """Stretches longer than `limit` with no element on the table: an exit, then nothing until the next enter.
+    An element counts from its enter to the end of its exit."""
+    shown: dict[str, int] = {}
+    spans: list[tuple[int, int]] = []
+    for ev in sorted(events, key=lambda e: (e["at_ms"], e["do"] != "enter")):
+        on = ev.get("on")
+        if ev["do"] == "enter" and on not in shown:
+            shown[on] = ev["at_ms"]
+        elif ev["do"] == "exit" and on in shown:
+            spans.append((shown.pop(on), ev["at_ms"] + ev["dur_ms"]))
+    spans += [(a, duration_ms) for a in shown.values()]
+    return _gaps(spans, duration_ms, limit)
+
+
 def _gaps(spans: list[tuple[int, int]], end: int, limit: int) -> list[tuple[int, int]]:
     out, reach = [], 0
     for a, b in sorted(spans):
@@ -883,7 +899,8 @@ def title_card_exits(timed: list["Timed"], cast: dict, world: dict, geo: layout.
 
 
 def compile_timeline(sb: dict, world: dict, script: dict, words: list[Word], records: dict, duration_ms: int,
-                     voice: str | None, draft: bool, fmt: str | None = None) -> tuple[dict, list[str]]:
+                     voice: str | None, draft: bool, fmt: str | None = None,
+                     empty_limit_ms: int | None = MAX_EMPTY_MS) -> tuple[dict, list[str]]:
     """Storyboard + timed words -> timeline v5 for one frame format (default: the script's).
 
     `voice` is the recording's path inside the render's public folder (the episode folder), or None.
@@ -1109,6 +1126,10 @@ def compile_timeline(sb: dict, world: dict, script: dict, words: list[Word], rec
              and cast[e["on"]]["kind"] not in OVERLAY_KINDS]   # a title card covers the table on purpose
     errors += layout.check_overlaps(moves, homes, looks, allow, geo)
 
+    # None only for draft_storyboard's own compile: it reports the stretches instead (PLAN §10, 2026-12-17)
+    for a0, b0 in (empty_stretches(events, duration_ms, empty_limit_ms) if empty_limit_ms is not None else []):
+        errors.append(f"{a0 / 1000:.2f}-{b0 / 1000:.2f}s: the table is empty for {(b0 - a0) / 1000:.1f}s "
+                      f"(limit {MAX_EMPTY_MS / 1000:.1f}s); let the next element enter on the word of the cut")
     for a0, b0 in _gaps(changes, duration_ms, MAX_STILL_MS):
         errors.append(f"{a0 / 1000:.1f}-{b0 / 1000:.1f}s: nothing changes on screen for {(b0 - a0) / 1000:.1f}s "
                       f"(limit {MAX_STILL_MS / 1000:.0f}s); add an action or a still")

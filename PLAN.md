@@ -1119,6 +1119,20 @@ Plan v5 zamknięty. Dalej punkty z §12/§13, które nie wymagają kredytów ani
     reguła 600 ms (STACK_MS) przechodziła na prawdziwych czasach.
   - Zostaje: napis na pełnoekranowej rycinie zachodzi na podkreślenie „SOUTH SEA” (place_captions nie ma
     wolnego miejsca); ostrzeżenie o bloku 1 powtarzającym cytat; 9 twierdzeń czeka na sprawdzenie w `review.md`.
+- 2026-12-17 — Plan v6, etap B (B1, B2):
+  - **B1: build offline nie kasuje sprawdzonych cytatów.** `verify_script(..., review=)` wczytuje kolumnę
+    „Quote check” z ostatniego `review.md` i offline zostawia status QUOTE_IN_FULLTEXT / QUOTE_IN_ABSTRACT /
+    QUOTE_NOT_IN_SOURCE, gdy blok, narracja, twierdzenie i cytat są te same. Zmieniony wiersz dostaje świeży
+    status offline. Sprawdzone na aksolotlu i south_sea: `review.md` bez zmian po buildzie offline.
+  - **B2: pusty stół po cięciu.** Nowa reguła kompilatora `empty_stretches` (`MAX_EMPTY_MS = 400`): dłużej
+    niż 0,4 s bez żadnego elementu na stole = błąd z poleceniem, by następny element wszedł na słowie cięcia.
+    Poprawione storyboardy: south_sea (fall, gold, outlived), tulipany ch01 (sailor, leiden, prices) i ch02
+    (mackay, wyjścia goldgar/dug w bicie „none”, back). Wszystkie odcinki kompilują się bez błędów.
+  - **Odstępstwo: `draft_storyboard` nie spełnia reguły B2.** Dwie próby, by planer trzymał stół pełny,
+    rozbiły inne reguły (STACK_MS, 4 s bez ruchu, nakładanie AABB) i zostały cofnięte (zasada 2 prób).
+    `compile_timeline(..., empty_limit_ms=None)` wyłącza regułę tylko we własnej kompilacji planera; planer
+    wypisuje każdy pusty odcinek jako „[draft] to fix before building”. `build_video` reguły nie wyłącza,
+    więc szkic z pustym stołem nie zbuduje się bez poprawki ręcznej. Do decyzji użytkownika: przebudowa planera.
 
 ## 11. Kiedy wrócić do mocniejszego modelu
 

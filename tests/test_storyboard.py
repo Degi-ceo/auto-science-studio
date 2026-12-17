@@ -476,3 +476,11 @@ def test_a_label_under_a_print_that_fills_the_frame_is_an_error():
     errors = _off_frame(6.0)
     assert any("label 'Hogarth'" in e and "off the frame" in e for e in errors)
     assert any("stamp 'LONDON 1720'" in e for e in errors)
+
+
+def test_an_empty_table_after_a_cut_is_found():
+    ev = lambda t, do, on, dur=0: {"at_ms": t, "do": do, "on": on, "dur_ms": dur}
+    events = [ev(0, "enter", "a"), ev(5000, "exit", "a"), ev(5300, "enter", "b"),   # 0.3 s: a breath
+              ev(9000, "exit", "b", 400), ev(10_200, "enter", "c")]                 # 0.8 s after the fade
+    assert storyboard.empty_stretches(events, 12_000) == [(9400, 10_200)]
+    assert storyboard.empty_stretches([ev(600, "enter", "a")], 3000) == [(0, 600)]

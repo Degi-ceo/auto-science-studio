@@ -31,7 +31,9 @@ def test_a_draft_passes_check_and_compiles(ep_id, ch_id, world, fmt):
     sb, tl = ds.draft(ch.view, words, duration, world, fmt, log=lambda *_: None)
     wd, errors = storyboard.check(sb, ch.view)
     assert errors == []
-    tl2, _ = storyboard.compile_timeline(sb, wd, ch.view, words, {}, duration, None, True, fmt)   # raises on AABB etc.
+    # raises on AABB etc.; the empty-table rule is not met by drafts yet (PLAN §10, 2026-12-17): the draft
+    # lists those stretches for the author instead
+    tl2, _ = storyboard.compile_timeline(sb, wd, ch.view, words, {}, duration, None, True, fmt, empty_limit_ms=None)
     assert tl2["beats"] == tl["beats"]
     # every action says why; every beat has a question and a job
     for b in sb["beats"]:

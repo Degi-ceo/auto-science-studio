@@ -749,8 +749,12 @@ def draft(script: dict, words: list[Word], duration: int, world_id: str, fmt: st
         if not errors:
             try:
                 tl, _ = storyboard.compile_timeline(sb, wd, script, words, candidate_records(beats), duration,
-                                                    None, True, fmt)
+                                                    None, True, fmt, empty_limit_ms=None)
                 log(f"[draft] round {n}: 0 errors ({len(sb['beats'])} beats, {len(sb['cast'])} elements)")
+                # the planner does not yet keep the table full across cuts; the build will refuse these
+                for a0, b0 in storyboard.empty_stretches(tl["events"], duration):
+                    log(f"[draft] to fix before building: {a0 / 1000:.2f}-{b0 / 1000:.2f}s the table is empty; "
+                        f"let the next element enter on the word of the cut")
                 return sb, tl
             except storyboard.StoryboardError as e:
                 errors = e.errors

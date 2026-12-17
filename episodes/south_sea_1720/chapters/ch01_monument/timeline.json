@@ -199,7 +199,7 @@
     },
     {
       "at_ms": 55040,
-      "dur_ms": 600,
+      "dur_ms": 0,
       "cut": false,
       "x": 540.0,
       "y": 960.0,
@@ -731,7 +731,7 @@
       "why": "a title card holds 1000 ms (world title_card)"
     },
     {
-      "at_ms": 43700,
+      "at_ms": 43220,
       "dur_ms": 320,
       "do": "enter",
       "beat": "fall",
@@ -755,7 +755,7 @@
       "why": "from the price to what was paid"
     },
     {
-      "at_ms": 47740,
+      "at_ms": 47220,
       "dur_ms": 320,
       "do": "enter",
       "beat": "gold",
@@ -803,13 +803,13 @@
     },
     {
       "at_ms": 55040,
-      "dur_ms": 600,
+      "dur_ms": 0,
       "do": "pull",
       "beat": "outlived",
       "why": "the whole table: both pictures"
     },
     {
-      "at_ms": 55600,
+      "at_ms": 55040,
       "dur_ms": 0,
       "do": "enter",
       "beat": "outlived",
@@ -817,7 +817,7 @@
       "why": "the opening picture, with a new meaning"
     },
     {
-      "at_ms": 59100,
+      "at_ms": 58540,
       "dur_ms": 320,
       "do": "enter",
       "beat": "outlived",
@@ -910,27 +910,27 @@
       "state": "normal"
     },
     {
-      "at_ms": 43700,
+      "at_ms": 43220,
       "on": "fall",
       "state": "active"
     },
     {
-      "at_ms": 47740,
+      "at_ms": 47220,
       "on": "coin",
       "state": "active"
     },
     {
-      "at_ms": 55600,
+      "at_ms": 55040,
       "on": "scheme",
       "state": "active"
     },
     {
-      "at_ms": 59100,
+      "at_ms": 58540,
       "on": "reprint",
       "state": "active"
     },
     {
-      "at_ms": 59100,
+      "at_ms": 58540,
       "on": "scheme",
       "state": "background"
     }
@@ -991,7 +991,7 @@
       "foley": true
     },
     {
-      "at_ms": 47740,
+      "at_ms": 47220,
       "src": "audio/sfx/foley/paper_slide_1.wav",
       "gain_db": -26,
       "foley": true
@@ -1003,13 +1003,13 @@
       "foley": true
     },
     {
-      "at_ms": 55600,
+      "at_ms": 55040,
       "src": "audio/sfx/foley/paper_slide_2.wav",
       "gain_db": -26,
       "foley": true
     },
     {
-      "at_ms": 59100,
+      "at_ms": 58540,
       "src": "audio/sfx/foley/paper_slide_1.wav",
       "gain_db": -26,
       "foley": true
@@ -2268,7 +2268,8 @@
           "start_ms": 58900,
           "end_ms": 59100
         }
-      ]
+      ],
+      "y": 1410
     },
     {
       "start_ms": 59100,
@@ -2383,5 +2384,5 @@
       "y": 1410
     }
   ],
-  "input_hash": "2e6ac7588de28b00824f73a0a8a40150163fd86d076269d1bb7ba5112f4d0b6b"
+  "input_hash": "e587f6dc5b534b587502656e7048e0d450b9d892ec42369ac0dfb6d9acf85e3f"
 }

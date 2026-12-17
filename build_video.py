@@ -105,7 +105,8 @@ def main() -> None:
     gate: list[str] = []
     for ch in chosen:
         lint_problems = lint.lint_blocks(ch.view)
-        rows, problems = verify.verify_script(ch.view, ep.domain, offline=args.offline, ep_dir=ep_dir)
+        rows, problems = verify.verify_script(ch.view, ep.domain, offline=args.offline, ep_dir=ep_dir,
+                                              review=ch.dir / "review.md")
         review = verify.write_review(rows, lint_problems, problems, ch.dir)
         unverified = sum(r["status"] in verify.NEEDS_PERSON for r in rows)
         print(f"[validate] {ch.id}: {len(ch.view['blocks'])} blocks, {len(rows)} claims, "

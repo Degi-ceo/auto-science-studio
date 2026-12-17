@@ -619,7 +619,7 @@
   ],
   "events": [
     {
-      "at_ms": 480,
+      "at_ms": 0,
       "dur_ms": 500,
       "do": "enter",
       "beat": "writer",
@@ -739,18 +739,18 @@
       "why": "back out"
     },
     {
-      "at_ms": 21150,
-      "dur_ms": 400,
+      "at_ms": 22610,
+      "dur_ms": 0,
       "do": "exit",
-      "beat": "archive",
+      "beat": "none",
       "on": "goldgar",
       "why": "her words come next"
     },
     {
-      "at_ms": 21150,
-      "dur_ms": 400,
+      "at_ms": 22610,
+      "dur_ms": 0,
       "do": "exit",
-      "beat": "archive",
+      "beat": "none",
       "on": "dug",
       "why": "her words come next"
     },
@@ -987,7 +987,7 @@
       "why": "last question"
     },
     {
-      "at_ms": 63640,
+      "at_ms": 62990,
       "dur_ms": 500,
       "do": "enter",
       "beat": "back",
@@ -1029,7 +1029,7 @@
   ],
   "focus": [
     {
-      "at_ms": 480,
+      "at_ms": 0,
       "on": "mackay",
       "state": "active"
     },
@@ -1214,7 +1214,7 @@
       "state": "background"
     },
     {
-      "at_ms": 63640,
+      "at_ms": 62990,
       "on": "q",
       "state": "active"
     },
@@ -1236,7 +1236,7 @@
   ],
   "sfx": [
     {
-      "at_ms": 480,
+      "at_ms": 0,
       "src": "audio/sfx/foley/pencil_1.wav",
       "gain_db": -24,
       "foley": true
@@ -1314,7 +1314,7 @@
       "foley": true
     },
     {
-      "at_ms": 63640,
+      "at_ms": 62990,
       "src": "audio/sfx/foley/pencil_1.wav",
       "gain_db": -24,
       "foley": true
@@ -2837,5 +2837,5 @@
       ]
     }
   ],
-  "input_hash": "3753337cb624cef69267450b6bfe16dc7823d85aa2e949f1ec6eb1caf631f9a4"
+  "input_hash": "936d73537be6865e14a1aa3271580bce393cbefde84e98c220ed57086f04237c"
 }

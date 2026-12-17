@@ -213,3 +213,22 @@ def test_stock_needs_the_domain_to_allow_it(tmp_path, monkeypatch):
     monkeypatch.setattr(domain, "DOMAINS_DIR", tmp_path)
     with pytest.raises(domain.DomainError, match="allow_stock_broll"):
         domain.load_domain("essay")
+
+
+def test_offline_keeps_the_quote_checks_of_the_last_online_run(good_script, tmp_path, no_network):
+    dom = domain.load_domain("science")
+    rows, _ = verify.verify_script(good_script, dom, offline=True)
+    assert {r["status"] for r in rows} == {verify.UNVERIFIED}
+    for r in rows:                       # as an online run would have left them
+        r["status"] = verify.OK_FULLTEXT
+    review = verify.write_review(rows, [], [], tmp_path)
+
+    kept, _ = verify.verify_script(good_script, dom, offline=True, review=review)
+    assert {r["status"] for r in kept} == {verify.OK_FULLTEXT}
+
+    changed = copy.deepcopy(good_script)
+    claim = changed["blocks"][0]["claims"][0]
+    claim["quote"] = claim["quote"] + " and more"
+    again, _ = verify.verify_script(changed, dom, offline=True, review=review)
+    first = [r for r in again if r["quote"] == claim["quote"]]
+    assert first and all(r["status"] == verify.UNVERIFIED for r in first)

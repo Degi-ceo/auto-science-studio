@@ -441,7 +441,7 @@
           "on": "card_fall"
         },
         {
-          "at": "6:September",
+          "at": "6:By",
           "do": "enter",
           "why": "the same chart, now with September",
           "on": "fall"
@@ -469,7 +469,7 @@
           "dur": 0
         },
         {
-          "at": "7:gets",
+          "at": "7:And",
           "do": "enter",
           "why": "the hero returns: real gold",
           "on": "coin"
@@ -522,17 +522,17 @@
           "at": "8:Hogarth's",
           "do": "pull",
           "why": "the whole table: both pictures",
-          "dur": 600
+          "dur": 0
         },
         {
-          "at": "8:joke",
+          "at": "8:Hogarth's",
           "do": "enter",
           "why": "the opening picture, with a new meaning",
           "on": "scheme",
           "dur": 0
         },
         {
-          "at": "8:engraved",
+          "at": "8:picture",
           "do": "enter",
           "why": "the same picture, engraved again decades later",
           "on": "reprint"

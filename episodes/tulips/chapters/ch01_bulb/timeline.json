@@ -268,7 +268,7 @@
     },
     {
       "at_ms": 34720,
-      "dur_ms": 600,
+      "dur_ms": 0,
       "cut": false,
       "x": 960.0,
       "y": 540.0,
@@ -284,7 +284,7 @@
     },
     {
       "at_ms": 47320,
-      "dur_ms": 600,
+      "dur_ms": 0,
       "cut": false,
       "x": 960.0,
       "y": 540.0,
@@ -625,7 +625,7 @@
   ],
   "events": [
     {
-      "at_ms": 1100,
+      "at_ms": 0,
       "dur_ms": 500,
       "do": "enter",
       "beat": "sailor",
@@ -764,13 +764,13 @@
     },
     {
       "at_ms": 34720,
-      "dur_ms": 600,
+      "dur_ms": 0,
       "do": "pull",
       "beat": "leiden",
       "why": "back to the whole table"
     },
     {
-      "at_ms": 35480,
+      "at_ms": 34720,
       "dur_ms": 500,
       "do": "enter",
       "beat": "leiden",
@@ -830,13 +830,13 @@
     },
     {
       "at_ms": 47320,
-      "dur_ms": 600,
+      "dur_ms": 0,
       "do": "pull",
       "beat": "prices",
       "why": "back to the table"
     },
     {
-      "at_ms": 48140,
+      "at_ms": 47320,
       "dur_ms": 500,
       "do": "enter",
       "beat": "prices",
@@ -1030,7 +1030,7 @@
   ],
   "focus": [
     {
-      "at_ms": 1100,
+      "at_ms": 0,
       "on": "sailor",
       "state": "active"
     },
@@ -1095,7 +1095,7 @@
       "state": "background"
     },
     {
-      "at_ms": 35480,
+      "at_ms": 34720,
       "on": "tulip",
       "state": "active"
     },
@@ -1120,7 +1120,7 @@
       "state": "background"
     },
     {
-      "at_ms": 48140,
+      "at_ms": 47320,
       "on": "bulb",
       "state": "active"
     },
@@ -1222,7 +1222,7 @@
   ],
   "sfx": [
     {
-      "at_ms": 1100,
+      "at_ms": 0,
       "src": "audio/sfx/foley/pencil_1.wav",
       "gain_db": -24,
       "foley": true
@@ -1264,7 +1264,7 @@
       "foley": true
     },
     {
-      "at_ms": 35480,
+      "at_ms": 34720,
       "src": "audio/sfx/foley/pencil_2.wav",
       "gain_db": -24,
       "foley": true
@@ -1282,7 +1282,7 @@
       "foley": true
     },
     {
-      "at_ms": 48140,
+      "at_ms": 47320,
       "src": "audio/sfx/foley/pencil_2.wav",
       "gain_db": -24,
       "foley": true
@@ -3039,5 +3039,5 @@
       ]
     }
   ],
-  "input_hash": "96781cc1db5cd481a96a926f01ddd6eace7a4e45fa9e59c7d08bae170682b654"
+  "input_hash": "19a34894e95ffa5396725481235f2a7d71b702156ac664b4bc5b2c2d1ba30dde"
 }
