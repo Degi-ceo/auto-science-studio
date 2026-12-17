@@ -1282,6 +1282,34 @@ Plan v5 zamknięty. Dalej punkty z §12/§13, które nie wymagają kredytów ani
     trzeciej części kadru.
   - Bez `voiceover` szkic nie jest normalizowany (−18,9 LUFS; `voiced=False`, zgodnie z kodem); `watch` pomija wtedy
     głośność i ciszę, ale zgłasza 15 „zamrożeń” 2,5–3,5 s (etykiety i karty bez ruchu kamery).
+- 2026-12-17 — **Poprawki silnika po teście `long_16x9` (PR #6, odblokowane przez Kamila).** Build `--draft`
+  `longform_test_atlantic_cable` po poprawkach: 4 rozdziały wyrenderowane od nowa (1177 s) + assemble 98 s = 1275 s,
+  0 kredytów. Plik końcowy: wideo i audio po 258,600 s (plan 258,6 s), ch04 obecny, `subtitles.srt` 287 stron bez nakładek,
+  `chapters_yt.txt` 0:00 / 1:03 / 2:08 / 3:10, `studio.package` OK.
+  - `assemble`: cięcia (`transition_in: none`) łączone `concat` w grafie filtrów (`video_graph`), `xfade` tylko przy
+    przenikaniu; same cięcia nadal przez concat demuxer bez kodowania. Po złożeniu `check_length` (ffprobe, osobno wideo
+    i audio, plan ± 0,25 s): rozbieżność to `AudioError` i kod ≠ 0 (pośredni `picture.mp4` sprawdzany tylko pod kątem
+    wideo). Test regresji z prawdziwym ffmpeg: ch01 --xfade--> ch02 --cut--> ch03 --cut--> ch04 (stary kod gubił 1,9 s).
+  - `srt_cues`: ostatnia strona rozdziału kończy się 30 ms (`SRT_GAP_MS`) przed pierwszą stroną następnego.
+  - Mapa ucięta w ch01/ch02 to **nie był błąd `geo.py`**: po `push` na rycinę kamera zostawała przybliżona (2×, 2,7×)
+    przez cięcie, a mapa wchodziła pod to zbliżenie. Kompilator śledzi teraz, na czym stoi kamera: cięcie bez własnej
+    kamery, gdy przybliżony element już zszedł, wraca na stół; wejście nowego elementu pod takie zbliżenie bez cięcia
+    to błąd z podpowiedzią. W axolotl, south_sea i tulips tor kamery bez zmian. Osobno `geo.PAD` 0,22 → 0,3, żeby
+    nazwa Trinity Bay mieściła się nad punktem (wcześniej leżała na linii trasy).
+  - `timeline_bar`: wbrew poprzedniemu wpisowi jest wyśrodkowany (arkusz `watch` 171,5–175,5 s, kamera scale 1);
+    „lewa trzecia” była złym odczytem klatki w trakcie rysowania osi. Dodany test, że w 16:9 stoi w środku bezpiecznego kadru.
+  - Ryciny w 16:9: `layout.too_small` — `print`/`footage`/`cutout` sam w strefie `center` musi zająć ≥ 55% szerokości
+    albo ≥ 78% wysokości bezpiecznego kadru, w `grid_2x1_*` ≥ 42% / 58%; inaczej błąd kompilacji. Storyboardy testu bez
+    `scale` < 1 (ryciny teraz 57–60% szerokości zamiast 39–53%), axolotl w 16:9 bez `scale 0.8` na zdjęciu.
+    Wykres (`chart`) w `grid_2x1_a` nadal mały, słupek 0,1 ledwie widoczny — poza tą regułą, do decyzji.
+  - Fakty: ch02 claim bez „12 August” (cytat ma tylko 10 August), ch04 cytat rozszerzony o „on the 1858 cable”.
+  - Zamrożenia (progi `watch.py` bez zmian): 16 alertów na pełnych 258,6 s. Wszystkie przy kamerze scale 1 bez ruchu,
+    beat `camera_drift: subtle`; w kadrze same etykiety (9), mapa (2), wykres (3), plansza tytułowa (1), etykiety + wykres (1);
+    odstęp między zmianami 2,8–10,8 s. To prawdziwe bezruchy, nie artefakt pomiaru: `subtle` to ≤ 1,5% przybliżenia
+    gasnące wykładniczo (5 s), po ~2 s to ułamek piksela na 0,5 s. Przyczyna systemowa: kompilator dopuszcza 4 s bez
+    zmiany (`MAX_STILL_MS`), a `watch` zgłasza od 2,5 s. Rekomendacja (niewdrożona): w `long_16x9` beaty z samym tekstem
+    lub danymi domyślnie `camera_drift: glide` i `MAX_STILL_MS` zrównane z `FROZEN_MIN_S`, a rysowanie wykresu/mapy
+    rozciągnięte na całą frazę.
 
 ## 11. Kiedy wrócić do mocniejszego modelu
 
