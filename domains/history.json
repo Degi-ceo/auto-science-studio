@@ -1,0 +1,71 @@
+{
+  "id": "history",
+  "description": "History from books, archives, reports and the web: every claim names its source; quotes are checked by a person, not matched against a paper database.",
+  "verification": {
+    "mode": "source_required",
+    "providers": [
+      "wikimedia",
+      "europepmc",
+      "doi",
+      "url",
+      "wikipedia",
+      "web_archive",
+      "local_pdf",
+      "manual_citation"
+    ],
+    "lookups": [
+      "europepmc",
+      "openalex",
+      "crossref",
+      "wikipedia"
+    ],
+    "require_quote_match": false,
+    "require_claim_for_numbers": true,
+    "require_quote_for_numbers": true,
+    "require_human_review_for_release": true
+  },
+  "licensing": {
+    "allowed": [
+      "PD",
+      "CC0",
+      "CC BY"
+    ],
+    "allow_share_alike": false
+  },
+  "visual_policy": {
+    "allow_generated_illustrations": false,
+    "allow_stock_broll": true,
+    "credit_placement": "caption_and_description",
+    "providers": [
+      "wikimedia",
+      "europepmc",
+      "doi",
+      "manual",
+      "met",
+      "archive"
+    ]
+  },
+  "limits": {
+    "short_9x16": {
+      "words": [
+        110,
+        230
+      ],
+      "blocks": [
+        5,
+        12
+      ]
+    },
+    "long_16x9": {
+      "words": [
+        300,
+        2500
+      ],
+      "blocks": [
+        6,
+        150
+      ]
+    }
+  },
+  "voice_profile": "prompts/voice_profile.md"
+}

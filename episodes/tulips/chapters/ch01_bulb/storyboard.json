@@ -1,0 +1,575 @@
+{
+  "version": 1,
+  "world": {
+    "id": "naturalist_table",
+    "why": "A historian's desk: notes, a map and a ledger of prices on one table."
+  },
+  "opening": {
+    "set": "light",
+    "camera": {
+      "on": "table",
+      "fit": "whole"
+    }
+  },
+  "cast": [
+    {
+      "id": "sailor",
+      "kind": "label",
+      "text": "the sailor",
+      "style": "name",
+      "layout": {
+        "zone": "grid_2x1_a"
+      }
+    },
+    {
+      "id": "bulb",
+      "kind": "drawing",
+      "figure": "bulb",
+      "layout": {
+        "zone": "grid_2x1_b",
+        "scale": 0.8
+      }
+    },
+    {
+      "id": "price",
+      "kind": "label",
+      "text": "3000 florins",
+      "style": "name",
+      "layout": {
+        "zone": "grid_2x1_a"
+      }
+    },
+    {
+      "id": "map",
+      "kind": "map_route",
+      "layout": {
+        "zone": "grid_2x1_a"
+      },
+      "stops": [
+        {
+          "place": "Constantinople",
+          "lon": 28.98,
+          "lat": 41.01
+        },
+        {
+          "place": "Augsburg",
+          "lon": 10.9,
+          "lat": 48.37
+        },
+        {
+          "place": "Leiden",
+          "lon": 4.49,
+          "lat": 52.16
+        }
+      ]
+    },
+    {
+      "id": "gesner",
+      "kind": "label",
+      "text": "Gesner, Augsburg, 1559",
+      "style": "name",
+      "layout": {
+        "zone": "grid_2x1_b"
+      }
+    },
+    {
+      "id": "clusius",
+      "kind": "label",
+      "text": "Clusius, Leiden",
+      "style": "name",
+      "layout": {
+        "zone": "grid_2x1_b"
+      }
+    },
+    {
+      "id": "broken",
+      "kind": "label",
+      "text": "broken tulips",
+      "style": "name",
+      "layout": {
+        "zone": "grid_2x1_b"
+      }
+    },
+    {
+      "id": "rage",
+      "kind": "label",
+      "text": "1634",
+      "style": "name",
+      "layout": {
+        "zone": "grid_2x1_a"
+      }
+    },
+    {
+      "id": "goods",
+      "kind": "chart",
+      "layout": {
+        "zone": "grid_2x1_a"
+      },
+      "chart": {
+        "type": "bar",
+        "unit": "florins",
+        "points": [
+          {
+            "label": "4 oxen",
+            "value": 480
+          },
+          {
+            "label": "8 swine",
+            "value": 240
+          },
+          {
+            "label": "12 sheep",
+            "value": 120
+          },
+          {
+            "label": "a bed",
+            "value": 100
+          }
+        ]
+      }
+    },
+    {
+      "id": "total",
+      "kind": "label",
+      "text": "2500 florins",
+      "style": "name",
+      "layout": {
+        "zone": "grid_2x1_b"
+      }
+    },
+    {
+      "id": "years",
+      "kind": "timeline_bar",
+      "layout": {
+        "zone": "top_center"
+      },
+      "dates": [
+        {
+          "year": 1559,
+          "text": "Augsburg"
+        },
+        {
+          "year": 1634,
+          "text": "the rage"
+        },
+        {
+          "year": 1636,
+          "text": "exchanges"
+        },
+        {
+          "year": 1637,
+          "text": "the crash"
+        }
+      ]
+    },
+    {
+      "id": "sweeps",
+      "kind": "quote_card",
+      "source_id": "mackay1841",
+      "layout": {
+        "zone": "bottom_center"
+      },
+      "quote": "Nobles, citizens, farmers, mechanics, sea-men, footmen, maid-servants, even chimney-sweeps and old clothes-women, dabbled in tulips."
+    },
+    {
+      "id": "tulip",
+      "kind": "drawing",
+      "figure": "tulip",
+      "state": "plain",
+      "layout": {
+        "zone": "grid_2x1_a"
+      }
+    }
+  ],
+  "beats": [
+    {
+      "id": "sailor",
+      "at": "1:Have",
+      "question": "What did the sailor eat?",
+      "job": "question",
+      "actions": [
+        {
+          "at": "1:Have",
+          "do": "enter",
+          "on": "sailor",
+          "why": "who the story is about"
+        },
+        {
+          "at": "1:Holland",
+          "do": "enter",
+          "on": "bulb",
+          "why": "the thing on the counter"
+        },
+        {
+          "at": "1:onion",
+          "do": "label",
+          "on": "bulb",
+          "why": "what the sailor took it for",
+          "text": "an onion?"
+        },
+        {
+          "at": "1:florins",
+          "do": "exit",
+          "on": "sailor",
+          "why": "the price takes his place",
+          "dur": 0
+        },
+        {
+          "at": "1:florins",
+          "do": "enter",
+          "on": "price",
+          "why": "the price lands on the word"
+        },
+        {
+          "at": "1:I'm",
+          "do": "push",
+          "on": "bulb",
+          "why": "my doubt: look at the bulb again",
+          "zoom": 1,
+          "dur": 900
+        },
+        {
+          "at": "1:now",
+          "do": "pull",
+          "why": "back to the table",
+          "dur": 800
+        }
+      ],
+      "camera_drift": "glide"
+    },
+    {
+      "id": "flower",
+      "at": "2:Start",
+      "question": "Where did the tulip come from?",
+      "job": "identify",
+      "cut": {
+        "why": "time_or_place_jumps",
+        "note": "back to 1559"
+      },
+      "actions": [
+        {
+          "at": "2:Start",
+          "do": "exit",
+          "on": "bulb",
+          "why": "from the bulb to its flower's road",
+          "dur": 0
+        },
+        {
+          "at": "2:Start",
+          "do": "exit",
+          "on": "price",
+          "why": "new question",
+          "dur": 0
+        },
+        {
+          "at": "2:Start",
+          "do": "enter",
+          "on": "map",
+          "why": "the flower's road starts on the map"
+        },
+        {
+          "at": "2:1559",
+          "do": "enter",
+          "on": "gesner",
+          "why": "name, place and year as spoken"
+        },
+        {
+          "at": "2:grown",
+          "do": "draw",
+          "on": "map",
+          "why": "the line travels from Constantinople as the bulbs did",
+          "dur": 3000
+        }
+      ],
+      "camera_drift": "glide"
+    },
+    {
+      "id": "leiden",
+      "at": "3:By",
+      "question": "Why these tulips?",
+      "job": "prove",
+      "actions": [
+        {
+          "at": "3:By",
+          "do": "exit",
+          "on": "gesner",
+          "why": "next stop",
+          "dur": 0
+        },
+        {
+          "at": "3:Carolus",
+          "do": "enter",
+          "on": "clusius",
+          "why": "the man in Leiden"
+        },
+        {
+          "at": "3:Leiden",
+          "do": "push",
+          "on": "map",
+          "why": "look at the road's end",
+          "zoom": 1,
+          "dur": 1200
+        },
+        {
+          "at": "3:The ones",
+          "do": "exit",
+          "on": "map",
+          "why": "the map has done its job",
+          "dur": 0
+        },
+        {
+          "at": "3:The ones",
+          "do": "exit",
+          "on": "clusius",
+          "why": "on to the flower itself",
+          "dur": 0
+        },
+        {
+          "at": "3:The ones",
+          "do": "pull",
+          "why": "back to the whole table",
+          "dur": 0
+        },
+        {
+          "at": "3:The ones",
+          "do": "enter",
+          "on": "tulip",
+          "why": "the flower everybody wanted"
+        },
+        {
+          "at": "3:striped",
+          "do": "state",
+          "on": "tulip",
+          "why": "the stripes appear as they are named",
+          "to": "broken"
+        },
+        {
+          "at": "3:broken",
+          "do": "enter",
+          "on": "broken",
+          "why": "what they were called"
+        },
+        {
+          "at": "3:stripes",
+          "do": "label",
+          "on": "tulip",
+          "why": "the twist, said and written on the flower",
+          "text": "a virus"
+        },
+        {
+          "at": "3:prettiest",
+          "do": "push",
+          "on": "tulip",
+          "why": "the prettiest were the sick ones",
+          "zoom": 1,
+          "dur": 1400
+        }
+      ],
+      "camera_drift": "glide"
+    },
+    {
+      "id": "prices",
+      "at": "4:Then",
+      "question": "How much did one bulb cost?",
+      "job": "prove",
+      "cut": {
+        "why": "question_changes",
+        "note": "from flower to price"
+      },
+      "actions": [
+        {
+          "at": "4:Then",
+          "do": "exit",
+          "on": "tulip",
+          "why": "new question",
+          "dur": 0
+        },
+        {
+          "at": "4:Then",
+          "do": "exit",
+          "on": "broken",
+          "why": "new question",
+          "dur": 0
+        },
+        {
+          "at": "4:Then",
+          "do": "pull",
+          "why": "back to the table",
+          "dur": 0
+        },
+        {
+          "at": "4:Then",
+          "do": "enter",
+          "on": "bulb",
+          "why": "what was being priced: one bulb"
+        },
+        {
+          "at": "4:1634",
+          "do": "enter",
+          "on": "rage",
+          "why": "the year of the rage"
+        },
+        {
+          "at": "4:Mackay",
+          "do": "push",
+          "on": "bulb",
+          "why": "the whole country caught it: look at the bulb",
+          "zoom": 1,
+          "dur": 1000
+        },
+        {
+          "at": "4:lists",
+          "do": "exit",
+          "on": "rage",
+          "why": "on to his list"
+        },
+        {
+          "at": "4:Viceroy",
+          "do": "label",
+          "on": "bulb",
+          "why": "the bulb's name, as spoken",
+          "text": "Viceroy"
+        },
+        {
+          "at": "4:called",
+          "do": "pull",
+          "why": "back out for the ledger",
+          "dur": 600
+        },
+        {
+          "at": "4:traded",
+          "do": "enter",
+          "on": "goods",
+          "why": "the ledger of goods"
+        },
+        {
+          "at": "4:four",
+          "do": "draw",
+          "on": "goods",
+          "why": "the bars grow while the goods are listed",
+          "dur": 3800
+        },
+        {
+          "at": "4:wheat",
+          "do": "push",
+          "on": "goods",
+          "why": "and the list goes on",
+          "zoom": 1,
+          "dur": 1300
+        },
+        {
+          "at": "4:Two",
+          "do": "pull",
+          "why": "back out for the sum",
+          "dur": 900
+        },
+        {
+          "at": "4:florins",
+          "do": "exit",
+          "on": "bulb",
+          "why": "the sum takes its place",
+          "dur": 0
+        },
+        {
+          "at": "4:florins",
+          "do": "enter",
+          "on": "total",
+          "why": "the sum lands on its words"
+        }
+      ],
+      "camera_drift": "glide"
+    },
+    {
+      "id": "crash",
+      "at": "5:By",
+      "question": "What happened next?",
+      "job": "consequence",
+      "cut": {
+        "why": "time_or_place_jumps",
+        "note": "to 1636-37"
+      },
+      "actions": [
+        {
+          "at": "5:By",
+          "do": "exit",
+          "on": "goods",
+          "why": "new question",
+          "dur": 0
+        },
+        {
+          "at": "5:By",
+          "do": "exit",
+          "on": "total",
+          "why": "new question",
+          "dur": 0
+        },
+        {
+          "at": "5:By",
+          "do": "enter",
+          "on": "years",
+          "why": "the years in order"
+        },
+        {
+          "at": "5:1636",
+          "do": "draw",
+          "on": "years",
+          "why": "the bar runs to the crash",
+          "dur": 1500
+        },
+        {
+          "at": "5:exchanges",
+          "do": "enter",
+          "on": "sweeps",
+          "why": "Mackay's own list"
+        },
+        {
+          "at": "5:everyone",
+          "do": "push",
+          "on": "sweeps",
+          "why": "who piled in",
+          "zoom": 1,
+          "dur": 1200
+        },
+        {
+          "at": "5:nobles",
+          "do": "draw",
+          "on": "sweeps",
+          "why": "highlight while the list is spoken",
+          "dur": 1800
+        },
+        {
+          "at": "5:February",
+          "do": "pull",
+          "why": "back to the years",
+          "dur": 1200
+        },
+        {
+          "at": "5:stopped",
+          "do": "exit",
+          "on": "sweeps",
+          "why": "the list is over"
+        },
+        {
+          "at": "5:Holland",
+          "do": "push",
+          "on": "years",
+          "why": "the crash on the bar",
+          "zoom": 1,
+          "dur": 1300
+        },
+        {
+          "at": "5:know",
+          "do": "pull",
+          "why": "the whole story, as you know it",
+          "dur": 1000
+        },
+        {
+          "at": "5:So how",
+          "do": "still",
+          "why": "the question to the viewer"
+        }
+      ],
+      "camera_drift": "glide"
+    }
+  ]
+}

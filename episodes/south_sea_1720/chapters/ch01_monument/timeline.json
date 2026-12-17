@@ -1,0 +1,2401 @@
+{
+  "version": 5,
+  "format": "short_9x16",
+  "fps": 30,
+  "width": 1080,
+  "height": 1920,
+  "safe": [
+    60,
+    100,
+    1020,
+    1260
+  ],
+  "captions_mode": "burned",
+  "duration_ms": 63840,
+  "draft": false,
+  "world": {
+    "id": "modern_dossier",
+    "description": "A case file on a dark graphite desk: business, technology, crime and essays. Prints and cutouts lie on the desk lit from above, cold blue marks the evidence, red stamps the facts. The 'light' set is the main desk; 'dark' is the darker back room the story cuts to.",
+    "sets": {
+      "light": {
+        "surface": "#14171C",
+        "surface_edge": "#0E1014",
+        "ink": "#E8ECF1",
+        "ink_soft": "#8B95A3",
+        "grain": 0.05,
+        "wash": "#2A3340",
+        "gill": "#3B6E8F"
+      },
+      "dark": {
+        "surface": "#0B0D10",
+        "surface_edge": "#050607",
+        "ink": "#F1F5F9",
+        "ink_soft": "#7C8794",
+        "grain": 0.04,
+        "wash": "#1E2630",
+        "gill": "#2E5A78"
+      }
+    },
+    "accent": "#38BDF8",
+    "stamp": "#F43F5E",
+    "print": {
+      "border": 6,
+      "border_color": "#F5F7FA",
+      "shadow": "0px 14px 30px rgba(0, 0, 0, 0.55)",
+      "max_rotate": 2,
+      "ink": "#14171C",
+      "ink_soft": "#5B6573"
+    },
+    "label": {
+      "font": "display",
+      "size": 44,
+      "case": "upper"
+    },
+    "source_strip": {
+      "size": 28
+    },
+    "light_from": "top",
+    "texture": {
+      "opacity": 0.05,
+      "step_fps": 8,
+      "blend": "overlay",
+      "vignette": 0.3
+    },
+    "captions": {
+      "font": "display",
+      "weight": 800,
+      "size": 86,
+      "case": "as_written",
+      "halo_px": 10,
+      "shadow": "0px 4px 14px rgba(0, 0, 0, 0.6)",
+      "active": "pill",
+      "active_fill": "#38BDF8",
+      "active_text": "#0B0D10"
+    },
+    "cutout": {
+      "outline_px": 8,
+      "outline_color": "#F5F7FA",
+      "roughness": 0.15,
+      "shadow": "0px 12px 14px rgba(0, 0, 0, 0.55)",
+      "boil": null
+    },
+    "depth": {
+      "blur_px": 2.6,
+      "brightness": 0.75,
+      "opacity": 0.7,
+      "ms": 300
+    },
+    "title_card": {
+      "font": "display",
+      "weight": 900,
+      "case": "upper",
+      "scrim": 0.92,
+      "hold_ms": {
+        "portrait": 1000,
+        "landscape": 2500
+      }
+    },
+    "motion": {
+      "easing": "editorial_snap"
+    }
+  },
+  "audio": {
+    "voice": "chapters/ch01_monument/audio/voice.wav",
+    "music": null,
+    "speech": [
+      [
+        0,
+        2160
+      ],
+      [
+        2690,
+        20040
+      ],
+      [
+        20540,
+        24920
+      ],
+      [
+        25380,
+        25940
+      ],
+      [
+        26800,
+        46760
+      ],
+      [
+        47220,
+        59800
+      ],
+      [
+        60280,
+        63460
+      ]
+    ],
+    "drops": [],
+    "hushes": [
+      [
+        41420,
+        42920
+      ]
+    ]
+  },
+  "sets": [
+    {
+      "at_ms": 0,
+      "set": "dark"
+    }
+  ],
+  "camera": [
+    {
+      "at_ms": 0,
+      "dur_ms": 0,
+      "cut": true,
+      "x": 540.0,
+      "y": 365.6,
+      "scale": 4.0216
+    },
+    {
+      "at_ms": 5880,
+      "dur_ms": 650,
+      "cut": false,
+      "x": 757.8,
+      "y": 325.7,
+      "scale": 9.6518
+    },
+    {
+      "at_ms": 13940,
+      "dur_ms": 0,
+      "cut": false,
+      "x": 540.0,
+      "y": 960.0,
+      "scale": 1.0
+    },
+    {
+      "at_ms": 33520,
+      "dur_ms": 900,
+      "cut": false,
+      "x": 558.7,
+      "y": 369.7,
+      "scale": 3.5127
+    },
+    {
+      "at_ms": 36860,
+      "dur_ms": 700,
+      "cut": false,
+      "x": 540.0,
+      "y": 960.0,
+      "scale": 1.0
+    },
+    {
+      "at_ms": 38020,
+      "dur_ms": 800,
+      "cut": false,
+      "x": 297.3,
+      "y": 418.4,
+      "scale": 3.832
+    },
+    {
+      "at_ms": 40780,
+      "dur_ms": 500,
+      "cut": false,
+      "x": 540.0,
+      "y": 960.0,
+      "scale": 1.0
+    },
+    {
+      "at_ms": 55040,
+      "dur_ms": 0,
+      "cut": false,
+      "x": 540.0,
+      "y": 960.0,
+      "scale": 1.0
+    }
+  ],
+  "cast": [
+    {
+      "id": "scheme",
+      "kind": "print",
+      "caption": "The South Sea Scheme · William Hogarth",
+      "home": {
+        "x": 0.5,
+        "y": 0.1904,
+        "w": 0.5762
+      },
+      "aspect": 0.7979,
+      "src": "assets/cast_scheme.jpg",
+      "width": 2400,
+      "height": 1915,
+      "credit": "CC0"
+    },
+    {
+      "id": "coin",
+      "kind": "cutout",
+      "hero": true,
+      "caption": "Two guineas of George I, 1717",
+      "home": {
+        "x": 0.5,
+        "y": 0.4924,
+        "w": 0.334
+      },
+      "aspect": 0.9959,
+      "src": "assets/cast_coin.png",
+      "width": 1449,
+      "height": 1443,
+      "credit": "CC0"
+    },
+    {
+      "id": "house",
+      "kind": "print",
+      "caption": "South Sea House, Dividend Hall, 1808–10 · Rowlandson & Pugin",
+      "home": {
+        "x": 0.5,
+        "y": 0.1812,
+        "w": 0.5622
+      },
+      "aspect": 0.7594,
+      "src": "assets/cast_house.jpg",
+      "width": 1920,
+      "height": 1458,
+      "credit": "Public domain"
+    },
+    {
+      "id": "card_ride",
+      "kind": "title_card",
+      "title": "THE RIDE",
+      "home": {
+        "x": 0.5,
+        "y": 0.3542,
+        "w": 0.8889
+      },
+      "aspect": 0.6
+    },
+    {
+      "id": "rise",
+      "kind": "chart",
+      "chart": {
+        "type": "bar",
+        "unit": "pounds a share",
+        "points": [
+          {
+            "label": "January",
+            "value": 128,
+            "share": 0.128
+          },
+          {
+            "label": "May",
+            "value": 550,
+            "share": 0.55
+          },
+          {
+            "label": "summer",
+            "value": 1000,
+            "share": 1.0
+          }
+        ]
+      },
+      "home": {
+        "x": 0.5,
+        "y": 0.3542,
+        "w": 0.8059
+      },
+      "aspect": 0.6
+    },
+    {
+      "id": "card_fall",
+      "kind": "title_card",
+      "title": "THE FALL",
+      "home": {
+        "x": 0.5,
+        "y": 0.3542,
+        "w": 0.8889
+      },
+      "aspect": 0.6
+    },
+    {
+      "id": "fall",
+      "kind": "chart",
+      "chart": {
+        "type": "bar",
+        "unit": "pounds a share",
+        "points": [
+          {
+            "label": "January",
+            "value": 128,
+            "share": 0.128
+          },
+          {
+            "label": "May",
+            "value": 550,
+            "share": 0.55
+          },
+          {
+            "label": "summer",
+            "value": 1000,
+            "share": 1.0
+          },
+          {
+            "label": "September",
+            "value": 150,
+            "share": 0.15
+          }
+        ]
+      },
+      "home": {
+        "x": 0.5,
+        "y": 0.3542,
+        "w": 0.8059
+      },
+      "aspect": 0.6
+    },
+    {
+      "id": "reprint",
+      "kind": "print",
+      "caption": "An Emblematic Print on the South Sea · after Hogarth",
+      "home": {
+        "x": 0.5,
+        "y": 0.4924,
+        "w": 0.5739
+      },
+      "aspect": 0.8013,
+      "src": "assets/cast_reprint.jpg",
+      "width": 2400,
+      "height": 1923,
+      "credit": "CC0"
+    }
+  ],
+  "beats": [
+    {
+      "id": "hook",
+      "start_ms": 0,
+      "job": "identify",
+      "question": "What is this picture of?",
+      "camera_drift": "glide",
+      "end_ms": 6720,
+      "cut": null
+    },
+    {
+      "id": "inscription",
+      "start_ms": 6720,
+      "job": "prove",
+      "question": "What does the monument say?",
+      "camera_drift": "subtle",
+      "end_ms": 13940,
+      "cut": null
+    },
+    {
+      "id": "company",
+      "start_ms": 13940,
+      "job": "identify",
+      "question": "Who was the South Sea Company?",
+      "camera_drift": "subtle",
+      "end_ms": 20540,
+      "cut": "question_changes"
+    },
+    {
+      "id": "rise",
+      "start_ms": 20540,
+      "job": "prove",
+      "question": "How high did the shares go?",
+      "camera_drift": "subtle",
+      "end_ms": 28840,
+      "cut": "question_changes"
+    },
+    {
+      "id": "climb",
+      "start_ms": 28840,
+      "job": "question",
+      "question": "Would you have stayed off?",
+      "camera_drift": "subtle",
+      "end_ms": 36860,
+      "cut": null
+    },
+    {
+      "id": "devil",
+      "start_ms": 36860,
+      "job": "prove",
+      "question": "Who gains from the ride?",
+      "camera_drift": "subtle",
+      "end_ms": 41420,
+      "cut": null
+    },
+    {
+      "id": "fall",
+      "start_ms": 41420,
+      "job": "consequence",
+      "question": "What happened next?",
+      "camera_drift": "subtle",
+      "end_ms": 47220,
+      "cut": "question_changes"
+    },
+    {
+      "id": "gold",
+      "start_ms": 47220,
+      "job": "identify",
+      "question": "What did people lose?",
+      "camera_drift": "subtle",
+      "end_ms": 52000,
+      "cut": null
+    },
+    {
+      "id": "date",
+      "start_ms": 52000,
+      "job": "identify",
+      "question": "When was it struck?",
+      "camera_drift": "subtle",
+      "end_ms": 55040,
+      "cut": null
+    },
+    {
+      "id": "outlived",
+      "start_ms": 55040,
+      "job": "consequence",
+      "question": "Why does this still matter?",
+      "camera_drift": "subtle",
+      "end_ms": 63840,
+      "cut": "return_to_opening"
+    }
+  ],
+  "events": [
+    {
+      "at_ms": 0,
+      "dur_ms": 0,
+      "do": "enter",
+      "beat": "hook",
+      "on": "scheme",
+      "why": "the real thing from the first frame: London in 1720, by Hogarth"
+    },
+    {
+      "at_ms": 3460,
+      "dur_ms": 180,
+      "do": "stamp",
+      "beat": "hook",
+      "on": "scheme",
+      "text": "LONDON 1720",
+      "why": "place and date are fixed facts; the whole print is on screen"
+    },
+    {
+      "at_ms": 5880,
+      "dur_ms": 650,
+      "do": "push",
+      "beat": "hook",
+      "on": "scheme",
+      "focus": {
+        "x": 0.85,
+        "y": 0.42
+      },
+      "zoom": 2.4,
+      "why": "the words point at the monument: go there"
+    },
+    {
+      "at_ms": 8620,
+      "dur_ms": 400,
+      "do": "mark",
+      "beat": "inscription",
+      "on": "scheme",
+      "shape": "underline",
+      "point": {
+        "x": 0.84,
+        "y": 0.4265
+      },
+      "size": 0.14,
+      "why": "the inscription is the evidence: underline it as it is read"
+    },
+    {
+      "at_ms": 11580,
+      "dur_ms": 400,
+      "do": "mark",
+      "beat": "inscription",
+      "on": "scheme",
+      "shape": "underline",
+      "point": {
+        "x": 0.862,
+        "y": 0.4815
+      },
+      "size": 0.13,
+      "why": "the culprit, named in stone"
+    },
+    {
+      "at_ms": 12680,
+      "dur_ms": 400,
+      "do": "mark",
+      "beat": "inscription",
+      "on": "scheme",
+      "shape": "underline",
+      "point": {
+        "x": 0.855,
+        "y": 0.523
+      },
+      "size": 0.055,
+      "why": "the year, cut under the name"
+    },
+    {
+      "at_ms": 13940,
+      "dur_ms": 0,
+      "do": "exit",
+      "beat": "company",
+      "on": "scheme",
+      "why": "the picture has made its point; now the company"
+    },
+    {
+      "at_ms": 13940,
+      "dur_ms": 0,
+      "do": "pull",
+      "beat": "company",
+      "why": "back to the whole table"
+    },
+    {
+      "at_ms": 14240,
+      "dur_ms": 320,
+      "do": "enter",
+      "beat": "company",
+      "on": "house",
+      "why": "the company's own house: where the shares lived"
+    },
+    {
+      "at_ms": 15300,
+      "dur_ms": 350,
+      "do": "label",
+      "beat": "company",
+      "on": "house",
+      "text": "South Sea House",
+      "why": "the name of the place, as the company is named"
+    },
+    {
+      "at_ms": 16880,
+      "dur_ms": 320,
+      "do": "enter",
+      "beat": "company",
+      "on": "coin",
+      "from": "fade",
+      "why": "the money in the trick: real gold coin of the time; it fades in, so its source strip never slides through the caption"
+    },
+    {
+      "at_ms": 18700,
+      "dur_ms": 350,
+      "do": "label",
+      "beat": "company",
+      "on": "coin",
+      "text": "debt for shares",
+      "why": "the trick in three words"
+    },
+    {
+      "at_ms": 20540,
+      "dur_ms": 0,
+      "do": "exit",
+      "beat": "rise",
+      "on": "house",
+      "why": "new question"
+    },
+    {
+      "at_ms": 20540,
+      "dur_ms": 0,
+      "do": "exit",
+      "beat": "rise",
+      "on": "coin",
+      "why": "the coin waits; the price takes the stage"
+    },
+    {
+      "at_ms": 20540,
+      "dur_ms": 320,
+      "do": "enter",
+      "beat": "rise",
+      "on": "card_ride",
+      "why": "a new part of the story: the ride up"
+    },
+    {
+      "at_ms": 21860,
+      "dur_ms": 260,
+      "do": "exit",
+      "beat": "rise",
+      "on": "card_ride",
+      "why": "a title card holds 1000 ms (world title_card)"
+    },
+    {
+      "at_ms": 22080,
+      "dur_ms": 320,
+      "do": "enter",
+      "beat": "rise",
+      "on": "rise",
+      "why": "the prices as they are said"
+    },
+    {
+      "at_ms": 22280,
+      "dur_ms": 4100,
+      "do": "draw",
+      "beat": "rise",
+      "on": "rise",
+      "why": "the bars grow with each price, January to summer"
+    },
+    {
+      "at_ms": 28840,
+      "dur_ms": 0,
+      "do": "exit",
+      "beat": "climb",
+      "on": "rise",
+      "why": "from the numbers to the people"
+    },
+    {
+      "at_ms": 28840,
+      "dur_ms": 320,
+      "do": "enter",
+      "beat": "climb",
+      "on": "coin",
+      "from": "fade",
+      "why": "the question is about your money: the coin is back; it fades in, so its source strip never slides through the caption"
+    },
+    {
+      "at_ms": 31860,
+      "dur_ms": 0,
+      "do": "enter",
+      "beat": "climb",
+      "on": "scheme",
+      "why": "back to Hogarth: he drew the answer"
+    },
+    {
+      "at_ms": 33520,
+      "dur_ms": 900,
+      "do": "push",
+      "beat": "climb",
+      "on": "scheme",
+      "focus": {
+        "x": 0.53,
+        "y": 0.36
+      },
+      "zoom": 2.2,
+      "why": "the words point at the wheel"
+    },
+    {
+      "at_ms": 35980,
+      "dur_ms": 400,
+      "do": "mark",
+      "beat": "climb",
+      "on": "scheme",
+      "shape": "circle",
+      "point": {
+        "x": 0.53,
+        "y": 0.36
+      },
+      "why": "a ride that goes round in a circle"
+    },
+    {
+      "at_ms": 36860,
+      "dur_ms": 0,
+      "do": "exit",
+      "beat": "devil",
+      "on": "coin",
+      "why": "the money waits off the table while we look into the print; the pull to the crowd shows the print alone"
+    },
+    {
+      "at_ms": 36860,
+      "dur_ms": 700,
+      "do": "pull",
+      "beat": "devil",
+      "why": "out of the wheel, to find the corner"
+    },
+    {
+      "at_ms": 38020,
+      "dur_ms": 800,
+      "do": "push",
+      "beat": "devil",
+      "on": "scheme",
+      "focus": {
+        "x": 0.11,
+        "y": 0.47
+      },
+      "zoom": 2.4,
+      "why": "the words point at the Devil"
+    },
+    {
+      "at_ms": 40100,
+      "dur_ms": 400,
+      "do": "mark",
+      "beat": "devil",
+      "on": "scheme",
+      "shape": "circle",
+      "point": {
+        "x": 0.11,
+        "y": 0.47
+      },
+      "size": 0.16,
+      "why": "the pieces of Fortune: the evidence"
+    },
+    {
+      "at_ms": 40780,
+      "dur_ms": 500,
+      "do": "pull",
+      "beat": "devil",
+      "why": "out to the whole table before the fall"
+    },
+    {
+      "at_ms": 41420,
+      "dur_ms": 0,
+      "do": "exit",
+      "beat": "fall",
+      "on": "scheme",
+      "why": "the party is over"
+    },
+    {
+      "at_ms": 41420,
+      "dur_ms": 320,
+      "do": "enter",
+      "beat": "fall",
+      "on": "card_fall",
+      "why": "a new part of the story: the fall"
+    },
+    {
+      "at_ms": 42420,
+      "dur_ms": 320,
+      "do": "enter",
+      "beat": "fall",
+      "on": "fall",
+      "why": "the chart comes in under the title card, ready when the card leaves"
+    },
+    {
+      "at_ms": 42740,
+      "dur_ms": 260,
+      "do": "exit",
+      "beat": "fall",
+      "on": "card_fall",
+      "why": "a title card holds 1000 ms (world title_card)"
+    },
+    {
+      "at_ms": 43220,
+      "dur_ms": 2200,
+      "do": "draw",
+      "beat": "fall",
+      "on": "fall",
+      "why": "the bars grow as soon as the card has gone, January first, September landing on '150'"
+    },
+    {
+      "at_ms": 47220,
+      "dur_ms": 0,
+      "do": "exit",
+      "beat": "gold",
+      "on": "fall",
+      "why": "from the price to what was paid"
+    },
+    {
+      "at_ms": 47220,
+      "dur_ms": 320,
+      "do": "enter",
+      "beat": "gold",
+      "on": "coin",
+      "from": "fade",
+      "why": "the hero returns: real gold; it fades in, so its source strip never slides through the caption"
+    },
+    {
+      "at_ms": 51140,
+      "dur_ms": 400,
+      "do": "mark",
+      "beat": "gold",
+      "on": "coin",
+      "shape": "circle",
+      "point": {
+        "x": 0.6,
+        "y": 0.45
+      },
+      "why": "the king on the gold: this is the money"
+    },
+    {
+      "at_ms": 52000,
+      "dur_ms": 180,
+      "do": "stamp",
+      "beat": "date",
+      "on": "coin",
+      "text": "1717",
+      "why": "the coin's date is a fixed fact"
+    },
+    {
+      "at_ms": 54260,
+      "dur_ms": 350,
+      "do": "label",
+      "beat": "date",
+      "on": "coin",
+      "text": "a promise on paper",
+      "why": "what the gold bought"
+    },
+    {
+      "at_ms": 55040,
+      "dur_ms": 0,
+      "do": "exit",
+      "beat": "outlived",
+      "on": "coin",
+      "why": "back to the picture"
+    },
+    {
+      "at_ms": 55040,
+      "dur_ms": 0,
+      "do": "pull",
+      "beat": "outlived",
+      "why": "the whole table: both pictures"
+    },
+    {
+      "at_ms": 55040,
+      "dur_ms": 0,
+      "do": "enter",
+      "beat": "outlived",
+      "on": "scheme",
+      "why": "the opening picture, with a new meaning"
+    },
+    {
+      "at_ms": 58540,
+      "dur_ms": 320,
+      "do": "enter",
+      "beat": "outlived",
+      "on": "reprint",
+      "why": "the same picture, engraved again decades later"
+    },
+    {
+      "at_ms": 62460,
+      "dur_ms": 400,
+      "do": "mark",
+      "beat": "outlived",
+      "on": "reprint",
+      "shape": "circle",
+      "point": {
+        "x": 0.55,
+        "y": 0.36
+      },
+      "why": "the same wheel, still turning"
+    }
+  ],
+  "focus": [
+    {
+      "at_ms": 0,
+      "on": "scheme",
+      "state": "active"
+    },
+    {
+      "at_ms": 14240,
+      "on": "house",
+      "state": "active"
+    },
+    {
+      "at_ms": 16880,
+      "on": "coin",
+      "state": "active"
+    },
+    {
+      "at_ms": 16880,
+      "on": "house",
+      "state": "background"
+    },
+    {
+      "at_ms": 22080,
+      "on": "rise",
+      "state": "active"
+    },
+    {
+      "at_ms": 28840,
+      "on": "coin",
+      "state": "active"
+    },
+    {
+      "at_ms": 31860,
+      "on": "scheme",
+      "state": "active"
+    },
+    {
+      "at_ms": 31860,
+      "on": "coin",
+      "state": "background"
+    },
+    {
+      "at_ms": 36860,
+      "on": "scheme",
+      "state": "normal"
+    },
+    {
+      "at_ms": 38020,
+      "on": "scheme",
+      "state": "active"
+    },
+    {
+      "at_ms": 40780,
+      "on": "scheme",
+      "state": "normal"
+    },
+    {
+      "at_ms": 42420,
+      "on": "fall",
+      "state": "active"
+    },
+    {
+      "at_ms": 47220,
+      "on": "coin",
+      "state": "active"
+    },
+    {
+      "at_ms": 55040,
+      "on": "scheme",
+      "state": "active"
+    },
+    {
+      "at_ms": 58540,
+      "on": "reprint",
+      "state": "active"
+    },
+    {
+      "at_ms": 58540,
+      "on": "scheme",
+      "state": "background"
+    }
+  ],
+  "sfx": [
+    {
+      "at_ms": 0,
+      "src": "audio/sfx/foley/paper_slide_1.wav",
+      "gain_db": -26,
+      "foley": true
+    },
+    {
+      "at_ms": 3460,
+      "src": "audio/sfx/foley/stamp.wav",
+      "gain_db": -26,
+      "foley": true
+    },
+    {
+      "at_ms": 13940,
+      "src": "audio/sfx/foley/paper_slide_2.wav",
+      "gain_db": -26,
+      "foley": true
+    },
+    {
+      "at_ms": 14240,
+      "src": "audio/sfx/foley/paper_slide_2.wav",
+      "gain_db": -26,
+      "foley": true
+    },
+    {
+      "at_ms": 16880,
+      "src": "audio/sfx/foley/paper_slide_1.wav",
+      "gain_db": -26,
+      "foley": true
+    },
+    {
+      "at_ms": 20540,
+      "src": "audio/sfx/foley/paper_slide_2.wav",
+      "gain_db": -26,
+      "foley": true
+    },
+    {
+      "at_ms": 28840,
+      "src": "audio/sfx/foley/paper_slide_1.wav",
+      "gain_db": -26,
+      "foley": true
+    },
+    {
+      "at_ms": 31860,
+      "src": "audio/sfx/foley/paper_slide_1.wav",
+      "gain_db": -26,
+      "foley": true
+    },
+    {
+      "at_ms": 41420,
+      "src": "audio/sfx/foley/paper_slide_2.wav",
+      "gain_db": -26,
+      "foley": true
+    },
+    {
+      "at_ms": 47220,
+      "src": "audio/sfx/foley/paper_slide_1.wav",
+      "gain_db": -26,
+      "foley": true
+    },
+    {
+      "at_ms": 52000,
+      "src": "audio/sfx/foley/stamp.wav",
+      "gain_db": -26,
+      "foley": true
+    },
+    {
+      "at_ms": 55040,
+      "src": "audio/sfx/foley/paper_slide_2.wav",
+      "gain_db": -26,
+      "foley": true
+    },
+    {
+      "at_ms": 58540,
+      "src": "audio/sfx/foley/paper_slide_1.wav",
+      "gain_db": -26,
+      "foley": true
+    }
+  ],
+  "captions": [
+    {
+      "start_ms": 0,
+      "end_ms": 920,
+      "words": [
+        {
+          "text": "This",
+          "start_ms": 0,
+          "end_ms": 300
+        },
+        {
+          "text": "is",
+          "start_ms": 300,
+          "end_ms": 560
+        },
+        {
+          "text": "London",
+          "start_ms": 560,
+          "end_ms": 920
+        }
+      ]
+    },
+    {
+      "start_ms": 920,
+      "end_ms": 2460,
+      "words": [
+        {
+          "text": "losing",
+          "start_ms": 920,
+          "end_ms": 1420
+        },
+        {
+          "text": "its",
+          "start_ms": 1420,
+          "end_ms": 1700
+        },
+        {
+          "text": "mind,",
+          "start_ms": 1700,
+          "end_ms": 2160
+        }
+      ]
+    },
+    {
+      "start_ms": 2690,
+      "end_ms": 3460,
+      "words": [
+        {
+          "text": "drawn",
+          "start_ms": 2690,
+          "end_ms": 2950
+        },
+        {
+          "text": "by",
+          "start_ms": 2900,
+          "end_ms": 3160
+        },
+        {
+          "text": "William",
+          "start_ms": 3160,
+          "end_ms": 3460
+        }
+      ]
+    },
+    {
+      "start_ms": 3460,
+      "end_ms": 4340,
+      "words": [
+        {
+          "text": "Hogarth.",
+          "start_ms": 3460,
+          "end_ms": 4040
+        }
+      ]
+    },
+    {
+      "start_ms": 4460,
+      "end_ms": 4820,
+      "words": [
+        {
+          "text": "And",
+          "start_ms": 4460,
+          "end_ms": 4480
+        },
+        {
+          "text": "he",
+          "start_ms": 4480,
+          "end_ms": 4620
+        },
+        {
+          "text": "hid",
+          "start_ms": 4620,
+          "end_ms": 4820
+        }
+      ]
+    },
+    {
+      "start_ms": 4820,
+      "end_ms": 5760,
+      "words": [
+        {
+          "text": "the",
+          "start_ms": 4820,
+          "end_ms": 4980
+        },
+        {
+          "text": "punchline",
+          "start_ms": 4980,
+          "end_ms": 5520
+        },
+        {
+          "text": "on",
+          "start_ms": 5520,
+          "end_ms": 5760
+        }
+      ]
+    },
+    {
+      "start_ms": 5760,
+      "end_ms": 6600,
+      "words": [
+        {
+          "text": "a",
+          "start_ms": 5760,
+          "end_ms": 5880
+        },
+        {
+          "text": "monument.",
+          "start_ms": 5880,
+          "end_ms": 6300
+        }
+      ]
+    },
+    {
+      "start_ms": 6720,
+      "end_ms": 7340,
+      "words": [
+        {
+          "text": "Read",
+          "start_ms": 6720,
+          "end_ms": 6860
+        },
+        {
+          "text": "it:",
+          "start_ms": 6860,
+          "end_ms": 7040
+        }
+      ]
+    },
+    {
+      "start_ms": 7480,
+      "end_ms": 8200,
+      "words": [
+        {
+          "text": "erected",
+          "start_ms": 7480,
+          "end_ms": 7760
+        },
+        {
+          "text": "in",
+          "start_ms": 7760,
+          "end_ms": 7900
+        },
+        {
+          "text": "memory",
+          "start_ms": 7900,
+          "end_ms": 8200
+        }
+      ]
+    },
+    {
+      "start_ms": 8200,
+      "end_ms": 9040,
+      "words": [
+        {
+          "text": "of",
+          "start_ms": 8200,
+          "end_ms": 8520
+        },
+        {
+          "text": "the",
+          "start_ms": 8520,
+          "end_ms": 8620
+        },
+        {
+          "text": "destruction",
+          "start_ms": 8620,
+          "end_ms": 9040
+        }
+      ]
+    },
+    {
+      "start_ms": 9040,
+      "end_ms": 10260,
+      "words": [
+        {
+          "text": "of",
+          "start_ms": 9040,
+          "end_ms": 9440
+        },
+        {
+          "text": "this",
+          "start_ms": 9440,
+          "end_ms": 9620
+        },
+        {
+          "text": "city.",
+          "start_ms": 9620,
+          "end_ms": 9960
+        }
+      ]
+    },
+    {
+      "start_ms": 10260,
+      "end_ms": 11300,
+      "words": [
+        {
+          "text": "Not",
+          "start_ms": 10260,
+          "end_ms": 10420
+        },
+        {
+          "text": "by",
+          "start_ms": 10420,
+          "end_ms": 10660
+        },
+        {
+          "text": "fire.",
+          "start_ms": 10660,
+          "end_ms": 11040
+        }
+      ]
+    },
+    {
+      "start_ms": 11300,
+      "end_ms": 11860,
+      "words": [
+        {
+          "text": "By",
+          "start_ms": 11300,
+          "end_ms": 11460
+        },
+        {
+          "text": "the",
+          "start_ms": 11460,
+          "end_ms": 11580
+        },
+        {
+          "text": "South",
+          "start_ms": 11580,
+          "end_ms": 11860
+        }
+      ],
+      "y": 1410
+    },
+    {
+      "start_ms": 11860,
+      "end_ms": 12220,
+      "words": [
+        {
+          "text": "Sea,",
+          "start_ms": 11860,
+          "end_ms": 12220
+        }
+      ],
+      "y": 1410
+    },
+    {
+      "start_ms": 12220,
+      "end_ms": 13880,
+      "words": [
+        {
+          "text": "in",
+          "start_ms": 12220,
+          "end_ms": 12680
+        },
+        {
+          "text": "1720.",
+          "start_ms": 12680,
+          "end_ms": 13580
+        }
+      ],
+      "y": 330
+    },
+    {
+      "start_ms": 13940,
+      "end_ms": 14520,
+      "words": [
+        {
+          "text": "The",
+          "start_ms": 13940,
+          "end_ms": 14000
+        },
+        {
+          "text": "South",
+          "start_ms": 14000,
+          "end_ms": 14240
+        },
+        {
+          "text": "Sea",
+          "start_ms": 14240,
+          "end_ms": 14520
+        }
+      ],
+      "y": 1170
+    },
+    {
+      "start_ms": 14520,
+      "end_ms": 15300,
+      "words": [
+        {
+          "text": "Company",
+          "start_ms": 14520,
+          "end_ms": 14900
+        },
+        {
+          "text": "was",
+          "start_ms": 14900,
+          "end_ms": 15160
+        },
+        {
+          "text": "a",
+          "start_ms": 15160,
+          "end_ms": 15300
+        }
+      ]
+    },
+    {
+      "start_ms": 15300,
+      "end_ms": 16000,
+      "words": [
+        {
+          "text": "trading",
+          "start_ms": 15300,
+          "end_ms": 15560
+        },
+        {
+          "text": "company",
+          "start_ms": 15560,
+          "end_ms": 16000
+        }
+      ]
+    },
+    {
+      "start_ms": 16000,
+      "end_ms": 16880,
+      "words": [
+        {
+          "text": "with",
+          "start_ms": 16000,
+          "end_ms": 16260
+        },
+        {
+          "text": "one",
+          "start_ms": 16260,
+          "end_ms": 16580
+        },
+        {
+          "text": "big",
+          "start_ms": 16580,
+          "end_ms": 16880
+        }
+      ]
+    },
+    {
+      "start_ms": 16880,
+      "end_ms": 17560,
+      "words": [
+        {
+          "text": "trick:",
+          "start_ms": 16880,
+          "end_ms": 17260
+        }
+      ]
+    },
+    {
+      "start_ms": 17620,
+      "end_ms": 18220,
+      "words": [
+        {
+          "text": "it",
+          "start_ms": 17620,
+          "end_ms": 17720
+        },
+        {
+          "text": "swapped",
+          "start_ms": 17720,
+          "end_ms": 17960
+        },
+        {
+          "text": "the",
+          "start_ms": 17960,
+          "end_ms": 18220
+        }
+      ]
+    },
+    {
+      "start_ms": 18220,
+      "end_ms": 19240,
+      "words": [
+        {
+          "text": "nation's",
+          "start_ms": 18220,
+          "end_ms": 18700
+        },
+        {
+          "text": "debt",
+          "start_ms": 18700,
+          "end_ms": 18940
+        },
+        {
+          "text": "for",
+          "start_ms": 18940,
+          "end_ms": 19240
+        }
+      ],
+      "y": 1410
+    },
+    {
+      "start_ms": 19240,
+      "end_ms": 20340,
+      "words": [
+        {
+          "text": "its",
+          "start_ms": 19240,
+          "end_ms": 19380
+        },
+        {
+          "text": "own",
+          "start_ms": 19380,
+          "end_ms": 19640
+        },
+        {
+          "text": "shares.",
+          "start_ms": 19640,
+          "end_ms": 20040
+        }
+      ],
+      "y": 1410
+    },
+    {
+      "start_ms": 20540,
+      "end_ms": 21380,
+      "words": [
+        {
+          "text": "In",
+          "start_ms": 20540,
+          "end_ms": 20660
+        },
+        {
+          "text": "January",
+          "start_ms": 20660,
+          "end_ms": 21080
+        }
+      ]
+    },
+    {
+      "start_ms": 21420,
+      "end_ms": 22080,
+      "words": [
+        {
+          "text": "a",
+          "start_ms": 21420,
+          "end_ms": 21520
+        },
+        {
+          "text": "share",
+          "start_ms": 21520,
+          "end_ms": 21700
+        },
+        {
+          "text": "cost",
+          "start_ms": 21700,
+          "end_ms": 22080
+        }
+      ]
+    },
+    {
+      "start_ms": 22080,
+      "end_ms": 24020,
+      "words": [
+        {
+          "text": "about",
+          "start_ms": 22080,
+          "end_ms": 22280
+        },
+        {
+          "text": "128",
+          "start_ms": 22280,
+          "end_ms": 23180
+        },
+        {
+          "text": "pounds.",
+          "start_ms": 23180,
+          "end_ms": 23720
+        }
+      ]
+    },
+    {
+      "start_ms": 24140,
+      "end_ms": 24540,
+      "words": [
+        {
+          "text": "By",
+          "start_ms": 24140,
+          "end_ms": 24300
+        },
+        {
+          "text": "the",
+          "start_ms": 24300,
+          "end_ms": 24400
+        },
+        {
+          "text": "end",
+          "start_ms": 24400,
+          "end_ms": 24540
+        }
+      ]
+    },
+    {
+      "start_ms": 24540,
+      "end_ms": 25220,
+      "words": [
+        {
+          "text": "of",
+          "start_ms": 24540,
+          "end_ms": 24680
+        },
+        {
+          "text": "May,",
+          "start_ms": 24680,
+          "end_ms": 24920
+        }
+      ]
+    },
+    {
+      "start_ms": 25380,
+      "end_ms": 26240,
+      "words": [
+        {
+          "text": "550.",
+          "start_ms": 25380,
+          "end_ms": 25940
+        }
+      ]
+    },
+    {
+      "start_ms": 26800,
+      "end_ms": 27740,
+      "words": [
+        {
+          "text": "That",
+          "start_ms": 26800,
+          "end_ms": 27040
+        },
+        {
+          "text": "summer",
+          "start_ms": 27040,
+          "end_ms": 27380
+        },
+        {
+          "text": "it",
+          "start_ms": 27600,
+          "end_ms": 27740
+        }
+      ]
+    },
+    {
+      "start_ms": 27740,
+      "end_ms": 28164,
+      "words": [
+        {
+          "text": "touched",
+          "start_ms": 27740,
+          "end_ms": 28080
+        },
+        {
+          "text": "a",
+          "start_ms": 28080,
+          "end_ms": 28164
+        }
+      ]
+    },
+    {
+      "start_ms": 28164,
+      "end_ms": 28840,
+      "words": [
+        {
+          "text": "thousand.",
+          "start_ms": 28164,
+          "end_ms": 28840
+        }
+      ]
+    },
+    {
+      "start_ms": 28840,
+      "end_ms": 29600,
+      "words": [
+        {
+          "text": "Would",
+          "start_ms": 28840,
+          "end_ms": 29320
+        },
+        {
+          "text": "you",
+          "start_ms": 29320,
+          "end_ms": 29480
+        },
+        {
+          "text": "have",
+          "start_ms": 29480,
+          "end_ms": 29600
+        }
+      ]
+    },
+    {
+      "start_ms": 29600,
+      "end_ms": 30360,
+      "words": [
+        {
+          "text": "stayed",
+          "start_ms": 29600,
+          "end_ms": 29760
+        },
+        {
+          "text": "off?",
+          "start_ms": 29760,
+          "end_ms": 30060
+        }
+      ]
+    },
+    {
+      "start_ms": 30420,
+      "end_ms": 31820,
+      "words": [
+        {
+          "text": "Almost",
+          "start_ms": 30420,
+          "end_ms": 30640
+        },
+        {
+          "text": "nobody",
+          "start_ms": 30640,
+          "end_ms": 31180
+        },
+        {
+          "text": "did.",
+          "start_ms": 31180,
+          "end_ms": 31520
+        }
+      ]
+    },
+    {
+      "start_ms": 31860,
+      "end_ms": 32220,
+      "words": [
+        {
+          "text": "Look",
+          "start_ms": 31860,
+          "end_ms": 32020
+        },
+        {
+          "text": "at",
+          "start_ms": 32020,
+          "end_ms": 32140
+        },
+        {
+          "text": "the",
+          "start_ms": 32140,
+          "end_ms": 32220
+        }
+      ]
+    },
+    {
+      "start_ms": 32220,
+      "end_ms": 32720,
+      "words": [
+        {
+          "text": "middle",
+          "start_ms": 32220,
+          "end_ms": 32439
+        },
+        {
+          "text": "of",
+          "start_ms": 32439,
+          "end_ms": 32600
+        },
+        {
+          "text": "the",
+          "start_ms": 32600,
+          "end_ms": 32720
+        }
+      ]
+    },
+    {
+      "start_ms": 32720,
+      "end_ms": 33280,
+      "words": [
+        {
+          "text": "picture:",
+          "start_ms": 32720,
+          "end_ms": 32980
+        }
+      ]
+    },
+    {
+      "start_ms": 33380,
+      "end_ms": 34520,
+      "words": [
+        {
+          "text": "a",
+          "start_ms": 33380,
+          "end_ms": 33520
+        },
+        {
+          "text": "merry-go-round,",
+          "start_ms": 33520,
+          "end_ms": 34260
+        }
+      ]
+    },
+    {
+      "start_ms": 34520,
+      "end_ms": 35000,
+      "words": [
+        {
+          "text": "packed",
+          "start_ms": 34520,
+          "end_ms": 34800
+        },
+        {
+          "text": "with",
+          "start_ms": 34800,
+          "end_ms": 35000
+        }
+      ]
+    },
+    {
+      "start_ms": 35000,
+      "end_ms": 35720,
+      "words": [
+        {
+          "text": "riders,",
+          "start_ms": 35000,
+          "end_ms": 35420
+        }
+      ]
+    },
+    {
+      "start_ms": 35740,
+      "end_ms": 36740,
+      "words": [
+        {
+          "text": "going",
+          "start_ms": 35740,
+          "end_ms": 35980
+        },
+        {
+          "text": "nowhere.",
+          "start_ms": 35980,
+          "end_ms": 36440
+        }
+      ]
+    },
+    {
+      "start_ms": 36860,
+      "end_ms": 37240,
+      "words": [
+        {
+          "text": "Down",
+          "start_ms": 36860,
+          "end_ms": 37000
+        },
+        {
+          "text": "on",
+          "start_ms": 37000,
+          "end_ms": 37120
+        },
+        {
+          "text": "the",
+          "start_ms": 37120,
+          "end_ms": 37240
+        }
+      ]
+    },
+    {
+      "start_ms": 37240,
+      "end_ms": 37800,
+      "words": [
+        {
+          "text": "left,",
+          "start_ms": 37240,
+          "end_ms": 37500
+        }
+      ]
+    },
+    {
+      "start_ms": 37900,
+      "end_ms": 38680,
+      "words": [
+        {
+          "text": "the",
+          "start_ms": 37900,
+          "end_ms": 38020
+        },
+        {
+          "text": "Devil",
+          "start_ms": 38020,
+          "end_ms": 38320
+        },
+        {
+          "text": "cuts",
+          "start_ms": 38320,
+          "end_ms": 38680
+        }
+      ]
+    },
+    {
+      "start_ms": 38680,
+      "end_ms": 39580,
+      "words": [
+        {
+          "text": "up",
+          "start_ms": 38680,
+          "end_ms": 38900
+        },
+        {
+          "text": "Fortune",
+          "start_ms": 38900,
+          "end_ms": 39260
+        },
+        {
+          "text": "and",
+          "start_ms": 39260,
+          "end_ms": 39580
+        }
+      ]
+    },
+    {
+      "start_ms": 39580,
+      "end_ms": 40400,
+      "words": [
+        {
+          "text": "throws",
+          "start_ms": 39580,
+          "end_ms": 39880
+        },
+        {
+          "text": "the",
+          "start_ms": 39880,
+          "end_ms": 40100
+        },
+        {
+          "text": "pieces",
+          "start_ms": 40100,
+          "end_ms": 40400
+        }
+      ]
+    },
+    {
+      "start_ms": 40400,
+      "end_ms": 41400,
+      "words": [
+        {
+          "text": "to",
+          "start_ms": 40400,
+          "end_ms": 40660
+        },
+        {
+          "text": "the",
+          "start_ms": 40660,
+          "end_ms": 40780
+        },
+        {
+          "text": "crowd.",
+          "start_ms": 40780,
+          "end_ms": 41100
+        }
+      ]
+    },
+    {
+      "start_ms": 41420,
+      "end_ms": 42000,
+      "words": [
+        {
+          "text": "Then",
+          "start_ms": 41420,
+          "end_ms": 41700
+        }
+      ]
+    },
+    {
+      "start_ms": 42040,
+      "end_ms": 43080,
+      "words": [
+        {
+          "text": "the",
+          "start_ms": 42040,
+          "end_ms": 42140
+        },
+        {
+          "text": "music",
+          "start_ms": 42140,
+          "end_ms": 42420
+        },
+        {
+          "text": "stopped.",
+          "start_ms": 42420,
+          "end_ms": 42780
+        }
+      ]
+    },
+    {
+      "start_ms": 43220,
+      "end_ms": 43580,
+      "words": [
+        {
+          "text": "By",
+          "start_ms": 43220,
+          "end_ms": 43320
+        },
+        {
+          "text": "the",
+          "start_ms": 43320,
+          "end_ms": 43440
+        },
+        {
+          "text": "end",
+          "start_ms": 43440,
+          "end_ms": 43580
+        }
+      ]
+    },
+    {
+      "start_ms": 43580,
+      "end_ms": 44340,
+      "words": [
+        {
+          "text": "of",
+          "start_ms": 43580,
+          "end_ms": 43700
+        },
+        {
+          "text": "September",
+          "start_ms": 43700,
+          "end_ms": 44060
+        }
+      ]
+    },
+    {
+      "start_ms": 44340,
+      "end_ms": 44880,
+      "words": [
+        {
+          "text": "a",
+          "start_ms": 44340,
+          "end_ms": 44440
+        },
+        {
+          "text": "share",
+          "start_ms": 44440,
+          "end_ms": 44680
+        },
+        {
+          "text": "was",
+          "start_ms": 44680,
+          "end_ms": 44880
+        }
+      ]
+    },
+    {
+      "start_ms": 44880,
+      "end_ms": 46180,
+      "words": [
+        {
+          "text": "worth",
+          "start_ms": 44880,
+          "end_ms": 45120
+        },
+        {
+          "text": "about",
+          "start_ms": 45120,
+          "end_ms": 45400
+        },
+        {
+          "text": "150",
+          "start_ms": 45400,
+          "end_ms": 46180
+        }
+      ]
+    },
+    {
+      "start_ms": 46180,
+      "end_ms": 47060,
+      "words": [
+        {
+          "text": "pounds.",
+          "start_ms": 46180,
+          "end_ms": 46760
+        }
+      ]
+    },
+    {
+      "start_ms": 47220,
+      "end_ms": 47740,
+      "words": [
+        {
+          "text": "And",
+          "start_ms": 47220,
+          "end_ms": 47340
+        },
+        {
+          "text": "here's",
+          "start_ms": 47340,
+          "end_ms": 47620
+        },
+        {
+          "text": "what",
+          "start_ms": 47620,
+          "end_ms": 47740
+        }
+      ]
+    },
+    {
+      "start_ms": 47740,
+      "end_ms": 48500,
+      "words": [
+        {
+          "text": "gets",
+          "start_ms": 47740,
+          "end_ms": 47940
+        },
+        {
+          "text": "me:",
+          "start_ms": 47940,
+          "end_ms": 48200
+        }
+      ]
+    },
+    {
+      "start_ms": 48520,
+      "end_ms": 49220,
+      "words": [
+        {
+          "text": "what",
+          "start_ms": 48520,
+          "end_ms": 48640
+        },
+        {
+          "text": "went",
+          "start_ms": 48640,
+          "end_ms": 48840
+        },
+        {
+          "text": "in",
+          "start_ms": 48840,
+          "end_ms": 49220
+        }
+      ]
+    },
+    {
+      "start_ms": 49220,
+      "end_ms": 50180,
+      "words": [
+        {
+          "text": "was",
+          "start_ms": 49220,
+          "end_ms": 49500
+        },
+        {
+          "text": "real.",
+          "start_ms": 49500,
+          "end_ms": 49880
+        }
+      ]
+    },
+    {
+      "start_ms": 50320,
+      "end_ms": 51140,
+      "words": [
+        {
+          "text": "Gold",
+          "start_ms": 50320,
+          "end_ms": 50640
+        },
+        {
+          "text": "like",
+          "start_ms": 50800,
+          "end_ms": 50940
+        },
+        {
+          "text": "this",
+          "start_ms": 50940,
+          "end_ms": 51140
+        }
+      ]
+    },
+    {
+      "start_ms": 51140,
+      "end_ms": 51820,
+      "words": [
+        {
+          "text": "coin",
+          "start_ms": 51140,
+          "end_ms": 51420
+        },
+        {
+          "text": "of",
+          "start_ms": 51420,
+          "end_ms": 51580
+        },
+        {
+          "text": "George",
+          "start_ms": 51580,
+          "end_ms": 51820
+        }
+      ]
+    },
+    {
+      "start_ms": 51820,
+      "end_ms": 52600,
+      "words": [
+        {
+          "text": "the",
+          "start_ms": 51820,
+          "end_ms": 52000
+        },
+        {
+          "text": "First,",
+          "start_ms": 52000,
+          "end_ms": 52300
+        }
+      ]
+    },
+    {
+      "start_ms": 52720,
+      "end_ms": 53540,
+      "words": [
+        {
+          "text": "traded",
+          "start_ms": 52720,
+          "end_ms": 53080
+        },
+        {
+          "text": "for",
+          "start_ms": 53080,
+          "end_ms": 53400
+        },
+        {
+          "text": "a",
+          "start_ms": 53400,
+          "end_ms": 53540
+        }
+      ]
+    },
+    {
+      "start_ms": 53540,
+      "end_ms": 54940,
+      "words": [
+        {
+          "text": "promise",
+          "start_ms": 53540,
+          "end_ms": 53920
+        },
+        {
+          "text": "on",
+          "start_ms": 53920,
+          "end_ms": 54260
+        },
+        {
+          "text": "paper.",
+          "start_ms": 54260,
+          "end_ms": 54640
+        }
+      ],
+      "y": 1410
+    },
+    {
+      "start_ms": 55040,
+      "end_ms": 55860,
+      "words": [
+        {
+          "text": "Hogarth's",
+          "start_ms": 55040,
+          "end_ms": 55600
+        },
+        {
+          "text": "joke",
+          "start_ms": 55600,
+          "end_ms": 55860
+        }
+      ]
+    },
+    {
+      "start_ms": 55860,
+      "end_ms": 56720,
+      "words": [
+        {
+          "text": "outlived",
+          "start_ms": 55860,
+          "end_ms": 56480
+        },
+        {
+          "text": "the",
+          "start_ms": 56480,
+          "end_ms": 56720
+        }
+      ]
+    },
+    {
+      "start_ms": 56720,
+      "end_ms": 56940,
+      "words": [
+        {
+          "text": "bubble.",
+          "start_ms": 56720,
+          "end_ms": 56940
+        }
+      ]
+    },
+    {
+      "start_ms": 56940,
+      "end_ms": 58260,
+      "words": [
+        {
+          "text": "Decades",
+          "start_ms": 56940,
+          "end_ms": 57740
+        },
+        {
+          "text": "later",
+          "start_ms": 57740,
+          "end_ms": 58000
+        },
+        {
+          "text": "the",
+          "start_ms": 58180,
+          "end_ms": 58260
+        }
+      ]
+    },
+    {
+      "start_ms": 58260,
+      "end_ms": 59100,
+      "words": [
+        {
+          "text": "same",
+          "start_ms": 58260,
+          "end_ms": 58540
+        },
+        {
+          "text": "picture",
+          "start_ms": 58540,
+          "end_ms": 58900
+        },
+        {
+          "text": "was",
+          "start_ms": 58900,
+          "end_ms": 59100
+        }
+      ]
+    },
+    {
+      "start_ms": 59100,
+      "end_ms": 60100,
+      "words": [
+        {
+          "text": "engraved",
+          "start_ms": 59100,
+          "end_ms": 59520
+        },
+        {
+          "text": "again,",
+          "start_ms": 59520,
+          "end_ms": 59800
+        }
+      ],
+      "y": 1410
+    },
+    {
+      "start_ms": 60280,
+      "end_ms": 60700,
+      "words": [
+        {
+          "text": "and",
+          "start_ms": 60280,
+          "end_ms": 60380
+        },
+        {
+          "text": "the",
+          "start_ms": 60380,
+          "end_ms": 60480
+        },
+        {
+          "text": "Met",
+          "start_ms": 60480,
+          "end_ms": 60700
+        }
+      ],
+      "y": 1410
+    },
+    {
+      "start_ms": 60700,
+      "end_ms": 61700,
+      "words": [
+        {
+          "text": "keeps",
+          "start_ms": 60700,
+          "end_ms": 61060
+        },
+        {
+          "text": "both.",
+          "start_ms": 61060,
+          "end_ms": 61400
+        }
+      ],
+      "y": 1410
+    },
+    {
+      "start_ms": 61760,
+      "end_ms": 62700,
+      "words": [
+        {
+          "text": "So",
+          "start_ms": 61760,
+          "end_ms": 62020
+        },
+        {
+          "text": "which",
+          "start_ms": 62020,
+          "end_ms": 62460
+        },
+        {
+          "text": "ride",
+          "start_ms": 62460,
+          "end_ms": 62700
+        }
+      ],
+      "y": 1410
+    },
+    {
+      "start_ms": 62700,
+      "end_ms": 63180,
+      "words": [
+        {
+          "text": "are",
+          "start_ms": 62700,
+          "end_ms": 62840
+        },
+        {
+          "text": "you",
+          "start_ms": 62840,
+          "end_ms": 63000
+        },
+        {
+          "text": "on",
+          "start_ms": 63000,
+          "end_ms": 63180
+        }
+      ],
+      "y": 1410
+    },
+    {
+      "start_ms": 63180,
+      "end_ms": 63760,
+      "words": [
+        {
+          "text": "now?",
+          "start_ms": 63180,
+          "end_ms": 63460
+        }
+      ],
+      "y": 1410
+    }
+  ],
+  "input_hash": "8ed580039cfa0a08c7c954ab372325107357fdf42d845cb49819e2e31bff3061"
+}

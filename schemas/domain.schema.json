@@ -1,0 +1,223 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "title": "A domain profile: the rules of one kind of episode (PLAN_v5 3)",
+  "description": "What counts as proof, which licences and how long a script may be. script.json names its domain in meta.domain; studio/script.py and studio/verify.py read their rules from here.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "id",
+    "description",
+    "verification",
+    "licensing",
+    "visual_policy",
+    "limits",
+    "voice_profile"
+  ],
+  "definitions": {
+    "range": {
+      "type": "array",
+      "items": [
+        {
+          "type": "integer",
+          "minimum": 1
+        },
+        {
+          "type": "integer",
+          "minimum": 1
+        }
+      ],
+      "minItems": 2,
+      "maxItems": 2,
+      "additionalItems": false
+    }
+  },
+  "properties": {
+    "id": {
+      "type": "string",
+      "pattern": "^[a-z][a-z0-9_]*$"
+    },
+    "description": {
+      "type": "string",
+      "minLength": 10
+    },
+    "verification": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "mode",
+        "providers",
+        "lookups",
+        "require_quote_match",
+        "require_claim_for_numbers",
+        "require_quote_for_numbers",
+        "require_human_review_for_release"
+      ],
+      "properties": {
+        "mode": {
+          "enum": [
+            "strict_quote",
+            "source_required",
+            "editorial"
+          ],
+          "description": "strict_quote: every claim has a quote found in its source's text. source_required: every claim names a source; quotes are checked by a person. editorial: claims are optional, except behind numbers when require_claim_for_numbers."
+        },
+        "providers": {
+          "type": "array",
+          "minItems": 1,
+          "uniqueItems": true,
+          "items": {
+            "enum": [
+              "europepmc",
+              "doi",
+              "url",
+              "web_archive",
+              "local_pdf",
+              "manual_citation",
+              "wikimedia",
+              "wikipedia"
+            ]
+          },
+          "description": "the kinds of source this domain accepts"
+        },
+        "lookups": {
+          "type": "array",
+          "uniqueItems": true,
+          "items": {
+            "enum": [
+              "europepmc",
+              "openalex",
+              "crossref",
+              "wikipedia"
+            ]
+          },
+          "description": "services verify may read a source's text or metadata from (PLAN.md 5 hosts): europepmc (full text, abstract), openalex (abstract, open versions), crossref (DOI metadata, deposited abstract), wikipedia (article text; a secondary source, never in strict_quote)"
+        },
+        "require_quote_match": {
+          "type": "boolean"
+        },
+        "require_claim_for_numbers": {
+          "type": "boolean"
+        },
+        "require_quote_for_numbers": {
+          "type": "boolean",
+          "description": "a number said in the narration needs a verbatim quote that carries it, or a claim on a catalogue record (Met, Wikimedia Commons) whose fields are checked by machine; a claim with no quote is not enough. Checked at --stage validate, before any voice is made."
+        },
+        "require_human_review_for_release": {
+          "type": "boolean"
+        }
+      }
+    },
+    "licensing": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "allowed",
+        "allow_share_alike"
+      ],
+      "properties": {
+        "allowed": {
+          "type": "array",
+          "minItems": 1,
+          "uniqueItems": true,
+          "items": {
+            "enum": [
+              "PD",
+              "CC0",
+              "CC BY",
+              "Pexels"
+            ]
+          }
+        },
+        "allow_share_alike": {
+          "type": "boolean",
+          "description": "CC BY-SA; an episode may still allow it with meta.allow_share_alike"
+        }
+      }
+    },
+    "visual_policy": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "allow_generated_illustrations",
+        "allow_stock_broll",
+        "credit_placement",
+        "providers"
+      ],
+      "properties": {
+        "allow_generated_illustrations": {
+          "const": false,
+          "description": "never for factual content (CLAUDE.md)"
+        },
+        "allow_stock_broll": {
+          "type": "boolean"
+        },
+        "credit_placement": {
+          "enum": [
+            "caption_and_description"
+          ]
+        },
+        "providers": {
+          "type": "array",
+          "minItems": 1,
+          "uniqueItems": true,
+          "items": {
+            "enum": [
+              "wikimedia",
+              "europepmc",
+              "doi",
+              "manual",
+              "met",
+              "pexels",
+              "archive"
+            ]
+          },
+          "description": "where pictures and footage may come from: wikimedia (commons_photo), europepmc / doi (paper_figure, paper_video), manual (manual/), met (met_object, The Met open access, CC0), pexels (pexels_photo, pexels_video: stock, needs allow_stock_broll and the \"Pexels\" licence class), archive (archive_video: Internet Archive films, PD / CC0 / CC BY)"
+        }
+      }
+    },
+    "limits": {
+      "type": "object",
+      "minProperties": 1,
+      "description": "per frame format: narration words and blocks",
+      "additionalProperties": false,
+      "properties": {
+        "short_9x16": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "words",
+            "blocks"
+          ],
+          "properties": {
+            "words": {
+              "$ref": "#/definitions/range"
+            },
+            "blocks": {
+              "$ref": "#/definitions/range"
+            }
+          }
+        },
+        "long_16x9": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "words",
+            "blocks"
+          ],
+          "properties": {
+            "words": {
+              "$ref": "#/definitions/range"
+            },
+            "blocks": {
+              "$ref": "#/definitions/range"
+            }
+          }
+        }
+      }
+    },
+    "voice_profile": {
+      "type": "string",
+      "description": "the prompt that sets the narration voice"
+    }
+  }
+}

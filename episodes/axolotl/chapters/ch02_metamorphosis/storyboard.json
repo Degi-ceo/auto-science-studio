@@ -1,0 +1,543 @@
+{
+  "version": 1,
+  "world": {
+    "id": "naturalist_table",
+    "why": "An 1865 zoologist's story: real prints and ink drawings on one work table; the dark set is today."
+  },
+  "opening": {
+    "set": "light",
+    "camera": {
+      "on": "footage",
+      "fit": "width"
+    }
+  },
+  "cast": [
+    {
+      "id": "photo",
+      "kind": "print",
+      "source": {
+        "type": "commons_photo",
+        "target": "File:Аксолотль мексиканской амбистомы (Ambystoma mexicanum).jpg"
+      },
+      "caption": "Axolotl · modern photo",
+      "layout": {
+        "rel": {
+          "x": 0.5,
+          "y": 0.5097,
+          "w": 0.6975
+        },
+        "tilt_deg": -1.5,
+        "landscape": {
+          "zone": "center",
+          "scale": 0.8
+        }
+      }
+    },
+    {
+      "id": "dumeril",
+      "kind": "print",
+      "source": {
+        "type": "commons_photo",
+        "target": "File:Portrait d'Henri André Duméril (1812-1870), (savant, professeur de zoologie), PH49891 (1 of 2).jpg"
+      },
+      "caption": "Auguste Duméril (1812–1870)",
+      "layout": {
+        "rel": {
+          "x": 0.1737,
+          "y": 0.1621,
+          "w": 0.3375
+        },
+        "tilt_deg": -2,
+        "landscape": {
+          "rel": {
+            "x": 0.17,
+            "y": 0.72,
+            "w": 0.16
+          }
+        }
+      }
+    },
+    {
+      "id": "hero",
+      "kind": "drawing",
+      "figure": "axolotl",
+      "state": "gilled",
+      "hero": true,
+      "layout": {
+        "rel": {
+          "x": 0.5,
+          "y": 0.609,
+          "w": 0.9675
+        },
+        "landscape": {
+          "zone": "grid_3x1_b"
+        }
+      }
+    },
+    {
+      "id": "reiss",
+      "kind": "label",
+      "text": "Source: Reiß 2022",
+      "style": "source",
+      "layout": {
+        "rel": {
+          "x": 0.5,
+          "y": 0.9234,
+          "w": 0.675
+        },
+        "landscape": {
+          "zone": "grid_3x1_c"
+        }
+      }
+    },
+    {
+      "id": "footage",
+      "kind": "footage",
+      "source": {
+        "type": "paper_video",
+        "target": "PMC10364608/Video_1.wmv"
+      },
+      "segments": [
+        {
+          "start": 1.0,
+          "end": 5.2
+        },
+        {
+          "start": 11.0,
+          "end": 12.8,
+          "at": "1:They shrink"
+        },
+        {
+          "start": 25.6,
+          "end": 26.9,
+          "at": "1:onto land"
+        }
+      ],
+      "caption": "Same species, filmed 2023 · Lazcano et al.",
+      "layout": {
+        "rel": {
+          "x": 0.5,
+          "y": 0.5097,
+          "w": 1.08
+        },
+        "landscape": {
+          "zone": "center"
+        }
+      }
+    },
+    {
+      "id": "land",
+      "kind": "drawing",
+      "figure": "axolotl",
+      "state": "land",
+      "layout": {
+        "rel": {
+          "x": 0.7925,
+          "y": 0.1952,
+          "w": 0.45
+        },
+        "landscape": {
+          "rel": {
+            "x": 0.17,
+            "y": 0.25,
+            "w": 0.28
+          }
+        }
+      }
+    },
+    {
+      "id": "chain",
+      "kind": "chain",
+      "items": [
+        "no gills",
+        "no choice"
+      ],
+      "layout": {
+        "rel": {
+          "x": 0.5,
+          "y": 0.9234,
+          "w": 0.9675
+        },
+        "landscape": {
+          "zone": "grid_3x1_c"
+        }
+      }
+    },
+    {
+      "id": "modern",
+      "kind": "print",
+      "source": {
+        "type": "commons_photo",
+        "target": "File:Ambystoma mexicanum at Vancouver Aquarium.jpg"
+      },
+      "caption": "Axolotl today · Vancouver Aquarium",
+      "layout": {
+        "rel": {
+          "x": 0.5,
+          "y": 0.5097,
+          "w": 0.9225
+        },
+        "landscape": {
+          "zone": "center",
+          "scale": 0.85
+        }
+      }
+    },
+    {
+      "id": "drop",
+      "kind": "drawing",
+      "figure": "drop",
+      "layout": {
+        "rel": {
+          "x": 0.8375,
+          "y": 0.1455,
+          "w": 0.1125
+        },
+        "allow_overlap": true,
+        "landscape": {
+          "rel": {
+            "x": 0.6,
+            "y": 0.1,
+            "w": 0.04
+          }
+        }
+      }
+    },
+    {
+      "id": "lazcano",
+      "kind": "label",
+      "text": "Lazcano et al. 2023",
+      "style": "source",
+      "layout": {
+        "rel": {
+          "x": 0.5,
+          "y": 0.9234,
+          "w": 0.675
+        },
+        "landscape": {
+          "zone": "grid_3x1_c"
+        }
+      }
+    }
+  ],
+  "beats": [
+    {
+      "id": "twist",
+      "at": "1:Then",
+      "question": "What did they do?",
+      "job": "prove",
+      "actions": [
+        {
+          "at": "1:Then",
+          "do": "enter",
+          "on": "footage",
+          "dur": 0,
+          "why": "'did this': show it, real footage"
+        },
+        {
+          "at": "1:Watch",
+          "do": "mark",
+          "on": "footage",
+          "shape": "arrow",
+          "point": {
+            "x": 0.72,
+            "y": 0.72
+          },
+          "why": "'watch the gills': point at them"
+        }
+      ]
+    },
+    {
+      "id": "guess",
+      "at": "2:Why only",
+      "question": "Why some and not others?",
+      "job": "consequence",
+      "cut": {
+        "why": "question_changes",
+        "camera": {
+          "on": "table"
+        }
+      },
+      "actions": [
+        {
+          "at": "2:Why only",
+          "do": "exit",
+          "on": "footage",
+          "dur": 0,
+          "why": "back to the table to think"
+        },
+        {
+          "at": "2:Why only",
+          "do": "enter",
+          "on": "hero",
+          "dur": 0,
+          "why": "the gilled animal, the one that did not change"
+        },
+        {
+          "at": "2:some",
+          "do": "enter",
+          "on": "land",
+          "why": "'only some': the one that did change, beside it"
+        },
+        {
+          "at": "2:Duméril's",
+          "do": "enter",
+          "on": "dumeril",
+          "from": "left",
+          "why": "'Duméril's guess': the man comes back with an idea"
+        },
+        {
+          "at": "2:no gills",
+          "do": "enter",
+          "on": "chain",
+          "dur": 0,
+          "why": "his reasoning appears"
+        },
+        {
+          "at": "2:no gills",
+          "do": "draw",
+          "on": "chain",
+          "dur": 1300,
+          "why": "'no gills, no choice': the chain draws as it is said"
+        }
+      ]
+    },
+    {
+      "id": "experiment",
+      "at": "2:So he",
+      "question": "Did it work?",
+      "job": "consequence",
+      "actions": [
+        {
+          "at": "2:So he",
+          "do": "exit",
+          "on": "chain",
+          "why": "the idea becomes an act"
+        },
+        {
+          "at": "2:So he",
+          "do": "exit",
+          "on": "land",
+          "why": "the idea becomes an act"
+        },
+        {
+          "at": "2:cut",
+          "do": "state",
+          "on": "hero",
+          "to": "cut",
+          "dur": 900,
+          "sound": "whoosh",
+          "why": "'cut them off': the gills go"
+        },
+        {
+          "at": "2:It didn't",
+          "do": "still",
+          "dur": 1100,
+          "why": "'it didn't work': hold"
+        },
+        {
+          "at": "2:grew",
+          "do": "state",
+          "on": "hero",
+          "to": "gilled",
+          "dur": 1050,
+          "why": "'they grew back': the gills return"
+        }
+      ]
+    },
+    {
+      "id": "paper",
+      "at": "3:That failed",
+      "question": "What came of the failure?",
+      "job": "consequence",
+      "actions": [
+        {
+          "at": "3:That failed",
+          "do": "exit",
+          "on": "dumeril",
+          "why": "the experiment is over"
+        },
+        {
+          "at": "3:first",
+          "do": "label",
+          "on": "hero",
+          "text": "first regeneration paper",
+          "why": "what the failure became"
+        },
+        {
+          "at": "3:scientific",
+          "do": "enter",
+          "on": "reiss",
+          "why": "the claim gets its source"
+        }
+      ]
+    },
+    {
+      "id": "today",
+      "at": "3:Today",
+      "question": "And now?",
+      "job": "identify",
+      "cut": {
+        "why": "time_or_place_jumps",
+        "set": "dark",
+        "camera": {
+          "on": "table"
+        }
+      },
+      "actions": [
+        {
+          "at": "3:Today",
+          "do": "exit",
+          "on": "hero",
+          "dur": 0,
+          "why": "jump to today"
+        },
+        {
+          "at": "3:Today",
+          "do": "exit",
+          "on": "reiss",
+          "dur": 0,
+          "why": "jump to today"
+        },
+        {
+          "at": "3:Today",
+          "do": "enter",
+          "on": "modern",
+          "dur": 0,
+          "why": "'today': a modern axolotl"
+        }
+      ]
+    },
+    {
+      "id": "answer",
+      "at": "4:The switch",
+      "question": "So what flips the switch?",
+      "job": "prove",
+      "actions": [
+        {
+          "at": "4:The switch",
+          "do": "exit",
+          "on": "modern",
+          "why": "from today back to the question"
+        },
+        {
+          "at": "4:The switch",
+          "do": "enter",
+          "on": "hero",
+          "why": "'the switch': the animal the switch acts on"
+        },
+        {
+          "at": "4:out",
+          "do": "enter",
+          "on": "drop",
+          "dur": 400,
+          "why": "'turned out': the switch itself, a drop of hormone, once the animal is there"
+        },
+        {
+          "at": "4:thyroid",
+          "do": "label",
+          "on": "drop",
+          "text": "thyroxine (T4)",
+          "why": "name it"
+        },
+        {
+          "at": "4:thyroid",
+          "do": "enter",
+          "on": "lazcano",
+          "why": "the claim gets its source"
+        },
+        {
+          "at": "4:hormone",
+          "do": "state",
+          "on": "hero",
+          "to": "land",
+          "dur": 950,
+          "why": "with the hormone, it turns into the land form"
+        }
+      ]
+    },
+    {
+      "id": "open_end",
+      "at": "4:Why some",
+      "question": "And the ones that flipped on their own?",
+      "job": "question",
+      "actions": [
+        {
+          "at": "4:Why some",
+          "do": "exit",
+          "on": "drop",
+          "why": "the hormone answer is done"
+        },
+        {
+          "at": "4:Why some",
+          "do": "exit",
+          "on": "lazcano",
+          "why": "the hormone answer is done"
+        },
+        {
+          "at": "4:flipped",
+          "do": "state",
+          "on": "hero",
+          "to": "gilled",
+          "dur": 700,
+          "why": "'flipped on their own': back to the start, the open case"
+        },
+        {
+          "at": "4:on their own",
+          "do": "label",
+          "on": "hero",
+          "text": "?",
+          "why": "nobody knows"
+        },
+        {
+          "at": "4:I don't",
+          "do": "still",
+          "dur": 550,
+          "why": "'I don't know': hold the open question"
+        }
+      ]
+    },
+    {
+      "id": "callback",
+      "at": "4:So, can",
+      "question": "So what is the answer?",
+      "job": "identify",
+      "cut": {
+        "why": "return_to_opening",
+        "set": "light",
+        "camera": {
+          "on": "photo",
+          "fit": "cover"
+        }
+      },
+      "actions": [
+        {
+          "at": "4:So, can",
+          "do": "exit",
+          "on": "hero",
+          "dur": 0,
+          "why": "back to the opening picture"
+        },
+        {
+          "at": "4:So, can",
+          "do": "enter",
+          "on": "photo",
+          "dur": 0,
+          "why": "the same photo as the first frame, now with an answer"
+        },
+        {
+          "at": "4:This one",
+          "do": "push",
+          "on": "photo",
+          "focus": {
+            "x": 0.5,
+            "y": 0.45
+          },
+          "zoom": 1.35,
+          "dur": 1600,
+          "why": "'this one can': move in on the animal"
+        }
+      ]
+    }
+  ]
+}

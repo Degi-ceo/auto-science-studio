@@ -1,0 +1,2842 @@
+{
+  "version": 5,
+  "format": "long_16x9",
+  "fps": 30,
+  "width": 1920,
+  "height": 1080,
+  "safe": [
+    96,
+    72,
+    1824,
+    1008
+  ],
+  "captions_mode": "srt_only",
+  "duration_ms": 73080,
+  "draft": true,
+  "world": {
+    "id": "naturalist_table",
+    "description": "A naturalist's work table around 1865: warm paper lit from the left, real material arrives as prints, drawings in ink and wash. A dark set marks the present day.",
+    "sets": {
+      "light": {
+        "surface": "#F3EDE0",
+        "surface_edge": "#E4DAC6",
+        "ink": "#2B2620",
+        "ink_soft": "#6B6256",
+        "grain": 0.06,
+        "wash": "#CDB99A",
+        "gill": "#B5655A"
+      },
+      "dark": {
+        "surface": "#13202B",
+        "surface_edge": "#0B141C",
+        "ink": "#E9E2D3",
+        "ink_soft": "#9AA6B0",
+        "grain": 0.04,
+        "wash": "#3E5566",
+        "gill": "#C98A80"
+      }
+    },
+    "accent": "#D9901A",
+    "stamp": "#B8321E",
+    "print": {
+      "border": 14,
+      "border_color": "#FBF8F1",
+      "shadow": "4px 10px 22px rgba(30, 20, 10, 0.35)",
+      "max_rotate": 3,
+      "ink": "#2B2620",
+      "ink_soft": "#6B6256"
+    },
+    "label": {
+      "font": "serif",
+      "size": 46,
+      "case": "upper"
+    },
+    "source_strip": {
+      "size": 30
+    },
+    "light_from": "left",
+    "texture": {
+      "opacity": 0.07,
+      "step_fps": 8,
+      "blend": "multiply",
+      "vignette": 0.18
+    },
+    "captions": {
+      "font": "sans",
+      "weight": 800,
+      "size": 88,
+      "case": "as_written",
+      "halo_px": 14,
+      "shadow": "0px 3px 10px rgba(43, 38, 32, 0.28)",
+      "active": "underline",
+      "active_fill": "#D9901A",
+      "active_text": "#FFFDF8"
+    },
+    "cutout": {
+      "outline_px": 12,
+      "outline_color": "#FBF8F1",
+      "roughness": 0.45,
+      "shadow": "6px 10px 9px rgba(30, 20, 10, 0.34)",
+      "boil": {
+        "fps": 7,
+        "rotate_deg": 0.4,
+        "shift_px": 1.5
+      }
+    },
+    "depth": {
+      "blur_px": 2.2,
+      "brightness": 0.9,
+      "opacity": 0.78,
+      "ms": 450
+    },
+    "title_card": {
+      "font": "serif",
+      "weight": 600,
+      "case": "upper",
+      "scrim": 0.9,
+      "hold_ms": {
+        "portrait": 1000,
+        "landscape": 2500
+      }
+    },
+    "motion": {
+      "easing": "smooth_cubic"
+    }
+  },
+  "audio": {
+    "voice": "chapters/ch02_archives/audio/voice.wav",
+    "music": null,
+    "speech": [
+      [
+        0,
+        1260
+      ],
+      [
+        1990,
+        3360
+      ],
+      [
+        3920,
+        5480
+      ],
+      [
+        6120,
+        7280
+      ],
+      [
+        8010,
+        10760
+      ],
+      [
+        11440,
+        15460
+      ],
+      [
+        16180,
+        20360
+      ],
+      [
+        21150,
+        21900
+      ],
+      [
+        22610,
+        23800
+      ],
+      [
+        24640,
+        25880
+      ],
+      [
+        26460,
+        28520
+      ],
+      [
+        29000,
+        29520
+      ],
+      [
+        30320,
+        33400
+      ],
+      [
+        34120,
+        36620
+      ],
+      [
+        37320,
+        38160
+      ],
+      [
+        38830,
+        42380
+      ],
+      [
+        42850,
+        46160
+      ],
+      [
+        47000,
+        48440
+      ],
+      [
+        48960,
+        50520
+      ],
+      [
+        51030,
+        52780
+      ],
+      [
+        53240,
+        57520
+      ],
+      [
+        58260,
+        59320
+      ],
+      [
+        59990,
+        60480
+      ],
+      [
+        61190,
+        62060
+      ],
+      [
+        62990,
+        66160
+      ],
+      [
+        66700,
+        67860
+      ],
+      [
+        68520,
+        70060
+      ],
+      [
+        70620,
+        72780
+      ]
+    ],
+    "drops": [
+      [
+        70840,
+        72640
+      ]
+    ],
+    "hushes": []
+  },
+  "sets": [
+    {
+      "at_ms": 0,
+      "set": "light"
+    }
+  ],
+  "camera": [
+    {
+      "at_ms": 0,
+      "dur_ms": 0,
+      "cut": true,
+      "x": 960.0,
+      "y": 540.0,
+      "scale": 1.0
+    },
+    {
+      "at_ms": 5180,
+      "dur_ms": 1100,
+      "cut": false,
+      "x": 1392.0,
+      "y": 540.0,
+      "scale": 2.1232
+    },
+    {
+      "at_ms": 6320,
+      "dur_ms": 1000,
+      "cut": false,
+      "x": 960.0,
+      "y": 540.0,
+      "scale": 1.0
+    },
+    {
+      "at_ms": 13760,
+      "dur_ms": 1100,
+      "cut": false,
+      "x": 1392.0,
+      "y": 540.0,
+      "scale": 2.1232
+    },
+    {
+      "at_ms": 14860,
+      "dur_ms": 900,
+      "cut": false,
+      "x": 960.0,
+      "y": 540.0,
+      "scale": 1.0
+    },
+    {
+      "at_ms": 16800,
+      "dur_ms": 1200,
+      "cut": false,
+      "x": 1392.0,
+      "y": 540.0,
+      "scale": 2.1232
+    },
+    {
+      "at_ms": 19660,
+      "dur_ms": 900,
+      "cut": false,
+      "x": 960.0,
+      "y": 540.0,
+      "scale": 1.0
+    },
+    {
+      "at_ms": 24640,
+      "dur_ms": 1300,
+      "cut": false,
+      "x": 528.0,
+      "y": 540.0,
+      "scale": 2.1232
+    },
+    {
+      "at_ms": 27220,
+      "dur_ms": 1000,
+      "cut": false,
+      "x": 960.0,
+      "y": 540.0,
+      "scale": 1.0
+    },
+    {
+      "at_ms": 30480,
+      "dur_ms": 1300,
+      "cut": false,
+      "x": 528.0,
+      "y": 540.0,
+      "scale": 2.1232
+    },
+    {
+      "at_ms": 32880,
+      "dur_ms": 900,
+      "cut": false,
+      "x": 960.0,
+      "y": 540.0,
+      "scale": 1.0
+    },
+    {
+      "at_ms": 39880,
+      "dur_ms": 1200,
+      "cut": false,
+      "x": 960.0,
+      "y": 774.0,
+      "scale": 1.7581
+    },
+    {
+      "at_ms": 43340,
+      "dur_ms": 1000,
+      "cut": false,
+      "x": 960.0,
+      "y": 540.0,
+      "scale": 1.0
+    },
+    {
+      "at_ms": 58960,
+      "dur_ms": 1000,
+      "cut": false,
+      "x": 528.0,
+      "y": 540.0,
+      "scale": 2.1232
+    },
+    {
+      "at_ms": 59990,
+      "dur_ms": 900,
+      "cut": false,
+      "x": 960.0,
+      "y": 540.0,
+      "scale": 1.0
+    }
+  ],
+  "cast": [
+    {
+      "id": "mackay",
+      "kind": "label",
+      "text": "Charles Mackay",
+      "style": "name",
+      "home": {
+        "x": 0.275,
+        "y": 0.5,
+        "w": 0.4333
+      },
+      "aspect": 0.14
+    },
+    {
+      "id": "gap",
+      "kind": "timeline_bar",
+      "dates": [
+        {
+          "year": 1637,
+          "text": "the crash",
+          "at": 0.0
+        },
+        {
+          "year": 1841,
+          "text": "Mackay writes",
+          "at": 1.0
+        }
+      ],
+      "home": {
+        "x": 0.725,
+        "y": 0.5,
+        "w": 0.4333
+      },
+      "aspect": 0.24
+    },
+    {
+      "id": "borrowed",
+      "kind": "label",
+      "text": "Blainville's Travels",
+      "style": "source",
+      "home": {
+        "x": 0.5,
+        "y": 0.7167,
+        "w": 0.5233
+      },
+      "aspect": 0.14
+    },
+    {
+      "id": "goldgar",
+      "kind": "label",
+      "text": "Anne Goldgar",
+      "style": "name",
+      "home": {
+        "x": 0.275,
+        "y": 0.5,
+        "w": 0.4333
+      },
+      "aspect": 0.14
+    },
+    {
+      "id": "bankrupt",
+      "kind": "quote_card",
+      "quote": "I couldn't find anybody that went bankrupt.",
+      "citation": "Boissoneault, Smithsonian Magazine (2017)",
+      "home": {
+        "x": 0.275,
+        "y": 0.5,
+        "w": 0.4333
+      },
+      "aspect": 0.46
+    },
+    {
+      "id": "minor",
+      "kind": "label",
+      "text": "pretty minor",
+      "style": "tick",
+      "home": {
+        "x": 0.725,
+        "y": 0.5,
+        "w": 0.4333
+      },
+      "aspect": 0.14
+    },
+    {
+      "id": "pamphlets",
+      "kind": "label",
+      "text": "Calvinist pamphlets",
+      "style": "name",
+      "home": {
+        "x": 0.5,
+        "y": 0.2833,
+        "w": 0.5233
+      },
+      "aspect": 0.14
+    },
+    {
+      "id": "sermon",
+      "kind": "chain",
+      "items": [
+        "new money",
+        "ungodly",
+        "a sermon"
+      ],
+      "home": {
+        "x": 0.5,
+        "y": 0.7167,
+        "w": 0.5233
+      },
+      "aspect": 0.3
+    },
+    {
+      "id": "prices",
+      "kind": "label",
+      "text": "wild prices",
+      "style": "name",
+      "home": {
+        "x": 0.275,
+        "y": 0.5,
+        "w": 0.4333
+      },
+      "aspect": 0.14
+    },
+    {
+      "id": "feb",
+      "kind": "label",
+      "text": "February 1637",
+      "style": "name",
+      "home": {
+        "x": 0.725,
+        "y": 0.5,
+        "w": 0.4333
+      },
+      "aspect": 0.14
+    },
+    {
+      "id": "courts",
+      "kind": "quote_card",
+      "quote": "the courts were unwilling to get involved",
+      "citation": "Boissoneault, Smithsonian Magazine (2017)",
+      "home": {
+        "x": 0.275,
+        "y": 0.5,
+        "w": 0.4333
+      },
+      "aspect": 0.46
+    },
+    {
+      "id": "promises",
+      "kind": "label",
+      "text": "broken promises",
+      "style": "tick",
+      "home": {
+        "x": 0.725,
+        "y": 0.5,
+        "w": 0.4333
+      },
+      "aspect": 0.14
+    },
+    {
+      "id": "q",
+      "kind": "label",
+      "text": "a sailor?",
+      "style": "tick",
+      "home": {
+        "x": 0.275,
+        "y": 0.5,
+        "w": 0.4333
+      },
+      "aspect": 0.14
+    },
+    {
+      "id": "tulip",
+      "kind": "drawing",
+      "figure": "tulip",
+      "state": "broken",
+      "home": {
+        "x": 0.725,
+        "y": 0.5,
+        "w": 0.3139
+      },
+      "aspect": 1.5
+    },
+    {
+      "id": "dug",
+      "kind": "quote_card",
+      "quote": "Anne Goldgar discovered the historical reality when she dug into the archives",
+      "citation": "Boissoneault, Smithsonian Magazine (2017)",
+      "home": {
+        "x": 0.725,
+        "y": 0.5,
+        "w": 0.4333
+      },
+      "aspect": 0.46
+    },
+    {
+      "id": "bulb",
+      "kind": "drawing",
+      "figure": "bulb",
+      "home": {
+        "x": 0.5,
+        "y": 0.5,
+        "w": 0.3359
+      },
+      "aspect": 0.9
+    }
+  ],
+  "beats": [
+    {
+      "id": "writer",
+      "start_ms": 0,
+      "job": "identify",
+      "question": "Who told the story?",
+      "camera_drift": "glide",
+      "end_ms": 11440,
+      "cut": null
+    },
+    {
+      "id": "archive",
+      "start_ms": 11440,
+      "job": "identify",
+      "question": "What do the records say?",
+      "camera_drift": "glide",
+      "end_ms": 22610,
+      "cut": "question_changes"
+    },
+    {
+      "id": "none",
+      "start_ms": 22610,
+      "job": "prove",
+      "question": "Was anyone ruined?",
+      "camera_drift": "glide",
+      "end_ms": 34120,
+      "cut": null
+    },
+    {
+      "id": "sermon",
+      "start_ms": 34120,
+      "job": "prove",
+      "question": "Where do the stories come from?",
+      "camera_drift": "glide",
+      "end_ms": 47000,
+      "cut": "question_changes"
+    },
+    {
+      "id": "real",
+      "start_ms": 47000,
+      "job": "consequence",
+      "question": "What was real?",
+      "camera_drift": "glide",
+      "end_ms": 62990,
+      "cut": "question_changes"
+    },
+    {
+      "id": "back",
+      "start_ms": 62990,
+      "job": "question",
+      "question": "Did the sailor exist?",
+      "camera_drift": "glide",
+      "end_ms": 73080,
+      "cut": "return_to_opening"
+    }
+  ],
+  "events": [
+    {
+      "at_ms": 0,
+      "dur_ms": 500,
+      "do": "enter",
+      "beat": "writer",
+      "on": "mackay",
+      "why": "the storyteller, named"
+    },
+    {
+      "at_ms": 2460,
+      "dur_ms": 500,
+      "do": "enter",
+      "beat": "writer",
+      "on": "gap",
+      "why": "the gap in years"
+    },
+    {
+      "at_ms": 3920,
+      "dur_ms": 1100,
+      "do": "draw",
+      "beat": "writer",
+      "on": "gap",
+      "why": "two centuries pass along the bar"
+    },
+    {
+      "at_ms": 5180,
+      "dur_ms": 1100,
+      "do": "push",
+      "beat": "writer",
+      "on": "gap",
+      "zoom": 1,
+      "why": "two hundred years between them"
+    },
+    {
+      "at_ms": 6320,
+      "dur_ms": 1000,
+      "do": "pull",
+      "beat": "writer",
+      "why": "back out: the sailor is not his"
+    },
+    {
+      "at_ms": 8720,
+      "dur_ms": 500,
+      "do": "enter",
+      "beat": "writer",
+      "on": "borrowed",
+      "why": "where the sailor came from"
+    },
+    {
+      "at_ms": 10300,
+      "dur_ms": 400,
+      "do": "exit",
+      "beat": "writer",
+      "on": "gap",
+      "why": "the years have made their point"
+    },
+    {
+      "at_ms": 11440,
+      "dur_ms": 0,
+      "do": "exit",
+      "beat": "archive",
+      "on": "mackay",
+      "why": "new person"
+    },
+    {
+      "at_ms": 11440,
+      "dur_ms": 0,
+      "do": "exit",
+      "beat": "archive",
+      "on": "borrowed",
+      "why": "new question"
+    },
+    {
+      "at_ms": 11440,
+      "dur_ms": 500,
+      "do": "enter",
+      "beat": "archive",
+      "on": "goldgar",
+      "why": "the historian, named"
+    },
+    {
+      "at_ms": 12500,
+      "dur_ms": 500,
+      "do": "enter",
+      "beat": "archive",
+      "on": "dug",
+      "why": "what she did"
+    },
+    {
+      "at_ms": 13760,
+      "dur_ms": 1100,
+      "do": "push",
+      "beat": "archive",
+      "on": "dug",
+      "zoom": 1,
+      "why": "read it"
+    },
+    {
+      "at_ms": 14860,
+      "dur_ms": 900,
+      "do": "pull",
+      "beat": "archive",
+      "why": "back out"
+    },
+    {
+      "at_ms": 16800,
+      "dur_ms": 1200,
+      "do": "push",
+      "beat": "archive",
+      "on": "dug",
+      "zoom": 1,
+      "why": "into the archives"
+    },
+    {
+      "at_ms": 19660,
+      "dur_ms": 900,
+      "do": "pull",
+      "beat": "archive",
+      "why": "back out"
+    },
+    {
+      "at_ms": 22610,
+      "dur_ms": 0,
+      "do": "exit",
+      "beat": "none",
+      "on": "goldgar",
+      "why": "her words come next"
+    },
+    {
+      "at_ms": 22610,
+      "dur_ms": 0,
+      "do": "exit",
+      "beat": "none",
+      "on": "dug",
+      "why": "her words come next"
+    },
+    {
+      "at_ms": 22610,
+      "dur_ms": 500,
+      "do": "enter",
+      "beat": "none",
+      "on": "bankrupt",
+      "why": "her own words"
+    },
+    {
+      "at_ms": 22880,
+      "dur_ms": 800,
+      "do": "draw",
+      "beat": "none",
+      "on": "bankrupt",
+      "why": "highlight as it is said"
+    },
+    {
+      "at_ms": 24640,
+      "dur_ms": 1300,
+      "do": "push",
+      "beat": "none",
+      "on": "bankrupt",
+      "zoom": 1,
+      "why": "not that many traders"
+    },
+    {
+      "at_ms": 27220,
+      "dur_ms": 1000,
+      "do": "pull",
+      "beat": "none",
+      "why": "the economy"
+    },
+    {
+      "at_ms": 29000,
+      "dur_ms": 500,
+      "do": "enter",
+      "beat": "none",
+      "on": "minor",
+      "why": "her words on the economy"
+    },
+    {
+      "at_ms": 30480,
+      "dur_ms": 1300,
+      "do": "push",
+      "beat": "none",
+      "on": "bankrupt",
+      "zoom": 1,
+      "why": "no chimney sweeps ruined"
+    },
+    {
+      "at_ms": 32880,
+      "dur_ms": 900,
+      "do": "pull",
+      "beat": "none",
+      "why": "step back from the myth"
+    },
+    {
+      "at_ms": 34120,
+      "dur_ms": 400,
+      "do": "exit",
+      "beat": "sermon",
+      "on": "bankrupt",
+      "why": "new question"
+    },
+    {
+      "at_ms": 34120,
+      "dur_ms": 400,
+      "do": "exit",
+      "beat": "sermon",
+      "on": "minor",
+      "why": "new question"
+    },
+    {
+      "at_ms": 34840,
+      "dur_ms": 500,
+      "do": "enter",
+      "beat": "sermon",
+      "on": "bulb",
+      "why": "the sailor's bulb, once more"
+    },
+    {
+      "at_ms": 37500,
+      "dur_ms": 0,
+      "do": "exit",
+      "beat": "sermon",
+      "on": "bulb",
+      "why": "the pamphlets answer"
+    },
+    {
+      "at_ms": 37500,
+      "dur_ms": 500,
+      "do": "enter",
+      "beat": "sermon",
+      "on": "pamphlets",
+      "why": "the source of the myth"
+    },
+    {
+      "at_ms": 38830,
+      "dur_ms": 500,
+      "do": "enter",
+      "beat": "sermon",
+      "on": "sermon",
+      "why": "the argument as a chain"
+    },
+    {
+      "at_ms": 39080,
+      "dur_ms": 700,
+      "do": "draw",
+      "beat": "sermon",
+      "on": "sermon",
+      "why": "the chain runs as it is said"
+    },
+    {
+      "at_ms": 39880,
+      "dur_ms": 1200,
+      "do": "push",
+      "beat": "sermon",
+      "on": "sermon",
+      "zoom": 1,
+      "why": "new money"
+    },
+    {
+      "at_ms": 43340,
+      "dur_ms": 1000,
+      "do": "pull",
+      "beat": "sermon",
+      "why": "the man in prison, the whole argument"
+    },
+    {
+      "at_ms": 48960,
+      "dur_ms": 0,
+      "do": "exit",
+      "beat": "real",
+      "on": "pamphlets",
+      "why": "new question"
+    },
+    {
+      "at_ms": 48960,
+      "dur_ms": 0,
+      "do": "exit",
+      "beat": "real",
+      "on": "sermon",
+      "why": "new question"
+    },
+    {
+      "at_ms": 48960,
+      "dur_ms": 500,
+      "do": "enter",
+      "beat": "real",
+      "on": "prices",
+      "why": "what was real"
+    },
+    {
+      "at_ms": 51220,
+      "dur_ms": 500,
+      "do": "enter",
+      "beat": "real",
+      "on": "feb",
+      "why": "the date of the crash"
+    },
+    {
+      "at_ms": 54380,
+      "dur_ms": 400,
+      "do": "exit",
+      "beat": "real",
+      "on": "prices",
+      "why": "buyers walk away"
+    },
+    {
+      "at_ms": 56380,
+      "dur_ms": 500,
+      "do": "enter",
+      "beat": "real",
+      "on": "courts",
+      "why": "why buyers could walk away"
+    },
+    {
+      "at_ms": 56720,
+      "dur_ms": 1500,
+      "do": "draw",
+      "beat": "real",
+      "on": "courts",
+      "why": "highlight"
+    },
+    {
+      "at_ms": 58960,
+      "dur_ms": 1000,
+      "do": "push",
+      "beat": "real",
+      "on": "courts",
+      "zoom": 1,
+      "why": "that was the crisis"
+    },
+    {
+      "at_ms": 59990,
+      "dur_ms": 900,
+      "do": "pull",
+      "beat": "real",
+      "why": "back out for the point"
+    },
+    {
+      "at_ms": 61190,
+      "dur_ms": 0,
+      "do": "exit",
+      "beat": "real",
+      "on": "feb",
+      "why": "the date gives way to the point"
+    },
+    {
+      "at_ms": 61440,
+      "dur_ms": 500,
+      "do": "enter",
+      "beat": "real",
+      "on": "promises",
+      "why": "the point, said and written"
+    },
+    {
+      "at_ms": 62990,
+      "dur_ms": 0,
+      "do": "exit",
+      "beat": "back",
+      "on": "courts",
+      "why": "last question"
+    },
+    {
+      "at_ms": 62990,
+      "dur_ms": 0,
+      "do": "exit",
+      "beat": "back",
+      "on": "promises",
+      "why": "last question"
+    },
+    {
+      "at_ms": 62990,
+      "dur_ms": 500,
+      "do": "enter",
+      "beat": "back",
+      "on": "q",
+      "why": "the opening story, now a question"
+    },
+    {
+      "at_ms": 64660,
+      "dur_ms": 500,
+      "do": "enter",
+      "beat": "back",
+      "on": "tulip",
+      "why": "the famous bulb's flower"
+    },
+    {
+      "at_ms": 65820,
+      "dur_ms": 500,
+      "do": "label",
+      "beat": "back",
+      "on": "tulip",
+      "text": "Semper Augustus",
+      "why": "named as it is spoken"
+    },
+    {
+      "at_ms": 68600,
+      "dur_ms": 400,
+      "do": "exit",
+      "beat": "back",
+      "on": "q",
+      "why": "no proof of the sailor"
+    },
+    {
+      "at_ms": 70840,
+      "dur_ms": 1800,
+      "do": "still",
+      "beat": "back",
+      "why": "to the viewer"
+    }
+  ],
+  "focus": [
+    {
+      "at_ms": 0,
+      "on": "mackay",
+      "state": "active"
+    },
+    {
+      "at_ms": 2460,
+      "on": "gap",
+      "state": "active"
+    },
+    {
+      "at_ms": 2460,
+      "on": "mackay",
+      "state": "background"
+    },
+    {
+      "at_ms": 6320,
+      "on": "mackay",
+      "state": "normal"
+    },
+    {
+      "at_ms": 6320,
+      "on": "gap",
+      "state": "normal"
+    },
+    {
+      "at_ms": 11440,
+      "on": "goldgar",
+      "state": "active"
+    },
+    {
+      "at_ms": 12500,
+      "on": "dug",
+      "state": "active"
+    },
+    {
+      "at_ms": 12500,
+      "on": "goldgar",
+      "state": "background"
+    },
+    {
+      "at_ms": 14860,
+      "on": "goldgar",
+      "state": "normal"
+    },
+    {
+      "at_ms": 14860,
+      "on": "dug",
+      "state": "normal"
+    },
+    {
+      "at_ms": 16800,
+      "on": "dug",
+      "state": "active"
+    },
+    {
+      "at_ms": 16800,
+      "on": "goldgar",
+      "state": "background"
+    },
+    {
+      "at_ms": 19660,
+      "on": "goldgar",
+      "state": "normal"
+    },
+    {
+      "at_ms": 19660,
+      "on": "dug",
+      "state": "normal"
+    },
+    {
+      "at_ms": 22610,
+      "on": "bankrupt",
+      "state": "active"
+    },
+    {
+      "at_ms": 27220,
+      "on": "bankrupt",
+      "state": "normal"
+    },
+    {
+      "at_ms": 29000,
+      "on": "minor",
+      "state": "active"
+    },
+    {
+      "at_ms": 29000,
+      "on": "bankrupt",
+      "state": "background"
+    },
+    {
+      "at_ms": 30480,
+      "on": "bankrupt",
+      "state": "active"
+    },
+    {
+      "at_ms": 30480,
+      "on": "minor",
+      "state": "background"
+    },
+    {
+      "at_ms": 32880,
+      "on": "bankrupt",
+      "state": "normal"
+    },
+    {
+      "at_ms": 32880,
+      "on": "minor",
+      "state": "normal"
+    },
+    {
+      "at_ms": 34840,
+      "on": "bulb",
+      "state": "active"
+    },
+    {
+      "at_ms": 37500,
+      "on": "pamphlets",
+      "state": "active"
+    },
+    {
+      "at_ms": 38830,
+      "on": "sermon",
+      "state": "active"
+    },
+    {
+      "at_ms": 38830,
+      "on": "pamphlets",
+      "state": "background"
+    },
+    {
+      "at_ms": 43340,
+      "on": "pamphlets",
+      "state": "normal"
+    },
+    {
+      "at_ms": 43340,
+      "on": "sermon",
+      "state": "normal"
+    },
+    {
+      "at_ms": 48960,
+      "on": "prices",
+      "state": "active"
+    },
+    {
+      "at_ms": 51220,
+      "on": "feb",
+      "state": "active"
+    },
+    {
+      "at_ms": 51220,
+      "on": "prices",
+      "state": "background"
+    },
+    {
+      "at_ms": 56380,
+      "on": "courts",
+      "state": "active"
+    },
+    {
+      "at_ms": 56380,
+      "on": "feb",
+      "state": "background"
+    },
+    {
+      "at_ms": 59990,
+      "on": "feb",
+      "state": "normal"
+    },
+    {
+      "at_ms": 59990,
+      "on": "courts",
+      "state": "normal"
+    },
+    {
+      "at_ms": 61440,
+      "on": "promises",
+      "state": "active"
+    },
+    {
+      "at_ms": 61440,
+      "on": "courts",
+      "state": "background"
+    },
+    {
+      "at_ms": 62990,
+      "on": "q",
+      "state": "active"
+    },
+    {
+      "at_ms": 64660,
+      "on": "tulip",
+      "state": "active"
+    },
+    {
+      "at_ms": 64660,
+      "on": "q",
+      "state": "background"
+    },
+    {
+      "at_ms": 70840,
+      "on": "tulip",
+      "state": "normal"
+    }
+  ],
+  "sfx": [
+    {
+      "at_ms": 0,
+      "src": "audio/sfx/foley/pencil_1.wav",
+      "gain_db": -24,
+      "foley": true
+    },
+    {
+      "at_ms": 3920,
+      "src": "audio/sfx/foley/pencil_1.wav",
+      "gain_db": -24,
+      "foley": true
+    },
+    {
+      "at_ms": 8720,
+      "src": "audio/sfx/foley/pencil_1.wav",
+      "gain_db": -24,
+      "foley": true
+    },
+    {
+      "at_ms": 11440,
+      "src": "audio/sfx/foley/pencil_1.wav",
+      "gain_db": -24,
+      "foley": true
+    },
+    {
+      "at_ms": 22880,
+      "src": "audio/sfx/foley/pencil_2.wav",
+      "gain_db": -24,
+      "foley": true
+    },
+    {
+      "at_ms": 29000,
+      "src": "audio/sfx/foley/pencil_1.wav",
+      "gain_db": -24,
+      "foley": true
+    },
+    {
+      "at_ms": 34840,
+      "src": "audio/sfx/foley/pencil_2.wav",
+      "gain_db": -24,
+      "foley": true
+    },
+    {
+      "at_ms": 37500,
+      "src": "audio/sfx/foley/pencil_1.wav",
+      "gain_db": -24,
+      "foley": true
+    },
+    {
+      "at_ms": 39080,
+      "src": "audio/sfx/foley/pencil_1.wav",
+      "gain_db": -24,
+      "foley": true
+    },
+    {
+      "at_ms": 48960,
+      "src": "audio/sfx/foley/pencil_1.wav",
+      "gain_db": -24,
+      "foley": true
+    },
+    {
+      "at_ms": 51220,
+      "src": "audio/sfx/foley/pencil_1.wav",
+      "gain_db": -24,
+      "foley": true
+    },
+    {
+      "at_ms": 56720,
+      "src": "audio/sfx/foley/pencil_2.wav",
+      "gain_db": -24,
+      "foley": true
+    },
+    {
+      "at_ms": 61440,
+      "src": "audio/sfx/foley/pencil_1.wav",
+      "gain_db": -24,
+      "foley": true
+    },
+    {
+      "at_ms": 62990,
+      "src": "audio/sfx/foley/pencil_1.wav",
+      "gain_db": -24,
+      "foley": true
+    },
+    {
+      "at_ms": 64660,
+      "src": "audio/sfx/foley/pencil_2.wav",
+      "gain_db": -24,
+      "foley": true
+    },
+    {
+      "at_ms": 65820,
+      "src": "audio/sfx/foley/pencil_1.wav",
+      "gain_db": -24,
+      "foley": true
+    }
+  ],
+  "captions": [
+    {
+      "start_ms": 0,
+      "end_ms": 820,
+      "words": [
+        {
+          "text": "Start",
+          "start_ms": 0,
+          "end_ms": 280
+        },
+        {
+          "text": "with",
+          "start_ms": 280,
+          "end_ms": 480
+        },
+        {
+          "text": "Mackay",
+          "start_ms": 480,
+          "end_ms": 820
+        }
+      ]
+    },
+    {
+      "start_ms": 820,
+      "end_ms": 1560,
+      "words": [
+        {
+          "text": "himself.",
+          "start_ms": 820,
+          "end_ms": 1260
+        }
+      ]
+    },
+    {
+      "start_ms": 1990,
+      "end_ms": 2460,
+      "words": [
+        {
+          "text": "He",
+          "start_ms": 1990,
+          "end_ms": 2170
+        },
+        {
+          "text": "wrote",
+          "start_ms": 2100,
+          "end_ms": 2300
+        },
+        {
+          "text": "in",
+          "start_ms": 2300,
+          "end_ms": 2460
+        }
+      ]
+    },
+    {
+      "start_ms": 2460,
+      "end_ms": 3660,
+      "words": [
+        {
+          "text": "1841,",
+          "start_ms": 2460,
+          "end_ms": 3360
+        }
+      ]
+    },
+    {
+      "start_ms": 3920,
+      "end_ms": 4620,
+      "words": [
+        {
+          "text": "two",
+          "start_ms": 3920,
+          "end_ms": 4100
+        },
+        {
+          "text": "centuries",
+          "start_ms": 4100,
+          "end_ms": 4620
+        }
+      ]
+    },
+    {
+      "start_ms": 4620,
+      "end_ms": 5780,
+      "words": [
+        {
+          "text": "after",
+          "start_ms": 4620,
+          "end_ms": 5020
+        },
+        {
+          "text": "the",
+          "start_ms": 5020,
+          "end_ms": 5180
+        },
+        {
+          "text": "crash,",
+          "start_ms": 5180,
+          "end_ms": 5480
+        }
+      ]
+    },
+    {
+      "start_ms": 6120,
+      "end_ms": 6760,
+      "words": [
+        {
+          "text": "and",
+          "start_ms": 6120,
+          "end_ms": 6440
+        },
+        {
+          "text": "the",
+          "start_ms": 6220,
+          "end_ms": 6320
+        },
+        {
+          "text": "sailor",
+          "start_ms": 6320,
+          "end_ms": 6760
+        }
+      ]
+    },
+    {
+      "start_ms": 6760,
+      "end_ms": 7580,
+      "words": [
+        {
+          "text": "isn't",
+          "start_ms": 6760,
+          "end_ms": 7040
+        },
+        {
+          "text": "his.",
+          "start_ms": 7040,
+          "end_ms": 7280
+        }
+      ]
+    },
+    {
+      "start_ms": 8010,
+      "end_ms": 8440,
+      "words": [
+        {
+          "text": "He",
+          "start_ms": 8010,
+          "end_ms": 8190
+        },
+        {
+          "text": "took",
+          "start_ms": 8100,
+          "end_ms": 8320
+        },
+        {
+          "text": "it",
+          "start_ms": 8320,
+          "end_ms": 8440
+        }
+      ]
+    },
+    {
+      "start_ms": 8440,
+      "end_ms": 9060,
+      "words": [
+        {
+          "text": "from",
+          "start_ms": 8440,
+          "end_ms": 8600
+        },
+        {
+          "text": "an",
+          "start_ms": 8600,
+          "end_ms": 8720
+        },
+        {
+          "text": "older",
+          "start_ms": 8720,
+          "end_ms": 9060
+        }
+      ]
+    },
+    {
+      "start_ms": 9060,
+      "end_ms": 10060,
+      "words": [
+        {
+          "text": "travel",
+          "start_ms": 9060,
+          "end_ms": 9440
+        },
+        {
+          "text": "book,",
+          "start_ms": 9440,
+          "end_ms": 9820
+        }
+      ]
+    },
+    {
+      "start_ms": 10060,
+      "end_ms": 10480,
+      "words": [
+        {
+          "text": "and",
+          "start_ms": 10060,
+          "end_ms": 10220
+        },
+        {
+          "text": "he",
+          "start_ms": 10220,
+          "end_ms": 10300
+        },
+        {
+          "text": "says",
+          "start_ms": 10300,
+          "end_ms": 10480
+        }
+      ]
+    },
+    {
+      "start_ms": 10480,
+      "end_ms": 11060,
+      "words": [
+        {
+          "text": "so.",
+          "start_ms": 10480,
+          "end_ms": 10760
+        }
+      ]
+    },
+    {
+      "start_ms": 11440,
+      "end_ms": 12400,
+      "words": [
+        {
+          "text": "Anne",
+          "start_ms": 11440,
+          "end_ms": 11720
+        },
+        {
+          "text": "Goldgar,",
+          "start_ms": 11640,
+          "end_ms": 12140
+        }
+      ]
+    },
+    {
+      "start_ms": 12400,
+      "end_ms": 13140,
+      "words": [
+        {
+          "text": "a",
+          "start_ms": 12400,
+          "end_ms": 12500
+        },
+        {
+          "text": "historian",
+          "start_ms": 12500,
+          "end_ms": 12920
+        },
+        {
+          "text": "at",
+          "start_ms": 12920,
+          "end_ms": 13140
+        }
+      ]
+    },
+    {
+      "start_ms": 13140,
+      "end_ms": 13760,
+      "words": [
+        {
+          "text": "King's",
+          "start_ms": 13140,
+          "end_ms": 13520
+        },
+        {
+          "text": "College",
+          "start_ms": 13520,
+          "end_ms": 13760
+        }
+      ]
+    },
+    {
+      "start_ms": 13760,
+      "end_ms": 14460,
+      "words": [
+        {
+          "text": "London,",
+          "start_ms": 13760,
+          "end_ms": 14160
+        }
+      ]
+    },
+    {
+      "start_ms": 14520,
+      "end_ms": 15180,
+      "words": [
+        {
+          "text": "did",
+          "start_ms": 14520,
+          "end_ms": 14660
+        },
+        {
+          "text": "the",
+          "start_ms": 14660,
+          "end_ms": 14860
+        },
+        {
+          "text": "boring",
+          "start_ms": 14860,
+          "end_ms": 15180
+        }
+      ]
+    },
+    {
+      "start_ms": 15180,
+      "end_ms": 15760,
+      "words": [
+        {
+          "text": "thing.",
+          "start_ms": 15180,
+          "end_ms": 15460
+        }
+      ]
+    },
+    {
+      "start_ms": 16180,
+      "end_ms": 16660,
+      "words": [
+        {
+          "text": "She",
+          "start_ms": 16180,
+          "end_ms": 16400
+        },
+        {
+          "text": "went",
+          "start_ms": 16320,
+          "end_ms": 16480
+        },
+        {
+          "text": "into",
+          "start_ms": 16480,
+          "end_ms": 16660
+        }
+      ]
+    },
+    {
+      "start_ms": 16660,
+      "end_ms": 17580,
+      "words": [
+        {
+          "text": "the",
+          "start_ms": 16660,
+          "end_ms": 16800
+        },
+        {
+          "text": "Dutch",
+          "start_ms": 16800,
+          "end_ms": 17040
+        },
+        {
+          "text": "archives",
+          "start_ms": 17040,
+          "end_ms": 17580
+        }
+      ]
+    },
+    {
+      "start_ms": 17580,
+      "end_ms": 18220,
+      "words": [
+        {
+          "text": "to",
+          "start_ms": 17580,
+          "end_ms": 17780
+        },
+        {
+          "text": "see",
+          "start_ms": 17780,
+          "end_ms": 18000
+        },
+        {
+          "text": "who",
+          "start_ms": 18000,
+          "end_ms": 18220
+        }
+      ]
+    },
+    {
+      "start_ms": 18220,
+      "end_ms": 19140,
+      "words": [
+        {
+          "text": "actually",
+          "start_ms": 18220,
+          "end_ms": 18700
+        },
+        {
+          "text": "traded,",
+          "start_ms": 18700,
+          "end_ms": 19140
+        }
+      ]
+    },
+    {
+      "start_ms": 19140,
+      "end_ms": 20100,
+      "words": [
+        {
+          "text": "and",
+          "start_ms": 19140,
+          "end_ms": 19660
+        },
+        {
+          "text": "who",
+          "start_ms": 19660,
+          "end_ms": 19900
+        },
+        {
+          "text": "went",
+          "start_ms": 19900,
+          "end_ms": 20100
+        }
+      ]
+    },
+    {
+      "start_ms": 20100,
+      "end_ms": 20660,
+      "words": [
+        {
+          "text": "under.",
+          "start_ms": 20100,
+          "end_ms": 20360
+        }
+      ]
+    },
+    {
+      "start_ms": 21150,
+      "end_ms": 21460,
+      "words": [
+        {
+          "text": "Look",
+          "start_ms": 21150,
+          "end_ms": 21310
+        },
+        {
+          "text": "at",
+          "start_ms": 21260,
+          "end_ms": 21360
+        },
+        {
+          "text": "what",
+          "start_ms": 21360,
+          "end_ms": 21460
+        }
+      ]
+    },
+    {
+      "start_ms": 21460,
+      "end_ms": 22200,
+      "words": [
+        {
+          "text": "she",
+          "start_ms": 21460,
+          "end_ms": 21620
+        },
+        {
+          "text": "says.",
+          "start_ms": 21620,
+          "end_ms": 21900
+        }
+      ]
+    },
+    {
+      "start_ms": 22610,
+      "end_ms": 23300,
+      "words": [
+        {
+          "text": "Not",
+          "start_ms": 22610,
+          "end_ms": 22930
+        },
+        {
+          "text": "one",
+          "start_ms": 22880,
+          "end_ms": 23300
+        }
+      ]
+    },
+    {
+      "start_ms": 23300,
+      "end_ms": 24100,
+      "words": [
+        {
+          "text": "bankruptcy.",
+          "start_ms": 23300,
+          "end_ms": 23800
+        }
+      ]
+    },
+    {
+      "start_ms": 24640,
+      "end_ms": 25140,
+      "words": [
+        {
+          "text": "Not",
+          "start_ms": 24640,
+          "end_ms": 24920
+        },
+        {
+          "text": "that",
+          "start_ms": 24780,
+          "end_ms": 24940
+        },
+        {
+          "text": "many",
+          "start_ms": 24940,
+          "end_ms": 25140
+        }
+      ]
+    },
+    {
+      "start_ms": 25140,
+      "end_ms": 26180,
+      "words": [
+        {
+          "text": "traders",
+          "start_ms": 25140,
+          "end_ms": 25560
+        },
+        {
+          "text": "either,",
+          "start_ms": 25660,
+          "end_ms": 25880
+        }
+      ]
+    },
+    {
+      "start_ms": 26460,
+      "end_ms": 26900,
+      "words": [
+        {
+          "text": "and",
+          "start_ms": 26460,
+          "end_ms": 26860
+        },
+        {
+          "text": "the",
+          "start_ms": 26520,
+          "end_ms": 26640
+        },
+        {
+          "text": "damage",
+          "start_ms": 26640,
+          "end_ms": 26900
+        }
+      ]
+    },
+    {
+      "start_ms": 26900,
+      "end_ms": 27940,
+      "words": [
+        {
+          "text": "to",
+          "start_ms": 26900,
+          "end_ms": 27120
+        },
+        {
+          "text": "the",
+          "start_ms": 27120,
+          "end_ms": 27220
+        },
+        {
+          "text": "economy,",
+          "start_ms": 27220,
+          "end_ms": 27660
+        }
+      ]
+    },
+    {
+      "start_ms": 27940,
+      "end_ms": 28820,
+      "words": [
+        {
+          "text": "in",
+          "start_ms": 27940,
+          "end_ms": 28040
+        },
+        {
+          "text": "her",
+          "start_ms": 28040,
+          "end_ms": 28220
+        },
+        {
+          "text": "words,",
+          "start_ms": 28220,
+          "end_ms": 28520
+        }
+      ]
+    },
+    {
+      "start_ms": 29000,
+      "end_ms": 29820,
+      "words": [
+        {
+          "text": "pretty",
+          "start_ms": 29000,
+          "end_ms": 29280
+        },
+        {
+          "text": "minor.",
+          "start_ms": 29200,
+          "end_ms": 29520
+        }
+      ]
+    },
+    {
+      "start_ms": 30320,
+      "end_ms": 31160,
+      "words": [
+        {
+          "text": "No",
+          "start_ms": 30320,
+          "end_ms": 30560
+        },
+        {
+          "text": "chimney",
+          "start_ms": 30480,
+          "end_ms": 30760
+        },
+        {
+          "text": "sweeps",
+          "start_ms": 30760,
+          "end_ms": 31160
+        }
+      ]
+    },
+    {
+      "start_ms": 31160,
+      "end_ms": 31780,
+      "words": [
+        {
+          "text": "ruined.",
+          "start_ms": 31160,
+          "end_ms": 31480
+        }
+      ]
+    },
+    {
+      "start_ms": 31920,
+      "end_ms": 32680,
+      "words": [
+        {
+          "text": "No",
+          "start_ms": 31920,
+          "end_ms": 32060
+        },
+        {
+          "text": "collapse",
+          "start_ms": 32060,
+          "end_ms": 32520
+        },
+        {
+          "text": "of",
+          "start_ms": 32520,
+          "end_ms": 32680
+        }
+      ]
+    },
+    {
+      "start_ms": 32680,
+      "end_ms": 33700,
+      "words": [
+        {
+          "text": "Dutch",
+          "start_ms": 32680,
+          "end_ms": 32880
+        },
+        {
+          "text": "industry.",
+          "start_ms": 32880,
+          "end_ms": 33400
+        }
+      ]
+    },
+    {
+      "start_ms": 34120,
+      "end_ms": 34680,
+      "words": [
+        {
+          "text": "So",
+          "start_ms": 34120,
+          "end_ms": 34360
+        },
+        {
+          "text": "where",
+          "start_ms": 34300,
+          "end_ms": 34560
+        },
+        {
+          "text": "do",
+          "start_ms": 34560,
+          "end_ms": 34680
+        }
+      ]
+    },
+    {
+      "start_ms": 34680,
+      "end_ms": 35420,
+      "words": [
+        {
+          "text": "the",
+          "start_ms": 34680,
+          "end_ms": 34840
+        },
+        {
+          "text": "sailor",
+          "start_ms": 34840,
+          "end_ms": 35300
+        },
+        {
+          "text": "and",
+          "start_ms": 35300,
+          "end_ms": 35420
+        }
+      ]
+    },
+    {
+      "start_ms": 35420,
+      "end_ms": 36140,
+      "words": [
+        {
+          "text": "the",
+          "start_ms": 35420,
+          "end_ms": 35500
+        },
+        {
+          "text": "chimney",
+          "start_ms": 35500,
+          "end_ms": 35760
+        },
+        {
+          "text": "sweeps",
+          "start_ms": 35760,
+          "end_ms": 36140
+        }
+      ]
+    },
+    {
+      "start_ms": 36140,
+      "end_ms": 36920,
+      "words": [
+        {
+          "text": "come",
+          "start_ms": 36140,
+          "end_ms": 36360
+        },
+        {
+          "text": "from?",
+          "start_ms": 36360,
+          "end_ms": 36620
+        }
+      ]
+    },
+    {
+      "start_ms": 37320,
+      "end_ms": 38460,
+      "words": [
+        {
+          "text": "From",
+          "start_ms": 37320,
+          "end_ms": 37640
+        },
+        {
+          "text": "pamphlets.",
+          "start_ms": 37500,
+          "end_ms": 38160
+        }
+      ]
+    },
+    {
+      "start_ms": 38830,
+      "end_ms": 39720,
+      "words": [
+        {
+          "text": "Dutch",
+          "start_ms": 38830,
+          "end_ms": 39110
+        },
+        {
+          "text": "Calvinists",
+          "start_ms": 39080,
+          "end_ms": 39720
+        }
+      ]
+    },
+    {
+      "start_ms": 39720,
+      "end_ms": 40340,
+      "words": [
+        {
+          "text": "were",
+          "start_ms": 39720,
+          "end_ms": 39880
+        },
+        {
+          "text": "worried",
+          "start_ms": 39880,
+          "end_ms": 40180
+        },
+        {
+          "text": "that",
+          "start_ms": 40180,
+          "end_ms": 40340
+        }
+      ]
+    },
+    {
+      "start_ms": 40340,
+      "end_ms": 41040,
+      "words": [
+        {
+          "text": "all",
+          "start_ms": 40340,
+          "end_ms": 40580
+        },
+        {
+          "text": "this",
+          "start_ms": 40580,
+          "end_ms": 40800
+        },
+        {
+          "text": "new",
+          "start_ms": 40800,
+          "end_ms": 41040
+        }
+      ]
+    },
+    {
+      "start_ms": 41040,
+      "end_ms": 42680,
+      "words": [
+        {
+          "text": "money",
+          "start_ms": 41040,
+          "end_ms": 41340
+        },
+        {
+          "text": "was",
+          "start_ms": 41340,
+          "end_ms": 41560
+        },
+        {
+          "text": "ungodly,",
+          "start_ms": 41560,
+          "end_ms": 42380
+        }
+      ]
+    },
+    {
+      "start_ms": 42850,
+      "end_ms": 43180,
+      "words": [
+        {
+          "text": "and",
+          "start_ms": 42850,
+          "end_ms": 43190
+        },
+        {
+          "text": "a",
+          "start_ms": 42940,
+          "end_ms": 43040
+        },
+        {
+          "text": "man",
+          "start_ms": 43040,
+          "end_ms": 43180
+        }
+      ]
+    },
+    {
+      "start_ms": 43180,
+      "end_ms": 43840,
+      "words": [
+        {
+          "text": "in",
+          "start_ms": 43180,
+          "end_ms": 43340
+        },
+        {
+          "text": "prison",
+          "start_ms": 43340,
+          "end_ms": 43600
+        },
+        {
+          "text": "for",
+          "start_ms": 43600,
+          "end_ms": 43840
+        }
+      ]
+    },
+    {
+      "start_ms": 43840,
+      "end_ms": 44540,
+      "words": [
+        {
+          "text": "eating",
+          "start_ms": 43840,
+          "end_ms": 44040
+        },
+        {
+          "text": "a",
+          "start_ms": 44040,
+          "end_ms": 44200
+        },
+        {
+          "text": "flower",
+          "start_ms": 44200,
+          "end_ms": 44540
+        }
+      ]
+    },
+    {
+      "start_ms": 44540,
+      "end_ms": 45580,
+      "words": [
+        {
+          "text": "makes",
+          "start_ms": 44540,
+          "end_ms": 45060
+        },
+        {
+          "text": "a",
+          "start_ms": 45060,
+          "end_ms": 45260
+        },
+        {
+          "text": "very",
+          "start_ms": 45260,
+          "end_ms": 45580
+        }
+      ]
+    },
+    {
+      "start_ms": 45580,
+      "end_ms": 46460,
+      "words": [
+        {
+          "text": "good",
+          "start_ms": 45580,
+          "end_ms": 45840
+        },
+        {
+          "text": "sermon.",
+          "start_ms": 45840,
+          "end_ms": 46160
+        }
+      ]
+    },
+    {
+      "start_ms": 47000,
+      "end_ms": 47500,
+      "words": [
+        {
+          "text": "Some",
+          "start_ms": 47000,
+          "end_ms": 47400
+        },
+        {
+          "text": "of",
+          "start_ms": 47260,
+          "end_ms": 47400
+        },
+        {
+          "text": "it",
+          "start_ms": 47400,
+          "end_ms": 47500
+        }
+      ]
+    },
+    {
+      "start_ms": 47500,
+      "end_ms": 48180,
+      "words": [
+        {
+          "text": "was",
+          "start_ms": 47500,
+          "end_ms": 47820
+        },
+        {
+          "text": "real,",
+          "start_ms": 47820,
+          "end_ms": 48180
+        }
+      ]
+    },
+    {
+      "start_ms": 48180,
+      "end_ms": 48740,
+      "words": [
+        {
+          "text": "though.",
+          "start_ms": 48180,
+          "end_ms": 48440
+        }
+      ]
+    },
+    {
+      "start_ms": 48960,
+      "end_ms": 50000,
+      "words": [
+        {
+          "text": "Prices",
+          "start_ms": 48960,
+          "end_ms": 49260
+        },
+        {
+          "text": "really",
+          "start_ms": 49260,
+          "end_ms": 49700
+        },
+        {
+          "text": "were",
+          "start_ms": 49700,
+          "end_ms": 50000
+        }
+      ]
+    },
+    {
+      "start_ms": 50000,
+      "end_ms": 50820,
+      "words": [
+        {
+          "text": "wild.",
+          "start_ms": 50000,
+          "end_ms": 50520
+        }
+      ]
+    },
+    {
+      "start_ms": 51030,
+      "end_ms": 51620,
+      "words": [
+        {
+          "text": "And",
+          "start_ms": 51030,
+          "end_ms": 51250
+        },
+        {
+          "text": "in",
+          "start_ms": 51120,
+          "end_ms": 51220
+        },
+        {
+          "text": "February",
+          "start_ms": 51220,
+          "end_ms": 51620
+        }
+      ]
+    },
+    {
+      "start_ms": 51620,
+      "end_ms": 53080,
+      "words": [
+        {
+          "text": "1637",
+          "start_ms": 51620,
+          "end_ms": 52780
+        }
+      ]
+    },
+    {
+      "start_ms": 53240,
+      "end_ms": 54380,
+      "words": [
+        {
+          "text": "buyers",
+          "start_ms": 53240,
+          "end_ms": 53560
+        },
+        {
+          "text": "really",
+          "start_ms": 53560,
+          "end_ms": 54060
+        },
+        {
+          "text": "did",
+          "start_ms": 54060,
+          "end_ms": 54380
+        }
+      ]
+    },
+    {
+      "start_ms": 54380,
+      "end_ms": 55120,
+      "words": [
+        {
+          "text": "walk",
+          "start_ms": 54380,
+          "end_ms": 54660
+        },
+        {
+          "text": "away",
+          "start_ms": 54660,
+          "end_ms": 54980
+        },
+        {
+          "text": "from",
+          "start_ms": 54980,
+          "end_ms": 55120
+        }
+      ]
+    },
+    {
+      "start_ms": 55120,
+      "end_ms": 55600,
+      "words": [
+        {
+          "text": "their",
+          "start_ms": 55120,
+          "end_ms": 55280
+        },
+        {
+          "text": "deals,",
+          "start_ms": 55280,
+          "end_ms": 55600
+        }
+      ]
+    },
+    {
+      "start_ms": 55600,
+      "end_ms": 56720,
+      "words": [
+        {
+          "text": "and",
+          "start_ms": 55600,
+          "end_ms": 56140
+        },
+        {
+          "text": "no",
+          "start_ms": 56140,
+          "end_ms": 56380
+        },
+        {
+          "text": "court",
+          "start_ms": 56380,
+          "end_ms": 56720
+        }
+      ]
+    },
+    {
+      "start_ms": 56720,
+      "end_ms": 57240,
+      "words": [
+        {
+          "text": "would",
+          "start_ms": 56720,
+          "end_ms": 56880
+        },
+        {
+          "text": "make",
+          "start_ms": 56880,
+          "end_ms": 57060
+        },
+        {
+          "text": "them",
+          "start_ms": 57060,
+          "end_ms": 57240
+        }
+      ]
+    },
+    {
+      "start_ms": 57240,
+      "end_ms": 57820,
+      "words": [
+        {
+          "text": "pay.",
+          "start_ms": 57240,
+          "end_ms": 57520
+        }
+      ]
+    },
+    {
+      "start_ms": 58260,
+      "end_ms": 58960,
+      "words": [
+        {
+          "text": "That",
+          "start_ms": 58260,
+          "end_ms": 58540
+        },
+        {
+          "text": "was",
+          "start_ms": 58540,
+          "end_ms": 58800
+        },
+        {
+          "text": "the",
+          "start_ms": 58800,
+          "end_ms": 58960
+        }
+      ]
+    },
+    {
+      "start_ms": 58960,
+      "end_ms": 59620,
+      "words": [
+        {
+          "text": "crisis.",
+          "start_ms": 58960,
+          "end_ms": 59320
+        }
+      ]
+    },
+    {
+      "start_ms": 59990,
+      "end_ms": 60780,
+      "words": [
+        {
+          "text": "Not",
+          "start_ms": 59990,
+          "end_ms": 60120
+        },
+        {
+          "text": "ruin.",
+          "start_ms": 60120,
+          "end_ms": 60480
+        }
+      ]
+    },
+    {
+      "start_ms": 61190,
+      "end_ms": 62360,
+      "words": [
+        {
+          "text": "Broken",
+          "start_ms": 61190,
+          "end_ms": 61490
+        },
+        {
+          "text": "promises.",
+          "start_ms": 61440,
+          "end_ms": 62060
+        }
+      ]
+    },
+    {
+      "start_ms": 62990,
+      "end_ms": 63640,
+      "words": [
+        {
+          "text": "So",
+          "start_ms": 62990,
+          "end_ms": 63270
+        },
+        {
+          "text": "did",
+          "start_ms": 63200,
+          "end_ms": 63500
+        },
+        {
+          "text": "a",
+          "start_ms": 63500,
+          "end_ms": 63640
+        }
+      ]
+    },
+    {
+      "start_ms": 63640,
+      "end_ms": 64580,
+      "words": [
+        {
+          "text": "sailor",
+          "start_ms": 63640,
+          "end_ms": 64080
+        },
+        {
+          "text": "ever",
+          "start_ms": 64080,
+          "end_ms": 64340
+        },
+        {
+          "text": "eat",
+          "start_ms": 64340,
+          "end_ms": 64580
+        }
+      ]
+    },
+    {
+      "start_ms": 64580,
+      "end_ms": 65560,
+      "words": [
+        {
+          "text": "a",
+          "start_ms": 64580,
+          "end_ms": 64660
+        },
+        {
+          "text": "Semper",
+          "start_ms": 64660,
+          "end_ms": 65040
+        },
+        {
+          "text": "Augustus",
+          "start_ms": 65040,
+          "end_ms": 65560
+        }
+      ]
+    },
+    {
+      "start_ms": 65560,
+      "end_ms": 66460,
+      "words": [
+        {
+          "text": "with",
+          "start_ms": 65560,
+          "end_ms": 65700
+        },
+        {
+          "text": "his",
+          "start_ms": 65700,
+          "end_ms": 65820
+        },
+        {
+          "text": "herring?",
+          "start_ms": 65820,
+          "end_ms": 66160
+        }
+      ]
+    },
+    {
+      "start_ms": 66700,
+      "end_ms": 67340,
+      "words": [
+        {
+          "text": "I'd",
+          "start_ms": 66700,
+          "end_ms": 67000
+        },
+        {
+          "text": "love",
+          "start_ms": 66980,
+          "end_ms": 67200
+        },
+        {
+          "text": "it",
+          "start_ms": 67200,
+          "end_ms": 67340
+        }
+      ]
+    },
+    {
+      "start_ms": 67340,
+      "end_ms": 68160,
+      "words": [
+        {
+          "text": "to",
+          "start_ms": 67340,
+          "end_ms": 67460
+        },
+        {
+          "text": "be",
+          "start_ms": 67460,
+          "end_ms": 67600
+        },
+        {
+          "text": "true.",
+          "start_ms": 67600,
+          "end_ms": 67860
+        }
+      ]
+    },
+    {
+      "start_ms": 68520,
+      "end_ms": 69160,
+      "words": [
+        {
+          "text": "But",
+          "start_ms": 68520,
+          "end_ms": 68680
+        },
+        {
+          "text": "nobody",
+          "start_ms": 68600,
+          "end_ms": 68940
+        },
+        {
+          "text": "has",
+          "start_ms": 68940,
+          "end_ms": 69160
+        }
+      ]
+    },
+    {
+      "start_ms": 69160,
+      "end_ms": 69720,
+      "words": [
+        {
+          "text": "shown",
+          "start_ms": 69160,
+          "end_ms": 69420
+        },
+        {
+          "text": "me",
+          "start_ms": 69420,
+          "end_ms": 69580
+        },
+        {
+          "text": "that",
+          "start_ms": 69580,
+          "end_ms": 69720
+        }
+      ]
+    },
+    {
+      "start_ms": 69720,
+      "end_ms": 70360,
+      "words": [
+        {
+          "text": "he",
+          "start_ms": 69720,
+          "end_ms": 69820
+        },
+        {
+          "text": "did,",
+          "start_ms": 69820,
+          "end_ms": 70060
+        }
+      ]
+    },
+    {
+      "start_ms": 70620,
+      "end_ms": 71020,
+      "words": [
+        {
+          "text": "and",
+          "start_ms": 70620,
+          "end_ms": 70760
+        },
+        {
+          "text": "I'd",
+          "start_ms": 70720,
+          "end_ms": 70840
+        },
+        {
+          "text": "bet",
+          "start_ms": 70840,
+          "end_ms": 71020
+        }
+      ]
+    },
+    {
+      "start_ms": 71020,
+      "end_ms": 71780,
+      "words": [
+        {
+          "text": "you'll",
+          "start_ms": 71020,
+          "end_ms": 71280
+        },
+        {
+          "text": "still",
+          "start_ms": 71280,
+          "end_ms": 71560
+        },
+        {
+          "text": "hear",
+          "start_ms": 71560,
+          "end_ms": 71780
+        }
+      ]
+    },
+    {
+      "start_ms": 71780,
+      "end_ms": 72460,
+      "words": [
+        {
+          "text": "the",
+          "start_ms": 71780,
+          "end_ms": 71920
+        },
+        {
+          "text": "story",
+          "start_ms": 71920,
+          "end_ms": 72240
+        },
+        {
+          "text": "next",
+          "start_ms": 72240,
+          "end_ms": 72460
+        }
+      ]
+    },
+    {
+      "start_ms": 72460,
+      "end_ms": 73080,
+      "words": [
+        {
+          "text": "week.",
+          "start_ms": 72460,
+          "end_ms": 72780
+        }
+      ]
+    }
+  ],
+  "input_hash": "138f58cc1e39b7219b7507f543d028cbf9767078d1c0dfec3295faedf4f3d12b"
+}

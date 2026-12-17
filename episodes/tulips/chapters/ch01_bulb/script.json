@@ -1,0 +1,99 @@
+{
+  "blocks": [
+    {
+      "id": 1,
+      "chapter": "The sailor",
+      "narration": "Have you heard the one about the sailor who ate a tulip? Holland, sixteen-thirties. He thought the bulb on the counter was an onion, ate it with his herring, and it was worth three thousand florins. I loved that story for years. I'm not so sure about it now.",
+      "claims": [
+        {
+          "text": "Mackay tells of a sailor who took a tulip bulb for an onion and ate it with his herring; the bulb, a Semper Augustus, was worth 3000 florins.",
+          "source_id": "mackay1841",
+          "quote": "worth three thousand florins, or about 280l. sterling"
+        },
+        {
+          "text": "The sailor took the bulb for an onion, to go with his herring.",
+          "source_id": "mackay1841",
+          "quote": "seeing a bulb very like an onion lying upon the counter of this liberal trader"
+        }
+      ]
+    },
+    {
+      "id": 2,
+      "chapter": "The flower",
+      "narration": "Start with the flower, because it isn't Dutch at all. In 1559 Conrad Gesner saw one in a garden in Augsburg, grown from bulbs a friend had sent all the way from Constantinople.",
+      "claims": [
+        {
+          "text": "Gesner first saw a tulip in 1559, in a garden at Augsburg.",
+          "source_id": "mackay1841",
+          "quote": "says that he first saw it in the year 1559, in a garden at Augsburg, belonging to the learned Counsellor Herwart"
+        },
+        {
+          "text": "The bulbs had been sent from Constantinople.",
+          "source_id": "mackay1841",
+          "quote": "The bulbs were sent to this gentleman by a friend at Constantinople, where the flower had long been a favourite."
+        }
+      ]
+    },
+    {
+      "id": 3,
+      "chapter": "The flower",
+      "narration": "By the fifteen-nineties Carolus Clusius had a botanical garden in Leiden, and the tulip was its star. The ones everybody wanted were striped, so-called broken tulips. And here's the bit I can't get over: the stripes came from a virus. The prettiest bulbs were the sick ones.",
+      "claims": [
+        {
+          "text": "Clusius set up a botanical garden at Leiden in the 1590s, where the tulip rose to honour.",
+          "source_id": "smithsonian2017",
+          "quote": "And when Dutch botanist Carolus Clusius established a botanical garden at the University of Leiden in the 1590s, the tulip quickly rose to a place of honor."
+        },
+        {
+          "text": "The stripes of broken tulips come from a mosaic virus that weakens the bulb.",
+          "source_id": "smithsonian2017",
+          "quote": "The pattern was later discovered to be the result of a mosaic virus that actually makes the bulbs sickly and less likely to reproduce."
+        }
+      ]
+    },
+    {
+      "id": 4,
+      "chapter": "The prices",
+      "narration": "Then come the prices. In 1634, Mackay says, the whole country caught it. He lists what one bulb called the Viceroy was traded for: four fat oxen, eight pigs, twelve sheep, a bed, a suit of clothes, wheat, wine, cheese. Two and a half thousand florins of goods, for one bulb.",
+      "claims": [
+        {
+          "text": "Mackay dates the height of the Dutch rage for tulips to 1634.",
+          "source_id": "mackay1841",
+          "quote": "In 1634, the rage among the Dutch to possess them was so great that the ordinary industry of the country was neglected"
+        },
+        {
+          "text": "Goods delivered for one Viceroy bulb included four fat oxen (480 florins), eight fat swine (240), twelve fat sheep (120) and a complete bed (100).",
+          "source_id": "mackay1841",
+          "quote": "Four fat oxen 480 Eight fat swine 240 Twelve fat sheep 120 Two hogsheads of wine 70 Four tuns of beer 32 Two tuns of butter 192 One thousand lbs. of cheese 120 A complete bed 100 A suit of clothes 80 A silver drinking-cup 60"
+        },
+        {
+          "text": "The goods for the Viceroy were worth 2500 florins in all.",
+          "source_id": "mackay1841",
+          "quote": "A suit of clothes 80 A silver drinking-cup 60 ------ 2500"
+        }
+      ]
+    },
+    {
+      "id": 5,
+      "chapter": "The crash",
+      "narration": "By 1636 tulips were sold on the exchanges, and in his telling everyone piled in, nobles, maids, even the chimney sweeps. Until February 1637, when buyers simply stopped paying, and Holland was ruined. That's the version you know. So how much of it actually happened?",
+      "claims": [
+        {
+          "text": "In 1636 marts for tulips were set up on the exchanges of Amsterdam and other towns.",
+          "source_id": "mackay1841",
+          "quote": "The demand for tulips of a rare species increased so much in the year 1636, that regular marts for their sale were established on the Stock Exchange of Amsterdam"
+        },
+        {
+          "text": "Mackay says every class of people traded tulips.",
+          "source_id": "mackay1841",
+          "quote": "Nobles, citizens, farmers, mechanics, sea-men, footmen, maid-servants, even chimney-sweeps and old clothes-women, dabbled in tulips."
+        },
+        {
+          "text": "The market fell apart in February 1637.",
+          "source_id": "smithsonian2017",
+          "quote": "But by February 1637, the bottom fell out of the market."
+        }
+      ]
+    }
+  ]
+}

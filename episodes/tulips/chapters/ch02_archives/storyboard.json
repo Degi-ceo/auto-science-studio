@@ -1,0 +1,577 @@
+{
+  "version": 1,
+  "world": {
+    "id": "naturalist_table",
+    "why": "The same desk: now the archive notes against the famous book."
+  },
+  "opening": {
+    "set": "light",
+    "camera": {
+      "on": "table",
+      "fit": "whole"
+    }
+  },
+  "cast": [
+    {
+      "id": "mackay",
+      "kind": "label",
+      "text": "Charles Mackay",
+      "style": "name",
+      "layout": {
+        "zone": "grid_2x1_a"
+      }
+    },
+    {
+      "id": "gap",
+      "kind": "timeline_bar",
+      "layout": {
+        "zone": "grid_2x1_b"
+      },
+      "dates": [
+        {
+          "year": 1637,
+          "text": "the crash"
+        },
+        {
+          "year": 1841,
+          "text": "Mackay writes"
+        }
+      ]
+    },
+    {
+      "id": "borrowed",
+      "kind": "label",
+      "text": "Blainville's Travels",
+      "style": "source",
+      "layout": {
+        "zone": "bottom_center"
+      }
+    },
+    {
+      "id": "goldgar",
+      "kind": "label",
+      "text": "Anne Goldgar",
+      "style": "name",
+      "layout": {
+        "zone": "grid_2x1_a"
+      }
+    },
+    {
+      "id": "bankrupt",
+      "kind": "quote_card",
+      "source_id": "smithsonian2017",
+      "layout": {
+        "zone": "grid_2x1_a"
+      },
+      "quote": "I couldn't find anybody that went bankrupt."
+    },
+    {
+      "id": "minor",
+      "kind": "label",
+      "text": "pretty minor",
+      "style": "tick",
+      "layout": {
+        "zone": "grid_2x1_b"
+      }
+    },
+    {
+      "id": "pamphlets",
+      "kind": "label",
+      "text": "Calvinist pamphlets",
+      "style": "name",
+      "layout": {
+        "zone": "top_center"
+      }
+    },
+    {
+      "id": "sermon",
+      "kind": "chain",
+      "items": [
+        "new money",
+        "ungodly",
+        "a sermon"
+      ],
+      "layout": {
+        "zone": "bottom_center"
+      }
+    },
+    {
+      "id": "prices",
+      "kind": "label",
+      "text": "wild prices",
+      "style": "name",
+      "layout": {
+        "zone": "grid_2x1_a"
+      }
+    },
+    {
+      "id": "feb",
+      "kind": "label",
+      "text": "February 1637",
+      "style": "name",
+      "layout": {
+        "zone": "grid_2x1_b"
+      }
+    },
+    {
+      "id": "courts",
+      "kind": "quote_card",
+      "source_id": "smithsonian2017",
+      "layout": {
+        "zone": "grid_2x1_a"
+      },
+      "quote": "the courts were unwilling to get involved"
+    },
+    {
+      "id": "promises",
+      "kind": "label",
+      "text": "broken promises",
+      "style": "tick",
+      "layout": {
+        "zone": "grid_2x1_b"
+      }
+    },
+    {
+      "id": "q",
+      "kind": "label",
+      "text": "a sailor?",
+      "style": "tick",
+      "layout": {
+        "zone": "grid_2x1_a"
+      }
+    },
+    {
+      "id": "tulip",
+      "kind": "drawing",
+      "figure": "tulip",
+      "state": "broken",
+      "layout": {
+        "zone": "grid_2x1_b"
+      }
+    },
+    {
+      "id": "dug",
+      "kind": "quote_card",
+      "source_id": "smithsonian2017",
+      "layout": {
+        "zone": "grid_2x1_b"
+      },
+      "quote": "Anne Goldgar discovered the historical reality when she dug into the archives"
+    },
+    {
+      "id": "bulb",
+      "kind": "drawing",
+      "figure": "bulb",
+      "layout": {
+        "zone": "center",
+        "scale": 0.7
+      }
+    }
+  ],
+  "beats": [
+    {
+      "id": "writer",
+      "at": "1:Start",
+      "question": "Who told the story?",
+      "job": "identify",
+      "actions": [
+        {
+          "at": "1:Start",
+          "do": "enter",
+          "on": "mackay",
+          "why": "the storyteller, named"
+        },
+        {
+          "at": "1:1841",
+          "do": "enter",
+          "on": "gap",
+          "why": "the gap in years"
+        },
+        {
+          "at": "1:two centuries",
+          "do": "draw",
+          "on": "gap",
+          "why": "two centuries pass along the bar",
+          "dur": 1100
+        },
+        {
+          "at": "1:crash",
+          "do": "push",
+          "on": "gap",
+          "why": "two hundred years between them",
+          "zoom": 1,
+          "dur": 1100
+        },
+        {
+          "at": "1:sailor",
+          "do": "pull",
+          "why": "back out: the sailor is not his",
+          "dur": 1000
+        },
+        {
+          "at": "1:says so",
+          "do": "exit",
+          "on": "gap",
+          "why": "the years have made their point"
+        },
+        {
+          "at": "1:older",
+          "do": "enter",
+          "on": "borrowed",
+          "why": "where the sailor came from"
+        }
+      ],
+      "camera_drift": "glide"
+    },
+    {
+      "id": "archive",
+      "at": "2:Anne",
+      "question": "What do the records say?",
+      "job": "identify",
+      "cut": {
+        "why": "question_changes",
+        "note": "from the book to the archives"
+      },
+      "actions": [
+        {
+          "at": "2:Anne",
+          "do": "exit",
+          "on": "mackay",
+          "why": "new person",
+          "dur": 0
+        },
+        {
+          "at": "2:Anne",
+          "do": "exit",
+          "on": "borrowed",
+          "why": "new question",
+          "dur": 0
+        },
+        {
+          "at": "2:Anne",
+          "do": "enter",
+          "on": "goldgar",
+          "why": "the historian, named"
+        },
+        {
+          "at": "2:historian",
+          "do": "enter",
+          "on": "dug",
+          "why": "what she did"
+        },
+        {
+          "at": "2:London",
+          "do": "push",
+          "on": "dug",
+          "why": "read it",
+          "zoom": 1,
+          "dur": 1100
+        },
+        {
+          "at": "2:boring",
+          "do": "pull",
+          "why": "back out",
+          "dur": 900
+        },
+        {
+          "at": "2:Dutch",
+          "do": "push",
+          "on": "dug",
+          "why": "into the archives",
+          "zoom": 1,
+          "dur": 1200
+        },
+        {
+          "at": "2:who went",
+          "do": "pull",
+          "why": "back out",
+          "dur": 900
+        }
+      ],
+      "camera_drift": "glide"
+    },
+    {
+      "id": "none",
+      "at": "3:Not",
+      "question": "Was anyone ruined?",
+      "job": "prove",
+      "actions": [
+        {
+          "at": "3:Not",
+          "do": "exit",
+          "on": "goldgar",
+          "why": "her words come next",
+          "dur": 0
+        },
+        {
+          "at": "3:Not",
+          "do": "exit",
+          "on": "dug",
+          "why": "her words come next",
+          "dur": 0
+        },
+        {
+          "at": "3:Not",
+          "do": "enter",
+          "on": "bankrupt",
+          "why": "her own words"
+        },
+        {
+          "at": "3:one",
+          "do": "draw",
+          "on": "bankrupt",
+          "why": "highlight as it is said",
+          "dur": 800
+        },
+        {
+          "at": "3:Not that",
+          "do": "push",
+          "on": "bankrupt",
+          "why": "not that many traders",
+          "zoom": 1,
+          "dur": 1300
+        },
+        {
+          "at": "3:economy",
+          "do": "pull",
+          "why": "the economy",
+          "dur": 1000
+        },
+        {
+          "at": "3:pretty",
+          "do": "enter",
+          "on": "minor",
+          "why": "her words on the economy"
+        },
+        {
+          "at": "3:chimney",
+          "do": "push",
+          "on": "bankrupt",
+          "why": "no chimney sweeps ruined",
+          "zoom": 1,
+          "dur": 1300
+        },
+        {
+          "at": "3:industry",
+          "do": "pull",
+          "why": "step back from the myth",
+          "dur": 900
+        }
+      ],
+      "camera_drift": "glide"
+    },
+    {
+      "id": "sermon",
+      "at": "4:So",
+      "question": "Where do the stories come from?",
+      "job": "prove",
+      "cut": {
+        "why": "question_changes",
+        "note": "who made the stories"
+      },
+      "actions": [
+        {
+          "at": "4:So",
+          "do": "exit",
+          "on": "bankrupt",
+          "why": "new question"
+        },
+        {
+          "at": "4:So",
+          "do": "exit",
+          "on": "minor",
+          "why": "new question"
+        },
+        {
+          "at": "4:sailor",
+          "do": "enter",
+          "on": "bulb",
+          "why": "the sailor's bulb, once more"
+        },
+        {
+          "at": "4:pamphlets",
+          "do": "exit",
+          "on": "bulb",
+          "why": "the pamphlets answer",
+          "dur": 0
+        },
+        {
+          "at": "4:pamphlets",
+          "do": "enter",
+          "on": "pamphlets",
+          "why": "the source of the myth"
+        },
+        {
+          "at": "4:Dutch Calvinists",
+          "do": "enter",
+          "on": "sermon",
+          "why": "the argument as a chain"
+        },
+        {
+          "at": "4:Calvinists",
+          "do": "draw",
+          "on": "sermon",
+          "why": "the chain runs as it is said",
+          "dur": 700
+        },
+        {
+          "at": "4:worried",
+          "do": "push",
+          "on": "sermon",
+          "why": "new money",
+          "zoom": 1,
+          "dur": 1200
+        },
+        {
+          "at": "4:prison",
+          "do": "pull",
+          "why": "the man in prison, the whole argument",
+          "dur": 1000
+        }
+      ],
+      "camera_drift": "glide"
+    },
+    {
+      "id": "real",
+      "at": "5:Some",
+      "question": "What was real?",
+      "job": "consequence",
+      "cut": {
+        "why": "question_changes",
+        "note": "what did happen"
+      },
+      "actions": [
+        {
+          "at": "5:Prices",
+          "do": "exit",
+          "on": "pamphlets",
+          "why": "new question",
+          "dur": 0
+        },
+        {
+          "at": "5:Prices",
+          "do": "exit",
+          "on": "sermon",
+          "why": "new question",
+          "dur": 0
+        },
+        {
+          "at": "5:Prices",
+          "do": "enter",
+          "on": "prices",
+          "why": "what was real"
+        },
+        {
+          "at": "5:February",
+          "do": "enter",
+          "on": "feb",
+          "why": "the date of the crash"
+        },
+        {
+          "at": "5:walk",
+          "do": "exit",
+          "on": "prices",
+          "why": "buyers walk away"
+        },
+        {
+          "at": "5:court",
+          "do": "enter",
+          "on": "courts",
+          "why": "why buyers could walk away"
+        },
+        {
+          "at": "5:would",
+          "do": "draw",
+          "on": "courts",
+          "why": "highlight",
+          "dur": 1500
+        },
+        {
+          "at": "5:crisis",
+          "do": "push",
+          "on": "courts",
+          "why": "that was the crisis",
+          "dur": 1000,
+          "zoom": 1
+        },
+        {
+          "at": "5:Not ruin",
+          "do": "pull",
+          "why": "back out for the point",
+          "dur": 900
+        },
+        {
+          "at": "5:Broken",
+          "do": "exit",
+          "on": "feb",
+          "why": "the date gives way to the point",
+          "dur": 0
+        },
+        {
+          "at": "5:promises",
+          "do": "enter",
+          "on": "promises",
+          "why": "the point, said and written"
+        }
+      ],
+      "camera_drift": "glide"
+    },
+    {
+      "id": "back",
+      "at": "6:So",
+      "question": "Did the sailor exist?",
+      "job": "question",
+      "cut": {
+        "why": "return_to_opening",
+        "note": "back to the sailor"
+      },
+      "actions": [
+        {
+          "at": "6:So",
+          "do": "exit",
+          "on": "courts",
+          "why": "last question",
+          "dur": 0
+        },
+        {
+          "at": "6:So",
+          "do": "exit",
+          "on": "promises",
+          "why": "last question",
+          "dur": 0
+        },
+        {
+          "at": "6:So",
+          "do": "enter",
+          "on": "q",
+          "why": "the opening story, now a question"
+        },
+        {
+          "at": "6:Semper",
+          "do": "enter",
+          "on": "tulip",
+          "why": "the famous bulb's flower"
+        },
+        {
+          "at": "6:herring",
+          "do": "label",
+          "on": "tulip",
+          "text": "Semper Augustus",
+          "why": "named as it is spoken"
+        },
+        {
+          "at": "6:nobody",
+          "do": "exit",
+          "on": "q",
+          "why": "no proof of the sailor"
+        },
+        {
+          "at": "6:bet",
+          "do": "still",
+          "why": "to the viewer"
+        }
+      ],
+      "camera_drift": "glide"
+    }
+  ]
+}

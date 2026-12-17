@@ -1,30 +1,25 @@
-# AGENTS.md — Auto-Science Studio Multi-Agent Architecture
+# Auto-Science Studio — rules for every agent (Claude Code and Antigravity CLI `agy`)
 
-## Core Mission
-Produce original, high-retention popular science videos (18–25 min YouTube Long-form + 60s YouTube Shorts) for a US/UK English-speaking audience, modeled structurally and visually after `@doktorztiktoka`, using a strict **Clean Room** workflow.
+The source of truth is `PLAN.md`. Claude Code also reads `CLAUDE.md`; this file repeats the hard rules for other agents.
 
-## Strict Clean Room Rule
-- **NEVER** translate Polish scripts 1:1.
-- Extract ONLY verifiable scientific facts, study citations, numbers, retention hooks, and public-domain visual assets.
-- Rewrite narration from scratch in natural, conversational US/UK English using `prompts/02_claude_human_voice_profile.md`.
+## What we make
+Vertical science Shorts in English, 1080x1920, 30 fps, 45-60 s, one story per video, told by a person (see
+`prompts/voice_profile.md`). Every fact on screen or in the narration has a source with a verbatim quote.
 
-## Agent Division of Labor
-1. **Gemini (Research & Clean Room Extractor)**
-   - Input: Reference YouTube video URL + peer-reviewed papers.
-   - Output: `fact_sheet.md` (raw facts, US/UK localization, retention blueprint, NASA SVS / Wikimedia / PubMed source URLs).
-   - Prompt: `prompts/01_gemini_clean_room_extractor.md`
+## Hard rules
+- No generated video or generated images for factual content (animals, people, places, experiments, data).
+  Real footage, archival images, paper figures and drawn diagrams only. Generated art is allowed only for a
+  thumbnail or cover that shows no facts.
+- Images and footage: CC0, public domain, CC BY or CC BY-SA, with author and licence recorded.
+- No invented quotes, numbers, names or events. If a fact cannot be quoted from a source, leave it out.
+- Do not copy another creator's script, jokes or structure. Learn patterns from many videos; vary them per episode.
+- Never print, request or store passwords, tokens or API keys in files or chat.
 
-2. **Claude (Human-Voice Scriptwriter)**
-   - Input: `fact_sheet.md` + `prompts/02_claude_human_voice_profile.md`.
-   - Output: Validated `input/script.json` adhering strictly to `schemas/script_schema.json`.
-   - Prompt: `prompts/03_claude_script_generator.md`
+## Division of work
+- Claude Code: files, code, rendering, verification of quotes, final quality decisions.
+- `agy -p`: web research with sources, analysis of YouTube links and video files, drafts returned as JSON.
+  Its output is a draft: Claude checks every fact against the cited source before it enters `script.json`.
 
-3. **Python Pipeline (`src/`)**
-   - `src/validate_script.py`: Enforces schema rules before downloading or rendering.
-   - `src/1_fetch_assets.py`: Downloads Wikimedia CC images, generates PNG stickers with 4px white borders (`rembg` + `Pillow`), captures scientific paper screenshots with yellow highlighter (`Playwright`), fetches NASA SVS clips, and downloads Pexels stock B-roll.
-   - `src/2_align_audio.py`: Maps `input/voiceover.mp3` word-level timestamps (`faster-whisper`) to `build/timeline.json` (with automatic WPM fallback for silent visual previews).
-   - `src/3_generate_sfx_and_mix.py`: Ensures `whoosh.wav`, `pop.wav`, and `bass_hit.wav` exist (synthesizing procedural WAVs if missing).
-   - `src/4_export_fcpxml.py`: Exports `output/timeline.fcpxml` for DaVinci Resolve / Premiere Pro manual polish.
-
-4. **Remotion Video Engine (`remotion/`)**
-   - Renders `1080x1920` (`ScienceShort`) or `1920x1080` (`ScienceLong`) MP4 directly from `build/timeline.json` and `assets/`.
+## Output format for `agy -p`
+- JSON when a schema is given, otherwise Markdown with a source URL after every factual line.
+- Timestamps as MM:SS. Say plainly what you could not see, hear or verify.

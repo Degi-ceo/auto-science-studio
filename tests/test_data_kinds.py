@@ -1,0 +1,154 @@
+"""The drawn-data kinds (PLAN_v5 Stage 5): map_route, timeline_bar, quote_card, chart."""
+import copy
+import json
+
+import pytest
+from jsonschema import Draft7Validator
+
+from studio import align, gen_types, geo, storyboard
+from studio.storyboard import StoryboardError
+
+SCRIPT = {
+    "meta": {"format": "long_16x9"},
+    "sources": [{"id": "reiss", "citation": "Reiß, Frontiers in Cell and Developmental Biology (2022)"}],
+    "blocks": [
+        {"id": 1, "narration": "In 1864 the animals left Mexico City and sailed from Veracruz to Paris.",
+         "claims": [{"text": "34 axolotls left in 1864; six bred in 1865; 1866 brought more.", "source_id": "reiss",
+                     "quote": "The axolotls kept in Paris bred for the first time in 1865, and the eggs hatched."}]},
+        {"id": 2, "narration": "Some bred in 1865, and by 1866 there were hundreds, counted 34, 6 and 240.",
+         "claims": [{"text": "34, then 6, then 240 animals.", "source_id": "reiss", "quote": "34 animals, 6 breeders, 240 young"}]},
+        {"id": 3, "narration": "As the paper put it, the axolotls kept in Paris bred for the first time, and the eggs hatched.",
+         "claims": []},
+    ],
+}
+STOPS = [{"place": "Mexico City", "lon": -99.13, "lat": 19.43}, {"place": "Veracruz", "lon": -96.13, "lat": 19.17},
+         {"place": "Paris", "lon": 2.35, "lat": 48.86}]
+BOARD = {
+    "version": 1, "world": {"id": "naturalist_table"},
+    "opening": {"camera": {"on": "table", "fit": "whole"}},
+    "cast": [
+        {"id": "map", "kind": "map_route", "layout": {"zone": "center"}, "stops": STOPS},
+        {"id": "years", "kind": "timeline_bar", "layout": {"zone": "center"},
+         "dates": [{"year": 1864, "text": "they leave"}, {"year": 1865, "text": "first eggs"},
+                   {"year": 1866, "text": "hundreds"}]},
+        {"id": "count", "kind": "chart", "layout": {"zone": "center"},
+         "chart": {"type": "bar", "unit": "animals", "points": [
+             {"label": "arrived", "value": 34}, {"label": "bred", "value": 6}, {"label": "young", "value": 240}]}},
+        {"id": "quote", "kind": "quote_card", "layout": {"zone": "center"}, "source_id": "reiss",
+         "quote": "The axolotls kept in Paris bred for the first time in 1865"},
+    ],
+    "beats": [
+        {"id": "trip", "at": "1:In", "question": "Where did they go?", "job": "identify", "actions": [
+            {"at": "1:In", "do": "enter", "on": "map"},
+            {"at": "1:left", "do": "draw", "on": "map", "dur": 2600}]},
+        {"id": "time", "at": "2:Some", "question": "When?", "job": "prove", "cut": {"why": "time_or_place_jumps"},
+         "actions": [
+             {"at": "2:Some", "do": "exit", "on": "map"},
+             {"at": "2:Some", "do": "enter", "on": "years"},
+             {"at": "2:Some", "do": "draw", "on": "years", "dur": 1200},
+             {"at": "2:by", "do": "exit", "on": "years"},
+             {"at": "2:by", "do": "enter", "on": "count"},
+             {"at": "2:counted", "do": "draw", "on": "count", "dur": 1300}]},
+        {"id": "said", "at": "3:As", "question": "Who says so?", "job": "prove", "actions": [
+            {"at": "3:As", "do": "exit", "on": "count"},
+            {"at": "3:As", "do": "enter", "on": "quote"},
+            {"at": "3:axolotls", "do": "draw", "on": "quote", "dur": 2000}]},
+    ],
+}
+for _a in (x for b in BOARD["beats"] for x in b["actions"]):
+    _a["why"] = "the story says so"
+
+
+def _cast(board, cid):
+    return next(el for el in board["cast"] if el["id"] == cid)
+
+
+def _errors(board, script=SCRIPT):
+    return storyboard.check(board, script)[1]
+
+
+def _compile(board=BOARD, fmt=None):
+    world, errors = storyboard.check(board, SCRIPT)
+    assert errors == []
+    words = align.script_words(SCRIPT)
+    return storyboard.compile_timeline(board, world, SCRIPT, words, {}, align.estimate_words(words), None, True, fmt)[0]
+
+
+@pytest.mark.parametrize("fmt", ["long_16x9", "short_9x16"])
+def test_the_four_kinds_compile_and_fit_the_contract(fmt):
+    tl = _compile(fmt=fmt)
+    schema = json.loads(gen_types.SCHEMA.read_text(encoding="utf-8"))
+    assert [e.message for e in Draft7Validator(schema).iter_errors(tl)] == []
+    cast = {el["id"]: el for el in tl["cast"]}
+    assert cast["map"]["land"].startswith("M") and cast["map"]["route"].count("Q") == 2
+    assert [d["at"] for d in cast["years"]["dates"]] == [0, 0.5, 1]
+    assert [p["share"] for p in cast["count"]["chart"]["points"]] == [0.1417, 0.025, 1]
+    assert cast["quote"]["citation"].startswith("Reiß") and "source_id" not in cast["quote"]
+    # drawing them is pencil work
+    assert sum(1 for e in tl["sfx"] if "pencil" in e["src"]) == 4
+
+
+def test_a_quote_card_quotes_a_claim_word_for_word():
+    board = copy.deepcopy(BOARD)
+    _cast(board, "quote")["quote"] = "The axolotls in Paris bred for the first time"
+    assert any("not, word for word, in a claim" in e for e in _errors(board))
+    _cast(board, "quote")["quote"] = "the  AXOLOTLS kept in Paris bred"  # case and spacing do not matter
+    assert _errors(board) == []
+    _cast(board, "quote")["source_id"] = "nobody"
+    assert any("source 'nobody' is not in the episode's sources" in e for e in _errors(board))
+
+
+def test_numbers_on_charts_and_timelines_need_a_claim():
+    board = copy.deepcopy(BOARD)
+    _cast(board, "count")["chart"]["points"][2]["value"] = 250
+    _cast(board, "years")["dates"][2]["year"] = 1867
+    errors = _errors(board)
+    assert any("number 250" in e for e in errors) and any("number 1867" in e for e in errors)
+
+
+def test_timeline_dates_go_forward():
+    board = copy.deepcopy(BOARD)
+    _cast(board, "years")["dates"].reverse()
+    assert any("dates go forward in time" in e for e in _errors(board))
+
+
+def test_map_names_keep_off_each_other_and_the_route():
+    fig = geo.map_figure(STOPS, 0.6)
+    sides = {s["place"]: s["side"] for s in fig["stops"]}
+    boxes = [geo._label_box(s["x"], s["y"], s["place"], s["side"]) for s in fig["stops"]]
+    for i, a in enumerate(boxes):
+        for b in boxes[i + 1:]:
+            assert a[2] <= b[0] or b[2] <= a[0] or a[3] <= b[1] or b[3] <= a[1], sides
+    assert all(0 <= s["x"] <= 1000 and 0 <= s["y"] <= 600 for s in fig["stops"])
+
+
+def test_a_given_region_frames_the_map():
+    fig = geo.map_figure(STOPS[:2], 0.6, region=[-110, 10, -80, 30])
+    xs = [s["x"] for s in fig["stops"]]
+    assert 300 < xs[0] < xs[1] < 500   # both a little left of the middle of [-110, -80] (its middle is -95)
+
+
+def test_draw_works_on_the_new_kinds_only_where_it_means_something():
+    board = copy.deepcopy(BOARD)
+    board["beats"][0]["actions"][1]["do"] = "count"
+    board["beats"][0]["actions"][1]["to"] = 6
+    with pytest.raises((StoryboardError, AssertionError)):
+        _compile(board)
+
+
+def test_dates_close_in_time_are_pushed_apart_on_the_bar():
+    from studio.storyboard import DATE_MIN_GAP, date_positions
+    at = date_positions([1559, 1634, 1636, 1637])
+    assert at[0] == 0 and at[-1] == 1
+    gap = DATE_MIN_GAP / 3
+    assert all(b - a >= gap - 1e-3 for a, b in zip(at, at[1:]))
+    assert date_positions([1600, 1700, 1800]) == [0, 0.5, 1]  # far apart: in proportion to time
+
+
+def test_a_map_name_stays_inside_the_map_rather_than_avoid_the_route():
+    from studio import geo
+    stops = [{"place": "Leiden", "x": 100, "y": 80}, {"place": "Augsburg", "x": 350, "y": 250},
+             {"place": "Constantinople", "x": 900, "y": 520}]
+    for s, side in zip(stops, geo.place_labels(stops, 600)):
+        x0, y0, x1, y1 = geo._label_box(s["x"], s["y"], s["place"], side)
+        assert x0 >= 0 and x1 <= geo.BOX_W and y0 >= 0 and y1 <= 600, (s["place"], side)

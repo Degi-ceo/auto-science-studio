@@ -1,0 +1,96 @@
+{
+  "blocks": [
+    {
+      "id": 1,
+      "chapter": "The storyteller",
+      "narration": "Start with Mackay himself. He wrote in 1841, two centuries after the crash, and the sailor isn't his. He took it from an older travel book, and he says so.",
+      "claims": [
+        {
+          "text": "Mackay's account appeared in 1841.",
+          "source_id": "smithsonian2017",
+          "quote": "wrote Scottish journalist Charles Mackay in his popular 1841 work Extraordinary Popular Delusions and the Madness of Crowds"
+        },
+        {
+          "text": "Mackay took the sailor story from Blainville's Travels.",
+          "source_id": "mackay1841",
+          "quote": "There is an amusing instance of the kind related in Blainville's"
+        }
+      ]
+    },
+    {
+      "id": 2,
+      "chapter": "The archives",
+      "narration": "Anne Goldgar, a historian at King's College London, did the boring thing. She went into the Dutch archives to see who actually traded, and who went under. Look at what she says.",
+      "claims": [
+        {
+          "text": "Anne Goldgar is a professor of early modern history at King's College London.",
+          "source_id": "smithsonian2017",
+          "quote": "says Goldgar, a professor of early modern history at King’s College London"
+        },
+        {
+          "text": "Goldgar researched the archives for her book on tulipmania.",
+          "source_id": "smithsonian2017",
+          "quote": "Anne Goldgar discovered the historical reality when she dug into the archives to research her book"
+        }
+      ]
+    },
+    {
+      "id": 3,
+      "chapter": "The archives",
+      "narration": "Not one bankruptcy. Not that many traders either, and the damage to the economy, in her words, pretty minor. No chimney sweeps ruined. No collapse of Dutch industry.",
+      "claims": [
+        {
+          "text": "Goldgar found no bankruptcies, few people involved and minor economic effects.",
+          "source_id": "smithsonian2017",
+          "quote": "There weren’t that many people involved and the economic repercussions were pretty minor,” Goldgar says. “I couldn’t find anybody that went bankrupt."
+        },
+        {
+          "text": "The trade did not reach every level of society or bring down Amsterdam's industry.",
+          "source_id": "smithsonian2017",
+          "quote": "But the trade didn’t affect all levels of society, and it didn’t cause the collapse of industry in Amsterdam and elsewhere."
+        }
+      ]
+    },
+    {
+      "id": 4,
+      "chapter": "The sermon",
+      "narration": "So where do the sailor and the chimney sweeps come from? From pamphlets. Dutch Calvinists were worried that all this new money was ungodly, and a man in prison for eating a flower makes a very good sermon.",
+      "claims": [
+        {
+          "text": "The stories of ruin, the sailor and the chimney sweeps come from pamphlets by Dutch Calvinists worried about the boom.",
+          "source_id": "smithsonian2017",
+          "quote": "those come from propaganda pamphlets published by Dutch Calvinists worried that the tulip-propelled consumerism boom would lead to societal decay"
+        }
+      ]
+    },
+    {
+      "id": 5,
+      "chapter": "What was real",
+      "narration": "Some of it was real, though. Prices really were wild. And in February 1637 buyers really did walk away from their deals, and no court would make them pay. That was the crisis. Not ruin. Broken promises.",
+      "claims": [
+        {
+          "text": "Merchants traded tulips frantically and paid very high prices for some bulbs.",
+          "source_id": "smithsonian2017",
+          "quote": "merchants really did engage in a frantic tulip trade, and they paid incredibly high prices for some bulbs"
+        },
+        {
+          "text": "When buyers would not pay, nothing made them: the courts did not get involved.",
+          "source_id": "smithsonian2017",
+          "quote": "There was really no mechanism to make people pay because the courts were unwilling to get involved"
+        },
+        {
+          "text": "The market fell apart in February 1637.",
+          "source_id": "smithsonian2017",
+          "quote": "But by February 1637, the bottom fell out of the market."
+        }
+      ]
+    },
+    {
+      "id": 6,
+      "chapter": "The sailor again",
+      "narration": "So did a sailor ever eat a Semper Augustus with his herring? I'd love it to be true. But nobody has shown me that he did, and I'd bet you'll still hear the story next week.",
+      "claims": [],
+      "no_claim_reason": "opinion"
+    }
+  ]
+}

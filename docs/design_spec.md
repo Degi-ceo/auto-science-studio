@@ -42,20 +42,28 @@ Tekst dłuższy niż 2 linie w `on_screen_text` to błąd układu: zmniejsz font
 
 ## 5. Komponenty
 
-**Photo.** Zdjęcie wypełnia kadr (`object-fit: cover`), punkt skupienia z `focus`. Gdy zdjęcie jest poziome
-i kadrowanie ucięłoby obiekt: zdjęcie na pełną szerokość w środku, tło to to samo zdjęcie rozmyte 40 px i przyciemnione 45%.
-Na dole gradient do `bg` (wysokość 700 px, krycie do 70%), żeby napisy były czytelne.
-Ruch przez cały czas bloku: `push_in` skala 1.00→1.12 w stronę `focus`; `pull_out` odwrotnie; `pan_*` przesunięcie 6% szerokości.
-Interpolacja liniowa z łagodnym startem (ease-out), bez sprężyny.
+**Photo.** Zdjęcie zawsze wypełnia cały kadr 1080×1920 (`cover` wokół `focus`), bez rozmytego pasa.
+Oznaczenia mają `x`, `y` w ułamkach obrazu i przesuwają się razem z nim. Ziarno filmowe i winieta (`Grain`, CSS/SVG).
+Gradient przyciemnia górę i pas napisów (52–86% wysokości). Ruch przez całe ujęcie: `push_in` 1.00→`zoom` (domyślnie 1.15),
+`pull_out` odwrotnie, `pan_*` ±40 px przy skali 1.12; krzywa `bezier(0.33, 0, 0.2, 1)`.
+Na cięciu punch-in: ujęcie wchodzi o 6% za blisko i dochodzi do skali sprężyną w ok. 10 klatek.
 
-**Cutout.** Obiekt na tle `bg` z delikatną winietą, biały obrys 6 px, cień. Wejście: skala 0.85→1 sprężyną
-(`damping 14`, `stiffness 170`) w 10 klatek, potem bezruch. Bez kołysania.
+**Cutout.** Obiekt na tle `bg`, bez obrysu, z cieniem; z maski zostaje tylko największy kształt (resztki tła odpadają).
+Wejście: skala 0.85→1 sprężyną (`damping 14`, `stiffness 170`), lekki obrót −3°.
+
+**Scene (rysunek).** Styl tablicy przyrodniczej z XIX wieku, wspólny dla wszystkich scen (`scenes/parts/plate.tsx`):
+papier `#F3EDE0` z podwójną ramką, tytuł tablicy kapitalikami szeryfowymi, kontur atramentem z lekkim drżeniem
+(filtr `ink`), wypełnienia jak akwarela z nierównym brzegiem (filtr `wash`), podpisy odręczne w sepii z linią odnośnika
+do części, którą nazywają; jeden podpis naraz. Na dole „Schematic, not to scale · źródło”. Zwierzęta i obiekty rysowane
+anatomicznie (np. `parts/Axolotl.tsx`: skrzela z nitkami, bruzdy żebrowe, palce), nigdy jako emotka z buzią.
+Kontur rysuje się na wejściu (ok. 18 klatek), potem tylko drobny ruch (falowanie ogona, pęcherzyki, mruganie).
 
 **PaperFigure.** Karta `paper`, szerokość 952 px, zaokrąglenie 10 px, obrót stały −1.2° lub +1.2° (naprzemiennie),
 cień. Układ: pasek nagłówka (czasopismo, rok), rycina, pod spodem cytowanie i licencja. Wejście: przesunięcie z dołu 60 px + krycie w 8 klatek.
 
-**QuoteCard.** Karta `paper` jak wyżej, bez obrotu. Cytat szeryfowy, pod nim cytowanie. Wyróżniona fraza dostaje
-zakreślacz `highlight`, który **przesuwa się od lewej do prawej w 12 klatek** w chwili `cue` (nie od początku bloku).
+**QuoteCard.** Pełna strona papieru `paper` na cały kadr, z delikatną winietą. Duży cudzysłów 220 px w kolorze akcentu,
+cytat szeryfowy 80 px, pod nim cytowanie 32 px. Wejście sprężyną, potem powolne przybliżenie 1.00→1.06.
+Wyróżniona fraza dostaje zakreślacz `highlight`, który **przesuwa się od lewej do prawej w 12 klatek** w chwili `cue`.
 Maks. 220 znaków cytatu; dłuższy to błąd walidacji.
 
 **Chart.** Tło `bg`, bez siatki, bez legendy: etykiety bezpośrednio przy słupkach/punktach, jednostka w podtytule.
@@ -67,9 +75,8 @@ Pod wykresem zawsze źródło (28 px).
 **Annotation.** Strzałka, okrąg lub podkreślenie rysowane kreską 8 px w kolorze akcentu przez 10 klatek, lekko nieregularna
 ścieżka (SVG z ręcznie dobranymi krzywymi, nie idealna geometria). Etykieta fontem odręcznym pojawia się po dorysowaniu kreski.
 
-**Captions.** 1–4 słowa na stronę, podział według pauz i interpunkcji. Aktywne słowo w kolorze akcentu, pozostałe białe.
-Strona pojawia się bez animacji wejścia (twardo); dopuszczalne jedynie skalowanie aktywnego słowa 1.00→1.06 w 3 klatki.
-Nigdy więcej niż 2 linie.
+**Captions.** 1–3 słowa i maks. 18 znaków na stronę, 88 px, obrys 12 px w kolorze `bg`. Strona wchodzi sprężyną
+(skala 0.82→1 w ok. 8 klatek). Aktywne słowo w kolorze akcentu i skali 1.08. Nigdy więcej niż 2 linie.
 
 **TitleCard.** Tło `bg`, tekst 96 px, cienka linia akcentu 6 px nad tekstem. Maks. 1,5 s. Nigdy jako pierwszy blok.
 

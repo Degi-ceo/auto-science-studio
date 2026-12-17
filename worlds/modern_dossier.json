@@ -1,0 +1,123 @@
+{
+  "id": "modern_dossier",
+  "description": "A case file on a dark graphite desk: business, technology, crime and essays. Prints and cutouts lie on the desk lit from above, cold blue marks the evidence, red stamps the facts. The 'light' set is the main desk; 'dark' is the darker back room the story cuts to.",
+  "sets": {
+    "light": {
+      "surface": "#14171C",
+      "surface_edge": "#0E1014",
+      "ink": "#E8ECF1",
+      "ink_soft": "#8B95A3",
+      "grain": 0.05,
+      "wash": "#2A3340",
+      "gill": "#3B6E8F"
+    },
+    "dark": {
+      "surface": "#0B0D10",
+      "surface_edge": "#050607",
+      "ink": "#F1F5F9",
+      "ink_soft": "#7C8794",
+      "grain": 0.04,
+      "wash": "#1E2630",
+      "gill": "#2E5A78"
+    }
+  },
+  "accent": "#38BDF8",
+  "stamp": "#F43F5E",
+  "print": {
+    "border": 6,
+    "border_color": "#F5F7FA",
+    "shadow": "0px 14px 30px rgba(0, 0, 0, 0.55)",
+    "max_rotate": 2,
+    "ink": "#14171C",
+    "ink_soft": "#5B6573"
+  },
+  "label": {
+    "font": "display",
+    "size": 44,
+    "case": "upper"
+  },
+  "source_strip": {
+    "size": 28
+  },
+  "light_from": "top",
+  "foley": {
+    "gain_db": -26,
+    "on": {
+      "enter.print": [
+        "paper_slide_1",
+        "paper_slide_2"
+      ],
+      "exit.print": [
+        "paper_slide_2"
+      ],
+      "enter.cutout": [
+        "paper_slide_1"
+      ],
+      "stamp": [
+        "stamp"
+      ],
+      "count": [
+        "tick"
+      ]
+    }
+  },
+  "motion": {
+    "description": "A brisk desk: changes leave at once and settle fast (editorial_snap), shorter than the naturalist's.",
+    "easing": "editorial_snap",
+    "dur_ms": {
+      "enter": 320,
+      "exit": 260,
+      "move": 450,
+      "state": 500,
+      "draw": 1000,
+      "stamp": 180,
+      "mark": 400,
+      "label": 350,
+      "count": 700,
+      "push": 900,
+      "pull": 900,
+      "punch": 140,
+      "still": 1600
+    }
+  },
+  "texture": {
+    "opacity": 0.05,
+    "step_fps": 8,
+    "blend": "overlay",
+    "vignette": 0.3
+  },
+  "captions": {
+    "font": "display",
+    "weight": 800,
+    "size": 86,
+    "case": "as_written",
+    "halo_px": 10,
+    "shadow": "0px 4px 14px rgba(0, 0, 0, 0.6)",
+    "active": "pill",
+    "active_fill": "#38BDF8",
+    "active_text": "#0B0D10"
+  },
+  "cutout": {
+    "outline_px": 8,
+    "outline_color": "#F5F7FA",
+    "roughness": 0.15,
+    "shadow": "0px 12px 14px rgba(0, 0, 0, 0.55)",
+    "boil": null
+  },
+  "depth": {
+    "blur_px": 2.6,
+    "brightness": 0.75,
+    "opacity": 0.7,
+    "ms": 300
+  },
+  "title_card": {
+    "font": "display",
+    "weight": 900,
+    "case": "upper",
+    "scrim": 0.92,
+    "hold_ms": {
+      "portrait": 1000,
+      "landscape": 2500
+    }
+  }
+}

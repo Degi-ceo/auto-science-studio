@@ -1,0 +1,62 @@
+{
+  "id": "science",
+  "description": "Popular science from papers: every claim quotes its paper, and the quote is found in the paper's open full text or abstract (Europe PMC).",
+  "verification": {
+    "mode": "strict_quote",
+    "providers": [
+      "europepmc",
+      "doi"
+    ],
+    "lookups": [
+      "europepmc",
+      "openalex",
+      "crossref"
+    ],
+    "require_quote_match": true,
+    "require_claim_for_numbers": true,
+    "require_quote_for_numbers": true,
+    "require_human_review_for_release": true
+  },
+  "licensing": {
+    "allowed": [
+      "PD",
+      "CC0",
+      "CC BY"
+    ],
+    "allow_share_alike": false
+  },
+  "visual_policy": {
+    "allow_generated_illustrations": false,
+    "allow_stock_broll": false,
+    "credit_placement": "caption_and_description",
+    "providers": [
+      "wikimedia",
+      "europepmc",
+      "doi",
+      "manual"
+    ]
+  },
+  "limits": {
+    "short_9x16": {
+      "words": [
+        110,
+        230
+      ],
+      "blocks": [
+        5,
+        12
+      ]
+    },
+    "long_16x9": {
+      "words": [
+        300,
+        2500
+      ],
+      "blocks": [
+        6,
+        150
+      ]
+    }
+  },
+  "voice_profile": "prompts/voice_profile.md"
+}

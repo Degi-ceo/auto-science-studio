@@ -1,0 +1,1248 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "title": "timeline.json v5: what Remotion renders (PLAN_v5 5-6)",
+  "description": "The one contract between studio/storyboard.py and remotion/src/stage/. Python output is validated against it in pytest; remotion/src/stage/types.ts is generated from it (npm run gen:types).",
+  "tsType": "StageTimeline",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "version",
+    "format",
+    "fps",
+    "width",
+    "height",
+    "safe",
+    "captions_mode",
+    "duration_ms",
+    "draft",
+    "world",
+    "audio",
+    "sets",
+    "camera",
+    "cast",
+    "beats",
+    "events",
+    "focus",
+    "sfx",
+    "captions"
+  ],
+  "definitions": {
+    "CaptionWord": {
+      "type": "object",
+      "required": [
+        "text",
+        "start_ms",
+        "end_ms"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "text": {
+          "type": "string"
+        },
+        "start_ms": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "end_ms": {
+          "type": "integer",
+          "minimum": 0
+        }
+      }
+    },
+    "CaptionPage": {
+      "type": "object",
+      "required": [
+        "start_ms",
+        "end_ms",
+        "words"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "start_ms": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "end_ms": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "words": {
+          "type": "array",
+          "items": {
+            "$ref": "#/definitions/CaptionWord"
+          }
+        },
+        "y": {
+          "type": "integer",
+          "minimum": 0,
+          "description": "Centre of the page in frame pixels, when the default height (theme layout.captionY) would cover a subject (studio/storyboard.py place_captions)."
+        }
+      },
+      "description": "1-3 words shown together (studio/captions.py)."
+    },
+    "WorldSet": {
+      "type": "object",
+      "required": [
+        "surface",
+        "surface_edge",
+        "ink",
+        "ink_soft",
+        "grain",
+        "wash",
+        "gill"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "surface": {
+          "type": "string",
+          "pattern": "^#[0-9A-Fa-f]{6}$"
+        },
+        "surface_edge": {
+          "type": "string",
+          "pattern": "^#[0-9A-Fa-f]{6}$"
+        },
+        "ink": {
+          "type": "string",
+          "pattern": "^#[0-9A-Fa-f]{6}$"
+        },
+        "ink_soft": {
+          "type": "string",
+          "pattern": "^#[0-9A-Fa-f]{6}$"
+        },
+        "grain": {
+          "type": "number"
+        },
+        "wash": {
+          "type": "string",
+          "pattern": "^#[0-9A-Fa-f]{6}$",
+          "description": "wash (fill) of drawn figures on this set"
+        },
+        "gill": {
+          "type": "string",
+          "pattern": "^#[0-9A-Fa-f]{6}$",
+          "description": "second wash of drawn figures (gills, petals) on this set"
+        }
+      }
+    },
+    "World": {
+      "type": "object",
+      "required": [
+        "id",
+        "description",
+        "sets",
+        "accent",
+        "stamp",
+        "print",
+        "label",
+        "source_strip",
+        "light_from",
+        "motion",
+        "texture",
+        "captions",
+        "cutout",
+        "depth",
+        "title_card"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "id": {
+          "type": "string"
+        },
+        "description": {
+          "type": "string"
+        },
+        "sets": {
+          "type": "object",
+          "additionalProperties": {
+            "$ref": "#/definitions/WorldSet"
+          }
+        },
+        "accent": {
+          "type": "string",
+          "pattern": "^#[0-9A-Fa-f]{6}$"
+        },
+        "stamp": {
+          "type": "string",
+          "pattern": "^#[0-9A-Fa-f]{6}$"
+        },
+        "print": {
+          "type": "object",
+          "required": [
+            "border",
+            "border_color",
+            "shadow",
+            "max_rotate",
+            "ink",
+            "ink_soft"
+          ],
+          "additionalProperties": false,
+          "properties": {
+            "border": {
+              "type": "integer"
+            },
+            "border_color": {
+              "type": "string",
+              "pattern": "^#[0-9A-Fa-f]{6}$"
+            },
+            "shadow": {
+              "type": "string"
+            },
+            "max_rotate": {
+              "type": "number"
+            },
+            "ink": {
+              "type": "string",
+              "pattern": "^#[0-9A-Fa-f]{6}$",
+              "description": "ink of text printed on paper (quote cards), whatever the set"
+            },
+            "ink_soft": {
+              "type": "string",
+              "pattern": "^#[0-9A-Fa-f]{6}$",
+              "description": "softer ink on paper (citations)"
+            }
+          }
+        },
+        "label": {
+          "type": "object",
+          "required": [
+            "font",
+            "size",
+            "case"
+          ],
+          "additionalProperties": false,
+          "properties": {
+            "font": {
+              "$ref": "#/definitions/Font"
+            },
+            "size": {
+              "type": "integer"
+            },
+            "case": {
+              "enum": [
+                "upper",
+                "as_written"
+              ]
+            }
+          }
+        },
+        "source_strip": {
+          "type": "object",
+          "required": [
+            "size"
+          ],
+          "additionalProperties": false,
+          "properties": {
+            "size": {
+              "type": "integer"
+            }
+          }
+        },
+        "light_from": {
+          "enum": [
+            "left",
+            "right",
+            "top"
+          ]
+        },
+        "texture": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "opacity",
+            "step_fps",
+            "blend",
+            "vignette"
+          ],
+          "description": "One paper-and-grain layer over the whole scene that ties photos, cutouts and type into one medium. It changes step_fps times a second, decided by the frame number (no randomness). The set's own `grain` sets the fine grain; `opacity` the coarse paper fibre.",
+          "properties": {
+            "opacity": {
+              "type": "number",
+              "minimum": 0,
+              "maximum": 0.3
+            },
+            "step_fps": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 30
+            },
+            "blend": {
+              "enum": [
+                "multiply",
+                "overlay",
+                "soft-light",
+                "screen"
+              ]
+            },
+            "vignette": {
+              "type": "number",
+              "minimum": 0,
+              "maximum": 0.6
+            }
+          }
+        },
+        "captions": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "font",
+            "weight",
+            "size",
+            "case",
+            "halo_px",
+            "shadow",
+            "active",
+            "active_fill",
+            "active_text"
+          ],
+          "description": "Burned-in captions (9:16). Text in the set's ink with a soft halo in the set's surface colour and a soft drop shadow, no hard outline; the spoken word sits in a pill or on an underline.",
+          "properties": {
+            "font": {
+              "$ref": "#/definitions/Font"
+            },
+            "weight": {
+              "type": "integer",
+              "minimum": 500,
+              "maximum": 900
+            },
+            "size": {
+              "type": "integer",
+              "minimum": 64,
+              "maximum": 110
+            },
+            "case": {
+              "enum": [
+                "upper",
+                "as_written"
+              ]
+            },
+            "halo_px": {
+              "type": "number",
+              "minimum": 0,
+              "maximum": 40
+            },
+            "shadow": {
+              "type": "string"
+            },
+            "active": {
+              "enum": [
+                "pill",
+                "underline"
+              ]
+            },
+            "active_fill": {
+              "type": "string",
+              "pattern": "^#[0-9A-Fa-f]{6}$"
+            },
+            "active_text": {
+              "type": "string",
+              "pattern": "^#[0-9A-Fa-f]{6}$"
+            }
+          }
+        },
+        "cutout": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "outline_px",
+            "outline_color",
+            "roughness",
+            "shadow",
+            "boil"
+          ],
+          "description": "How a cutout (a subject cut from its photo) lies on the table: a paper edge around its shape, a shadow away from the light, and an optional stop-motion boil.",
+          "properties": {
+            "outline_px": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 40
+            },
+            "outline_color": {
+              "type": "string",
+              "pattern": "^#[0-9A-Fa-f]{6}$"
+            },
+            "roughness": {
+              "type": "number",
+              "minimum": 0,
+              "maximum": 1,
+              "description": "how torn the paper edge is, as a share of outline_px"
+            },
+            "shadow": {
+              "type": "string"
+            },
+            "boil": {
+              "anyOf": [
+                {
+                  "type": "null"
+                },
+                {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "required": [
+                    "fps",
+                    "rotate_deg",
+                    "shift_px"
+                  ],
+                  "properties": {
+                    "fps": {
+                      "type": "integer",
+                      "minimum": 4,
+                      "maximum": 12
+                    },
+                    "rotate_deg": {
+                      "type": "number",
+                      "minimum": 0,
+                      "maximum": 2
+                    },
+                    "shift_px": {
+                      "type": "number",
+                      "minimum": 0,
+                      "maximum": 6
+                    }
+                  }
+                }
+              ],
+              "description": "null: still; otherwise the cutout jitters fps times a second, by at most these"
+            }
+          }
+        },
+        "depth": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "blur_px",
+            "brightness",
+            "opacity",
+            "ms"
+          ],
+          "description": "How an element in the background looks when something else takes the eye (timeline focus).",
+          "properties": {
+            "blur_px": {
+              "type": "number",
+              "minimum": 0,
+              "maximum": 8
+            },
+            "brightness": {
+              "type": "number",
+              "minimum": 0.5,
+              "maximum": 1
+            },
+            "opacity": {
+              "type": "number",
+              "minimum": 0.4,
+              "maximum": 1
+            },
+            "ms": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 1500
+            }
+          }
+        },
+        "title_card": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "font",
+            "weight",
+            "case",
+            "scrim",
+            "hold_ms"
+          ],
+          "description": "A full-frame card of a few words over the table: a break in rhythm in 9:16, a chapter card in 16:9.",
+          "properties": {
+            "font": {
+              "$ref": "#/definitions/Font"
+            },
+            "weight": {
+              "type": "integer",
+              "minimum": 500,
+              "maximum": 900
+            },
+            "case": {
+              "enum": [
+                "upper",
+                "as_written"
+              ]
+            },
+            "scrim": {
+              "type": "number",
+              "minimum": 0.5,
+              "maximum": 1,
+              "description": "opacity of the set's surface_edge laid over the table"
+            },
+            "hold_ms": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "portrait",
+                "landscape"
+              ],
+              "description": "how long the card stays when the storyboard does not take it off",
+              "properties": {
+                "portrait": {
+                  "type": "integer",
+                  "minimum": 400,
+                  "maximum": 4000
+                },
+                "landscape": {
+                  "type": "integer",
+                  "minimum": 400,
+                  "maximum": 6000
+                }
+              }
+            }
+          }
+        },
+        "motion": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "easing"
+          ],
+          "properties": {
+            "easing": {
+              "enum": [
+                "smooth_cubic",
+                "editorial_snap"
+              ],
+              "description": "How every change on the table and every camera move eases (state.ts, storyboard.camera_at). smooth_cubic: eases in and out; editorial_snap: leaves at once and settles quickly."
+            }
+          }
+        }
+      },
+      "description": "The world file as loaded (schemas/world.schema.json)."
+    },
+    "Place": {
+      "type": "object",
+      "required": [
+        "x",
+        "y",
+        "w"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "x": {
+          "type": "number"
+        },
+        "y": {
+          "type": "number"
+        },
+        "w": {
+          "type": "number",
+          "exclusiveMinimum": 0
+        }
+      },
+      "description": "Centre and width as fractions of the frame width and height (resolved by studio/layout.py)."
+    },
+    "Point": {
+      "type": "object",
+      "required": [
+        "x",
+        "y"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "x": {
+          "type": "number"
+        },
+        "y": {
+          "type": "number"
+        }
+      },
+      "description": "Fractions of an element's box."
+    },
+    "Kind": {
+      "enum": [
+        "print",
+        "footage",
+        "drawing",
+        "tally",
+        "route",
+        "chain",
+        "label",
+        "map_route",
+        "timeline_bar",
+        "quote_card",
+        "chart",
+        "cutout",
+        "title_card"
+      ]
+    },
+    "Clip": {
+      "type": "object",
+      "required": [
+        "at_ms",
+        "from_ms",
+        "to_ms"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "at_ms": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "from_ms": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "to_ms": {
+          "type": "integer",
+          "minimum": 0
+        }
+      },
+      "description": "Footage plays [from_ms, to_ms] of its file from at_ms, then holds its last frame until the next clip."
+    },
+    "CastMember": {
+      "type": "object",
+      "required": [
+        "id",
+        "kind",
+        "home",
+        "aspect"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "id": {
+          "type": "string"
+        },
+        "kind": {
+          "$ref": "#/definitions/Kind"
+        },
+        "home": {
+          "$ref": "#/definitions/Place"
+        },
+        "aspect": {
+          "type": "number"
+        },
+        "hero": {
+          "type": "boolean"
+        },
+        "src": {
+          "type": "string"
+        },
+        "width": {
+          "type": "integer"
+        },
+        "height": {
+          "type": "integer"
+        },
+        "credit": {
+          "type": "string",
+          "description": "short credit; the licence is the last part after ' · '"
+        },
+        "caption": {
+          "type": "string"
+        },
+        "rotate": {
+          "type": "number"
+        },
+        "figure": {
+          "type": "string"
+        },
+        "state": {
+          "type": "string"
+        },
+        "count": {
+          "type": "integer"
+        },
+        "from": {
+          "type": "string"
+        },
+        "to": {
+          "type": "string"
+        },
+        "items": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "text": {
+          "type": "string"
+        },
+        "style": {
+          "enum": [
+            "name",
+            "tick",
+            "source"
+          ]
+        },
+        "clips": {
+          "type": "array",
+          "items": {
+            "$ref": "#/definitions/Clip"
+          }
+        },
+        "land": {
+          "type": "string",
+          "description": "map_route: SVG path data of the land, in box units (0..1000 wide)"
+        },
+        "route": {
+          "type": "string",
+          "description": "map_route: SVG path data of the journey, in box units"
+        },
+        "stops": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": [
+              "place",
+              "x",
+              "y",
+              "side"
+            ],
+            "additionalProperties": false,
+            "properties": {
+              "place": {
+                "type": "string"
+              },
+              "x": {
+                "type": "number"
+              },
+              "y": {
+                "type": "number"
+              },
+              "side": {
+                "enum": [
+                  "above",
+                  "below",
+                  "right",
+                  "left"
+                ],
+                "description": "where the name goes (studio/geo.py place_labels)"
+              }
+            }
+          }
+        },
+        "dates": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": [
+              "year",
+              "text",
+              "at"
+            ],
+            "additionalProperties": false,
+            "properties": {
+              "year": {
+                "type": "integer"
+              },
+              "text": {
+                "type": "string"
+              },
+              "at": {
+                "type": "number",
+                "description": "0..1 along the bar"
+              }
+            }
+          }
+        },
+        "quote": {
+          "type": "string"
+        },
+        "citation": {
+          "type": "string"
+        },
+        "chart": {
+          "type": "object",
+          "required": [
+            "type",
+            "points"
+          ],
+          "additionalProperties": false,
+          "properties": {
+            "type": {
+              "enum": [
+                "bar",
+                "line"
+              ]
+            },
+            "unit": {
+              "type": "string"
+            },
+            "points": {
+              "type": "array",
+              "items": {
+                "type": "object",
+                "required": [
+                  "label",
+                  "value",
+                  "share"
+                ],
+                "additionalProperties": false,
+                "properties": {
+                  "label": {
+                    "type": "string"
+                  },
+                  "value": {
+                    "type": "number"
+                  },
+                  "share": {
+                    "type": "number",
+                    "description": "value / the largest value"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "title": {
+          "type": "string",
+          "description": "title_card: the words on the card"
+        }
+      }
+    },
+    "Do": {
+      "enum": [
+        "enter",
+        "exit",
+        "move",
+        "state",
+        "draw",
+        "stamp",
+        "mark",
+        "label",
+        "count",
+        "push",
+        "pull",
+        "punch",
+        "still"
+      ]
+    },
+    "StageEvent": {
+      "type": "object",
+      "required": [
+        "at_ms",
+        "dur_ms",
+        "do",
+        "beat"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "at_ms": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "dur_ms": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "do": {
+          "$ref": "#/definitions/Do"
+        },
+        "beat": {
+          "type": "string"
+        },
+        "on": {
+          "type": "string"
+        },
+        "to": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "number"
+            },
+            {
+              "$ref": "#/definitions/Place"
+            }
+          ],
+          "description": "move: a resolved place; state: a figure state; count: a number"
+        },
+        "text": {
+          "type": "string"
+        },
+        "shape": {
+          "enum": [
+            "circle",
+            "arrow",
+            "underline",
+            "cross"
+          ]
+        },
+        "point": {
+          "$ref": "#/definitions/Point"
+        },
+        "size": {
+          "description": "mark: its width as a fraction of the element's width; absent = the default size",
+          "type": "number"
+        },
+        "focus": {
+          "$ref": "#/definitions/Point"
+        },
+        "zoom": {
+          "type": "number"
+        },
+        "highlight": {
+          "type": "integer"
+        },
+        "from": {
+          "enum": [
+            "left",
+            "right",
+            "top",
+            "bottom",
+            "fade"
+          ]
+        },
+        "why": {
+          "type": "string"
+        },
+        "sound": {
+          "type": "string"
+        }
+      }
+    },
+    "CameraKey": {
+      "type": "object",
+      "required": [
+        "at_ms",
+        "dur_ms",
+        "cut",
+        "x",
+        "y",
+        "scale"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "at_ms": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "dur_ms": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "cut": {
+          "type": "boolean"
+        },
+        "x": {
+          "type": "number"
+        },
+        "y": {
+          "type": "number"
+        },
+        "scale": {
+          "type": "number",
+          "exclusiveMinimum": 0
+        }
+      },
+      "description": "Where the camera looks (table pixels) and how close; a move starts from wherever it is."
+    },
+    "Beat": {
+      "type": "object",
+      "required": [
+        "id",
+        "start_ms",
+        "end_ms",
+        "job",
+        "question",
+        "cut",
+        "camera_drift"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "id": {
+          "type": "string"
+        },
+        "start_ms": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "end_ms": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "job": {
+          "enum": [
+            "identify",
+            "prove",
+            "consequence",
+            "question",
+            "mood"
+          ]
+        },
+        "question": {
+          "type": "string"
+        },
+        "cut": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "camera_drift": {
+          "enum": [
+            "subtle",
+            "glide",
+            "none"
+          ]
+        }
+      }
+    },
+    "Sfx": {
+      "type": "object",
+      "required": [
+        "at_ms",
+        "src"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "at_ms": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "src": {
+          "type": "string"
+        },
+        "gain_db": {
+          "type": "number",
+          "minimum": -40,
+          "maximum": 0,
+          "description": "Level of this effect; absent: the loud default (mix.SFX_DB)."
+        },
+        "foley": {
+          "type": "boolean",
+          "description": "A quiet sound of the world (paper, pencil, stamp) laid by the compiler; not an accent."
+        }
+      }
+    },
+    "Font": {
+      "enum": [
+        "serif",
+        "sans",
+        "display"
+      ],
+      "description": "serif: Source Serif 4; sans: Inter; display: Inter Tight"
+    },
+    "Focus": {
+      "type": "object",
+      "required": [
+        "at_ms",
+        "on",
+        "state"
+      ],
+      "additionalProperties": false,
+      "description": "Where the eye goes (studio/storyboard.py focus_track): from at_ms the element eases to this state over the world's depth.ms. Before its first entry an element is normal.",
+      "properties": {
+        "at_ms": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "on": {
+          "type": "string"
+        },
+        "state": {
+          "enum": [
+            "active",
+            "normal",
+            "background"
+          ]
+        }
+      }
+    }
+  },
+  "properties": {
+    "version": {
+      "const": 5
+    },
+    "format": {
+      "enum": [
+        "short_9x16",
+        "long_16x9"
+      ]
+    },
+    "fps": {
+      "type": "integer"
+    },
+    "width": {
+      "type": "integer"
+    },
+    "height": {
+      "type": "integer"
+    },
+    "safe": {
+      "type": "array",
+      "items": [
+        {
+          "type": "integer"
+        },
+        {
+          "type": "integer"
+        },
+        {
+          "type": "integer"
+        },
+        {
+          "type": "integer"
+        }
+      ],
+      "minItems": 4,
+      "maxItems": 4,
+      "additionalItems": false,
+      "description": "left, top, right, bottom of the safe frame in pixels"
+    },
+    "captions_mode": {
+      "enum": [
+        "burned",
+        "srt_only"
+      ]
+    },
+    "duration_ms": {
+      "type": "integer",
+      "minimum": 0
+    },
+    "draft": {
+      "type": "boolean"
+    },
+    "world": {
+      "$ref": "#/definitions/World"
+    },
+    "audio": {
+      "type": "object",
+      "required": [
+        "voice",
+        "music",
+        "speech",
+        "drops"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "voice": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "music": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "speech": {
+          "type": "array",
+          "items": {
+            "type": "array",
+            "items": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "integer"
+              }
+            ],
+            "minItems": 2,
+            "maxItems": 2,
+            "additionalItems": false
+          }
+        },
+        "drops": {
+          "type": "array",
+          "items": {
+            "type": "array",
+            "items": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "integer"
+              }
+            ],
+            "minItems": 2,
+            "maxItems": 2,
+            "additionalItems": false
+          }
+        },
+        "hushes": {
+          "description": "Spans [from, to] in ms where the music goes silent (storyboard 'hush'); the picture goes on. Optional: older timelines have none.",
+          "type": "array",
+          "items": {
+            "type": "array",
+            "items": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "integer"
+              }
+            ],
+            "minItems": 2,
+            "maxItems": 2,
+            "additionalItems": false
+          }
+        }
+      }
+    },
+    "sets": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "at_ms",
+          "set"
+        ],
+        "additionalProperties": false,
+        "properties": {
+          "at_ms": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "set": {
+            "type": "string"
+          }
+        }
+      }
+    },
+    "camera": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "$ref": "#/definitions/CameraKey"
+      }
+    },
+    "cast": {
+      "type": "array",
+      "items": {
+        "$ref": "#/definitions/CastMember"
+      }
+    },
+    "beats": {
+      "type": "array",
+      "items": {
+        "$ref": "#/definitions/Beat"
+      }
+    },
+    "events": {
+      "type": "array",
+      "items": {
+        "$ref": "#/definitions/StageEvent"
+      }
+    },
+    "focus": {
+      "type": "array",
+      "items": {
+        "$ref": "#/definitions/Focus"
+      }
+    },
+    "sfx": {
+      "type": "array",
+      "items": {
+        "$ref": "#/definitions/Sfx"
+      }
+    },
+    "captions": {
+      "type": "array",
+      "items": {
+        "$ref": "#/definitions/CaptionPage"
+      }
+    },
+    "input_hash": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$",
+      "description": "SHA256 of everything this chapter's render depends on (studio/episode.py input_hash); the render is reused while it matches."
+    }
+  }
+}

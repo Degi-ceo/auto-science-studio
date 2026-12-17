@@ -1,0 +1,183 @@
+{
+  "meta": {
+    "slug": "axolotl",
+    "title": "The salamander that rebuilds itself",
+    "format": "short_9x16",
+    "domain": "science",
+    "language": "en",
+    "reviewed": false
+  },
+  "sources": [
+    {
+      "id": "deboth1968",
+      "citation": "de Both, Science (1968)",
+      "doi": "10.1126/science.162.3852.460",
+      "url": "https://doi.org/10.1126/science.162.3852.460",
+      "pmcid": null,
+      "open_access": false
+    },
+    {
+      "id": "kragl2009",
+      "citation": "Kragl et al., Nature (2009)",
+      "doi": "10.1038/nature08152",
+      "url": "https://doi.org/10.1038/nature08152",
+      "pmcid": null,
+      "open_access": false
+    },
+    {
+      "id": "nowoshilow2018",
+      "citation": "Nowoshilow et al., Nature (2018)",
+      "doi": "10.1038/nature25458",
+      "url": "https://doi.org/10.1038/nature25458",
+      "pmcid": null,
+      "open_access": true
+    },
+    {
+      "id": "masselink2021",
+      "citation": "Masselink & Tanaka, Developmental Dynamics (2021)",
+      "doi": "10.1002/dvdy.282",
+      "url": "https://doi.org/10.1002/dvdy.282",
+      "pmcid": "PMC8247021",
+      "open_access": true
+    },
+    {
+      "id": "lazcano2023",
+      "citation": "Lazcano et al., Frontiers in Endocrinology (2023)",
+      "doi": "10.3389/fendo.2023.1208182",
+      "url": "https://doi.org/10.3389/fendo.2023.1208182",
+      "pmcid": "PMC10364608",
+      "open_access": true
+    },
+    {
+      "id": "ramos2025",
+      "citation": "Ramos et al., PLoS ONE (2025)",
+      "doi": "10.1371/journal.pone.0314257",
+      "url": "https://doi.org/10.1371/journal.pone.0314257",
+      "pmcid": "PMC12043180",
+      "open_access": true
+    }
+  ],
+  "blocks": [
+    {
+      "id": 1,
+      "chapter": "Cold open",
+      "narration": "In 1968, a scientist grafted the head of one axolotl onto the back of another. The extra head grew. It reacted to things.",
+      "claims": [
+        {
+          "text": "In 1968 de Both reported transplanting axolotl heads onto the backs of other axolotls; the heads grew and reacted like normal heads.",
+          "source_id": "deboth1968",
+          "quote": "Heads transplanted to the backs of other axolotls grow rapidly and show many reactions characteristic of normal axolotl heads."
+        }
+      ]
+    },
+    {
+      "id": 2,
+      "chapter": "Cold open",
+      "narration": "That is from a paper in Science. The second head behaved on its own, whatever its host did.",
+      "claims": [
+        {
+          "text": "The transplanted heads behaved independently of the host animal.",
+          "source_id": "deboth1968",
+          "quote": "The behavior of the transplants is independent of that of the host animals."
+        }
+      ]
+    },
+    {
+      "id": 3,
+      "chapter": "Never grows up",
+      "narration": "Axolotls are salamanders that never grow up. They keep their gills and stay underwater for life, unless a lab doses them with thyroid hormone.",
+      "claims": [
+        {
+          "text": "Axolotls do not metamorphose under natural conditions and keep juvenile features as adults.",
+          "source_id": "lazcano2023",
+          "quote": "have lost the ability to undergo metamorphosis under natural conditions"
+        },
+        {
+          "text": "They keep juvenile features and an aquatic lifestyle into adulthood.",
+          "source_id": "ramos2025",
+          "quote": "a paedomorphic salamander that retains its juvenile features and aquatic lifestyle into adulthood"
+        },
+        {
+          "text": "The external gills are reabsorbed only at metamorphosis, so an axolotl that never metamorphoses keeps them.",
+          "source_id": "lazcano2023",
+          "quote": "The onset of metamorphosis was determined when reabsorption of the external gills and dorsal fin was observed."
+        },
+        {
+          "text": "Metamorphosis can be induced with thyroid hormone.",
+          "source_id": "lazcano2023",
+          "quote": "it can be artificially induced by exogenous administration of thyroxine (T4)"
+        }
+      ]
+    },
+    {
+      "id": 4,
+      "chapter": "Regeneration",
+      "narration": "And they rebuild themselves. Limbs, tail, spinal cord, heart. Even brain. For their whole lives.",
+      "claims": [
+        {
+          "text": "Axolotls regenerate limbs, brain, spinal cord, heart and tail throughout life.",
+          "source_id": "masselink2021",
+          "quote": "capable of life-long regeneration of a wide range of complex tissues and structures including its limbs, brain, spinal cord, heart, and tail"
+        }
+      ]
+    },
+    {
+      "id": 5,
+      "chapter": "The experiment",
+      "narration": "Biologists widely assumed the cells at a wound wipe their identity and start from zero. In 2009, a team tagged those cells with a glowing protein to check.",
+      "claims": [
+        {
+          "text": "It was widely accepted that limb tissues dedifferentiate into pluripotent cells.",
+          "source_id": "kragl2009",
+          "quote": "Previous experiments have led to wide acceptance that limb tissues dedifferentiate to form pluripotent cells."
+        },
+        {
+          "text": "In 2009 Kragl and colleagues tracked limb tissues with a GFP transgene.",
+          "source_id": "kragl2009",
+          "quote": "using an integrated GFP transgene to track the major limb tissues during limb regeneration"
+        }
+      ]
+    },
+    {
+      "id": 6,
+      "chapter": "The experiment",
+      "narration": "They don't. Each tissue made a limited set of cell types. The cells keep a memory of where they came from.",
+      "claims": [
+        {
+          "text": "Each tissue produced progenitor cells with restricted potential.",
+          "source_id": "kragl2009",
+          "quote": "Surprisingly, we find that each tissue produces progenitor cells with restricted potential."
+        },
+        {
+          "text": "Cells keep a memory of their tissue of origin.",
+          "source_id": "kragl2009",
+          "quote": "Cells keep a memory of their tissue origin during axolotl limb regeneration"
+        }
+      ]
+    },
+    {
+      "id": 7,
+      "chapter": "Genome",
+      "narration": "The genome is a monster too. 32 billion letters of DNA, read in 2018.",
+      "claims": [
+        {
+          "text": "The axolotl genome, 32 billion base pairs, was sequenced and assembled in 2018.",
+          "source_id": "nowoshilow2018",
+          "quote": "Here we report the sequencing and assembly of the 32-gigabase-pair axolotl genome"
+        }
+      ]
+    },
+    {
+      "id": 8,
+      "chapter": "The catch",
+      "narration": "The catch: in the wild it comes from one lake, Xochimilco, and it is critically endangered. An animal that regrows its heart can't regrow its lake.",
+      "claims": [
+        {
+          "text": "The axolotl is critically endangered and endemic to Lake Xochimilco.",
+          "source_id": "ramos2025",
+          "quote": "a critically endangered aquatic species endemic to Lake Xochimilco"
+        }
+      ]
+    }
+  ]
+}

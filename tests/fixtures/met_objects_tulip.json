@@ -1,0 +1,22 @@
+{
+  "_note": "Synthetic Collection API object records (shape of https://collectionapi.metmuseum.org/public/collection/v1/objects/<id>), for tests; not real catalogue data.",
+  "436121": {"objectID": 436121, "isHighlight": false, "isPublicDomain": true,
+    "primaryImage": "https://images.metmuseum.org/CRDImages/ep/original/DT1567.jpg",
+    "primaryImageSmall": "https://images.metmuseum.org/CRDImages/ep/web-large/DT1567.jpg",
+    "additionalImages": [], "department": "European Paintings", "objectName": "Painting",
+    "title": "Still Life with Tulips", "artistDisplayName": "A. Painter", "objectDate": "ca. 1640",
+    "objectURL": "https://www.metmuseum.org/art/collection/search/436121"},
+  "437056": {"objectID": 437056, "isPublicDomain": true,
+    "primaryImage": "https://images.metmuseum.org/CRDImages/dp/original/DP800.jpg",
+    "primaryImageSmall": "https://images.metmuseum.org/CRDImages/dp/web-large/DP800.jpg",
+    "title": "Tulip Book, folio 3", "artistDisplayName": "", "objectDate": "1630s",
+    "objectURL": "https://www.metmuseum.org/art/collection/search/437056"},
+  "500001": {"objectID": 500001, "isPublicDomain": false,
+    "primaryImage": "", "primaryImageSmall": "",
+    "title": "A modern print (in copyright)", "artistDisplayName": "Someone Living", "objectDate": "1990",
+    "objectURL": "https://www.metmuseum.org/art/collection/search/500001"},
+  "500002": {"objectID": 500002, "isPublicDomain": true,
+    "primaryImage": "", "primaryImageSmall": "",
+    "title": "A vase with no image", "artistDisplayName": "", "objectDate": "1700",
+    "objectURL": "https://www.metmuseum.org/art/collection/search/500002"}
+}

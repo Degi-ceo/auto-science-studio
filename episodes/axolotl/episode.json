@@ -1,0 +1,48 @@
+{
+  "version": 5,
+  "meta": {
+    "slug": "axolotl",
+    "title": "The baby that had babies",
+    "format": "short_9x16",
+    "domain": "science",
+    "language": "en",
+    "reviewed": false,
+    "allow_share_alike": true
+  },
+  "audio": {
+    "target_lufs": -14.0,
+    "music_tracks": {
+      "main": "manual/music.mp3"
+    }
+  },
+  "sources": {
+    "reiss2022": {
+      "citation": "Reiß, Frontiers in Cell and Developmental Biology (2022)",
+      "doi": "10.3389/fcell.2022.786533",
+      "url": "https://doi.org/10.3389/fcell.2022.786533",
+      "pmcid": "PMC9117742",
+      "open_access": true
+    },
+    "lazcano2023": {
+      "citation": "Lazcano et al., Frontiers in Endocrinology (2023)",
+      "doi": "10.3389/fendo.2023.1208182",
+      "url": "https://doi.org/10.3389/fendo.2023.1208182",
+      "pmcid": "PMC10364608",
+      "open_access": true
+    }
+  },
+  "chapters": [
+    {
+      "id": "ch01_paris",
+      "title": "The larvae that bred",
+      "music": "main",
+      "transition_in": "none"
+    },
+    {
+      "id": "ch02_metamorphosis",
+      "title": "Gills, land and a hormone",
+      "music": "main",
+      "transition_in": "none"
+    }
+  ]
+}

@@ -1,0 +1,591 @@
+{
+  "version": 1,
+  "world": {
+    "id": "naturalist_table",
+    "why": "An 1865 zoologist's story: real prints and ink drawings on one work table; the dark set is today."
+  },
+  "opening": {
+    "set": "light",
+    "camera": {
+      "on": "photo",
+      "fit": "cover"
+    }
+  },
+  "cast": [
+    {
+      "id": "photo",
+      "kind": "print",
+      "source": {
+        "type": "commons_photo",
+        "target": "File:Аксолотль мексиканской амбистомы (Ambystoma mexicanum).jpg"
+      },
+      "caption": "Axolotl · modern photo",
+      "layout": {
+        "rel": {
+          "x": 0.5,
+          "y": 0.5097,
+          "w": 0.6975
+        },
+        "tilt_deg": -1.5,
+        "landscape": {
+          "zone": "center",
+          "scale": 0.8
+        }
+      }
+    },
+    {
+      "id": "paris",
+      "kind": "print",
+      "source": {
+        "type": "commons_photo",
+        "target": "File:Jardin des Plantes. PH13713.jpg",
+        "crop": {
+          "x": 0.11,
+          "y": 0.13,
+          "w": 0.38,
+          "h": 0.74
+        }
+      },
+      "caption": "Jardin des Plantes, Paris · period photo",
+      "layout": {
+        "rel": {
+          "x": 0.6462,
+          "y": 0.6646,
+          "w": 0.6525
+        },
+        "tilt_deg": 2,
+        "landscape": {
+          "zone": "grid_2x1_b",
+          "scale": 0.95
+        }
+      }
+    },
+    {
+      "id": "route",
+      "kind": "route",
+      "from": "Mexico City",
+      "to": "Paris",
+      "layout": {
+        "rel": {
+          "x": 0.5,
+          "y": 0.2448,
+          "w": 0.9675
+        },
+        "landscape": {
+          "zone": "top_center"
+        }
+      }
+    },
+    {
+      "id": "tank",
+      "kind": "drawing",
+      "figure": "tank",
+      "layout": {
+        "rel": {
+          "x": 0.5,
+          "y": 0.6586,
+          "w": 1.0125
+        },
+        "allow_overlap": true,
+        "landscape": {
+          "zone": "bottom_center"
+        }
+      }
+    },
+    {
+      "id": "marks",
+      "kind": "tally",
+      "count": 34,
+      "layout": {
+        "rel": {
+          "x": 0.5,
+          "y": 0.6421,
+          "w": 0.8775
+        },
+        "landscape": {
+          "zone": "bottom_center",
+          "scale": 0.8
+        }
+      }
+    },
+    {
+      "id": "dumeril",
+      "kind": "print",
+      "source": {
+        "type": "commons_photo",
+        "target": "File:Portrait d'Henri André Duméril (1812-1870), (savant, professeur de zoologie), PH49891 (1 of 2).jpg"
+      },
+      "caption": "Auguste Duméril (1812–1870)",
+      "layout": {
+        "rel": {
+          "x": 0.1737,
+          "y": 0.1621,
+          "w": 0.3375
+        },
+        "tilt_deg": -2,
+        "landscape": {
+          "zone": "top_center",
+          "scale": 0.8
+        }
+      }
+    },
+    {
+      "id": "plate",
+      "kind": "print",
+      "source": {
+        "type": "commons_photo",
+        "target": "File:Erpétologie générale, ou, Histoire naturelle complète des reptiles (Ambystoma mexicanum).jpg"
+      },
+      "caption": "The textbook: Erpétologie générale, Duméril & Bibron",
+      "layout": {
+        "rel": {
+          "x": 0.5,
+          "y": 0.1786,
+          "w": 0.9675
+        },
+        "tilt_deg": 1,
+        "landscape": {
+          "rel": {
+            "x": 0.19,
+            "y": 0.78,
+            "w": 0.3
+          }
+        }
+      }
+    },
+    {
+      "id": "eggs",
+      "kind": "print",
+      "source": {
+        "type": "commons_photo",
+        "target": "File:The biology of the amphibia (1931) (20356016846).jpg",
+        "crop": {
+          "x": 0.0,
+          "y": 0.28,
+          "w": 1.0,
+          "h": 0.72
+        }
+      },
+      "caption": "Axolotl eggs hatching · drawing, 1931",
+      "layout": {
+        "rel": {
+          "x": 0.5,
+          "y": 0.175,
+          "w": 0.5625
+        },
+        "tilt_deg": -1,
+        "landscape": {
+          "zone": "grid_3x1_a",
+          "scale": 0.85
+        }
+      }
+    },
+    {
+      "id": "hero",
+      "kind": "drawing",
+      "figure": "axolotl",
+      "state": "gilled",
+      "hero": true,
+      "layout": {
+        "rel": {
+          "x": 0.5,
+          "y": 0.609,
+          "w": 0.9675
+        },
+        "landscape": {
+          "zone": "grid_3x1_b"
+        }
+      }
+    },
+    {
+      "id": "tadpole",
+      "kind": "drawing",
+      "figure": "tadpole",
+      "layout": {
+        "rel": {
+          "x": 0.7925,
+          "y": 0.9069,
+          "w": 0.36
+        },
+        "landscape": {
+          "zone": "grid_3x1_c",
+          "scale": 0.7
+        }
+      }
+    },
+    {
+      "id": "tick",
+      "kind": "label",
+      "text": "+6 months",
+      "style": "tick",
+      "layout": {
+        "rel": {
+          "x": 0.5,
+          "y": 0.9069,
+          "w": 0.675
+        },
+        "landscape": {
+          "zone": "grid_3x1_c"
+        }
+      }
+    },
+    {
+      "id": "reiss",
+      "kind": "label",
+      "text": "Source: Reiß 2022",
+      "style": "source",
+      "layout": {
+        "rel": {
+          "x": 0.5,
+          "y": 0.9234,
+          "w": 0.675
+        },
+        "landscape": {
+          "zone": "grid_3x1_c"
+        }
+      }
+    }
+  ],
+  "beats": [
+    {
+      "id": "hook",
+      "at": "1:Can",
+      "question": "What is this creature?",
+      "job": "identify",
+      "actions": [
+        {
+          "at": "1:Can",
+          "do": "enter",
+          "on": "photo",
+          "dur": 0,
+          "why": "the question is about this animal: show it first, full frame"
+        },
+        {
+          "at": "1:babies?",
+          "do": "pull",
+          "on": "table",
+          "dur": 600,
+          "why": "the question hangs in the pause: the photo settles onto the table"
+        },
+        {
+          "at": "1:because",
+          "do": "move",
+          "on": "photo",
+          "to": {
+            "rel": {
+              "x": 0.2188,
+              "y": 0.129,
+              "w": 0.3825
+            },
+            "landscape": {
+              "zone": "grid_2x1_a",
+              "scale": 0.8
+            }
+          },
+          "dur": 450,
+          "why": "the photo steps aside to make room for where the story happened"
+        }
+      ]
+    },
+    {
+      "id": "setup",
+      "at": "1:in Paris",
+      "question": "What happened in Paris?",
+      "job": "identify",
+      "actions": [
+        {
+          "at": "1:Paris",
+          "do": "enter",
+          "on": "paris",
+          "from": "right",
+          "why": "the word 'Paris' brings the place; it comes in from the right, where the journey ends"
+        },
+        {
+          "at": "1:1865",
+          "do": "stamp",
+          "on": "paris",
+          "text": "PARIS 1865",
+          "sound": "pop",
+          "why": "the date is a fixed fact: stamp it on the place"
+        }
+      ]
+    },
+    {
+      "id": "journey",
+      "at": "2:A year",
+      "question": "Where did they come from?",
+      "job": "identify",
+      "actions": [
+        {
+          "at": "2:A year",
+          "do": "exit",
+          "on": "paris",
+          "dur": 0,
+          "why": "the jump back in time clears Paris"
+        },
+        {
+          "at": "2:A year",
+          "do": "exit",
+          "on": "photo",
+          "dur": 0,
+          "why": "the photo has done its job"
+        },
+        {
+          "at": "2:earlier",
+          "do": "enter",
+          "on": "route",
+          "why": "the journey starts: the route lies on the table, not yet drawn"
+        },
+        {
+          "at": "2:34",
+          "do": "enter",
+          "on": "marks",
+          "dur": 200,
+          "why": "'34' is a number to keep: one mark per animal"
+        },
+        {
+          "at": "2:34",
+          "do": "count",
+          "on": "marks",
+          "to": 34,
+          "dur": 1200,
+          "why": "the marks fill up to 34 while the number is spoken"
+        },
+        {
+          "at": "2:came over",
+          "do": "draw",
+          "on": "route",
+          "why": "'came over from Mexico City': the line travels as the words do"
+        }
+      ],
+      "cut": {
+        "why": "time_or_place_jumps",
+        "note": "'A year earlier' jumps back in time",
+        "camera": {
+          "on": "table"
+        }
+      }
+    },
+    {
+      "id": "purpose",
+      "at": "2:For the",
+      "question": "So why does a zoo animal matter?",
+      "job": "consequence",
+      "actions": [
+        {
+          "at": "2:For the",
+          "do": "exit",
+          "on": "route",
+          "why": "the journey is over"
+        },
+        {
+          "at": "2:For the",
+          "do": "enter",
+          "on": "tank",
+          "why": "'for the zoo': where they were going, a tank"
+        },
+        {
+          "at": "2:zoo",
+          "do": "label",
+          "on": "marks",
+          "text": "for the zoo",
+          "why": "name what the 34 were for"
+        },
+        {
+          "at": "2:Nobody",
+          "do": "still",
+          "dur": 1800,
+          "why": "'nobody was planning any science': hold, the irony needs a beat"
+        }
+      ]
+    },
+    {
+      "id": "the_man",
+      "at": "3:Six went",
+      "question": "Who takes over?",
+      "job": "identify",
+      "actions": [
+        {
+          "at": "3:Six went",
+          "do": "exit",
+          "on": "tank",
+          "why": "the zoo part is done"
+        },
+        {
+          "at": "3:Six went",
+          "do": "count",
+          "on": "marks",
+          "to": 34,
+          "highlight": 6,
+          "dur": 300,
+          "why": "'six went': six of the 34 marks light up"
+        },
+        {
+          "at": "3:Auguste",
+          "do": "enter",
+          "on": "dumeril",
+          "from": "left",
+          "why": "the name brings the man; he comes from the left, the side the story starts"
+        }
+      ]
+    },
+    {
+      "id": "belief",
+      "at": "3:He looked",
+      "question": "Why would gills make it a baby?",
+      "job": "prove",
+      "actions": [
+        {
+          "at": "3:He looked",
+          "do": "exit",
+          "on": "marks",
+          "why": "from the man to what he saw"
+        },
+        {
+          "at": "3:He looked",
+          "do": "exit",
+          "on": "dumeril",
+          "why": "from the man to what he saw"
+        },
+        {
+          "at": "3:looked",
+          "do": "enter",
+          "on": "hero",
+          "why": "'he looked at': the animal he looked at"
+        },
+        {
+          "at": "3:feathery",
+          "do": "push",
+          "on": "hero",
+          "focus": {
+            "x": 0.66,
+            "y": 0.3
+          },
+          "zoom": 1.5,
+          "dur": 1100,
+          "why": "'feathery gills': look closer where he looked"
+        },
+        {
+          "at": "3:gills",
+          "do": "mark",
+          "on": "hero",
+          "shape": "circle",
+          "point": {
+            "x": 0.65,
+            "y": 0.22
+          },
+          "why": "the gills are the evidence he used: circle them"
+        },
+        {
+          "at": "3:agreed",
+          "do": "pull",
+          "on": "table",
+          "dur": 550,
+          "why": "'agreed with the textbooks': step back to bring in the book"
+        },
+        {
+          "at": "3:Larvae",
+          "do": "enter",
+          "on": "plate",
+          "from": "top",
+          "why": "the textbook arrives from above with its verdict: larvae"
+        },
+        {
+          "at": "3:Larvae",
+          "do": "label",
+          "on": "hero",
+          "text": "larva",
+          "why": "the verdict, as one word on the animal"
+        },
+        {
+          "at": "3:tadpoles",
+          "do": "enter",
+          "on": "tadpole",
+          "why": "'think tadpoles': the comparison the viewer knows"
+        }
+      ]
+    },
+    {
+      "id": "break",
+      "at": "4:Six months",
+      "question": "Wait. How?",
+      "job": "prove",
+      "actions": [
+        {
+          "at": "4:Six months",
+          "do": "exit",
+          "on": "plate",
+          "why": "the comparison is made"
+        },
+        {
+          "at": "4:Six months",
+          "do": "exit",
+          "on": "tadpole",
+          "why": "the comparison is made"
+        },
+        {
+          "at": "4:months",
+          "do": "enter",
+          "on": "tick",
+          "why": "time passes: +6 months"
+        },
+        {
+          "at": "4:had",
+          "do": "enter",
+          "on": "eggs",
+          "from": "top",
+          "dur": 350,
+          "why": "'had babies': the eggs drop in on the word"
+        },
+        {
+          "at": "4:babies",
+          "do": "punch",
+          "on": "eggs",
+          "zoom": 1.25,
+          "sound": "hit",
+          "why": "the surprise of the film: larvae had babies"
+        }
+      ]
+    },
+    {
+      "id": "problem",
+      "at": "4:You see",
+      "question": "So is it a baby or an adult?",
+      "job": "question",
+      "actions": [
+        {
+          "at": "4:You see",
+          "do": "exit",
+          "on": "tick",
+          "why": "the time mark has done its job"
+        },
+        {
+          "at": "4:You see",
+          "do": "pull",
+          "on": "table",
+          "dur": 900,
+          "why": "'you see the problem': step back, both facts on the table"
+        },
+        {
+          "at": "4:problem",
+          "do": "label",
+          "on": "hero",
+          "text": "larva?",
+          "why": "the verdict now in doubt"
+        },
+        {
+          "at": "4:Larvae#2",
+          "do": "enter",
+          "on": "reiss",
+          "why": "the rule 'larvae don't breed' gets its source"
+        },
+        {
+          "at": "4:Only",
+          "do": "still",
+          "dur": 1600,
+          "why": "'only adults do': hold the contradiction"
+        }
+      ]
+    }
+  ]
+}
