@@ -103,6 +103,8 @@ CAPTION_HIDDEN = 0.2           # mean share of the caption box on a subject befo
 CAPTION_GAIN = 0.4             # ... and it moves only where that drops to this fraction or less
 STRIP_GAP = 12                 # px a caption keeps from a source strip
 STRIP_TOUCH = 0.0              # a caption never touches a strip or label, not even while it slides in (owner's review)
+STRIP_HIDDEN_AT = 1.5          # Stage.tsx stripFade: a source strip is below a quarter of its opacity from this zoom
+FRAME_MS = 1000 / config.FPS   # strips and labels are checked on every frame of a page
 MARK_GAP = 16                  # px a caption keeps from an evidence mark
 MARK_TOUCH = 0.15              # share of a page a caption may touch a mark (the mark drawing on or the camera arriving)
 MARK_R_MAX = 260               # Stage.tsx: a mark is at most this many px on screen ...
@@ -596,11 +598,12 @@ def _subject_spans(events: list[dict], cast: dict, home_rects: dict, looks: dict
             lb = end_ms if lb is None else lb
             parts = [(max(a, la), min(b, lb), _label_rect(r0, looks[on], text, geo), _label_rect(r1, looks[on], text, geo))
                      for a, b, r0, r1 in spans.get(on, []) if a < lb and b > la]
-            spans.setdefault(f"{on}#label{len(spans)}{STRIP_KEY}", []).extend(parts)
+            spans.setdefault(f"{on}{LABEL_KEY}{len(spans)}{STRIP_KEY}", []).extend(parts)
     return spans
 
 
 STRIP_KEY = "#strip"
+LABEL_KEY = "#label"
 ENTER_STEP_MS = 40
 ENTER_SLIDE = {"bottom": (0, 700), "top": (0, -700), "left": (-900, 0), "right": (900, 0)}  # Stage.tsx Element
 
@@ -639,6 +642,50 @@ def _snap(p: float) -> float:
 EASINGS = {"smooth_cubic": _smooth, "editorial_snap": _snap}
 
 
+def _frame_times(start: int, end: int) -> list[int]:
+    return [round(start + i * FRAME_MS) for i in range(max(1, math.ceil((end - start) / FRAME_MS)))]
+
+
+DRIFT = 0.015            # state.ts: the camera creeps this much closer in a 'subtle' beat ...
+DRIFT_MS = 5000          # ... easing in over this long
+GLIDE_PER_MS = 0.006 / 1000
+GLIDE_MAX = 0.1
+
+
+def _drifting(beats: list[dict], drops: list[list[int]], a: float, b: float, mode: str = "subtle") -> float:
+    total = 0.0
+    for beat in beats:
+        if beat.get("camera_drift", "subtle") != mode:
+            continue
+        s, e = max(a, beat["start_ms"]), min(b, beat["end_ms"])
+        if e > s:
+            total += e - s - sum(max(0, min(e, d1) - max(s, d0)) for d0, d1 in drops)
+    return max(0.0, total)
+
+
+def drift_at(keys: list[dict], beats: list[dict], drops: list[list[int]], ms: int,
+             easing: str = "smooth_cubic") -> float:
+    """The drift's extra zoom at `ms`, as state.ts driftAt computes it (1 without beats)."""
+    if not beats:
+        return 1.0
+    def at(t: float, upto: int) -> float:
+        i = -1
+        for j in range(upto):
+            if keys[j]["at_ms"] > t:
+                break
+            i = j
+        if i < 0:
+            return 1.0
+        k = keys[i]
+        moving = not k["cut"] and k["dur_ms"] > 0
+        if moving and t < k["at_ms"] + k["dur_ms"]:
+            return at(k["at_ms"], i) + (1 - at(k["at_ms"], i)) * _smooth(min(1.0, (t - k["at_ms"]) / k["dur_ms"]))
+        since = k["at_ms"] + k["dur_ms"] if moving else k["at_ms"]
+        settle = 1 + DRIFT * (1 - math.exp(-_drifting(beats, drops, since, t) / DRIFT_MS))
+        return settle * (1 + min(GLIDE_MAX, GLIDE_PER_MS * _drifting(beats, drops, since, t, "glide")))
+    return at(ms, len(keys))
+
+
 def camera_at(keys: list[dict], ms: int, easing: str = "smooth_cubic") -> tuple[float, float, float]:
     """The camera at `ms`, as state.ts cameraAt computes it (without the small drift)."""
     ease = EASINGS[easing]
@@ -660,12 +707,14 @@ def camera_at(keys: list[dict], ms: int, easing: str = "smooth_cubic") -> tuple[
 
 
 def _subjects_at(ms: int, spans: dict[str, list[tuple[int, int, tuple, tuple]]],
-                 easing: str = "smooth_cubic", strips: bool = False) -> list[tuple]:
+                 easing: str = "smooth_cubic", strips: bool = False, hide_strips: bool = False) -> list[tuple]:
     """Table rects of the subjects (or, with `strips`, of their source strips) on screen at `ms`;
     spans: id -> [(from, to, rect_from, rect_to)]."""
     out = []
     for key, parts in spans.items():
         if key.endswith(STRIP_KEY) != strips:
+            continue
+        if hide_strips and LABEL_KEY not in key:   # a push-in fades the source strips out; labels stay
             continue
         for a, b, r0, r1 in parts:
             if a <= ms < b:
@@ -751,23 +800,32 @@ def _covered(cy: float, width: float, rects: list[tuple], W: int, half_h: float 
 
 def place_captions(pages: list[dict], camera: list[dict], spans: dict, geo: layout.Geometry,
                    metrics: CaptionMetrics = CaptionMetrics(), easing: str = "smooth_cubic",
-                   marks: list[tuple] = ()) -> list[dict]:
+                   marks: list[tuple] = (), beats: list[dict] = (), drops: list[list[int]] = ()) -> list[dict]:
     """Give a page `y` (its centre in frame pixels) when the default height would cover a subject, or touch the
     source strip of one or an evidence mark (both are thin, so any contact counts, within STRIP_GAP / MARK_GAP).
-    A page with no height clear of the marks is an error: the caption would hide the evidence."""
+    A page with no height clear of the marks is an error: the caption would hide the evidence. So is a page with
+    no height clear of the source strips and labels: text over text. Strips are sampled every frame, with the
+    camera's drift (state.ts driftAt; `beats` and `drops` give it), so a strip crossing the caption for a few
+    frames while the camera pulls out is caught (the owner's review of south_sea_1720 at 0:41)."""
     W, H, m = geo.width, geo.height, metrics
     errors = []
     for page in pages:
         chars = sum(len(w["text"]) for w in page["words"]) + len(page["words"]) - 1
         width = min(W - 2 * 64, chars * m.char_w * m.px * 1.08 + 24)
         samples, strips, drawn = [], [], []
-        for t in range(page["start_ms"], max(page["end_ms"], page["start_ms"] + 1), CAPTION_STEP_MS):
+        end = max(page["end_ms"], page["start_ms"] + 1)
+        for t in range(page["start_ms"], end, CAPTION_STEP_MS):
             cx, cy, s = camera_at(camera, t, easing)
+            s *= drift_at(camera, beats, drops, t, easing)
             on_frame = lambda rects: [((x - cx) * s + W / 2, (y - cy) * s + H / 2, w * s, h * s)
                                       for x, y, w, h in rects]
             samples.append(on_frame(_subjects_at(t, spans, easing)))
-            strips.append(on_frame(_subjects_at(t, spans, easing, strips=True)))
             drawn.append(on_frame(_marks_at(t, list(marks), spans, s, easing)))
+        for t in _frame_times(page["start_ms"], end):
+            cx, cy, s = camera_at(camera, t, easing)
+            s *= drift_at(camera, beats, drops, t, easing)
+            texts = _subjects_at(t, spans, easing, strips=True, hide_strips=s >= STRIP_HIDDEN_AT)
+            strips.append([((x - cx) * s + W / 2, (y - cy) * s + H / 2, w * s, h * s) for x, y, w, h in texts])
         # how much of each caption box, on average over the page, sits on a subject
         hidden = {y: sum(_covered(y, width, r, W, m.half_h) for r in samples) / len(samples) for y in CAPTION_YS}
         # in what share of the page the caption box (grown by STRIP_GAP) touches a source strip
@@ -783,6 +841,14 @@ def place_captions(pages: list[dict], camera: list[dict], spans: dict, geo: layo
                           f"away from the caption band")
             continue
         clear = [y for y in free if touched[y] <= STRIP_TOUCH]
+        if not clear:
+            text = " ".join(w["text"] for w in page["words"])
+            hit = next(t for t, r in zip(_frame_times(page["start_ms"], end), strips)
+                       if _covered(CAPTION_Y, width + 2 * STRIP_GAP, r, W, m.half_h + STRIP_GAP) > 0)
+            errors.append(f"{page['start_ms'] / 1000:.2f}s: the caption '{text}' touches a source strip or label at "
+                          f"every height (first at {hit / 1000:.2f}s at the usual height); end the element's time "
+                          f"on the table sooner, let it fade in, or move the camera away from the caption band")
+            continue
         if hidden[CAPTION_Y] <= CAPTION_HIDDEN and CAPTION_Y in clear:
             continue
         if CAPTION_Y not in free:
@@ -1199,7 +1265,7 @@ def compile_timeline(sb: dict, world: dict, script: dict, words: list[Word], rec
     if geo.captions == "burned":
         ends = {b["id"]: b["end_ms"] for b in beats}
         captions = place_captions(captions, camera, spans, geo, caption_metrics(world["captions"]), easing,
-                                  mark_spans(events, ends))
+                                  mark_spans(events, ends), beats, drops)
 
     # footage plays its segments: the first when it enters, the others on their words
     cast_out = []

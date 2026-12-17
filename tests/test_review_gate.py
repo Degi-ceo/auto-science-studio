@@ -12,7 +12,7 @@ def _review(tmp_path, verdicts):
 def test_a_release_needs_ok_in_every_row(tmp_path):
     assert verify.rows_not_ok(_review(tmp_path, [(1, "OK"), (2, "OK")])) == []
     bad = verify.rows_not_ok(_review(tmp_path, [(1, "OK"), (2, ""), (3, "OVERSTATED")]))
-    assert bad == ["review.md row 2 (block 2): verdict missing, needs OK",
+    assert bad == ["review.md row 2 (block 2): verdict missing, needs OK (NO_QUOTE)",
                    "review.md row 3 (block 3): verdict 'OVERSTATED', needs OK"]
 
 
@@ -23,7 +23,7 @@ def test_a_missing_review_is_not_approved(tmp_path):
 def test_the_release_gate_survives_a_rebuild_of_review_md(tmp_path):
     rows = [{"block": 1, "narration": "n", "claim": "c", "quote": "", "source": "s", "status": "NO_QUOTE"}]
     path = verify.write_review(rows, [], [], tmp_path)
-    assert verify.rows_not_ok(path) == ["review.md row 1 (block 1): verdict missing, needs OK"]
+    assert verify.rows_not_ok(path) == ["review.md row 1 (block 1): verdict missing, needs OK (NO_QUOTE)"]
     path.write_text(path.read_text().replace("| NO_QUOTE |  |", "| NO_QUOTE | OK |"))
     assert verify.rows_not_ok(verify.write_review(rows, [], [], tmp_path)) == []
 

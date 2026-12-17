@@ -6,7 +6,7 @@ import pytest
 
 from studio import assets, config, domain, verify
 from studio.assets import AssetRecord
-from studio.script import check_length, check_script, check_sources
+from studio.script import numbers, check_length, check_script, check_sources
 from studio.sources.http import FetchError
 
 
@@ -37,7 +37,8 @@ def history_script(good_script):
     for b in s["blocks"]:
         for i, c in enumerate(b["claims"]):
             c["source_id"] = "letter" if i % 2 == 0 else "archive"
-            c.pop("quote", None)
+            if not numbers(c["text"]):   # a number keeps its quote: require_quote_for_numbers
+                c.pop("quote", None)
     return s
 
 
@@ -88,9 +89,10 @@ def test_history_episode_validates_without_europe_pmc(history_script, no_network
     dom = domain.load_domain("history")
     rows, problems = verify.verify_script(history_script, dom, offline=False, ep_dir=tmp_path)
     assert problems == []
-    assert rows and all(r["status"] == verify.NO_QUOTE for r in rows)
+    assert rows and all(r["status"] == (verify.NOT_CHECKED if r["quote"] else verify.NO_QUOTE) for r in rows)
+    assert any(r["status"] == verify.NO_QUOTE for r in rows)
     review = verify.write_review(rows, [], problems, tmp_path).read_text()
-    assert "NO_QUOTE" in review and "checked against the source by a person" in review
+    assert "NEEDS_HUMAN (NO_QUOTE: " in review and "a person checks the source" in review
 
 
 def test_science_rejects_sources_a_history_episode_may_use(history_script):
@@ -221,6 +223,8 @@ def test_offline_keeps_the_quote_checks_of_the_last_online_run(good_script, tmp_
     assert {r["status"] for r in rows} == {verify.UNVERIFIED}
     for r in rows:                       # as an online run would have left them
         r["status"] = verify.OK_FULLTEXT
+        r["check"], r["why"] = verify.machine_check(r["status"], {"text": r["claim"], "quote": r["quote"],
+                                                                  "source_id": r["source"]}, None, None)
     review = verify.write_review(rows, [], [], tmp_path)
 
     kept, _ = verify.verify_script(good_script, dom, offline=True, review=review)

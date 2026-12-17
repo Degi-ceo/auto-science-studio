@@ -80,6 +80,18 @@ def _object(object_id: int | str) -> dict:
     return data
 
 
+def object_record(object_id: int | str) -> dict:
+    """The object's full record (title, artist, dates, medium, inscription...), from the cache or the Met."""
+    return _object(object_id)
+
+
+def cached_object(object_id: int | str) -> dict | None:
+    """The object's record if it is in .cache/met/, else None. Never calls the network (offline checks)."""
+    path = diskcache.path(config.MET_CACHE, "objects", json.dumps([f"{API}/objects/{int(object_id)}", {}],
+                                                                  sort_keys=True), ".json")
+    return json.loads(path.read_text()) if path.exists() else None
+
+
 def lookup(object_id: int | str) -> MetObject:
     """Title, artist, date, object page, licence (CC0) and the original image URL for one object."""
     return parse_object(_object(object_id))

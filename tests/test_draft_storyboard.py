@@ -13,7 +13,20 @@ CHAPTERS = [("tulips", "ch01_bulb"), ("tulips", "ch02_archives"), ("axolotl", "c
 
 
 def _chapter(ep_id, ch_id):
-    ep = episode.load_episode(config.EPISODES_DIR / ep_id, draft=True)
+    """A real chapter as storyboard material. The source-quality gate (require_quote_for_numbers) is off here:
+    south_sea_1720 still has share prices on a source without a quote, which validate rightly stops, and these
+    tests are about beats and pictures, not sources (test_script covers the gate)."""
+    real = episode.domains.load_domain
+
+    def lenient(name):
+        dom = real(name)
+        dom["verification"]["require_quote_for_numbers"] = False
+        return dom
+    episode.domains.load_domain = lenient
+    try:
+        ep = episode.load_episode(config.EPISODES_DIR / ep_id, draft=True)
+    finally:
+        episode.domains.load_domain = real
     ch = ep.chapter(ch_id)
     words = align.script_words(ch.view)
     return ep, ch, words, align.estimate_words(words)

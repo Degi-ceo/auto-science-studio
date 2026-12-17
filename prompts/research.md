@@ -18,6 +18,14 @@ One row per claim: `claim in plain English | source id | exact quote`.
 - The quote must be copied character for character from the paper's title, abstract or body.
 - One claim per row. A number, a date or a name always needs its own quoted support.
 - If you cannot find a quote, leave the claim out. Do not paraphrase into the quote column.
+- Every number the narration will say (a price, a year, a count, a percentage) must be in the
+  quote of the claim that backs it. The build checks this before any voice is made
+  (`require_quote_for_numbers` in every domain) and stops on a number backed only by a claim
+  without a quote. The one exception is a claim about a museum object (The Met, Wikimedia
+  Commons): its date, maker and title are checked by machine against the catalogue record, so
+  write the claim with the record's own words (title as catalogued, maker, date).
+- A secondary page (Wikipedia, a news summary) is a lead, not a source for a number: follow it to
+  the paper, book or archive it cites and quote that.
 
 ## 3. What is uncertain or contested
 Limits of the studies, small samples, results that were later challenged.

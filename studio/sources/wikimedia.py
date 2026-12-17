@@ -119,6 +119,32 @@ def _query(extra: dict, width: int | None = None) -> list[dict]:
     return pages
 
 
+# what a claim about a file may be checked against (studio/facts.py): more fields than an asset lookup needs
+_FACTS_META = "ImageDescription|ObjectName|DateTimeOriginal|DateTime|Artist|Credit|LicenseShortName|Categories"
+
+
+def file_metadata(title: str, offline: bool = False) -> dict[str, str] | None:
+    """The file page's description, object name, date, author, credit, licence and categories, as plain text.
+    Cached in .cache/wikimedia/api like every query; offline, None when it is not cached."""
+    params = {"action": "query", "format": "json", "prop": "imageinfo", "iiprop": "extmetadata",
+              "iiextmetadatafilter": _FACTS_META, "titles": title}
+    path = _cache_path("api", json.dumps(params, sort_keys=True), ".json")
+    if path.exists():
+        data = json.loads(path.read_text())
+    elif offline:
+        return None
+    else:
+        _require_contact()
+        data = get_json(API, params=params)
+    pages = list(data.get("query", {}).get("pages", {}).values())
+    if not pages or not pages[0].get("imageinfo"):
+        raise FetchError(f"{title}: file not found on Wikimedia Commons")
+    if not path.exists():
+        _write_atomic(path, json.dumps(data).encode())
+    meta = pages[0]["imageinfo"][0].get("extmetadata", {})
+    return {k: clean_html(v.get("value", "")) for k, v in meta.items()}
+
+
 def lookup(title: str) -> CommonsFile:
     pages = _query({"titles": title})
     if not pages:

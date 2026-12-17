@@ -108,9 +108,9 @@ def main() -> None:
         rows, problems = verify.verify_script(ch.view, ep.domain, offline=args.offline, ep_dir=ep_dir,
                                               review=ch.dir / "review.md")
         review = verify.write_review(rows, lint_problems, problems, ch.dir)
-        unverified = sum(r["status"] in verify.NEEDS_PERSON for r in rows)
+        unverified = sum(r["check"] == verify.NEEDS_HUMAN for r in rows)
         print(f"[validate] {ch.id}: {len(ch.view['blocks'])} blocks, {len(rows)} claims, "
-              f"{unverified} need a human check -> {rel(review)}")
+              f"{len(rows) - unverified} {verify.AUTO_OK}, {unverified} {verify.NEEDS_HUMAN} -> {rel(review)}")
         gate += [f"{ch.id}: {p}" for p in lint_problems + problems]
         if not args.draft:
             gate += [f"{ch.id}: {p}" for p in verify.rows_not_ok(review)]

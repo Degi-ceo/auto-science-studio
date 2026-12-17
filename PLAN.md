@@ -1198,6 +1198,32 @@ Plan v5 zamknięty. Dalej punkty z §12/§13, które nie wymagają kredytów ani
   kamery na „crowd” jej pasek nie przecina napisu. Finalny build bez `--draft`: `final_short_9x16.mp4`, 63,8 s,
   −14,1 LUFS, −2,0 dBTP, `watch --continuous` przechodzi. PR #4 nadal niezmergowany: gałąź wypchnięta, draft PR #5
   na bazie `v5/archive-and-auto-assets`.
+- 2026-12-17 — **Potok sprawdza fakty i kolizje sam; człowiek dostaje tylko wyjątki.** (zmiana kontraktów: domena,
+  `review.md`)
+  - `studio/facts.py` + `verify.machine_check`: kolumna `review.md` „Quote check” → „Check” z `AUTO_OK (jak)` albo
+    `NEEDS_HUMAN (dlaczego)`. AUTO_OK: cytat w pełnym tekście/abstrakcie (Europe PMC), który niesie liczby
+    twierdzenia; albo rekord Met / Commons (cache `.cache/met/`, `.cache/wikimedia/api`; online tylko hosty z §5),
+    w którym jest tytuł obiektu, każda liczba twierdzenia (daty), cytat i każde słowo treści twierdzenia, oraz
+    licencja. Reszta NEEDS_HUMAN z powodem. Werdykty właściciela przeżywają przebudowę (klucz bez kolumny Check).
+  - Bramka wydania (`rows_not_ok`): `OK` / `OK (dopisek)` albo pusty werdykt przy `AUTO_OK`. Blokują: NEEDS_HUMAN bez
+    werdyktu, `OVERSTATED`, `CONTRADICTS`, `UNSUPPORTED` i każdy inny tekst (także przy AUTO_OK).
+  - Domena: nowe wymagane pole `verification.require_quote_for_numbers` (true w science, history, essay).
+    `script.numbers_without_quote` w `check_script`: liczba z narracji, którą niesie tylko twierdzenie bez cytatu
+    (poza rekordem Met/Commons, sprawdzanym maszynowo), to błąd `--stage validate`, także w `--draft`, czyli przed
+    głosem. `prompts/research.md`: liczba zawsze w cytacie; Wikipedia to trop, nie źródło liczby.
+  - `place_captions`: paski źródeł i etykiety próbkowane co klatkę z dryfem kamery (port `driftAt` ze `state.ts`),
+    ukryte przy zoomie ≥ 1,5 (stripFade); przejściowy dotyk przesuwa napis, a bez wolnej wysokości kompilacja staje.
+    Stary storyboard south_sea (moneta schodzi na „6:Then”) daje teraz błąd „40.40s: the caption 'to the crowd.'
+    touches a source strip or label at every height (first at 40.97s…)”; poprzedni kod go przepuszczał.
+  - Skutek: `south_sea_1720` nie przechodzi już `--stage validate`: ceny 128, 550 i 150 (bloki 3 i 6) stoją na
+    `wiki_south_sea` bez cytatu. Potrzebny cytat ze źródła pierwotnego (np. Frehen, Goetzmann i Rouwenhorst 2013)
+    albo zgoda na nowy host. Finalny MP4 zbudowany wcześniej zostaje, ale nowy build wymaga tej poprawki.
+    Z 9 wierszy offline: AUTO_OK 2 (moneta Met 211376, rycina Met 396202), NEEDS_HUMAN 7 (z werdyktami właściciela).
+    `axolotl`: 14 z 15 AUTO_OK (wiersz 1: rok 1865 nie stoi w cytacie). `tulips`: wszystkie NEEDS_HUMAN (książka i
+    artykuł bez tekstu w dozwolonych hostach).
+  - Propozycje hostów (tylko do zgody właściciela, nie dodane): `en.wikipedia.org` (tekst artykułu: znalezienie
+    zdania z ceną), `api.crossref.org` (metadane DOI prac historycznych), `api.openalex.org` (abstrakty i otwarte
+    wersje prac spoza Europe PMC).
 
 ## 11. Kiedy wrócić do mocniejszego modelu
 

@@ -48,6 +48,7 @@
         "providers",
         "require_quote_match",
         "require_claim_for_numbers",
+        "require_quote_for_numbers",
         "require_human_review_for_release"
       ],
       "properties": {
@@ -81,6 +82,10 @@
         },
         "require_claim_for_numbers": {
           "type": "boolean"
+        },
+        "require_quote_for_numbers": {
+          "type": "boolean",
+          "description": "a number said in the narration needs a verbatim quote that carries it, or a claim on a catalogue record (Met, Wikimedia Commons) whose fields are checked by machine; a claim with no quote is not enough. Checked at --stage validate, before any voice is made."
         },
         "require_human_review_for_release": {
           "type": "boolean"

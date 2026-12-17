@@ -77,7 +77,39 @@ def check_script(view: dict, draft: bool = False, domain: dict | None = None) ->
                 errors.append(f"{tag}: the {domain['id']} domain needs a verbatim quote for: {c['text'][:60]}")
             if quote == TODO:
                 (warnings if draft else errors).append(f"{tag}: claim quote is TODO: {c['text'][:60]}")
+    if v.get("require_quote_for_numbers"):
+        errors += numbers_without_quote(view)
     return errors, warnings
+
+
+def numbers_without_quote(view: dict) -> list[str]:
+    """Numbers said in the narration whose only backing is a claim without a quote (domain flag
+    require_quote_for_numbers).
+
+    A number is sourced by a claim that carries it (in its text or quote) and either has a verbatim quote, or
+    points at a catalogue record (Met, Wikimedia Commons), whose own fields verify checks the claim against.
+    A claim with no quote on any other source (a web page, a book) is the writer's paraphrase, and a number in
+    a paraphrase is where a script goes wrong. A number no claim carries at all is require_claim_for_numbers'
+    business (verify). A callback may repeat a number sourced elsewhere in the chapter."""
+    from studio.facts import record_ref   # facts imports this module
+    sources = {s["id"]: s for s in view["sources"]}
+    sourced: set[str] = set()
+    bare: dict[str, set[str]] = {}
+    for b in view["blocks"]:
+        for c in b["claims"]:
+            carried = numbers(c["text"]) | numbers(c.get("quote", ""))
+            if c.get("quote", "").strip() or record_ref(sources.get(c["source_id"], {})) is not None:
+                sourced |= carried
+            else:
+                for n in carried:
+                    bare.setdefault(n, set()).add(c["source_id"])
+    errors = []
+    for b in view["blocks"]:
+        for n in sorted((numbers(b["narration"]) & set(bare)) - sourced):
+            errors.append(f"block {b['id']}: number '{n}' in the narration rests on a claim without a quote "
+                          f"(on {', '.join(sorted(bare[n]))}); add the source's own words that carry it as the "
+                          "claim's quote (prompts/research.md)")
+    return errors
 
 
 def check_sources(sources: list[dict], domain: dict) -> list[str]:
