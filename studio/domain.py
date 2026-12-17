@@ -42,6 +42,8 @@ def load_domain(domain_id: str) -> dict:
         errors.append(f"domains/{domain_id}.json: id is '{d['id']}', not the file name")
     if v["mode"] == STRICT and not v["require_quote_match"]:
         errors.append(f"domains/{domain_id}.json: strict_quote means require_quote_match is true")
+    if v["mode"] == STRICT and ("wikipedia" in v["providers"] or "wikipedia" in v["lookups"]):
+        errors.append(f"domains/{domain_id}.json: strict_quote takes primary sources only; Wikipedia is secondary")
     if v["mode"] != STRICT and v["require_quote_match"]:
         errors.append(f"domains/{domain_id}.json: only strict_quote matches quotes against the source text")
     vis = d["visual_policy"]
@@ -60,6 +62,8 @@ def source_type(source: dict) -> str:
     """The kind of a source: its `type`, or what its fields say (a PMCID, a DOI, a URL, else a citation)."""
     if source.get("type"):
         return source["type"]
+    if is_wikipedia(source):
+        return "wikipedia"
     if source.get("pmcid"):
         return "europepmc"
     if source.get("doi"):
@@ -67,6 +71,20 @@ def source_type(source: dict) -> str:
     if source.get("url"):
         return "url"
     return "manual_citation"
+
+
+def is_wikipedia(source: dict) -> bool:
+    """A Wikipedia article, whatever `type` says (a `url` source pointing at it is still Wikipedia)."""
+    from studio.sources.wikipedia import is_article_url
+    return source.get("type") == "wikipedia" or is_article_url(source.get("url"))
+
+
+PRIMARY, SECONDARY = "primary", "secondary"
+
+
+def source_tier(source: dict) -> str:
+    """primary or secondary: the source's `tier`, else secondary for Wikipedia and primary for the rest."""
+    return source.get("tier") or (SECONDARY if is_wikipedia(source) else PRIMARY)
 
 
 def limits(domain: dict, fmt: str) -> dict:

@@ -19,8 +19,9 @@
       "narration": "The South Sea Company was a trading company with one big trick: it swapped the nation's debt for its own shares.",
       "claims": [
         {
-          "text": "In 1720 the South Sea Company converted British government debt into its own shares.",
-          "source_id": "wiki_south_sea"
+          "text": "The South Sea Company planned to take over most of Britain's unconsolidated national debt in exchange for company shares.",
+          "source_id": "wiki_south_sea",
+          "quote": "Plans were made for a new scheme to take over most of the unconsolidated national debt of Britain (£30,981,712) in exchange for company shares."
         },
         {
           "text": "South Sea House in London was the company's headquarters; The Microcosm of London shows its Dividend Hall.",
@@ -34,8 +35,14 @@
       "narration": "In January a share cost about 128 pounds. By the end of May, 550. That summer it touched a thousand.",
       "claims": [
         {
-          "text": "South Sea stock was about 128 pounds in January 1720, 550 at the end of May (550 pounds) and close to 1000 pounds that summer; January (128 pounds), May (550 pounds), summer (1000 pounds).",
-          "source_id": "wiki_south_sea"
+          "text": "South Sea stock was 128 pounds in January 1720 and 550 pounds at the end of May.",
+          "source_id": "wiki_south_sea",
+          "quote": "from £128 in January 1720, to £175 in February, £330 in March and following the scheme's acceptance £550 at the end of May"
+        },
+        {
+          "text": "South Sea stock reached 1000 pounds in early August 1720.",
+          "source_id": "wiki_south_sea",
+          "quote": "The price finally reached £1,000 in early August 1720"
         }
       ]
     },
@@ -68,8 +75,9 @@
       "narration": "Then the music stopped. By the end of September a share was worth about 150 pounds.",
       "claims": [
         {
-          "text": "By the end of September 1720 South Sea stock had fallen to about 150 pounds; September (150 pounds).",
-          "source_id": "wiki_south_sea"
+          "text": "By the end of September South Sea stock had fallen to 150 pounds.",
+          "source_id": "wiki_south_sea",
+          "quote": "By the end of September the stock had fallen to £150."
         }
       ]
     },

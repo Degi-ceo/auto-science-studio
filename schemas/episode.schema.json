@@ -129,14 +129,22 @@
               "web_archive",
               "local_pdf",
               "manual_citation",
-              "wikimedia"
+              "wikimedia",
+              "wikipedia"
             ],
-            "description": "Kind of source; inferred when absent (pmcid -> europepmc, doi -> doi, url -> url, else manual_citation)."
+            "description": "Kind of source; inferred when absent (pmcid -> europepmc, doi -> doi, an en.wikipedia.org/wiki/ url -> wikipedia, url -> url, else manual_citation)."
           },
           "path": {
             "type": "string",
             "minLength": 1,
             "description": "local_pdf: file path relative to the episode folder."
+          },
+          "tier": {
+            "enum": [
+              "primary",
+              "secondary"
+            ],
+            "description": "Rank of the source: primary (a paper, a book, an archive, a museum record) or secondary (Wikipedia, a summary of other sources). Inferred when absent: wikipedia -> secondary, else primary. A Wikipedia source cannot be primary."
           }
         }
       }
@@ -232,7 +240,10 @@
         },
         "before_public": {
           "type": "array",
-          "items": {"type": "string", "minLength": 1},
+          "items": {
+            "type": "string",
+            "minLength": 1
+          },
           "description": "What must be settled before a public upload (a licence to confirm, a track to replace). Never in the description; upload.md lists each under 'Not ready' until it is removed."
         }
       }

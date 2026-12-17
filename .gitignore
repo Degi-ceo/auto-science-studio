@@ -25,3 +25,6 @@ episodes/*/chapters/*/output/
 .cache/met/
 .cache/pexels/
 .cache/archive/
+.cache/openalex/
+.cache/crossref/
+.cache/wikipedia/

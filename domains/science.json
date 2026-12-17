@@ -7,6 +7,11 @@
       "europepmc",
       "doi"
     ],
+    "lookups": [
+      "europepmc",
+      "openalex",
+      "crossref"
+    ],
     "require_quote_match": true,
     "require_claim_for_numbers": true,
     "require_quote_for_numbers": true,

@@ -105,9 +105,11 @@ def test_science_rejects_sources_a_history_episode_may_use(history_script):
 def test_science_quote_missing_from_full_text_blocks(good_script, monkeypatch):
     monkeypatch.setattr(verify.europepmc, "fulltext", lambda pmcid: "nothing relevant here")
     monkeypatch.setattr(verify, "abstract_for_doi", lambda doi: None)
+    monkeypatch.setattr(verify.openalex, "abstract", lambda doi, offline=False: None)
+    monkeypatch.setattr(verify.crossref, "work", lambda doi, offline=False: {"title": ["t"]})
     good_script["sources"][0]["pmcid"] = "PMC123"
     rows, problems = verify.verify_script(good_script, domain.load_domain("science"))
-    assert any("not in the full text" in p for p in problems)
+    assert any("quote is not in the text of" in p for p in problems)
     assert any(r["status"] == verify.NOT_FOUND for r in rows)
 
 

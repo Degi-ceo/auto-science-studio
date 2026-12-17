@@ -8,9 +8,16 @@
       "europepmc",
       "doi",
       "url",
+      "wikipedia",
       "web_archive",
       "local_pdf",
       "manual_citation"
+    ],
+    "lookups": [
+      "europepmc",
+      "openalex",
+      "crossref",
+      "wikipedia"
     ],
     "require_quote_match": false,
     "require_claim_for_numbers": true,

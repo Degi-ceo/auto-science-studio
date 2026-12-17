@@ -96,13 +96,13 @@ def test_verify_marks_catalogue_rows_auto_ok_and_the_rest_needs_human(cache, tmp
     rows, problems = verify.verify_script(essay_view(blocks, sources), domain.load_domain("essay"), offline=True)
     assert problems == []
     assert [r["check"] for r in rows] == [verify.AUTO_OK, verify.NEEDS_HUMAN]
-    assert "wiki is not a catalogue record" in rows[1]["why"]
+    assert "wiki is a page on example.org" in rows[1]["why"]
     review = verify.write_review(rows, [], [], tmp_path)
     text = review.read_text()
-    assert "AUTO_OK (matches Met 211376)" in text and "NEEDS_HUMAN (NO_QUOTE: " in text
+    assert "AUTO_OK (primary: matches Met 211376)" in text and "NEEDS_HUMAN (NO_QUOTE: " in text
     assert verify.rows_not_ok(review) == [
-        "review.md row 2 (block 1): verdict missing, needs OK (NEEDS_HUMAN (NO_QUOTE: wiki is not a catalogue "
-        "record the machine can read))"]
+        "review.md row 2 (block 1): verdict missing, needs OK (NEEDS_HUMAN (NO_QUOTE: wiki is a page on "
+        "example.org, which no lookup reads (not a PLAN.md 5 host)))"]
 
 
 def _review(tmp_path, rows):
@@ -127,7 +127,7 @@ def test_a_science_quote_that_lacks_the_claims_number_needs_a_human():
     c = claim("In 1865 the axolotls reproduced.", "p", quote="The axolotls had reproduced.")
     assert verify.machine_check(verify.OK_FULLTEXT, c, None, None)[0] == verify.NEEDS_HUMAN
     c["quote"] = "In 1865 the axolotls had reproduced."
-    assert verify.machine_check(verify.OK_FULLTEXT, c, None, None) == (verify.AUTO_OK, verify.OK_FULLTEXT)
+    assert verify.machine_check(verify.OK_FULLTEXT, c, None, None) == (verify.AUTO_OK, "primary: QUOTE_IN_FULLTEXT")
 
 
 def test_a_number_on_a_claim_without_a_quote_stops_validate(cache):

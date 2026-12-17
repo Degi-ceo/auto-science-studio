@@ -83,6 +83,9 @@ WIKIMEDIA_CACHE = CACHE_DIR / "wikimedia"
 MET_CACHE = CACHE_DIR / "met"          # The Met Collection API (CC0 open access), sources/met.py
 PEXELS_CACHE = CACHE_DIR / "pexels"    # Pexels API (Pexels License, needs PEXELS_API_KEY), sources/pexels.py
 ARCHIVE_CACHE = CACHE_DIR / "archive"  # Internet Archive films (PD, CC0, CC BY), sources/archive.py
+OPENALEX_CACHE = CACHE_DIR / "openalex"    # OpenAlex works: abstracts, open versions (sources/openalex.py)
+CROSSREF_CACHE = CACHE_DIR / "crossref"    # Crossref DOI metadata (sources/crossref.py)
+WIKIPEDIA_CACHE = CACHE_DIR / "wikipedia"  # en.wikipedia.org article text, a secondary source (sources/wikipedia.py)
 MIN_IMAGE_WIDTH = 1200
 
 # Browser used by Remotion. Override with STUDIO_BROWSER on other machines.

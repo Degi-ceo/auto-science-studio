@@ -46,6 +46,7 @@
       "required": [
         "mode",
         "providers",
+        "lookups",
         "require_quote_match",
         "require_claim_for_numbers",
         "require_quote_for_numbers",
@@ -72,10 +73,24 @@
               "web_archive",
               "local_pdf",
               "manual_citation",
-              "wikimedia"
+              "wikimedia",
+              "wikipedia"
             ]
           },
           "description": "the kinds of source this domain accepts"
+        },
+        "lookups": {
+          "type": "array",
+          "uniqueItems": true,
+          "items": {
+            "enum": [
+              "europepmc",
+              "openalex",
+              "crossref",
+              "wikipedia"
+            ]
+          },
+          "description": "services verify may read a source's text or metadata from (PLAN.md 5 hosts): europepmc (full text, abstract), openalex (abstract, open versions), crossref (DOI metadata, deposited abstract), wikipedia (article text; a secondary source, never in strict_quote)"
         },
         "require_quote_match": {
           "type": "boolean"

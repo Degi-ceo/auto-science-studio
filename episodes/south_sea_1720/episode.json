@@ -6,7 +6,7 @@
     "format": "short_9x16",
     "domain": "essay",
     "language": "en",
-    "reviewed": true
+    "reviewed": false
   },
   "audio": {
     "target_lufs": -14.0,
@@ -31,9 +31,10 @@
       "type": "url"
     },
     "wiki_south_sea": {
-      "citation": "South Sea Company, Wikipedia (share prices in 1720; to be checked against Frehen, Goetzmann & Rouwenhorst 2013)",
+      "citation": "South Sea Company, English Wikipedia (revision 1390391563, 9 December 2026), a secondary source; its share prices rest on Frehen, Goetzmann & Rouwenhorst (2013) and earlier histories",
       "url": "https://en.wikipedia.org/wiki/South_Sea_Company",
-      "type": "url"
+      "type": "wikipedia",
+      "tier": "secondary"
     },
     "commons_dividend_hall": {
       "citation": "Thomas Rowlandson and Augustus Charles Pugin, South Sea House, Dividend Hall, The Microcosm of London, plate 101 (Wikimedia Commons, public domain)",

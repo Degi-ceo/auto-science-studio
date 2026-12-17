@@ -407,11 +407,17 @@ reguły i kompilator: `studio/storyboard.py`, testy: `tests/test_storyboard.py`.
 | The Met (`collectionapi.metmuseum.org`, `images.metmuseum.org`) | dozwolone (zgoda użytkownika 2026-12-16, PR 3) | `studio/sources/met.py` (wyszukiwanie `/v1.1/search`, bo `/v1/search` = 410 od 2026-10-01): tylko obiekty `isPublicDomain: true` z `primaryImage` (CC0). Zawsze oryginał `primaryImage`, skalowany lokalnie do 2400 px (Pillow) przed zapisem w cache. Cache `.cache/met/` |
 | Pexels (`api.pexels.com`, `images.pexels.com`, `videos.pexels.com`) | dozwolone, opcjonalnie (zgoda użytkownika 2026-12-16, PR 3) | tylko gdy `PEXELS_API_KEY` jest w `.env` (nagłówek `Authorization`, nigdy w URL ani w logach). `studio/sources/pexels.py`, cache `.cache/pexels/`. Licencja „Pexels License” (klasa „Pexels”), wyłącznie w domenach z `allow_stock_broll: true` (essay). Hosty mogą jeszcze nie być w allowliście środowiska: zablokowany = pytaj użytkownika |
 | Internet Archive (`archive.org`; pliki z przekierowania `/download/` na serwery `ia<N>.us.archive.org`, `dn<N>.us.archive.org`, `dn<N>.ca.archive.org`) | dozwolone (zgoda użytkownika 2026-12-17, PR v5/archive) | `studio/sources/archive.py`: `advancedsearch.php`, `metadata/<id>`, `download/<id>/<plik>`. Host sprawdzany wzorcem `^(archive\.org|(ia\|dn)\d+\.(us\|ca)\.archive\.org)$`, także po przekierowaniu. Licencja z `licenseurl`: PD (Public Domain Mark, `licenses/publicdomain`), CC0, CC BY; nigdy NC/ND, brak licencji ani re-upload z YouTube/innych platform; BY-SA tylko z `meta.allow_share_alike`. Wyszukiwanie domyślnie w kolekcjach kuratorowanych (`prelinger`, `universal_newsreels`, `FedFlix`). Plik ≤ 150 MB. Cache `.cache/archive/`. Sprawdzone na żywo 2026-12-17: wyszukiwanie, metadane i pobranie (przekierowanie na `dn*.ca.archive.org`) działają |
+| OpenAlex (`api.openalex.org`) | dozwolone (zgoda użytkownika 2026-12-17) | `studio/sources/openalex.py`: tylko `/works/doi:<DOI>` (abstrakt z `abstract_inverted_index`, otwarte wersje do przeczytania przez człowieka, niepobierane). `mailto=STUDIO_CONTACT` w każdym zapytaniu i kontakt w User-Agent; bez `STUDIO_CONTACT` brak zapytań. Cache `.cache/openalex/`. Domeny science, history, essay (`verification.lookups`) |
+| Crossref (`api.crossref.org`) | dozwolone (zgoda użytkownika 2026-12-17) | `studio/sources/crossref.py`: tylko `/works/<DOI>` (tytuł, autorzy, lata, czasopismo, zdeponowany abstrakt). DOI nieznany Crossref = błąd buildu; rok z cytowania spoza lat Crossref = `NEEDS_HUMAN`. `mailto=STUDIO_CONTACT` i User-Agent jak wyżej. Cache `.cache/crossref/`. Domeny science, history, essay |
+| Wikipedia (`en.wikipedia.org`) | dozwolone (zgoda użytkownika 2026-12-17) | `studio/sources/wikipedia.py`: **wyłącznie** oficjalne API `/w/api.php` (`prop=extracts`, `explaintext`, numer rewizji), jeden artykuł z adresu `en.wikipedia.org/wiki/<tytuł>`. Źródło **wtórne** (`tier: secondary`): cytat znaleziony w artykule = `AUTO_OK (secondary: ...)`, nigdy primary. Tylko domeny history i essay; science odrzuca Wikipedię także jako `url` (`check_sources`, `load_domain`). Kontakt w User-Agent wymagany. Cache `.cache/wikipedia/` (przeczytana rewizja zostaje do ręcznego odświeżenia) |
 | `www.nature.com`, `science.org`, `svs.gsfc.nasa.gov`, `api.elevenlabs.io`, `fonts.googleapis.com` | **zablokowane** | nie projektuj niczego, co ich wymaga |
 
 Zgoda na hosty z PR 3 obejmuje **wyłącznie** pięć domen Met i Pexels powyżej; zgoda z 2026-12-17 dodaje tylko
-Internet Archive (`archive.org` i serwery pobierania `ia*/dn*.us.archive.org`, `dn*.ca.archive.org`); żadnych innych.
-Testy (pytest) nie wołają sieci: Met, Pexels i Internet Archive są zamockowane na fixture'ach w `tests/fixtures/`.
+Internet Archive (`archive.org` i serwery pobierania `ia*/dn*.us.archive.org`, `dn*.ca.archive.org`); druga zgoda
+z 2026-12-17 dodaje `api.openalex.org`, `api.crossref.org` i `en.wikipedia.org` (tylko API); żadnych innych
+(np. `www.nber.org` z PDF-em pracy Frehena i in., `www.gutenberg.org`, `www.smithsonianmag.com` nie są dozwolone).
+Testy (pytest) nie wołają sieci: Met, Pexels, Internet Archive, OpenAlex, Crossref i Wikipedia są zamockowane na
+fixture'ach; `tests/conftest.py` odrzuca każde prawdziwe zapytanie i kieruje nowe cache do pustego katalogu.
 
 Pułapki, na które słabszy model zwykle wpada:
 
@@ -1224,6 +1230,32 @@ Plan v5 zamknięty. Dalej punkty z §12/§13, które nie wymagają kredytów ani
   - Propozycje hostów (tylko do zgody właściciela, nie dodane): `en.wikipedia.org` (tekst artykułu: znalezienie
     zdania z ceną), `api.crossref.org` (metadane DOI prac historycznych), `api.openalex.org` (abstrakty i otwarte
     wersje prac spoza Europe PMC).
+- 2026-12-17 — **OpenAlex, Crossref i Wikipedia w weryfikacji; ranga źródła; liczebniki słowne.** (zmiana kontraktów:
+  domena, `episode.json`, kolumna Check w `review.md`)
+  - Domena: nowe wymagane pole `verification.lookups` (science: europepmc, openalex, crossref; history i essay:
+    + wikipedia) i provider `wikipedia` w history/essay. `load_domain` odrzuca `strict_quote` z Wikipedią.
+  - `episode.json`: typ źródła `wikipedia` (wnioskowany z adresu `en.wikipedia.org/wiki/`) i opcjonalne `tier`
+    (`primary`/`secondary`; domyślnie Wikipedia = secondary, reszta = primary; Wikipedia jako primary to błąd).
+    `check_sources` odrzuca Wikipedię w science, także oznaczoną jako `url`.
+  - `verify.py`: DOI bez pełnego tekstu → abstrakt z OpenAlex, potem Crossref; Crossref: DOI niezarejestrowany = błąd,
+    rok z cytowania spoza lat Crossref = `NEEDS_HUMAN`; brak Crossref (offline, brak cache) niczego nie przesądza.
+    Wikipedia: tekst artykułu, cytat znaleziony = `QUOTE_IN_ARTICLE`. Komórka Check: `AUTO_OK (primary: …)` (praca,
+    abstrakt DOI, rekord Met/Commons) albo `AUTO_OK (secondary: QUOTE_IN_ARTICLE)`. Cytat nieobecny w tekście, który
+    dało się przeczytać, blokuje build w każdej domenie. Bramka wydania przyjmuje oba AUTO_OK.
+  - `require_quote_for_numbers` widzi też liczby słowne (`script.spoken_numbers`: skale hundred…trillion, „and a
+    half”, „half a million”, dozen, -fold, „thousands of” jako rząd wielkości). Liczba słowna bez żadnego twierdzenia
+    też jest błędem (verify widzi tylko cyfry).
+  - `south_sea_1720`: cofnięte `meta.reviewed` (false) i werdykty #4, #6, #7. `wiki_south_sea` = typ `wikipedia`,
+    `tier: secondary`, rewizja 1390391563. Abstrakt Frehena, Goetzmanna i Rouwenhorsta (OpenAlex, wersja NBER
+    w15332; Crossref dla JFE 2013 bez abstraktu) nie podaje cen, a PDF jest na `www.nber.org` (poza §5), więc ceny
+    mają cytaty z Wikipedii. Twierdzenia bloków 2, 3 i 6 przepisane pod cytaty (narracja bez zmian, głos zostaje):
+    blok 3 rozbity na dwa (128/550 i 1000), z bloku 6 usunięty rok 1720, którego cytat nie zawiera.
+    Wynik na żywo: 10 wierszy, AUTO_OK primary 2 (Met 211376, Met 396202), AUTO_OK secondary 4 (Wikipedia), NEEDS_HUMAN 4
+    (rok 1720 i inskrypcja tylko na rycinie; „headquarters” spoza opisu Commons; dwa opisy sceny ryciny bez tytułu
+    obiektu w twierdzeniu). Werdykt brakuje w wierszu 7 (diabeł i Fortuna), więc odcinek nie przechodzi bramki
+    wydania, dopóki właściciel go nie oceni i nie ustawi `reviewed`. Bramka źródeł przed głosem przechodzi.
+    `tulips`: 22 wiersze NEEDS_HUMAN (Mackay na `www.gutenberg.org`, Smithsonian na `www.smithsonianmag.com`).
+    `axolotl` (na żywo): 14 z 15 AUTO_OK primary.
 
 ## 11. Kiedy wrócić do mocniejszego modelu
 
