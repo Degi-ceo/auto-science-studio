@@ -160,10 +160,10 @@
         },
         {
           "at": "1:Hogarth",
-          "do": "label",
-          "why": "who drew it, as his name is said",
+          "do": "stamp",
+          "why": "place and date are fixed facts; the whole print is on screen",
           "on": "scheme",
-          "text": "William Hogarth"
+          "text": "LONDON 1720"
         },
         {
           "at": "1:monument",
@@ -192,16 +192,31 @@
           "on": "scheme",
           "shape": "underline",
           "point": {
-            "x": 0.85,
-            "y": 0.47
+            "x": 0.842,
+            "y": 0.4265
+          }
+        },
+        {
+          "at": "1:South",
+          "do": "mark",
+          "why": "the culprit, named in stone",
+          "on": "scheme",
+          "shape": "underline",
+          "point": {
+            "x": 0.8605,
+            "y": 0.4815
           }
         },
         {
           "at": "1:1720",
-          "do": "stamp",
-          "why": "place and date are fixed facts",
+          "do": "mark",
+          "why": "the year, cut under the name",
           "on": "scheme",
-          "text": "LONDON 1720"
+          "shape": "underline",
+          "point": {
+            "x": 0.8425,
+            "y": 0.5285
+          }
         }
       ]
     },
@@ -226,7 +241,7 @@
           "at": "2:The",
           "do": "pull",
           "why": "back to the whole table",
-          "dur": 400
+          "dur": 0
         },
         {
           "at": "2:Sea",
@@ -391,7 +406,7 @@
           "at": "5:crowd",
           "do": "pull",
           "why": "out to the whole table before the fall",
-          "dur": 700
+          "dur": 500
         }
       ]
     },

@@ -424,14 +424,14 @@
           "why": "on to his list"
         },
         {
-          "at": "4:called",
+          "at": "4:Viceroy",
           "do": "label",
           "on": "bulb",
           "why": "the bulb's name, as spoken",
           "text": "Viceroy"
         },
         {
-          "at": "4:Viceroy",
+          "at": "4:called",
           "do": "pull",
           "why": "back out for the ledger",
           "dur": 600

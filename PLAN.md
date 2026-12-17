@@ -1104,6 +1104,21 @@ Plan v5 zamknięty. Dalej punkty z §12/§13, które nie wymagają kredytów ani
     Zapytanie: nazwy, potem słowo kluczowe, bez liczb i powtórzeń; bit bez nazwy nie jest szukany. Test na żywo
     na `south_sea_1720`: 6 kandydatów, 0 błędów po 2. rundzie naprawy, ale trafne tylko 2 z 6 (np. „George” →
     George Washington). To są kandydaci, nie wybór — skill `plan-storyboard` każe obejrzeć każdego.
+- 2026-12-17 — `south_sea_1720` z głosem (zgoda użytkownika na jedno wywołanie): Will, `eleven_v4`, 970 znaków,
+  488,5 kredytu, 72,9 s nagrania → 63,8 s po skróceniu pauz, dopasowanie 97%. Draft: −14,1 LUFS, −2,9 dBTP,
+  `watch --continuous` przechodzi. Przegląd arkuszy znalazł błędy, których niemy draft nie pokazywał:
+  - **Teksty rysowane poza kadrem.** Etykieta pod elementem, który wypełnia kadr, i pieczątka na górze ryciny po
+    zbliżeniu na jej róg nigdy nie były widoczne („William Hogarth”, „LONDON 1720”; w tulipanach „Viceroy”).
+    Nowa reguła kompilatora `texts_off_frame`: etykieta (środek jej linii) i pieczątka liczone kamerą z
+    `camera_at`, poza kadrem = błąd. Storyboardy: pieczątka przeniesiona na całą rycinę; w tulipanach odjazd
+    kamery przed etykietą.
+  - **Znaczniki rosły z kamerą.** Grubość linii i promień były w jednostkach elementu: przy zbliżeniu ×9,65
+    podkreślenie miało ~106 px i szerokość większą niż kadr, pieczątka — czcionkę ~480 px. `Stage.tsx`: na ekranie
+    linia ≤ 26 px, znacznik ≤ 260 px, pieczątka ≤ 110 px; przy zwykłych zbliżeniach bez zmian.
+  - Storyboard: trzy podkreślenia inskrypcji na swoich słowach zamiast jednego; wejścia przesunięte tak, by
+    reguła 600 ms (STACK_MS) przechodziła na prawdziwych czasach.
+  - Zostaje: napis na pełnoekranowej rycinie zachodzi na podkreślenie „SOUTH SEA” (place_captions nie ma
+    wolnego miejsca); ostrzeżenie o bloku 1 powtarzającym cytat; 9 twierdzeń czeka na sprawdzenie w `review.md`.
 
 ## 11. Kiedy wrócić do mocniejszego modelu
 

@@ -299,7 +299,7 @@
       "scale": 1.6585
     },
     {
-      "at_ms": 55300,
+      "at_ms": 54820,
       "dur_ms": 600,
       "cut": false,
       "x": 960.0,
@@ -870,19 +870,19 @@
     },
     {
       "at_ms": 54820,
+      "dur_ms": 600,
+      "do": "pull",
+      "beat": "prices",
+      "why": "back out for the ledger"
+    },
+    {
+      "at_ms": 55300,
       "dur_ms": 500,
       "do": "label",
       "beat": "prices",
       "on": "bulb",
       "text": "Viceroy",
       "why": "the bulb's name, as spoken"
-    },
-    {
-      "at_ms": 55300,
-      "dur_ms": 600,
-      "do": "pull",
-      "beat": "prices",
-      "why": "back out for the ledger"
     },
     {
       "at_ms": 56000,
@@ -1145,9 +1145,14 @@
       "state": "background"
     },
     {
-      "at_ms": 55300,
+      "at_ms": 54820,
       "on": "bulb",
       "state": "normal"
+    },
+    {
+      "at_ms": 55300,
+      "on": "bulb",
+      "state": "active"
     },
     {
       "at_ms": 56000,
@@ -1289,7 +1294,7 @@
       "foley": true
     },
     {
-      "at_ms": 54820,
+      "at_ms": 55300,
       "src": "audio/sfx/foley/pencil_1.wav",
       "gain_db": -24,
       "foley": true
@@ -3034,5 +3039,5 @@
       ]
     }
   ],
-  "input_hash": "bc0441d54c329776fd7a037e2923f995928846e644a66eaef47ca9d7b090edb2"
+  "input_hash": "96781cc1db5cd481a96a926f01ddd6eace7a4e45fa9e59c7d08bae170682b654"
 }

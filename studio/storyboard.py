@@ -689,6 +689,46 @@ def place_captions(pages: list[dict], camera: list[dict], spans: dict, geo: layo
     return pages
 
 
+STAMP_TOP = 0.12   # Stage.tsx draws an element's stamp at the middle of its width, this far down its height
+
+
+def _rect_at(parts: list[tuple], ms: int, easing: str) -> tuple | None:
+    for a, b, r0, r1 in parts:
+        if a <= ms < b:
+            p = 1.0 if r0 == r1 else EASINGS[easing](min(1.0, (ms - a) / max(1, b - a)))
+            return tuple(u + (v - u) * p for u, v in zip(r0, r1))
+    return None
+
+
+def texts_off_frame(events: list[dict], camera: list[dict], spans: dict, looks: dict, geo: layout.Geometry,
+                    easing: str = "smooth_cubic") -> list[str]:
+    """A label or stamp written where the camera is not looking: under an element that fills the frame, or on
+    the part of a print that a push has left. It would be drawn and never seen; say so instead."""
+    W, H = geo.width, geo.height
+    errors = []
+    for ev in events:
+        if ev["do"] not in ("label", "stamp") or ev.get("on") not in spans:
+            continue
+        t = ev["at_ms"] + ev["dur_ms"]
+        rect = _rect_at(spans[ev["on"]], t, easing)
+        if rect is None:
+            continue
+        x, y, w, h = rect
+        if ev["do"] == "stamp":
+            tx, ty = x, y - h / 2 + h * STAMP_TOP
+        else:
+            box = layout.boxes({"x": x / W, "y": y / H, "w": w / W}, looks[ev["on"]], ev["text"], geo)[-1]
+            # the label is the last line of the text block under the element: its middle
+            tx, ty = (box[0] + box[2]) / 2, box[3] - looks[ev["on"]].label_size * 0.6
+        cx, cy, s = camera_at(camera, t, easing)
+        fx, fy = (tx - cx) * s + W / 2, (ty - cy) * s + H / 2
+        if not (0 <= fx <= W and 0 <= fy <= H):
+            errors.append(f"beat '{ev['beat']}': {ev['do']} '{ev['text']}' on '{ev['on']}' at "
+                          f"{ev['at_ms'] / 1000:.2f}s is drawn off the frame ({fx:.0f}, {fy:.0f}); "
+                          f"the camera is elsewhere: drop it, or show the element whole first")
+    return errors
+
+
 def _gaps(spans: list[tuple[int, int]], end: int, limit: int) -> list[tuple[int, int]]:
     out, reach = [], 0
     for a, b in sorted(spans):
@@ -1021,10 +1061,12 @@ def compile_timeline(sb: dict, world: dict, script: dict, words: list[Word], rec
 
     easing = world["motion"]["easing"]
     captions = [p for p in caption_pages(words) if not on_a_stamp(p, stamps)]
+    spans = _subject_spans(events, cast, home_rects, looks, border, geo, duration_ms)
+    off = texts_off_frame(events, camera, spans, looks, geo, easing)
+    if off:
+        raise StoryboardError(off)
     if geo.captions == "burned":
-        captions = place_captions(captions, camera, _subject_spans(events, cast, home_rects, looks, border, geo,
-                                                                   duration_ms), geo,
-                                  caption_metrics(world["captions"]), easing)
+        captions = place_captions(captions, camera, spans, geo, caption_metrics(world["captions"]), easing)
 
     # footage plays its segments: the first when it enters, the others on their words
     cast_out = []

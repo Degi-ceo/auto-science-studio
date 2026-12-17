@@ -455,3 +455,24 @@ def test_the_camera_moves_like_remotion():
     x, _, s = storyboard.camera_at(keys, 1500)
     assert x == pytest.approx(50.0) and s == pytest.approx(2.0)  # half way, scale moves in log space
     assert storyboard.camera_at(keys, 3000) == pytest.approx((100.0, 0.0, 4.0))
+
+
+def _off_frame(camera_scale, at_ms=1000):
+    geo = layout.geometry("short_9x16")
+    # a print in the middle of the table, 600 px wide, 450 tall
+    spans = {"print": [(0, 10_000, (540.0, 900.0, 600.0, 450.0), (540.0, 900.0, 600.0, 450.0))]}
+    looks = {"print": layout.Look(aspect=0.75)}
+    camera = [{"at_ms": 0, "x": 540.0, "y": 900.0, "scale": camera_scale, "dur_ms": 0, "cut": True}]
+    events = [{"at_ms": at_ms, "dur_ms": 300, "do": "label", "beat": "b", "on": "print", "text": "Hogarth"},
+              {"at_ms": at_ms, "dur_ms": 180, "do": "stamp", "beat": "b", "on": "print", "text": "LONDON 1720"}]
+    return storyboard.texts_off_frame(events, camera, spans, looks, geo)
+
+
+def test_a_label_and_stamp_in_view_pass():
+    assert _off_frame(1.0) == []
+
+
+def test_a_label_under_a_print_that_fills_the_frame_is_an_error():
+    errors = _off_frame(6.0)
+    assert any("label 'Hogarth'" in e and "off the frame" in e for e in errors)
+    assert any("stamp 'LONDON 1720'" in e for e in errors)

@@ -11,7 +11,7 @@
     1260
   ],
   "captions_mode": "burned",
-  "duration_ms": 65216,
+  "duration_ms": 63840,
   "draft": true,
   "world": {
     "id": "modern_dossier",
@@ -100,40 +100,36 @@
     }
   },
   "audio": {
-    "voice": null,
+    "voice": "chapters/ch01_monument/audio/voice.wav",
     "music": null,
     "speech": [
       [
         0,
-        12906
+        2160
       ],
       [
-        13376,
-        20262
+        2690,
+        20040
       ],
       [
-        20732,
-        27324
+        20540,
+        24920
       ],
       [
-        27794,
-        36279
+        25380,
+        25940
       ],
       [
-        36749,
-        41615
+        26800,
+        46760
       ],
       [
-        42085,
-        47372
+        47220,
+        59800
       ],
       [
-        47842,
-        55334
-      ],
-      [
-        55804,
-        64596
+        60280,
+        63460
       ]
     ],
     "drops": []
@@ -154,7 +150,7 @@
       "scale": 4.0216
     },
     {
-      "at_ms": 5711,
+      "at_ms": 5880,
       "dur_ms": 650,
       "cut": false,
       "x": 757.8,
@@ -162,15 +158,15 @@
       "scale": 9.6518
     },
     {
-      "at_ms": 13376,
-      "dur_ms": 400,
+      "at_ms": 13940,
+      "dur_ms": 0,
       "cut": false,
       "x": 540.0,
       "y": 960.0,
       "scale": 1.0
     },
     {
-      "at_ms": 33258,
+      "at_ms": 33520,
       "dur_ms": 900,
       "cut": false,
       "x": 558.7,
@@ -178,7 +174,7 @@
       "scale": 3.5127
     },
     {
-      "at_ms": 36749,
+      "at_ms": 36860,
       "dur_ms": 700,
       "cut": false,
       "x": 540.0,
@@ -186,7 +182,7 @@
       "scale": 1.0
     },
     {
-      "at_ms": 38123,
+      "at_ms": 38020,
       "dur_ms": 800,
       "cut": false,
       "x": 297.3,
@@ -194,15 +190,15 @@
       "scale": 3.832
     },
     {
-      "at_ms": 41285,
-      "dur_ms": 700,
+      "at_ms": 40780,
+      "dur_ms": 500,
       "cut": false,
       "x": 540.0,
       "y": 960.0,
       "scale": 1.0
     },
     {
-      "at_ms": 55804,
+      "at_ms": 55040,
       "dur_ms": 600,
       "cut": false,
       "x": 540.0,
@@ -369,79 +365,79 @@
       "job": "identify",
       "question": "What is this picture of?",
       "camera_drift": "glide",
-      "end_ms": 6459,
+      "end_ms": 6720,
       "cut": null
     },
     {
       "id": "inscription",
-      "start_ms": 6459,
+      "start_ms": 6720,
       "job": "prove",
       "question": "What does the monument say?",
       "camera_drift": "subtle",
-      "end_ms": 13376,
+      "end_ms": 13940,
       "cut": null
     },
     {
       "id": "company",
-      "start_ms": 13376,
+      "start_ms": 13940,
       "job": "identify",
       "question": "Who was the South Sea Company?",
       "camera_drift": "subtle",
-      "end_ms": 20732,
+      "end_ms": 20540,
       "cut": "question_changes"
     },
     {
       "id": "rise",
-      "start_ms": 20732,
+      "start_ms": 20540,
       "job": "prove",
       "question": "How high did the shares go?",
       "camera_drift": "subtle",
-      "end_ms": 27794,
+      "end_ms": 28840,
       "cut": "question_changes"
     },
     {
       "id": "climb",
-      "start_ms": 27794,
+      "start_ms": 28840,
       "job": "question",
       "question": "Would you have stayed off?",
       "camera_drift": "subtle",
-      "end_ms": 36749,
+      "end_ms": 36860,
       "cut": null
     },
     {
       "id": "devil",
-      "start_ms": 36749,
+      "start_ms": 36860,
       "job": "prove",
       "question": "Who gains from the ride?",
       "camera_drift": "subtle",
-      "end_ms": 42085,
+      "end_ms": 41420,
       "cut": null
     },
     {
       "id": "fall",
-      "start_ms": 42085,
+      "start_ms": 41420,
       "job": "consequence",
       "question": "What happened next?",
       "camera_drift": "subtle",
-      "end_ms": 47842,
+      "end_ms": 47220,
       "cut": "question_changes"
     },
     {
       "id": "gold",
-      "start_ms": 47842,
+      "start_ms": 47220,
       "job": "identify",
       "question": "What did people lose?",
       "camera_drift": "subtle",
-      "end_ms": 55804,
+      "end_ms": 55040,
       "cut": null
     },
     {
       "id": "outlived",
-      "start_ms": 55804,
+      "start_ms": 55040,
       "job": "consequence",
       "question": "Why does this still matter?",
       "camera_drift": "subtle",
-      "end_ms": 65216,
+      "end_ms": 63840,
       "cut": "return_to_opening"
     }
   ],
@@ -455,16 +451,16 @@
       "why": "the real thing from the first frame: London in 1720, by Hogarth"
     },
     {
-      "at_ms": 3080,
-      "dur_ms": 350,
-      "do": "label",
+      "at_ms": 3460,
+      "dur_ms": 180,
+      "do": "stamp",
       "beat": "hook",
       "on": "scheme",
-      "text": "William Hogarth",
-      "why": "who drew it, as his name is said"
+      "text": "LONDON 1720",
+      "why": "place and date are fixed facts; the whole print is on screen"
     },
     {
-      "at_ms": 5711,
+      "at_ms": 5880,
       "dur_ms": 650,
       "do": "push",
       "beat": "hook",
@@ -477,29 +473,46 @@
       "why": "the words point at the monument: go there"
     },
     {
-      "at_ms": 8629,
+      "at_ms": 8620,
       "dur_ms": 400,
       "do": "mark",
       "beat": "inscription",
       "on": "scheme",
       "shape": "underline",
       "point": {
-        "x": 0.85,
-        "y": 0.47
+        "x": 0.842,
+        "y": 0.4265
       },
       "why": "the inscription is the evidence: underline it as it is read"
     },
     {
-      "at_ms": 12642,
-      "dur_ms": 180,
-      "do": "stamp",
+      "at_ms": 11580,
+      "dur_ms": 400,
+      "do": "mark",
       "beat": "inscription",
       "on": "scheme",
-      "text": "LONDON 1720",
-      "why": "place and date are fixed facts"
+      "shape": "underline",
+      "point": {
+        "x": 0.8605,
+        "y": 0.4815
+      },
+      "why": "the culprit, named in stone"
     },
     {
-      "at_ms": 13376,
+      "at_ms": 12680,
+      "dur_ms": 400,
+      "do": "mark",
+      "beat": "inscription",
+      "on": "scheme",
+      "shape": "underline",
+      "point": {
+        "x": 0.8425,
+        "y": 0.5285
+      },
+      "why": "the year, cut under the name"
+    },
+    {
+      "at_ms": 13940,
       "dur_ms": 0,
       "do": "exit",
       "beat": "company",
@@ -507,14 +520,14 @@
       "why": "the picture has made its point; now the company"
     },
     {
-      "at_ms": 13376,
-      "dur_ms": 400,
+      "at_ms": 13940,
+      "dur_ms": 0,
       "do": "pull",
       "beat": "company",
       "why": "back to the whole table"
     },
     {
-      "at_ms": 13984,
+      "at_ms": 14240,
       "dur_ms": 320,
       "do": "enter",
       "beat": "company",
@@ -522,7 +535,7 @@
       "why": "the company's own house: where the shares lived"
     },
     {
-      "at_ms": 15162,
+      "at_ms": 15300,
       "dur_ms": 350,
       "do": "label",
       "beat": "company",
@@ -531,7 +544,7 @@
       "why": "the name of the place, as the company is named"
     },
     {
-      "at_ms": 16946,
+      "at_ms": 16880,
       "dur_ms": 320,
       "do": "enter",
       "beat": "company",
@@ -539,7 +552,7 @@
       "why": "the money in the trick: real gold coin of the time"
     },
     {
-      "at_ms": 18848,
+      "at_ms": 18700,
       "dur_ms": 350,
       "do": "label",
       "beat": "company",
@@ -548,7 +561,7 @@
       "why": "the trick in three words"
     },
     {
-      "at_ms": 20732,
+      "at_ms": 20540,
       "dur_ms": 0,
       "do": "exit",
       "beat": "rise",
@@ -556,7 +569,7 @@
       "why": "new question"
     },
     {
-      "at_ms": 20732,
+      "at_ms": 20540,
       "dur_ms": 0,
       "do": "exit",
       "beat": "rise",
@@ -564,7 +577,7 @@
       "why": "the coin waits; the price takes the stage"
     },
     {
-      "at_ms": 20732,
+      "at_ms": 20540,
       "dur_ms": 320,
       "do": "enter",
       "beat": "rise",
@@ -572,7 +585,7 @@
       "why": "a new part of the story: the ride up"
     },
     {
-      "at_ms": 22052,
+      "at_ms": 21860,
       "dur_ms": 260,
       "do": "exit",
       "beat": "rise",
@@ -580,7 +593,7 @@
       "why": "a title card holds 1000 ms (world title_card)"
     },
     {
-      "at_ms": 22308,
+      "at_ms": 22080,
       "dur_ms": 320,
       "do": "enter",
       "beat": "rise",
@@ -588,7 +601,7 @@
       "why": "the prices as they are said"
     },
     {
-      "at_ms": 22678,
+      "at_ms": 22280,
       "dur_ms": 4100,
       "do": "draw",
       "beat": "rise",
@@ -596,7 +609,7 @@
       "why": "the bars grow with each price, January to summer"
     },
     {
-      "at_ms": 27794,
+      "at_ms": 28840,
       "dur_ms": 0,
       "do": "exit",
       "beat": "climb",
@@ -604,7 +617,7 @@
       "why": "from the numbers to the people"
     },
     {
-      "at_ms": 27794,
+      "at_ms": 28840,
       "dur_ms": 320,
       "do": "enter",
       "beat": "climb",
@@ -612,7 +625,7 @@
       "why": "the question is about your money: the coin is back"
     },
     {
-      "at_ms": 30850,
+      "at_ms": 31860,
       "dur_ms": 0,
       "do": "enter",
       "beat": "climb",
@@ -620,7 +633,7 @@
       "why": "back to Hogarth: he drew the answer"
     },
     {
-      "at_ms": 33258,
+      "at_ms": 33520,
       "dur_ms": 900,
       "do": "push",
       "beat": "climb",
@@ -633,7 +646,7 @@
       "why": "the words point at the wheel"
     },
     {
-      "at_ms": 35817,
+      "at_ms": 35980,
       "dur_ms": 400,
       "do": "mark",
       "beat": "climb",
@@ -646,14 +659,14 @@
       "why": "a ride that goes round in a circle"
     },
     {
-      "at_ms": 36749,
+      "at_ms": 36860,
       "dur_ms": 700,
       "do": "pull",
       "beat": "devil",
       "why": "out of the wheel, to find the corner"
     },
     {
-      "at_ms": 38123,
+      "at_ms": 38020,
       "dur_ms": 800,
       "do": "push",
       "beat": "devil",
@@ -666,7 +679,7 @@
       "why": "the words point at the Devil"
     },
     {
-      "at_ms": 40411,
+      "at_ms": 40100,
       "dur_ms": 400,
       "do": "mark",
       "beat": "devil",
@@ -679,14 +692,14 @@
       "why": "the pieces of Fortune: the evidence"
     },
     {
-      "at_ms": 41285,
-      "dur_ms": 700,
+      "at_ms": 40780,
+      "dur_ms": 500,
       "do": "pull",
       "beat": "devil",
       "why": "out to the whole table before the fall"
     },
     {
-      "at_ms": 42085,
+      "at_ms": 41420,
       "dur_ms": 0,
       "do": "exit",
       "beat": "fall",
@@ -694,7 +707,7 @@
       "why": "the party is over"
     },
     {
-      "at_ms": 42085,
+      "at_ms": 41420,
       "dur_ms": 0,
       "do": "exit",
       "beat": "fall",
@@ -702,7 +715,7 @@
       "why": "the money is gone"
     },
     {
-      "at_ms": 42085,
+      "at_ms": 41420,
       "dur_ms": 320,
       "do": "enter",
       "beat": "fall",
@@ -710,7 +723,7 @@
       "why": "a new part of the story: the fall"
     },
     {
-      "at_ms": 43405,
+      "at_ms": 42740,
       "dur_ms": 260,
       "do": "exit",
       "beat": "fall",
@@ -718,7 +731,7 @@
       "why": "a title card holds 1000 ms (world title_card)"
     },
     {
-      "at_ms": 44555,
+      "at_ms": 43700,
       "dur_ms": 320,
       "do": "enter",
       "beat": "fall",
@@ -726,7 +739,7 @@
       "why": "the same chart, now with September"
     },
     {
-      "at_ms": 45998,
+      "at_ms": 44880,
       "dur_ms": 1200,
       "do": "draw",
       "beat": "fall",
@@ -734,7 +747,7 @@
       "why": "the bars again, down to the last one"
     },
     {
-      "at_ms": 47842,
+      "at_ms": 47220,
       "dur_ms": 0,
       "do": "exit",
       "beat": "gold",
@@ -742,7 +755,7 @@
       "why": "from the price to what was paid"
     },
     {
-      "at_ms": 48754,
+      "at_ms": 47740,
       "dur_ms": 320,
       "do": "enter",
       "beat": "gold",
@@ -750,7 +763,7 @@
       "why": "the hero returns: real gold"
     },
     {
-      "at_ms": 51790,
+      "at_ms": 51140,
       "dur_ms": 400,
       "do": "mark",
       "beat": "gold",
@@ -763,7 +776,7 @@
       "why": "the king on the gold: this is the money"
     },
     {
-      "at_ms": 52968,
+      "at_ms": 52000,
       "dur_ms": 180,
       "do": "stamp",
       "beat": "gold",
@@ -772,7 +785,7 @@
       "why": "the coin's date is a fixed fact"
     },
     {
-      "at_ms": 55004,
+      "at_ms": 54260,
       "dur_ms": 350,
       "do": "label",
       "beat": "gold",
@@ -781,7 +794,7 @@
       "why": "what the gold bought"
     },
     {
-      "at_ms": 55804,
+      "at_ms": 55040,
       "dur_ms": 0,
       "do": "exit",
       "beat": "outlived",
@@ -789,14 +802,14 @@
       "why": "back to the picture"
     },
     {
-      "at_ms": 55804,
+      "at_ms": 55040,
       "dur_ms": 600,
       "do": "pull",
       "beat": "outlived",
       "why": "the whole table: both pictures"
     },
     {
-      "at_ms": 56372,
+      "at_ms": 55600,
       "dur_ms": 0,
       "do": "enter",
       "beat": "outlived",
@@ -804,7 +817,7 @@
       "why": "the opening picture, with a new meaning"
     },
     {
-      "at_ms": 60252,
+      "at_ms": 59100,
       "dur_ms": 320,
       "do": "enter",
       "beat": "outlived",
@@ -812,7 +825,7 @@
       "why": "the same picture, engraved again decades later"
     },
     {
-      "at_ms": 63418,
+      "at_ms": 62460,
       "dur_ms": 400,
       "do": "mark",
       "beat": "outlived",
@@ -832,92 +845,92 @@
       "state": "active"
     },
     {
-      "at_ms": 13984,
+      "at_ms": 14240,
       "on": "house",
       "state": "active"
     },
     {
-      "at_ms": 16946,
+      "at_ms": 16880,
       "on": "coin",
       "state": "active"
     },
     {
-      "at_ms": 16946,
+      "at_ms": 16880,
       "on": "house",
       "state": "background"
     },
     {
-      "at_ms": 22308,
+      "at_ms": 22080,
       "on": "rise",
       "state": "active"
     },
     {
-      "at_ms": 27794,
+      "at_ms": 28840,
       "on": "coin",
       "state": "active"
     },
     {
-      "at_ms": 30850,
+      "at_ms": 31860,
       "on": "scheme",
       "state": "active"
     },
     {
-      "at_ms": 30850,
+      "at_ms": 31860,
       "on": "coin",
       "state": "background"
     },
     {
-      "at_ms": 36749,
+      "at_ms": 36860,
       "on": "coin",
       "state": "normal"
     },
     {
-      "at_ms": 36749,
+      "at_ms": 36860,
       "on": "scheme",
       "state": "normal"
     },
     {
-      "at_ms": 38123,
+      "at_ms": 38020,
       "on": "scheme",
       "state": "active"
     },
     {
-      "at_ms": 38123,
+      "at_ms": 38020,
       "on": "coin",
       "state": "background"
     },
     {
-      "at_ms": 41285,
+      "at_ms": 40780,
       "on": "coin",
       "state": "normal"
     },
     {
-      "at_ms": 41285,
+      "at_ms": 40780,
       "on": "scheme",
       "state": "normal"
     },
     {
-      "at_ms": 44555,
+      "at_ms": 43700,
       "on": "fall",
       "state": "active"
     },
     {
-      "at_ms": 48754,
+      "at_ms": 47740,
       "on": "coin",
       "state": "active"
     },
     {
-      "at_ms": 56372,
+      "at_ms": 55600,
       "on": "scheme",
       "state": "active"
     },
     {
-      "at_ms": 60252,
+      "at_ms": 59100,
       "on": "reprint",
       "state": "active"
     },
     {
-      "at_ms": 60252,
+      "at_ms": 59100,
       "on": "scheme",
       "state": "background"
     }
@@ -930,73 +943,73 @@
       "foley": true
     },
     {
-      "at_ms": 12642,
+      "at_ms": 3460,
       "src": "audio/sfx/foley/stamp.wav",
       "gain_db": -26,
       "foley": true
     },
     {
-      "at_ms": 13376,
+      "at_ms": 13940,
       "src": "audio/sfx/foley/paper_slide_2.wav",
       "gain_db": -26,
       "foley": true
     },
     {
-      "at_ms": 13984,
+      "at_ms": 14240,
       "src": "audio/sfx/foley/paper_slide_2.wav",
       "gain_db": -26,
       "foley": true
     },
     {
-      "at_ms": 16946,
+      "at_ms": 16880,
       "src": "audio/sfx/foley/paper_slide_1.wav",
       "gain_db": -26,
       "foley": true
     },
     {
-      "at_ms": 20732,
+      "at_ms": 20540,
       "src": "audio/sfx/foley/paper_slide_2.wav",
       "gain_db": -26,
       "foley": true
     },
     {
-      "at_ms": 27794,
+      "at_ms": 28840,
       "src": "audio/sfx/foley/paper_slide_1.wav",
       "gain_db": -26,
       "foley": true
     },
     {
-      "at_ms": 30850,
+      "at_ms": 31860,
       "src": "audio/sfx/foley/paper_slide_1.wav",
       "gain_db": -26,
       "foley": true
     },
     {
-      "at_ms": 42085,
+      "at_ms": 41420,
       "src": "audio/sfx/foley/paper_slide_2.wav",
       "gain_db": -26,
       "foley": true
     },
     {
-      "at_ms": 48754,
+      "at_ms": 47740,
       "src": "audio/sfx/foley/paper_slide_1.wav",
       "gain_db": -26,
       "foley": true
     },
     {
-      "at_ms": 52968,
+      "at_ms": 52000,
       "src": "audio/sfx/foley/stamp.wav",
       "gain_db": -26,
       "foley": true
     },
     {
-      "at_ms": 56372,
+      "at_ms": 55600,
       "src": "audio/sfx/foley/paper_slide_2.wav",
       "gain_db": -26,
       "foley": true
     },
     {
-      "at_ms": 60252,
+      "at_ms": 59100,
       "src": "audio/sfx/foley/paper_slide_1.wav",
       "gain_db": -26,
       "foley": true
@@ -1005,1348 +1018,1370 @@
   "captions": [
     {
       "start_ms": 0,
-      "end_ms": 940,
+      "end_ms": 920,
       "words": [
         {
           "text": "This",
           "start_ms": 0,
-          "end_ms": 264
+          "end_ms": 300
         },
         {
           "text": "is",
-          "start_ms": 304,
-          "end_ms": 464
+          "start_ms": 300,
+          "end_ms": 560
         },
         {
           "text": "London",
-          "start_ms": 504,
-          "end_ms": 900
+          "start_ms": 560,
+          "end_ms": 920
         }
       ]
     },
     {
-      "start_ms": 940,
-      "end_ms": 2008,
+      "start_ms": 920,
+      "end_ms": 2460,
       "words": [
         {
           "text": "losing",
-          "start_ms": 940,
-          "end_ms": 1336
+          "start_ms": 920,
+          "end_ms": 1420
         },
         {
           "text": "its",
-          "start_ms": 1376,
-          "end_ms": 1574
+          "start_ms": 1420,
+          "end_ms": 1700
         },
         {
           "text": "mind,",
-          "start_ms": 1614,
-          "end_ms": 1878
+          "start_ms": 1700,
+          "end_ms": 2160
         }
       ]
     },
     {
-      "start_ms": 2008,
-      "end_ms": 3080,
+      "start_ms": 2690,
+      "end_ms": 3460,
       "words": [
         {
           "text": "drawn",
-          "start_ms": 2008,
-          "end_ms": 2338
+          "start_ms": 2690,
+          "end_ms": 2950
         },
         {
           "text": "by",
-          "start_ms": 2378,
-          "end_ms": 2538
+          "start_ms": 2900,
+          "end_ms": 3160
         },
         {
           "text": "William",
-          "start_ms": 2578,
-          "end_ms": 3040
+          "start_ms": 3160,
+          "end_ms": 3460
         }
       ]
     },
     {
-      "start_ms": 3080,
-      "end_ms": 3762,
+      "start_ms": 3460,
+      "end_ms": 4340,
       "words": [
         {
           "text": "Hogarth.",
-          "start_ms": 3080,
-          "end_ms": 3542
+          "start_ms": 3460,
+          "end_ms": 4040
         }
       ]
     },
     {
-      "start_ms": 3762,
-      "end_ms": 4438,
+      "start_ms": 4460,
+      "end_ms": 4820,
       "words": [
         {
           "text": "And",
-          "start_ms": 3762,
-          "end_ms": 3960
+          "start_ms": 4460,
+          "end_ms": 4480
         },
         {
           "text": "he",
-          "start_ms": 4000,
-          "end_ms": 4160
+          "start_ms": 4480,
+          "end_ms": 4620
         },
         {
           "text": "hid",
-          "start_ms": 4200,
-          "end_ms": 4398
+          "start_ms": 4620,
+          "end_ms": 4820
         }
       ]
     },
     {
-      "start_ms": 4438,
-      "end_ms": 5511,
+      "start_ms": 4820,
+      "end_ms": 5760,
       "words": [
         {
           "text": "the",
-          "start_ms": 4438,
-          "end_ms": 4636
+          "start_ms": 4820,
+          "end_ms": 4980
         },
         {
           "text": "punchline",
-          "start_ms": 4676,
-          "end_ms": 5271
+          "start_ms": 4980,
+          "end_ms": 5520
         },
         {
           "text": "on",
-          "start_ms": 5311,
-          "end_ms": 5471
+          "start_ms": 5520,
+          "end_ms": 5760
         }
       ]
     },
     {
-      "start_ms": 5511,
-      "end_ms": 6459,
+      "start_ms": 5760,
+      "end_ms": 6600,
       "words": [
         {
           "text": "a",
-          "start_ms": 5511,
-          "end_ms": 5671
+          "start_ms": 5760,
+          "end_ms": 5880
         },
         {
           "text": "monument.",
-          "start_ms": 5711,
-          "end_ms": 6239
+          "start_ms": 5880,
+          "end_ms": 6300
         }
       ]
     },
     {
-      "start_ms": 6459,
-      "end_ms": 7053,
+      "start_ms": 6720,
+      "end_ms": 7340,
       "words": [
         {
           "text": "Read",
-          "start_ms": 6459,
-          "end_ms": 6723
+          "start_ms": 6720,
+          "end_ms": 6860
         },
         {
           "text": "it:",
-          "start_ms": 6763,
-          "end_ms": 6923
+          "start_ms": 6860,
+          "end_ms": 7040
         }
       ]
     },
     {
-      "start_ms": 7053,
-      "end_ms": 8191,
+      "start_ms": 7480,
+      "end_ms": 8200,
       "words": [
         {
           "text": "erected",
-          "start_ms": 7053,
-          "end_ms": 7515
+          "start_ms": 7480,
+          "end_ms": 7760
         },
         {
           "text": "in",
-          "start_ms": 7555,
-          "end_ms": 7715
+          "start_ms": 7760,
+          "end_ms": 7900
         },
         {
           "text": "memory",
-          "start_ms": 7755,
-          "end_ms": 8151
+          "start_ms": 7900,
+          "end_ms": 8200
         }
       ]
     },
     {
-      "start_ms": 8191,
-      "end_ms": 9396,
+      "start_ms": 8200,
+      "end_ms": 9040,
       "words": [
         {
           "text": "of",
-          "start_ms": 8191,
-          "end_ms": 8351
+          "start_ms": 8200,
+          "end_ms": 8520
         },
         {
           "text": "the",
-          "start_ms": 8391,
-          "end_ms": 8589
+          "start_ms": 8520,
+          "end_ms": 8620
         },
         {
           "text": "destruction",
-          "start_ms": 8629,
-          "end_ms": 9356
+          "start_ms": 8620,
+          "end_ms": 9040
         }
       ]
     },
     {
-      "start_ms": 9396,
-      "end_ms": 10384,
+      "start_ms": 9040,
+      "end_ms": 10260,
       "words": [
         {
           "text": "of",
-          "start_ms": 9396,
-          "end_ms": 9556
+          "start_ms": 9040,
+          "end_ms": 9440
         },
         {
           "text": "this",
-          "start_ms": 9596,
-          "end_ms": 9860
+          "start_ms": 9440,
+          "end_ms": 9620
         },
         {
           "text": "city.",
-          "start_ms": 9900,
-          "end_ms": 10164
+          "start_ms": 9620,
+          "end_ms": 9960
         }
       ]
     },
     {
-      "start_ms": 10384,
-      "end_ms": 11306,
+      "start_ms": 10260,
+      "end_ms": 11300,
       "words": [
         {
           "text": "Not",
-          "start_ms": 10384,
-          "end_ms": 10582
+          "start_ms": 10260,
+          "end_ms": 10420
         },
         {
           "text": "by",
-          "start_ms": 10622,
-          "end_ms": 10782
+          "start_ms": 10420,
+          "end_ms": 10660
         },
         {
           "text": "fire.",
-          "start_ms": 10822,
-          "end_ms": 11086
+          "start_ms": 10660,
+          "end_ms": 11040
         }
       ]
     },
     {
-      "start_ms": 11306,
-      "end_ms": 12114,
+      "start_ms": 11300,
+      "end_ms": 11860,
       "words": [
         {
           "text": "By",
-          "start_ms": 11306,
-          "end_ms": 11466
+          "start_ms": 11300,
+          "end_ms": 11460
         },
         {
           "text": "the",
-          "start_ms": 11506,
-          "end_ms": 11704
+          "start_ms": 11460,
+          "end_ms": 11580
         },
         {
           "text": "South",
-          "start_ms": 11744,
-          "end_ms": 12074
+          "start_ms": 11580,
+          "end_ms": 11860
         }
       ]
     },
     {
-      "start_ms": 12114,
-      "end_ms": 12442,
+      "start_ms": 11860,
+      "end_ms": 12220,
       "words": [
         {
           "text": "Sea,",
-          "start_ms": 12114,
-          "end_ms": 12312
+          "start_ms": 11860,
+          "end_ms": 12220
         }
       ]
     },
     {
-      "start_ms": 13376,
-      "end_ms": 14222,
+      "start_ms": 12220,
+      "end_ms": 13880,
+      "words": [
+        {
+          "text": "in",
+          "start_ms": 12220,
+          "end_ms": 12680
+        },
+        {
+          "text": "1720.",
+          "start_ms": 12680,
+          "end_ms": 13580
+        }
+      ]
+    },
+    {
+      "start_ms": 13940,
+      "end_ms": 14520,
       "words": [
         {
           "text": "The",
-          "start_ms": 13376,
-          "end_ms": 13574
+          "start_ms": 13940,
+          "end_ms": 14000
         },
         {
           "text": "South",
-          "start_ms": 13614,
-          "end_ms": 13944
+          "start_ms": 14000,
+          "end_ms": 14240
         },
         {
           "text": "Sea",
-          "start_ms": 13984,
-          "end_ms": 14182
+          "start_ms": 14240,
+          "end_ms": 14520
         }
       ]
     },
     {
-      "start_ms": 14222,
-      "end_ms": 15162,
+      "start_ms": 14520,
+      "end_ms": 15300,
       "words": [
         {
           "text": "Company",
-          "start_ms": 14222,
-          "end_ms": 14684
+          "start_ms": 14520,
+          "end_ms": 14900
         },
         {
           "text": "was",
-          "start_ms": 14724,
-          "end_ms": 14922
+          "start_ms": 14900,
+          "end_ms": 15160
         },
         {
           "text": "a",
-          "start_ms": 14962,
-          "end_ms": 15122
+          "start_ms": 15160,
+          "end_ms": 15300
         }
       ]
     },
     {
-      "start_ms": 15162,
-      "end_ms": 16166,
+      "start_ms": 15300,
+      "end_ms": 16000,
       "words": [
         {
           "text": "trading",
-          "start_ms": 15162,
-          "end_ms": 15624
+          "start_ms": 15300,
+          "end_ms": 15560
         },
         {
           "text": "company",
-          "start_ms": 15664,
-          "end_ms": 16126
+          "start_ms": 15560,
+          "end_ms": 16000
         }
       ]
     },
     {
-      "start_ms": 16166,
-      "end_ms": 16946,
+      "start_ms": 16000,
+      "end_ms": 16880,
       "words": [
         {
           "text": "with",
-          "start_ms": 16166,
-          "end_ms": 16430
+          "start_ms": 16000,
+          "end_ms": 16260
         },
         {
           "text": "one",
-          "start_ms": 16470,
-          "end_ms": 16668
+          "start_ms": 16260,
+          "end_ms": 16580
         },
         {
           "text": "big",
-          "start_ms": 16708,
-          "end_ms": 16906
+          "start_ms": 16580,
+          "end_ms": 16880
         }
       ]
     },
     {
-      "start_ms": 16946,
-      "end_ms": 17406,
+      "start_ms": 16880,
+      "end_ms": 17560,
       "words": [
         {
           "text": "trick:",
-          "start_ms": 16946,
-          "end_ms": 17276
+          "start_ms": 16880,
+          "end_ms": 17260
         }
       ]
     },
     {
-      "start_ms": 17406,
-      "end_ms": 18346,
+      "start_ms": 17620,
+      "end_ms": 18220,
       "words": [
         {
           "text": "it",
-          "start_ms": 17406,
-          "end_ms": 17566
+          "start_ms": 17620,
+          "end_ms": 17720
         },
         {
           "text": "swapped",
-          "start_ms": 17606,
-          "end_ms": 18068
+          "start_ms": 17720,
+          "end_ms": 17960
         },
         {
           "text": "the",
-          "start_ms": 18108,
-          "end_ms": 18306
+          "start_ms": 17960,
+          "end_ms": 18220
         }
       ]
     },
     {
-      "start_ms": 18346,
-      "end_ms": 19390,
+      "start_ms": 18220,
+      "end_ms": 19240,
       "words": [
         {
           "text": "nation's",
-          "start_ms": 18346,
-          "end_ms": 18808
+          "start_ms": 18220,
+          "end_ms": 18700
         },
         {
           "text": "debt",
-          "start_ms": 18848,
-          "end_ms": 19112
+          "start_ms": 18700,
+          "end_ms": 18940
         },
         {
           "text": "for",
-          "start_ms": 19152,
-          "end_ms": 19350
+          "start_ms": 18940,
+          "end_ms": 19240
         }
       ]
     },
     {
-      "start_ms": 19390,
-      "end_ms": 20562,
+      "start_ms": 19240,
+      "end_ms": 20340,
       "words": [
         {
           "text": "its",
-          "start_ms": 19390,
-          "end_ms": 19588
+          "start_ms": 19240,
+          "end_ms": 19380
         },
         {
           "text": "own",
-          "start_ms": 19628,
-          "end_ms": 19826
+          "start_ms": 19380,
+          "end_ms": 19640
         },
         {
           "text": "shares.",
-          "start_ms": 19866,
-          "end_ms": 20262
+          "start_ms": 19640,
+          "end_ms": 20040
         }
       ]
     },
     {
-      "start_ms": 20732,
-      "end_ms": 21634,
+      "start_ms": 20540,
+      "end_ms": 21380,
       "words": [
         {
           "text": "In",
-          "start_ms": 20732,
-          "end_ms": 20892
+          "start_ms": 20540,
+          "end_ms": 20660
         },
         {
           "text": "January",
-          "start_ms": 20932,
-          "end_ms": 21394
-        },
-        {
-          "text": "a",
-          "start_ms": 21434,
-          "end_ms": 21594
+          "start_ms": 20660,
+          "end_ms": 21080
         }
       ]
     },
     {
-      "start_ms": 21634,
-      "end_ms": 22678,
+      "start_ms": 21420,
+      "end_ms": 22080,
       "words": [
         {
+          "text": "a",
+          "start_ms": 21420,
+          "end_ms": 21520
+        },
+        {
           "text": "share",
-          "start_ms": 21634,
-          "end_ms": 21964
+          "start_ms": 21520,
+          "end_ms": 21700
         },
         {
           "text": "cost",
-          "start_ms": 22004,
-          "end_ms": 22268
-        },
-        {
-          "text": "about",
-          "start_ms": 22308,
-          "end_ms": 22638
+          "start_ms": 21700,
+          "end_ms": 22080
         }
       ]
     },
     {
-      "start_ms": 22678,
-      "end_ms": 23532,
+      "start_ms": 22080,
+      "end_ms": 24020,
       "words": [
         {
+          "text": "about",
+          "start_ms": 22080,
+          "end_ms": 22280
+        },
+        {
           "text": "128",
-          "start_ms": 22678,
-          "end_ms": 22876
+          "start_ms": 22280,
+          "end_ms": 23180
         },
         {
           "text": "pounds.",
-          "start_ms": 22916,
-          "end_ms": 23312
+          "start_ms": 23180,
+          "end_ms": 23720
         }
       ]
     },
     {
-      "start_ms": 23532,
-      "end_ms": 24208,
+      "start_ms": 24140,
+      "end_ms": 24540,
       "words": [
         {
           "text": "By",
-          "start_ms": 23532,
-          "end_ms": 23692
+          "start_ms": 24140,
+          "end_ms": 24300
         },
         {
           "text": "the",
-          "start_ms": 23732,
-          "end_ms": 23930
+          "start_ms": 24300,
+          "end_ms": 24400
         },
         {
           "text": "end",
-          "start_ms": 23970,
-          "end_ms": 24168
+          "start_ms": 24400,
+          "end_ms": 24540
         }
       ]
     },
     {
-      "start_ms": 24208,
-      "end_ms": 24736,
+      "start_ms": 24540,
+      "end_ms": 25220,
       "words": [
         {
           "text": "of",
-          "start_ms": 24208,
-          "end_ms": 24368
+          "start_ms": 24540,
+          "end_ms": 24680
         },
         {
           "text": "May,",
-          "start_ms": 24408,
-          "end_ms": 24606
+          "start_ms": 24680,
+          "end_ms": 24920
         }
       ]
     },
     {
-      "start_ms": 24736,
-      "end_ms": 25154,
+      "start_ms": 25380,
+      "end_ms": 26240,
       "words": [
         {
           "text": "550.",
-          "start_ms": 24736,
-          "end_ms": 24934
+          "start_ms": 25380,
+          "end_ms": 25940
         }
       ]
     },
     {
-      "start_ms": 25154,
-      "end_ms": 26094,
+      "start_ms": 26800,
+      "end_ms": 27740,
       "words": [
         {
           "text": "That",
-          "start_ms": 25154,
-          "end_ms": 25418
+          "start_ms": 26800,
+          "end_ms": 27040
         },
         {
           "text": "summer",
-          "start_ms": 25458,
-          "end_ms": 25854
+          "start_ms": 27040,
+          "end_ms": 27380
         },
         {
           "text": "it",
-          "start_ms": 25894,
-          "end_ms": 26054
+          "start_ms": 27600,
+          "end_ms": 27740
         }
       ]
     },
     {
-      "start_ms": 26094,
-      "end_ms": 26796,
+      "start_ms": 27740,
+      "end_ms": 28164,
       "words": [
         {
           "text": "touched",
-          "start_ms": 26094,
-          "end_ms": 26556
+          "start_ms": 27740,
+          "end_ms": 28080
         },
         {
           "text": "a",
-          "start_ms": 26596,
-          "end_ms": 26756
+          "start_ms": 28080,
+          "end_ms": 28164
         }
       ]
     },
     {
-      "start_ms": 26796,
-      "end_ms": 27624,
+      "start_ms": 28164,
+      "end_ms": 28840,
       "words": [
         {
           "text": "thousand.",
-          "start_ms": 26796,
-          "end_ms": 27324
+          "start_ms": 28164,
+          "end_ms": 28840
         }
       ]
     },
     {
-      "start_ms": 27794,
-      "end_ms": 28706,
+      "start_ms": 28840,
+      "end_ms": 29600,
       "words": [
         {
           "text": "Would",
-          "start_ms": 27794,
-          "end_ms": 28124
+          "start_ms": 28840,
+          "end_ms": 29320
         },
         {
           "text": "you",
-          "start_ms": 28164,
-          "end_ms": 28362
+          "start_ms": 29320,
+          "end_ms": 29480
         },
         {
           "text": "have",
-          "start_ms": 28402,
-          "end_ms": 28666
+          "start_ms": 29480,
+          "end_ms": 29600
         }
       ]
     },
     {
-      "start_ms": 28706,
-      "end_ms": 29560,
+      "start_ms": 29600,
+      "end_ms": 30360,
       "words": [
         {
           "text": "stayed",
-          "start_ms": 28706,
-          "end_ms": 29102
+          "start_ms": 29600,
+          "end_ms": 29760
         },
         {
           "text": "off?",
-          "start_ms": 29142,
-          "end_ms": 29340
+          "start_ms": 29760,
+          "end_ms": 30060
         }
       ]
     },
     {
-      "start_ms": 29560,
-      "end_ms": 30850,
+      "start_ms": 30420,
+      "end_ms": 31820,
       "words": [
         {
           "text": "Almost",
-          "start_ms": 29560,
-          "end_ms": 29956
+          "start_ms": 30420,
+          "end_ms": 30640
         },
         {
           "text": "nobody",
-          "start_ms": 29996,
-          "end_ms": 30392
+          "start_ms": 30640,
+          "end_ms": 31180
         },
         {
           "text": "did.",
-          "start_ms": 30432,
-          "end_ms": 30630
+          "start_ms": 31180,
+          "end_ms": 31520
         }
       ]
     },
     {
-      "start_ms": 30850,
-      "end_ms": 31592,
+      "start_ms": 31860,
+      "end_ms": 32220,
       "words": [
         {
           "text": "Look",
-          "start_ms": 30850,
-          "end_ms": 31114
+          "start_ms": 31860,
+          "end_ms": 32020
         },
         {
           "text": "at",
-          "start_ms": 31154,
-          "end_ms": 31314
+          "start_ms": 32020,
+          "end_ms": 32140
         },
         {
           "text": "the",
-          "start_ms": 31354,
-          "end_ms": 31552
+          "start_ms": 32140,
+          "end_ms": 32220
         }
       ]
     },
     {
-      "start_ms": 31592,
-      "end_ms": 32466,
+      "start_ms": 32220,
+      "end_ms": 32720,
       "words": [
         {
           "text": "middle",
-          "start_ms": 31592,
-          "end_ms": 31988
+          "start_ms": 32220,
+          "end_ms": 32439
         },
         {
           "text": "of",
-          "start_ms": 32028,
-          "end_ms": 32188
+          "start_ms": 32439,
+          "end_ms": 32600
         },
         {
           "text": "the",
-          "start_ms": 32228,
-          "end_ms": 32426
+          "start_ms": 32600,
+          "end_ms": 32720
         }
       ]
     },
     {
-      "start_ms": 32466,
-      "end_ms": 33058,
+      "start_ms": 32720,
+      "end_ms": 33280,
       "words": [
         {
           "text": "picture:",
-          "start_ms": 32466,
-          "end_ms": 32928
+          "start_ms": 32720,
+          "end_ms": 32980
         }
       ]
     },
     {
-      "start_ms": 33058,
-      "end_ms": 34181,
+      "start_ms": 33380,
+      "end_ms": 34520,
       "words": [
         {
           "text": "a",
-          "start_ms": 33058,
-          "end_ms": 33218
+          "start_ms": 33380,
+          "end_ms": 33520
         },
         {
           "text": "merry-go-round,",
-          "start_ms": 33258,
-          "end_ms": 34051
+          "start_ms": 33520,
+          "end_ms": 34260
         }
       ]
     },
     {
-      "start_ms": 34181,
-      "end_ms": 34921,
+      "start_ms": 34520,
+      "end_ms": 35000,
       "words": [
         {
           "text": "packed",
-          "start_ms": 34181,
-          "end_ms": 34577
+          "start_ms": 34520,
+          "end_ms": 34800
         },
         {
           "text": "with",
-          "start_ms": 34617,
-          "end_ms": 34881
+          "start_ms": 34800,
+          "end_ms": 35000
         }
       ]
     },
     {
-      "start_ms": 34921,
-      "end_ms": 35447,
+      "start_ms": 35000,
+      "end_ms": 35720,
       "words": [
         {
           "text": "riders,",
-          "start_ms": 34921,
-          "end_ms": 35317
+          "start_ms": 35000,
+          "end_ms": 35420
         }
       ]
     },
     {
-      "start_ms": 35447,
-      "end_ms": 36579,
+      "start_ms": 35740,
+      "end_ms": 36740,
       "words": [
         {
           "text": "going",
-          "start_ms": 35447,
-          "end_ms": 35777
+          "start_ms": 35740,
+          "end_ms": 35980
         },
         {
           "text": "nowhere.",
-          "start_ms": 35817,
-          "end_ms": 36279
+          "start_ms": 35980,
+          "end_ms": 36440
         }
       ]
     },
     {
-      "start_ms": 36749,
-      "end_ms": 37491,
+      "start_ms": 36860,
+      "end_ms": 37240,
       "words": [
         {
           "text": "Down",
-          "start_ms": 36749,
-          "end_ms": 37013
+          "start_ms": 36860,
+          "end_ms": 37000
         },
         {
           "text": "on",
-          "start_ms": 37053,
-          "end_ms": 37213
+          "start_ms": 37000,
+          "end_ms": 37120
         },
         {
           "text": "the",
-          "start_ms": 37253,
-          "end_ms": 37451
+          "start_ms": 37120,
+          "end_ms": 37240
         }
       ]
     },
     {
-      "start_ms": 37491,
-      "end_ms": 37885,
+      "start_ms": 37240,
+      "end_ms": 37800,
       "words": [
         {
           "text": "left,",
-          "start_ms": 37491,
-          "end_ms": 37755
+          "start_ms": 37240,
+          "end_ms": 37500
         }
       ]
     },
     {
-      "start_ms": 37885,
-      "end_ms": 38797,
+      "start_ms": 37900,
+      "end_ms": 38680,
       "words": [
         {
           "text": "the",
-          "start_ms": 37885,
-          "end_ms": 38083
+          "start_ms": 37900,
+          "end_ms": 38020
         },
         {
           "text": "Devil",
-          "start_ms": 38123,
-          "end_ms": 38453
+          "start_ms": 38020,
+          "end_ms": 38320
         },
         {
           "text": "cuts",
-          "start_ms": 38493,
-          "end_ms": 38757
+          "start_ms": 38320,
+          "end_ms": 38680
         }
       ]
     },
     {
-      "start_ms": 38797,
-      "end_ms": 39737,
+      "start_ms": 38680,
+      "end_ms": 39580,
       "words": [
         {
           "text": "up",
-          "start_ms": 38797,
-          "end_ms": 38957
+          "start_ms": 38680,
+          "end_ms": 38900
         },
         {
           "text": "Fortune",
-          "start_ms": 38997,
-          "end_ms": 39459
+          "start_ms": 38900,
+          "end_ms": 39260
         },
         {
           "text": "and",
-          "start_ms": 39499,
-          "end_ms": 39697
+          "start_ms": 39260,
+          "end_ms": 39580
         }
       ]
     },
     {
-      "start_ms": 39737,
-      "end_ms": 40847,
+      "start_ms": 39580,
+      "end_ms": 40400,
       "words": [
         {
           "text": "throws",
-          "start_ms": 39737,
-          "end_ms": 40133
+          "start_ms": 39580,
+          "end_ms": 39880
         },
         {
           "text": "the",
-          "start_ms": 40173,
-          "end_ms": 40371
+          "start_ms": 39880,
+          "end_ms": 40100
         },
         {
           "text": "pieces",
-          "start_ms": 40411,
-          "end_ms": 40807
+          "start_ms": 40100,
+          "end_ms": 40400
         }
       ]
     },
     {
-      "start_ms": 40847,
-      "end_ms": 41915,
+      "start_ms": 40400,
+      "end_ms": 41400,
       "words": [
         {
           "text": "to",
-          "start_ms": 40847,
-          "end_ms": 41007
+          "start_ms": 40400,
+          "end_ms": 40660
         },
         {
           "text": "the",
-          "start_ms": 41047,
-          "end_ms": 41245
+          "start_ms": 40660,
+          "end_ms": 40780
         },
         {
           "text": "crowd.",
-          "start_ms": 41285,
-          "end_ms": 41615
+          "start_ms": 40780,
+          "end_ms": 41100
         }
       ]
     },
     {
-      "start_ms": 42085,
-      "end_ms": 42997,
+      "start_ms": 41420,
+      "end_ms": 42000,
       "words": [
         {
           "text": "Then",
-          "start_ms": 42085,
-          "end_ms": 42349
-        },
+          "start_ms": 41420,
+          "end_ms": 41700
+        }
+      ]
+    },
+    {
+      "start_ms": 42040,
+      "end_ms": 43080,
+      "words": [
         {
           "text": "the",
-          "start_ms": 42389,
-          "end_ms": 42587
+          "start_ms": 42040,
+          "end_ms": 42140
         },
         {
           "text": "music",
-          "start_ms": 42627,
-          "end_ms": 42957
-        }
-      ]
-    },
-    {
-      "start_ms": 42997,
-      "end_ms": 43679,
-      "words": [
+          "start_ms": 42140,
+          "end_ms": 42420
+        },
         {
           "text": "stopped.",
-          "start_ms": 42997,
-          "end_ms": 43459
+          "start_ms": 42420,
+          "end_ms": 42780
         }
       ]
     },
     {
-      "start_ms": 43679,
-      "end_ms": 44355,
+      "start_ms": 43220,
+      "end_ms": 43580,
       "words": [
         {
           "text": "By",
-          "start_ms": 43679,
-          "end_ms": 43839
+          "start_ms": 43220,
+          "end_ms": 43320
         },
         {
           "text": "the",
-          "start_ms": 43879,
-          "end_ms": 44077
+          "start_ms": 43320,
+          "end_ms": 43440
         },
         {
           "text": "end",
-          "start_ms": 44117,
-          "end_ms": 44315
+          "start_ms": 43440,
+          "end_ms": 43580
         }
       ]
     },
     {
-      "start_ms": 44355,
-      "end_ms": 45390,
+      "start_ms": 43580,
+      "end_ms": 44340,
       "words": [
         {
           "text": "of",
-          "start_ms": 44355,
-          "end_ms": 44515
+          "start_ms": 43580,
+          "end_ms": 43700
         },
         {
           "text": "September",
-          "start_ms": 44555,
-          "end_ms": 45150
-        },
-        {
-          "text": "a",
-          "start_ms": 45190,
-          "end_ms": 45350
+          "start_ms": 43700,
+          "end_ms": 44060
         }
       ]
     },
     {
-      "start_ms": 45390,
-      "end_ms": 46368,
+      "start_ms": 44340,
+      "end_ms": 44880,
       "words": [
         {
+          "text": "a",
+          "start_ms": 44340,
+          "end_ms": 44440
+        },
+        {
           "text": "share",
-          "start_ms": 45390,
-          "end_ms": 45720
+          "start_ms": 44440,
+          "end_ms": 44680
         },
         {
           "text": "was",
-          "start_ms": 45760,
-          "end_ms": 45958
-        },
-        {
-          "text": "worth",
-          "start_ms": 45998,
-          "end_ms": 46328
+          "start_ms": 44680,
+          "end_ms": 44880
         }
       ]
     },
     {
-      "start_ms": 46368,
-      "end_ms": 47672,
+      "start_ms": 44880,
+      "end_ms": 46180,
       "words": [
         {
+          "text": "worth",
+          "start_ms": 44880,
+          "end_ms": 45120
+        },
+        {
           "text": "about",
-          "start_ms": 46368,
-          "end_ms": 46698
+          "start_ms": 45120,
+          "end_ms": 45400
         },
         {
           "text": "150",
-          "start_ms": 46738,
-          "end_ms": 46936
-        },
-        {
-          "text": "pounds.",
-          "start_ms": 46976,
-          "end_ms": 47372
+          "start_ms": 45400,
+          "end_ms": 46180
         }
       ]
     },
     {
-      "start_ms": 47842,
-      "end_ms": 48754,
+      "start_ms": 46180,
+      "end_ms": 47060,
+      "words": [
+        {
+          "text": "pounds.",
+          "start_ms": 46180,
+          "end_ms": 46760
+        }
+      ]
+    },
+    {
+      "start_ms": 47220,
+      "end_ms": 47740,
       "words": [
         {
           "text": "And",
-          "start_ms": 47842,
-          "end_ms": 48040
+          "start_ms": 47220,
+          "end_ms": 47340
         },
         {
           "text": "here's",
-          "start_ms": 48080,
-          "end_ms": 48410
+          "start_ms": 47340,
+          "end_ms": 47620
         },
         {
           "text": "what",
-          "start_ms": 48450,
-          "end_ms": 48714
+          "start_ms": 47620,
+          "end_ms": 47740
         }
       ]
     },
     {
-      "start_ms": 48754,
-      "end_ms": 49348,
+      "start_ms": 47740,
+      "end_ms": 48500,
       "words": [
         {
           "text": "gets",
-          "start_ms": 48754,
-          "end_ms": 49018
+          "start_ms": 47740,
+          "end_ms": 47940
         },
         {
           "text": "me:",
-          "start_ms": 49058,
-          "end_ms": 49218
+          "start_ms": 47940,
+          "end_ms": 48200
         }
       ]
     },
     {
-      "start_ms": 49348,
-      "end_ms": 50156,
+      "start_ms": 48520,
+      "end_ms": 49220,
       "words": [
         {
           "text": "what",
-          "start_ms": 49348,
-          "end_ms": 49612
+          "start_ms": 48520,
+          "end_ms": 48640
         },
         {
           "text": "went",
-          "start_ms": 49652,
-          "end_ms": 49916
+          "start_ms": 48640,
+          "end_ms": 48840
         },
         {
           "text": "in",
-          "start_ms": 49956,
-          "end_ms": 50116
+          "start_ms": 48840,
+          "end_ms": 49220
         }
       ]
     },
     {
-      "start_ms": 50156,
-      "end_ms": 50878,
+      "start_ms": 49220,
+      "end_ms": 50180,
       "words": [
         {
           "text": "was",
-          "start_ms": 50156,
-          "end_ms": 50354
+          "start_ms": 49220,
+          "end_ms": 49500
         },
         {
           "text": "real.",
-          "start_ms": 50394,
-          "end_ms": 50658
+          "start_ms": 49500,
+          "end_ms": 49880
         }
       ]
     },
     {
-      "start_ms": 50878,
-      "end_ms": 51790,
+      "start_ms": 50320,
+      "end_ms": 51140,
       "words": [
         {
           "text": "Gold",
-          "start_ms": 50878,
-          "end_ms": 51142
+          "start_ms": 50320,
+          "end_ms": 50640
         },
         {
           "text": "like",
-          "start_ms": 51182,
-          "end_ms": 51446
+          "start_ms": 50800,
+          "end_ms": 50940
         },
         {
           "text": "this",
-          "start_ms": 51486,
-          "end_ms": 51750
+          "start_ms": 50940,
+          "end_ms": 51140
         }
       ]
     },
     {
-      "start_ms": 51790,
-      "end_ms": 52730,
+      "start_ms": 51140,
+      "end_ms": 51820,
       "words": [
         {
           "text": "coin",
-          "start_ms": 51790,
-          "end_ms": 52054
+          "start_ms": 51140,
+          "end_ms": 51420
         },
         {
           "text": "of",
-          "start_ms": 52094,
-          "end_ms": 52254
+          "start_ms": 51420,
+          "end_ms": 51580
         },
         {
           "text": "George",
-          "start_ms": 52294,
-          "end_ms": 52690
+          "start_ms": 51580,
+          "end_ms": 51820
         }
       ]
     },
     {
-      "start_ms": 52730,
-      "end_ms": 53428,
+      "start_ms": 51820,
+      "end_ms": 52600,
       "words": [
         {
           "text": "the",
-          "start_ms": 52730,
-          "end_ms": 52928
+          "start_ms": 51820,
+          "end_ms": 52000
         },
         {
           "text": "First,",
-          "start_ms": 52968,
-          "end_ms": 53298
+          "start_ms": 52000,
+          "end_ms": 52300
         }
       ]
     },
     {
-      "start_ms": 53428,
-      "end_ms": 54302,
+      "start_ms": 52720,
+      "end_ms": 53540,
       "words": [
         {
           "text": "traded",
-          "start_ms": 53428,
-          "end_ms": 53824
+          "start_ms": 52720,
+          "end_ms": 53080
         },
         {
           "text": "for",
-          "start_ms": 53864,
-          "end_ms": 54062
+          "start_ms": 53080,
+          "end_ms": 53400
         },
         {
           "text": "a",
-          "start_ms": 54102,
-          "end_ms": 54262
+          "start_ms": 53400,
+          "end_ms": 53540
         }
       ]
     },
     {
-      "start_ms": 54302,
-      "end_ms": 55634,
+      "start_ms": 53540,
+      "end_ms": 54940,
       "words": [
         {
           "text": "promise",
-          "start_ms": 54302,
-          "end_ms": 54764
+          "start_ms": 53540,
+          "end_ms": 53920
         },
         {
           "text": "on",
-          "start_ms": 54804,
-          "end_ms": 54964
+          "start_ms": 53920,
+          "end_ms": 54260
         },
         {
           "text": "paper.",
-          "start_ms": 55004,
-          "end_ms": 55334
+          "start_ms": 54260,
+          "end_ms": 54640
         }
       ]
     },
     {
-      "start_ms": 55804,
-      "end_ms": 56676,
+      "start_ms": 55040,
+      "end_ms": 55860,
       "words": [
         {
           "text": "Hogarth's",
-          "start_ms": 55804,
-          "end_ms": 56332
+          "start_ms": 55040,
+          "end_ms": 55600
         },
         {
           "text": "joke",
-          "start_ms": 56372,
-          "end_ms": 56636
+          "start_ms": 55600,
+          "end_ms": 55860
         }
       ]
     },
     {
-      "start_ms": 56676,
-      "end_ms": 57482,
+      "start_ms": 55860,
+      "end_ms": 56720,
       "words": [
         {
           "text": "outlived",
-          "start_ms": 56676,
-          "end_ms": 57204
+          "start_ms": 55860,
+          "end_ms": 56480
         },
         {
           "text": "the",
-          "start_ms": 57244,
-          "end_ms": 57442
+          "start_ms": 56480,
+          "end_ms": 56720
         }
       ]
     },
     {
-      "start_ms": 57482,
-      "end_ms": 58098,
+      "start_ms": 56720,
+      "end_ms": 56940,
       "words": [
         {
           "text": "bubble.",
-          "start_ms": 57482,
-          "end_ms": 57878
+          "start_ms": 56720,
+          "end_ms": 56940
         }
       ]
     },
     {
-      "start_ms": 58098,
-      "end_ms": 59208,
+      "start_ms": 56940,
+      "end_ms": 58260,
       "words": [
         {
           "text": "Decades",
-          "start_ms": 58098,
-          "end_ms": 58560
+          "start_ms": 56940,
+          "end_ms": 57740
         },
         {
           "text": "later",
-          "start_ms": 58600,
-          "end_ms": 58930
+          "start_ms": 57740,
+          "end_ms": 58000
         },
         {
           "text": "the",
-          "start_ms": 58970,
-          "end_ms": 59168
+          "start_ms": 58180,
+          "end_ms": 58260
         }
       ]
     },
     {
-      "start_ms": 59208,
-      "end_ms": 60252,
+      "start_ms": 58260,
+      "end_ms": 59100,
       "words": [
         {
           "text": "same",
-          "start_ms": 59208,
-          "end_ms": 59472
+          "start_ms": 58260,
+          "end_ms": 58540
         },
         {
           "text": "picture",
-          "start_ms": 59512,
-          "end_ms": 59974
+          "start_ms": 58540,
+          "end_ms": 58900
         },
         {
           "text": "was",
-          "start_ms": 60014,
-          "end_ms": 60212
+          "start_ms": 58900,
+          "end_ms": 59100
         }
       ]
     },
     {
-      "start_ms": 60252,
-      "end_ms": 61280,
+      "start_ms": 59100,
+      "end_ms": 60100,
       "words": [
         {
           "text": "engraved",
-          "start_ms": 60252,
-          "end_ms": 60780
+          "start_ms": 59100,
+          "end_ms": 59520
         },
         {
           "text": "again,",
-          "start_ms": 60820,
-          "end_ms": 61150
+          "start_ms": 59520,
+          "end_ms": 59800
         }
       ],
       "y": 1410
     },
     {
-      "start_ms": 61280,
-      "end_ms": 61994,
+      "start_ms": 60280,
+      "end_ms": 60700,
       "words": [
         {
           "text": "and",
-          "start_ms": 61280,
-          "end_ms": 61478
+          "start_ms": 60280,
+          "end_ms": 60380
         },
         {
           "text": "the",
-          "start_ms": 61518,
-          "end_ms": 61716
+          "start_ms": 60380,
+          "end_ms": 60480
         },
         {
           "text": "Met",
-          "start_ms": 61756,
-          "end_ms": 61954
+          "start_ms": 60480,
+          "end_ms": 60700
         }
       ],
       "y": 1410
     },
     {
-      "start_ms": 61994,
-      "end_ms": 62848,
+      "start_ms": 60700,
+      "end_ms": 61700,
       "words": [
         {
           "text": "keeps",
-          "start_ms": 61994,
-          "end_ms": 62324
+          "start_ms": 60700,
+          "end_ms": 61060
         },
         {
           "text": "both.",
-          "start_ms": 62364,
-          "end_ms": 62628
+          "start_ms": 61060,
+          "end_ms": 61400
         }
       ],
       "y": 1410
     },
     {
-      "start_ms": 62848,
-      "end_ms": 63722,
+      "start_ms": 61760,
+      "end_ms": 62700,
       "words": [
         {
           "text": "So",
-          "start_ms": 62848,
-          "end_ms": 63008
+          "start_ms": 61760,
+          "end_ms": 62020
         },
         {
           "text": "which",
-          "start_ms": 63048,
-          "end_ms": 63378
+          "start_ms": 62020,
+          "end_ms": 62460
         },
         {
           "text": "ride",
-          "start_ms": 63418,
-          "end_ms": 63682
+          "start_ms": 62460,
+          "end_ms": 62700
         }
       ],
       "y": 1410
     },
     {
-      "start_ms": 63722,
-      "end_ms": 64398,
+      "start_ms": 62700,
+      "end_ms": 63180,
       "words": [
         {
           "text": "are",
-          "start_ms": 63722,
-          "end_ms": 63920
+          "start_ms": 62700,
+          "end_ms": 62840
         },
         {
           "text": "you",
-          "start_ms": 63960,
-          "end_ms": 64158
+          "start_ms": 62840,
+          "end_ms": 63000
         },
         {
           "text": "on",
-          "start_ms": 64198,
-          "end_ms": 64358
+          "start_ms": 63000,
+          "end_ms": 63180
         }
       ],
       "y": 1410
     },
     {
-      "start_ms": 64398,
-      "end_ms": 64896,
+      "start_ms": 63180,
+      "end_ms": 63760,
       "words": [
         {
           "text": "now?",
-          "start_ms": 64398,
-          "end_ms": 64596
+          "start_ms": 63180,
+          "end_ms": 63460
         }
       ],
       "y": 1410
     }
   ],
-  "input_hash": "b00f1d18c2ca2047598c3f0738c84b6279dd8e8f0b59e7c4252e86f163b4996b"
+  "input_hash": "2e6ac7588de28b00824f73a0a8a40150163fd86d076269d1bb7ba5112f4d0b6b"
 }

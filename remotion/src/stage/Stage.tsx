@@ -52,9 +52,12 @@ const Written: React.FC<{text: string; p: number; ctx: Ctx; size?: number; color
 const labelSize = (text: string, w: number, h: number, ctx: Ctx) =>
   Math.min(ctx.world.label.size * 2.2, Math.max(ctx.world.label.size, Math.min(h * 0.75, (w * 0.9) / (text.length * 0.78))));
 
+const STAMP_SCREEN_MAX = 110;
+
 const StampMark: React.FC<{text: string; sinceMs: number; ctx: Ctx; w: number}> = ({text, sinceMs, ctx, w}) => {
   const f = (sinceMs / 1000) * ctx.fps;
-  const size = Math.min(120, (w * 0.62) / (0.62 * text.length + 0.7));
+  // in the element's units; on screen never over STAMP_SCREEN_MAX px, however deep the camera has pushed
+  const size = Math.min(120, (w * 0.62) / (0.62 * text.length + 0.7), STAMP_SCREEN_MAX / ctx.scale);
   const land = interpolate(f, [0, 4], [1.6, 1], clamp);
   return (
     <div
@@ -81,18 +84,23 @@ const StampMark: React.FC<{text: string; sinceMs: number; ctx: Ctx; w: number}> 
   );
 };
 
+const MARK_STROKE_MAX = 26;
+const MARK_R_MAX = 260;
+
 // evidence marks in the accent colour, over the element's box (point = fractions of the box)
 const Marks: React.FC<{st: ElState; w: number; h: number; ctx: Ctx}> = ({st, w, h, ctx}) => (
   <svg width={w} height={h} style={{position: 'absolute', left: 0, top: 0, overflow: 'visible'}}>
     {st.marks.map((m, i) => {
       const x = m.point.x * w;
       const y = m.point.y * h;
-      const r = Math.max(60, Math.min(w, h) * 0.16);
-      const stroke = {stroke: ctx.world.accent, strokeWidth: 11, strokeLinecap: 'round' as const, fill: 'none', pathLength: 1,
-        strokeDasharray: 1, strokeDashoffset: 1 - m.p};
+      // sizes are in the element's units, so a deep push would blow them up with the picture: on screen a
+      // stroke stays under MARK_STROKE_MAX px and a mark under MARK_R_MAX px
+      const r = Math.min(Math.max(60, Math.min(w, h) * 0.16), MARK_R_MAX / ctx.scale);
+      const stroke = {stroke: ctx.world.accent, strokeWidth: Math.min(11, MARK_STROKE_MAX / ctx.scale), strokeLinecap: 'round' as const,
+        fill: 'none', pathLength: 1, strokeDasharray: 1, strokeDashoffset: 1 - m.p};
       if (m.shape === 'circle')
         return <path key={i} d={`M ${x + r} ${y} A ${r} ${r * 0.8} 0 1 1 ${x + r * 0.96} ${y - r * 0.25}`} {...stroke} />;
-      if (m.shape === 'underline') return <path key={i} d={`M ${x - r * 1.6} ${y} q ${r * 1.6} 10 ${r * 3.2} -4`} {...stroke} />;
+      if (m.shape === 'underline') return <path key={i} d={`M ${x - r * 1.6} ${y} q ${r * 1.6} ${r * 0.12} ${r * 3.2} ${-r * 0.05}`} {...stroke} />;
       if (m.shape === 'cross')
         return <path key={i} d={`M ${x - r} ${y - r * 0.6} L ${x + r} ${y + r * 0.6} M ${x + r} ${y - r * 0.6} L ${x - r} ${y + r * 0.6}`} {...stroke} />;
       // arrow: comes in from the side with more room
