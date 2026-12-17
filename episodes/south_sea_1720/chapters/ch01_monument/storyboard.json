@@ -380,6 +380,13 @@
       "actions": [
         {
           "at": "5:Down",
+          "do": "exit",
+          "on": "coin",
+          "dur": 0,
+          "why": "the money waits off the table while we look into the print; the pull to the crowd shows the print alone"
+        },
+        {
+          "at": "5:Down",
           "do": "pull",
           "why": "out of the wheel, to find the corner",
           "dur": 700
@@ -437,13 +444,6 @@
           "do": "exit",
           "why": "the party is over",
           "on": "scheme",
-          "dur": 0
-        },
-        {
-          "at": "6:Then",
-          "do": "exit",
-          "why": "the money is gone",
-          "on": "coin",
           "dur": 0
         },
         {

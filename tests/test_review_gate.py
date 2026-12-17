@@ -35,3 +35,12 @@ def test_a_quote_read_aloud_on_purpose_is_not_linted():
     assert any("repeats its source quote" in p for p in lint.lint_blocks({"blocks": [block]}))
     block["claims"][0]["read_aloud"] = True
     assert not any("repeats its source quote" in p for p in lint.lint_blocks({"blocks": [block]}))
+
+
+def test_an_ok_with_the_owners_note_passes_the_gate(tmp_path):
+    from studio.verify import rows_not_ok
+    head = "| Block | Narration | Claim | Quote | Source | Quote check | Verdict |\n|---|---|---|---|---|---|---|\n"
+    p = tmp_path / "review.md"
+    p.write_text(head + "| 1 | n | c | q | s | OK | OK (a short description of the print) |\n"
+                 "| 2 | n | c | q | s | OK | OK, sort of |\n", encoding="utf-8")
+    assert rows_not_ok(p) == ["review.md row 2 (block 2): verdict 'OK, sort of', needs OK"]

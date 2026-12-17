@@ -1192,6 +1192,12 @@ Plan v5 zamknięty. Dalej punkty z §12/§13, które nie wymagają kredytów ani
   - Miks dla wszystkich odcinków: `MUSIC_DB` −6 → −5, przyciszanie pod głosem `ratio` 3 → 2. Na tym filmie muzyka
     pod głosem +3,3 dB (−31,5 → −28,2 dB), w pauzach +2,8 dB. Integracja nadal −14,1 LUFS.
   - Podsumowanie w `episode.json` bez „A test episode…”.
+- 2026-12-17 — `south_sea_1720` zatwierdzony przez właściciela: werdykty #4 OK, #6 „OK (skrótowy opis sceny na
+  rycinie)”, #7 OK; `meta.reviewed: true` ustawione na jego polecenie. Bramka wydania przyjmuje `OK` i
+  `OK (dopisek)` (`verify.OK_VERDICT`). 0:41: moneta schodzi ze stołu na „Down” (beat `devil`), więc przy odjeździe
+  kamery na „crowd” jej pasek nie przecina napisu. Finalny build bez `--draft`: `final_short_9x16.mp4`, 63,8 s,
+  −14,1 LUFS, −2,0 dBTP, `watch --continuous` przechodzi. PR #4 nadal niezmergowany: gałąź wypchnięta, draft PR #5
+  na bazie `v5/archive-and-auto-assets`.
 
 ## 11. Kiedy wrócić do mocniejszego modelu
 

@@ -143,8 +143,12 @@ def previous_verdicts(path: Path) -> dict[tuple, str]:
     return out
 
 
+OK_VERDICT = re.compile(r"OK(\s*\([^()]+\))?")   # `OK`, or `OK (the owner's note)`
+
+
 def rows_not_ok(path: Path) -> list[str]:
-    """Rows of review.md whose verdict is not `OK` (empty included): a release needs every claim approved."""
+    """Rows of review.md whose verdict is not `OK` or `OK (note)` (empty included): a release needs every
+    claim approved."""
     out = []
     if not path.exists():
         return [f"{path.name} is missing"]
@@ -153,7 +157,7 @@ def rows_not_ok(path: Path) -> list[str]:
         cells = [c.strip() for c in re.split(r"(?<!\\)\|", line)[1:-1]]
         if len(cells) == 7 and cells[0].isdigit():
             n += 1
-            if cells[6] != "OK":
+            if not OK_VERDICT.fullmatch(cells[6]):
                 out.append(f"review.md row {n} (block {cells[0]}): verdict "
                            f"{repr(cells[6]) if cells[6] else 'missing'}, needs OK")
     return out

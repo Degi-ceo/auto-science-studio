@@ -12,7 +12,7 @@
   ],
   "captions_mode": "burned",
   "duration_ms": 63840,
-  "draft": true,
+  "draft": false,
   "world": {
     "id": "modern_dossier",
     "description": "A case file on a dark graphite desk: business, technology, crime and essays. Prints and cutouts lie on the desk lit from above, cold blue marks the evidence, red stamps the facts. The 'light' set is the main desk; 'dark' is the darker back room the story cuts to.",
@@ -680,6 +680,14 @@
     },
     {
       "at_ms": 36860,
+      "dur_ms": 0,
+      "do": "exit",
+      "beat": "devil",
+      "on": "coin",
+      "why": "the money waits off the table while we look into the print; the pull to the crowd shows the print alone"
+    },
+    {
+      "at_ms": 36860,
       "dur_ms": 700,
       "do": "pull",
       "beat": "devil",
@@ -726,14 +734,6 @@
       "beat": "fall",
       "on": "scheme",
       "why": "the party is over"
-    },
-    {
-      "at_ms": 41420,
-      "dur_ms": 0,
-      "do": "exit",
-      "beat": "fall",
-      "on": "coin",
-      "why": "the money is gone"
     },
     {
       "at_ms": 41420,
@@ -903,11 +903,6 @@
     },
     {
       "at_ms": 36860,
-      "on": "coin",
-      "state": "normal"
-    },
-    {
-      "at_ms": 36860,
       "on": "scheme",
       "state": "normal"
     },
@@ -915,16 +910,6 @@
       "at_ms": 38020,
       "on": "scheme",
       "state": "active"
-    },
-    {
-      "at_ms": 38020,
-      "on": "coin",
-      "state": "background"
-    },
-    {
-      "at_ms": 40780,
-      "on": "coin",
-      "state": "normal"
     },
     {
       "at_ms": 40780,
@@ -2413,5 +2398,5 @@
       "y": 1410
     }
   ],
-  "input_hash": "a27278db790c8ff7a28c30e4620dd5ab141789243b5e0c0b51ff4f0a775471b9"
+  "input_hash": "d3bc3e578616ea8b7e8a3256a057dcd29f1d5ada63bcf087413ad80c2a6fd225"
 }
