@@ -6,7 +6,7 @@
     "format": "short_9x16",
     "domain": "essay",
     "language": "en",
-    "reviewed": false
+    "reviewed": true
   },
   "audio": {
     "target_lufs": -14.0,

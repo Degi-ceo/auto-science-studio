@@ -1256,6 +1256,14 @@ Plan v5 zamknięty. Dalej punkty z §12/§13, które nie wymagają kredytów ani
     wydania, dopóki właściciel go nie oceni i nie ustawi `reviewed`. Bramka źródeł przed głosem przechodzi.
     `tulips`: 22 wiersze NEEDS_HUMAN (Mackay na `www.gutenberg.org`, Smithsonian na `www.smithsonianmag.com`).
     `axolotl` (na żywo): 14 z 15 AUTO_OK primary.
+- 2026-12-17 — **south_sea_1720 zamknięty, silnik zamrożony.** Właściciel ocenił wiersz 7 (diabeł i Fortuna):
+  „OK (skrótowy opis sceny na rycinie)” i ustawił `meta.reviewed: true`; finalny render bez `--draft` z tym samym
+  głosem i `manual/archives.mp3` (0 kredytów ElevenLabs). Hostów `www.gutenberg.org`, `www.nber.org`,
+  `www.smithsonianmag.com` nie dodajemy; po tym kroku nie zmieniamy silnika weryfikacji bez nowej decyzji właściciela.
+  - **Zasada na przyszłość:** host nie nadaje rangi. Gdyby kiedyś doszedł `gutenberg.org`, tekst z niego dostaje
+    rangę z deklaracji źródła (`tier` w `episode.json`), nie z adresu: Mackay (1841) opisuje wydarzenia z lat 30.
+    XVII w. z drugiej ręki, więc pozostaje `secondary`, choć to stara książka. Adapter takiego hosta nie może
+    wnioskować `primary`; domyślną rangę z adresu ma dziś tylko Wikipedia (zawsze `secondary`).
 
 ## 11. Kiedy wrócić do mocniejszego modelu
 
