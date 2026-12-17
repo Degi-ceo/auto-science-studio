@@ -448,6 +448,37 @@ def test_a_caption_moves_off_a_subject_the_camera_brings_under_it():
     assert page["y"] != storyboard.CAPTION_Y and page["y"] + storyboard.CAPTION_HALF_H <= geo.height - 420
 
 
+def _on_a_mark(point_y, until=10_000):
+    geo = layout.geometry("short_9x16")
+    # a print that fills the frame, 1080 x 1920, with the camera still on it
+    rect = (540.0, 960.0, 1080.0, 1920.0)
+    spans = {"print": [(0, 10_000, rect, rect)]}
+    camera = [{"at_ms": 0, "dur_ms": 0, "cut": True, "x": 540.0, "y": 960.0, "scale": 1.0}]
+    marks = [(0, until, "print", "underline", {"x": 0.5, "y": point_y})]
+    return storyboard.place_captions([_page(1000, 1800, "Sea,")], camera, spans, geo, marks=marks)[0]
+
+
+def test_a_caption_moves_off_an_underline_at_its_height():
+    # the underline sits on the default caption line (1290 / 1920): the page moves, and not onto the mark
+    page = _on_a_mark(1290 / 1920)
+    assert page["y"] != storyboard.CAPTION_Y and abs(page["y"] - 1290) > storyboard.CAPTION_HALF_H
+
+
+def test_a_mark_that_has_ended_does_not_move_the_caption():
+    assert "y" not in _on_a_mark(1290 / 1920, until=900)
+
+
+def test_a_caption_with_marks_at_every_height_is_an_error():
+    geo = layout.geometry("short_9x16")
+    rect = (540.0, 960.0, 1080.0, 1920.0)
+    spans = {"print": [(0, 10_000, rect, rect)]}
+    camera = [{"at_ms": 0, "dur_ms": 0, "cut": True, "x": 540.0, "y": 960.0, "scale": 1.0}]
+    marks = [(0, 10_000, "print", "underline", {"x": 0.5, "y": y / 1920}) for y in storyboard.CAPTION_YS]
+    with pytest.raises(StoryboardError) as e:
+        storyboard.place_captions([_page(1000, 1800, "Sea,")], camera, spans, geo, marks=marks)
+    assert any("covers an evidence mark" in x for x in e.value.errors)
+
+
 def test_the_camera_moves_like_remotion():
     keys = [{"at_ms": 0, "dur_ms": 0, "cut": True, "x": 0.0, "y": 0.0, "scale": 1.0},
             {"at_ms": 1000, "dur_ms": 1000, "cut": False, "x": 100.0, "y": 0.0, "scale": 4.0}]

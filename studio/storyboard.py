@@ -101,6 +101,10 @@ CAPTION_HIDDEN = 0.2           # mean share of the caption box on a subject befo
 CAPTION_GAIN = 0.4             # ... and it moves only where that drops to this fraction or less
 STRIP_GAP = 12                 # px a caption keeps from a source strip
 STRIP_TOUCH = 0.15             # share of a page a caption may touch a strip (the strip arriving or leaving)
+MARK_GAP = 16                  # px a caption keeps from an evidence mark
+MARK_TOUCH = 0.15              # share of a page a caption may touch a mark (the mark drawing on or the camera arriving)
+MARK_R_MAX = 260               # Stage.tsx: a mark is at most this many px on screen ...
+MARK_STROKE_MAX = 26           # ... and its stroke at most this many
 SUBJECT_KINDS = ("drawing", "print", "footage", "cutout")
 FREEZE_HOLD_MS = 300   # footage holds its frame this long after a mark on it is drawn
 
@@ -625,6 +629,39 @@ def _subjects_at(ms: int, spans: dict[str, list[tuple[int, int, tuple, tuple]]],
 
 
 
+def mark_spans(events: list[dict], beat_ends: dict[str, int]) -> list[tuple[int, int, str, str, dict]]:
+    """Evidence marks on screen: (from, to, element, shape, point). state.ts draws a mark from its action to the
+    end of its beat."""
+    return [(ev["at_ms"], beat_ends[ev["beat"]], ev["on"], ev["shape"], ev["point"])
+            for ev in events if ev["do"] == "mark" and ev["beat"] in beat_ends]
+
+
+def _mark_box(shape: str, point: dict, rect: tuple, scale: float) -> tuple[float, float, float, float]:
+    """Centre and size, in table units, of a mark as Stage.tsx Marks draws it over an element at `rect`."""
+    cx, cy, w, h = rect
+    x, y = cx - w / 2 + point["x"] * w, cy - h / 2 + point["y"] * h
+    r = min(max(60.0, min(w, h) * 0.16), MARK_R_MAX / scale)
+    if shape == "circle":
+        x0, y0, x1, y1 = x - r, y - 0.8 * r, x + r, y + 0.8 * r
+    elif shape == "underline":
+        x0, y0, x1, y1 = x - 1.6 * r, y - 0.05 * r, x + 1.6 * r, y + 0.12 * r
+    elif shape == "cross":
+        x0, y0, x1, y1 = x - r, y - 0.6 * r, x + r, y + 0.6 * r
+    else:  # arrow, from the side of the element with more room
+        sx = x - (-1 if point["x"] > 0.5 else 1) * r * 2.4
+        x0, y0, x1, y1 = min(x, sx), y - 1.6 * r, max(x, sx), y
+    pad = min(11.0, MARK_STROKE_MAX / scale) / 2
+    return (x0 + x1) / 2, (y0 + y1) / 2, x1 - x0 + 2 * pad, y1 - y0 + 2 * pad
+
+
+def _marks_at(ms: int, marks: list[tuple], spans: dict, scale: float, easing: str) -> list[tuple]:
+    out = []
+    for a, b, on, shape, point in marks:
+        if a <= ms < b and on in spans and (rect := _rect_at(spans[on], ms, easing)) is not None:
+            out.append(_mark_box(shape, point, rect, scale))
+    return out
+
+
 # average glyph width, in em, of each caption font at caption weights (Captions.tsx draws them)
 CAPTION_CHAR_WS = {"sans": 0.58, "display": 0.54, "serif": 0.52}
 UPPER_WIDER = 1.12
@@ -658,35 +695,54 @@ def _covered(cy: float, width: float, rects: list[tuple], W: int, half_h: float 
 
 
 def place_captions(pages: list[dict], camera: list[dict], spans: dict, geo: layout.Geometry,
-                   metrics: CaptionMetrics = CaptionMetrics(), easing: str = "smooth_cubic") -> list[dict]:
+                   metrics: CaptionMetrics = CaptionMetrics(), easing: str = "smooth_cubic",
+                   marks: list[tuple] = ()) -> list[dict]:
     """Give a page `y` (its centre in frame pixels) when the default height would cover a subject, or touch the
-    source strip of one (a strip is thin, so any contact counts, within STRIP_GAP)."""
+    source strip of one or an evidence mark (both are thin, so any contact counts, within STRIP_GAP / MARK_GAP).
+    A page with no height clear of the marks is an error: the caption would hide the evidence."""
     W, H, m = geo.width, geo.height, metrics
+    errors = []
     for page in pages:
         chars = sum(len(w["text"]) for w in page["words"]) + len(page["words"]) - 1
         width = min(W - 2 * 64, chars * m.char_w * m.px * 1.08 + 24)
-        samples, strips = [], []
+        samples, strips, drawn = [], [], []
         for t in range(page["start_ms"], max(page["end_ms"], page["start_ms"] + 1), CAPTION_STEP_MS):
             cx, cy, s = camera_at(camera, t, easing)
             on_frame = lambda rects: [((x - cx) * s + W / 2, (y - cy) * s + H / 2, w * s, h * s)
                                       for x, y, w, h in rects]
             samples.append(on_frame(_subjects_at(t, spans, easing)))
             strips.append(on_frame(_subjects_at(t, spans, easing, strips=True)))
+            drawn.append(on_frame(_marks_at(t, list(marks), spans, s, easing)))
         # how much of each caption box, on average over the page, sits on a subject
         hidden = {y: sum(_covered(y, width, r, W, m.half_h) for r in samples) / len(samples) for y in CAPTION_YS}
         # in what share of the page the caption box (grown by STRIP_GAP) touches a source strip
         touched = {y: sum(_covered(y, width + 2 * STRIP_GAP, r, W, m.half_h + STRIP_GAP) > 0 for r in strips)
                    / len(strips) for y in CAPTION_YS}
-        clear = [y for y in CAPTION_YS if touched[y] <= STRIP_TOUCH]
+        on_mark = {y: sum(_covered(y, width + 2 * MARK_GAP, r, W, m.half_h + MARK_GAP) > 0 for r in drawn)
+                   / len(drawn) for y in CAPTION_YS}
+        free = [y for y in CAPTION_YS if on_mark[y] <= MARK_TOUCH]
+        if not free:
+            text = " ".join(w["text"] for w in page["words"])
+            errors.append(f"{page['start_ms'] / 1000:.2f}s: the caption '{text}' covers an evidence mark at every "
+                          f"height; move the mark, end its beat sooner, or frame the element so the mark sits "
+                          f"away from the caption band")
+            continue
+        clear = [y for y in free if touched[y] <= STRIP_TOUCH]
         if hidden[CAPTION_Y] <= CAPTION_HIDDEN and CAPTION_Y in clear:
             continue
-        best = min(clear or CAPTION_YS, key=lambda y: (hidden[y], CAPTION_YS.index(y)))
+        if CAPTION_Y not in free:
+            # the default height hides the evidence: move, to the height that hides the least
+            page["y"] = min(clear or free, key=lambda y: (hidden[y], CAPTION_YS.index(y)))
+            continue
+        best = min(clear or free, key=lambda y: (hidden[y], CAPTION_YS.index(y)))
         covers = sorted(_covered(best, width, r, W, m.half_h) for r in samples)
         mostly = covers[int(0.8 * (len(covers) - 1))]   # ignore a frame or two at the edges of the page
         better = hidden[best] <= hidden[CAPTION_Y] * CAPTION_GAIN or (
             CAPTION_Y not in clear and best in clear and hidden[best] <= CAPTION_HIDDEN)
         if best != CAPTION_Y and better and mostly <= CAPTION_HIDDEN:
             page["y"] = best
+    if errors:
+        raise StoryboardError(errors)
     return pages
 
 
@@ -1083,7 +1139,9 @@ def compile_timeline(sb: dict, world: dict, script: dict, words: list[Word], rec
     if off:
         raise StoryboardError(off)
     if geo.captions == "burned":
-        captions = place_captions(captions, camera, spans, geo, caption_metrics(world["captions"]), easing)
+        ends = {b["id"]: b["end_ms"] for b in beats}
+        captions = place_captions(captions, camera, spans, geo, caption_metrics(world["captions"]), easing,
+                                  mark_spans(events, ends))
 
     # footage plays its segments: the first when it enters, the others on their words
     cast_out = []

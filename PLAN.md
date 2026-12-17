@@ -1133,6 +1133,11 @@ Plan v5 zamknięty. Dalej punkty z §12/§13, które nie wymagają kredytów ani
     `compile_timeline(..., empty_limit_ms=None)` wyłącza regułę tylko we własnej kompilacji planera; planer
     wypisuje każdy pusty odcinek jako „[draft] to fix before building”. `build_video` reguły nie wyłącza,
     więc szkic z pustym stołem nie zbuduje się bez poprawki ręcznej. Do decyzji użytkownika: przebudowa planera.
+  - **B3: napisy omijają znaczniki.** `place_captions(..., marks=mark_spans(...))`: znacznik żyje od akcji do
+    końca bitu (jak w state.ts), a jego prostokąt liczony jest jak w `Stage.tsx` Marks (promień ≤ 260 px na
+    ekranie). Strona napisu, która dotyka znacznika (z marginesem 16 px) przez > 15% czasu, idzie na inną
+    wysokość; gdy wszystkie wysokości zasłaniają znacznik, kompilacja kończy się błędem. W south_sea zmieniły
+    się 3 strony (11,3–12,6 s: „Sea,” pod podkreśleniem, „in 1720.” na górę); inne odcinki bez zmian.
 
 ## 11. Kiedy wrócić do mocniejszego modelu
 
