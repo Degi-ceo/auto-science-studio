@@ -153,11 +153,6 @@ def draw_grid(box: Image.Image, region: tuple[float, float, float, float]) -> tu
     return out, to_px
 
 
-def mark_radius(w_px: float, h_px: float, camera_scale: float) -> float:
-    """Stage.tsx Marks: r in element units."""
-    return min(max(60.0, min(w_px, h_px) * 0.16), storyboard.MARK_R_MAX / camera_scale)
-
-
 def planned_marks(sb: dict, timeline: dict, cid: str) -> list[dict]:
     """The storyboard's marks on `cid`, each with the camera scale at the time the timeline plays it."""
     marks = [a for beat in sb["beats"] for a in beat.get("actions", []) if a["do"] == "mark" and a.get("on") == cid]
@@ -177,7 +172,7 @@ def draw_marks(img: Image.Image, to_px, marks: list[dict], w_px: float, h_px: fl
     u_per_px, v_per_px = 1 / w_px, 1 / h_px
     for m in marks:
         u, v = m["point"]["x"], m["point"]["y"]
-        r = mark_radius(w_px, h_px, m["scale"])
+        r = storyboard.mark_radius(m["shape"], m.get("size"), w_px, h_px, m["scale"])
         ru, rv = r * u_per_px, r * v_per_px
         if m["shape"] == "underline":
             # the quadratic curve of Stage.tsx: from (-1.6r, 0) through control (0, 0.12r) to (1.6r, -0.05r)
@@ -196,7 +191,7 @@ def draw_marks(img: Image.Image, to_px, marks: list[dict], w_px: float, h_px: fl
         px, py = to_px(u, v)
         d.line([(px - 14, py), (px + 14, py)], fill=POINT_COLOUR, width=3)
         d.line([(px, py - 14), (px, py + 14)], fill=POINT_COLOUR, width=3)
-        d.text((px + 18, py - 18), f"{m['at']} ({u:.3f}, {v:.3f})", font=font, fill=POINT_COLOUR, anchor="ls",
+        d.text((px + 18, py - 18), f"{m['at']} ({u:.3f}, {v:.3f})" + (f" size {m['size']}" if "size" in m else ""), font=font, fill=POINT_COLOUR, anchor="ls",
                stroke_width=4, stroke_fill="black")
 
 

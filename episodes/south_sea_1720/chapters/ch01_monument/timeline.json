@@ -480,9 +480,10 @@
       "on": "scheme",
       "shape": "underline",
       "point": {
-        "x": 0.842,
+        "x": 0.84,
         "y": 0.4265
       },
+      "size": 0.14,
       "why": "the inscription is the evidence: underline it as it is read"
     },
     {
@@ -493,9 +494,10 @@
       "on": "scheme",
       "shape": "underline",
       "point": {
-        "x": 0.8605,
+        "x": 0.862,
         "y": 0.4815
       },
+      "size": 0.13,
       "why": "the culprit, named in stone"
     },
     {
@@ -506,9 +508,10 @@
       "on": "scheme",
       "shape": "underline",
       "point": {
-        "x": 0.852,
+        "x": 0.855,
         "y": 0.523
       },
+      "size": 0.055,
       "why": "the year, cut under the name"
     },
     {
@@ -689,6 +692,7 @@
         "x": 0.11,
         "y": 0.47
       },
+      "size": 0.16,
       "why": "the pieces of Fortune: the evidence"
     },
     {
@@ -2387,5 +2391,5 @@
       "y": 1410
     }
   ],
-  "input_hash": "e9873163fc1d67a92ff8b2657824381329f16c2f1ee5460d6306dc79afaf4e29"
+  "input_hash": "8953e1ccbdb76df100b7d55477a49585e207620567226c21e8ddf3226705cebf"
 }

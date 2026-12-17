@@ -9,7 +9,7 @@ WORLD = {"print": {"border": 20, "border_color": "#F5F7FA"}, "cutout": {"outline
          "motion": {"easing": "smooth_cubic"}}
 
 
-def _episode(tmp_path, marks_in_timeline=1):
+def _episode(tmp_path, marks_in_timeline=1, size=None):
     """A chapter with one print, 400 x 200, black with a red square round the picture point (0.75, 0.25)."""
     ep = tmp_path / "ep"
     (ep / "assets").mkdir(parents=True)
@@ -23,9 +23,9 @@ def _episode(tmp_path, marks_in_timeline=1):
                 "cast": [{"id": "p", "kind": "print", "aspect": 0.5, "src": "assets/cast_p.png",
                           "home": {"x": 0.5, "y": 0.5, "w": 0.5}}],
                 "events": [{"at_ms": 1000, "dur_ms": 400, "do": "mark", "on": "p", "beat": "b",
-                            "shape": "circle", "point": {"x": 0.7, "y": 0.3}}] * marks_in_timeline}
-    sb = {"beats": [{"id": "b", "actions": [{"at": "1:here", "do": "mark", "on": "p", "shape": "circle",
-                                             "point": {"x": 0.7, "y": 0.3}}]}]}
+                            "shape": "underline", "point": {"x": 0.7, "y": 0.3}}] * marks_in_timeline}
+    sb = {"beats": [{"id": "b", "actions": [{"at": "1:here", "do": "mark", "on": "p", "shape": "underline",
+                                             "point": {"x": 0.7, "y": 0.3}, **({"size": size} if size else {})}]}]}
     (ch / "timeline.json").write_text(json.dumps(timeline))
     (ch / "storyboard.json").write_text(json.dumps(sb))
     return ep
@@ -82,3 +82,20 @@ def test_the_cli_fails_with_a_message_not_a_trace(tmp_path, capsys, monkeypatch)
     monkeypatch.setattr(grid.config, "EPISODES_DIR", tmp_path)
     assert grid.main(["--episode", "nope", "--chapter", "c", "--cast", "p", "--out", str(tmp_path / "g.png")]) == 1
     assert "[grid] error" in capsys.readouterr().err
+
+
+def _blue_columns(path):
+    img = Image.open(path).convert("RGB")
+    cols = {x for x in range(img.width) for y in range(0, img.height, 2)
+            if img.getpixel((x, y)) == grid.MARK_COLOUR}
+    return max(cols) - min(cols)
+
+
+def test_the_preview_draws_a_mark_at_its_size(tmp_path):
+    default = _blue_columns(grid.make_grid(_episode(tmp_path / "a"), "ch01", "p", tmp_path / "a.png",
+                                           with_marks=True))
+    sized = _blue_columns(grid.make_grid(_episode(tmp_path / "b", size=0.1), "ch01", "p", tmp_path / "b.png",
+                                         with_marks=True))
+    # the box is OUT_LONG px wide: a 0.1 underline is 200 px (plus its line width), the default is wider
+    assert sized == pytest.approx(0.1 * grid.OUT_LONG, abs=8)
+    assert default > sized * 1.5

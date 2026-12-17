@@ -203,6 +203,8 @@ export interface StageEvent {
   text?: string;
   shape?: 'circle' | 'arrow' | 'underline' | 'cross';
   point?: Point;
+  /** mark: its width as a fraction of the element's width; absent = the default size */
+  size?: number;
   focus?: Point;
   zoom?: number;
   highlight?: number;

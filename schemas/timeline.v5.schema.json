@@ -865,6 +865,10 @@
         "point": {
           "$ref": "#/definitions/Point"
         },
+        "size": {
+          "description": "mark: its width as a fraction of the element's width; absent = the default size",
+          "type": "number"
+        },
         "focus": {
           "$ref": "#/definitions/Point"
         },

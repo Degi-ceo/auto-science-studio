@@ -617,6 +617,12 @@
                 "point": {
                   "$ref": "#/definitions/point"
                 },
+                "size": {
+                  "description": "mark: its width as a fraction of the element's width, read off studio.grid (an underline as long as the word). Without it, the default size.",
+                  "type": "number",
+                  "minimum": 0.03,
+                  "maximum": 0.8
+                },
                 "focus": {
                   "$ref": "#/definitions/point"
                 },

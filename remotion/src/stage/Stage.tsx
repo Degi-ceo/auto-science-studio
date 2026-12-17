@@ -86,6 +86,8 @@ const StampMark: React.FC<{text: string; sinceMs: number; ctx: Ctx; w: number}> 
 
 const MARK_STROKE_MAX = 26;
 const MARK_R_MAX = 260;
+// how wide each shape is in its radius r: an underline runs from -1.6r to +1.6r (storyboard.py MARK_SPAN)
+const MARK_SPAN: Record<string, number> = {underline: 3.2, circle: 2, cross: 2, arrow: 2.4};
 
 // evidence marks in the accent colour, over the element's box (point = fractions of the box)
 const Marks: React.FC<{st: ElState; w: number; h: number; ctx: Ctx}> = ({st, w, h, ctx}) => (
@@ -93,9 +95,12 @@ const Marks: React.FC<{st: ElState; w: number; h: number; ctx: Ctx}> = ({st, w, 
     {st.marks.map((m, i) => {
       const x = m.point.x * w;
       const y = m.point.y * h;
-      // sizes are in the element's units, so a deep push would blow them up with the picture: on screen a
-      // stroke stays under MARK_STROKE_MAX px and a mark under MARK_R_MAX px
-      const r = Math.min(Math.max(60, Math.min(w, h) * 0.16), MARK_R_MAX / ctx.scale);
+      // with `size` a mark is exactly that share of the element's width (read off studio.grid); without, sizes
+      // are in the element's units, so a deep push would blow them up with the picture: on screen a mark stays
+      // under MARK_R_MAX px. A stroke always stays under MARK_STROKE_MAX px. studio/storyboard.py mark_radius
+      // computes the same r for the caption rule.
+      const r = m.size !== undefined ? (m.size * w) / MARK_SPAN[m.shape]
+        : Math.min(Math.max(60, Math.min(w, h) * 0.16), MARK_R_MAX / ctx.scale);
       const stroke = {stroke: ctx.world.accent, strokeWidth: Math.min(11, MARK_STROKE_MAX / ctx.scale), strokeLinecap: 'round' as const,
         fill: 'none', pathLength: 1, strokeDasharray: 1, strokeDashoffset: 1 - m.p};
       if (m.shape === 'circle')

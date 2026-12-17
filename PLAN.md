@@ -1148,6 +1148,17 @@ Plan v5 zamknięty. Dalej punkty z §12/§13, które nie wymagają kredytów ani
     (krótsze podkreślenie pod krótkim słowem) nie jest zrobione — zostaje w B4.
     Użycie na south_sea: podkreślenie „1720” z (0,8425; 0,5285) na (0,852; 0,523), tuż pod cyframi; klatka
     13,2 s z Remotion zgodna z siatką, kompilacja (z regułą B3) bez błędów.
+  - **B4 (druga część): pole `size` znacznika — zmiana kontraktu.** `storyboard.schema.json`: akcja `mark`
+    dostaje opcjonalne `size` (0,03–0,8; szerokość znacznika jako ułamek szerokości elementu, ta sama skala co
+    siatka). `timeline.v5.schema.json`: zdarzenie niesie `size`; `types.ts` wygenerowany na nowo. Bez `size` —
+    dotychczasowy rozmiar (r = szósta część elementu, ≤ 260 px na ekranie), więc stare storyboardy się nie
+    zmieniają. Z `size` znacznik ma dokładnie tę szerokość, niezależnie od kamery (bez limitu 260 px):
+    r = size·w / rozpiętość kształtu (podkreślenie 3,2r, kółko i krzyżyk 2r, strzałka 2,4r). Jedno źródło:
+    `storyboard.mark_radius` (B3 i `studio.grid --with-marks`) i ta sama formuła w `Stage.tsx` (`MARK_SPAN`).
+    Zakres sprawdza schemat w `storyboard.check`; `size` przy akcji innej niż `mark` = błąd.
+    south_sea: „1720” size 0,055 w (0,855; 0,523); „DESTRUCTION OF” 0,14; „SOUTH SEA” 0,13 w x 0,862 (te dwa
+    wyglądały tak samo, ale ich długość zależała od zbliżenia); kółko przy diable 0,16 — wcześniej wychodziło
+    za lewą krawędź ryciny. Kółko karuzeli bez zmian. Kompilacja z B3 bez kolizji, `watch` przechodzi.
 
 ## 11. Kiedy wrócić do mocniejszego modelu
 

@@ -165,6 +165,10 @@ def test_anchor_picks_the_nth_occurrence():
     (lambda b: b["beats"][1]["actions"].append({"at": "2:why", "do": "mark", "on": "hero", "shape": "circle",
                                                 "point": {"x": 0.5, "y": 0.5}, "freeze_frame": True}),
      "freeze_frame only applies"),
+    (lambda b: b["beats"][1]["actions"].append({"at": "2:why", "do": "mark", "on": "hero", "shape": "underline",
+                                                "point": {"x": 0.5, "y": 0.5}, "size": 0.9}), "maximum of 0.8"),
+    (lambda b: b["beats"][1]["actions"].append({"at": "2:why", "do": "push", "on": "hero", "size": 0.2}),
+     "'size' only applies to a mark"),
 ])
 def test_rules_without_timing(mutate, message):
     board = copy.deepcopy(BOARD)
@@ -454,7 +458,7 @@ def _on_a_mark(point_y, until=10_000):
     rect = (540.0, 960.0, 1080.0, 1920.0)
     spans = {"print": [(0, 10_000, rect, rect)]}
     camera = [{"at_ms": 0, "dur_ms": 0, "cut": True, "x": 540.0, "y": 960.0, "scale": 1.0}]
-    marks = [(0, until, "print", "underline", {"x": 0.5, "y": point_y})]
+    marks = [(0, until, "print", "underline", {"x": 0.5, "y": point_y}, None)]
     return storyboard.place_captions([_page(1000, 1800, "Sea,")], camera, spans, geo, marks=marks)[0]
 
 
@@ -473,10 +477,46 @@ def test_a_caption_with_marks_at_every_height_is_an_error():
     rect = (540.0, 960.0, 1080.0, 1920.0)
     spans = {"print": [(0, 10_000, rect, rect)]}
     camera = [{"at_ms": 0, "dur_ms": 0, "cut": True, "x": 540.0, "y": 960.0, "scale": 1.0}]
-    marks = [(0, 10_000, "print", "underline", {"x": 0.5, "y": y / 1920}) for y in storyboard.CAPTION_YS]
+    marks = [(0, 10_000, "print", "underline", {"x": 0.5, "y": y / 1920}, None) for y in storyboard.CAPTION_YS]
     with pytest.raises(StoryboardError) as e:
         storyboard.place_captions([_page(1000, 1800, "Sea,")], camera, spans, geo, marks=marks)
     assert any("covers an evidence mark" in x for x in e.value.errors)
+
+
+def test_a_mark_without_size_keeps_the_default_and_with_size_is_that_share_of_the_width():
+    w, h = 600.0, 450.0
+    # default: a sixth of the element (at least 60), at most MARK_R_MAX px on screen
+    assert storyboard.mark_radius("underline", None, w, h, 1.0) == pytest.approx(72.0)
+    assert storyboard.mark_radius("underline", None, w, h, 10.0) == pytest.approx(26.0)
+    # size: the mark is exactly that share of the width, whatever the camera
+    for shape, span in storyboard.MARK_SPAN.items():
+        assert span * storyboard.mark_radius(shape, 0.05, w, h, 10.0) == pytest.approx(30.0)
+    _, _, bw, _ = storyboard._mark_box("underline", {"x": 0.5, "y": 0.5}, (300.0, 300.0, w, h), 1.0, 0.05)
+    assert bw - 2 * 5.5 == pytest.approx(30.0)   # plus half the stroke on each side
+
+
+def test_a_short_underline_leaves_room_for_the_caption_beside_it():
+    # an underline on the caption line, far to the right: at the default size it reaches under the caption,
+    # with a size that fits its word it does not
+    assert _on_a_mark_at(0.8, None)["y"] != storyboard.CAPTION_Y
+    assert "y" not in _on_a_mark_at(0.8, 0.06)
+
+
+def _on_a_mark_at(x, size):
+    geo = layout.geometry("short_9x16")
+    rect = (540.0, 960.0, 1080.0, 1920.0)
+    spans = {"print": [(0, 10_000, rect, rect)]}
+    camera = [{"at_ms": 0, "dur_ms": 0, "cut": True, "x": 540.0, "y": 960.0, "scale": 1.0}]
+    marks = [(0, 10_000, "print", "underline", {"x": x, "y": 1290 / 1920}, size)]
+    return storyboard.place_captions([_page(1000, 1800, "Sea,")], camera, spans, geo, marks=marks)[0]
+
+
+def test_compile_carries_a_mark_size_into_the_timeline():
+    board = copy.deepcopy(BOARD)
+    board["beats"][1]["actions"].append({"at": "2:why", "do": "mark", "on": "hero", "shape": "underline",
+                                         "point": {"x": 0.5, "y": 0.5}, "size": 0.2})
+    marks = [e for e in _compile(board)["events"] if e["do"] == "mark"]
+    assert [m.get("size") for m in marks if m.get("size") is not None] == [0.2]
 
 
 def test_the_camera_moves_like_remotion():

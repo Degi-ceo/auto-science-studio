@@ -96,7 +96,7 @@ export interface ElState {
   place: Place;
   label?: {text: string; p: number};
   stamp?: {text: string; sinceMs: number};
-  marks: {shape: string; point: Point; p: number}[];
+  marks: {shape: string; point: Point; size?: number; p: number}[];
   count?: {from: number; to: number; p: number; highlight: number; hp: number};
   state?: {from: string; to: string; p: number};
   draw: number;
@@ -149,7 +149,7 @@ export const elementAt = (el: CastMember, events: StageEvent[], ms: number, beat
         s.stamp = {text: e.text!, sinceMs: ms - e.at_ms};
         break;
       case 'mark':
-        if (e.beat === beat.id) s.marks.push({shape: e.shape!, point: e.point!, p});
+        if (e.beat === beat.id) s.marks.push({shape: e.shape!, point: e.point!, size: e.size, p});
         break;
       case 'count':
         s.count = {from: lastCount, to: e.to as number, p: out(p), highlight: e.highlight ?? 0, hp: progress(ms, e.at_ms + e.dur_ms, 500)};

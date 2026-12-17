@@ -105,6 +105,9 @@ MARK_GAP = 16                  # px a caption keeps from an evidence mark
 MARK_TOUCH = 0.15              # share of a page a caption may touch a mark (the mark drawing on or the camera arriving)
 MARK_R_MAX = 260               # Stage.tsx: a mark is at most this many px on screen ...
 MARK_STROKE_MAX = 26           # ... and its stroke at most this many
+# a mark's `size` (its width as a share of the element's width, 0.03-0.8) is range-checked by the schema
+# how wide each shape is in its radius r (Stage.tsx Marks): an underline runs from -1.6r to +1.6r
+MARK_SPAN = {"underline": 3.2, "circle": 2.0, "cross": 2.0, "arrow": 2.4}
 SUBJECT_KINDS = ("drawing", "print", "footage", "cutout")
 FREEZE_HOLD_MS = 300   # footage holds its frame this long after a mark on it is drawn
 
@@ -434,6 +437,8 @@ def check(sb: dict, script: dict) -> tuple[dict, list[str]]:
                     errors.append(f"{aw}: highlight is larger than the count")
                 if a["do"] == "move" and not _is_position(a.get("to")):
                     errors.append(f"{aw}: 'to' must be a position (zone, rel or beside) or a place {{x, y, w}}")
+                if "size" in a and a["do"] != "mark":
+                    errors.append(f"{aw}: 'size' only applies to a mark")
                 if "freeze_frame" in a and not (a["do"] == "mark" and el["kind"] == "footage"):
                     errors.append(f"{aw}: freeze_frame only applies to a mark on footage")
                 if a["do"] == "mark" and el["kind"] == "drawing" and not el.get("hero"):
@@ -629,18 +634,27 @@ def _subjects_at(ms: int, spans: dict[str, list[tuple[int, int, tuple, tuple]]],
 
 
 
-def mark_spans(events: list[dict], beat_ends: dict[str, int]) -> list[tuple[int, int, str, str, dict]]:
-    """Evidence marks on screen: (from, to, element, shape, point). state.ts draws a mark from its action to the
-    end of its beat."""
-    return [(ev["at_ms"], beat_ends[ev["beat"]], ev["on"], ev["shape"], ev["point"])
+def mark_spans(events: list[dict], beat_ends: dict[str, int]) -> list[tuple[int, int, str, str, dict, float | None]]:
+    """Evidence marks on screen: (from, to, element, shape, point, size). state.ts draws a mark from its action
+    to the end of its beat."""
+    return [(ev["at_ms"], beat_ends[ev["beat"]], ev["on"], ev["shape"], ev["point"], ev.get("size"))
             for ev in events if ev["do"] == "mark" and ev["beat"] in beat_ends]
 
 
-def _mark_box(shape: str, point: dict, rect: tuple, scale: float) -> tuple[float, float, float, float]:
+def mark_radius(shape: str, size: float | None, w: float, h: float, scale: float) -> float:
+    """r of a mark in element units, as Stage.tsx Marks computes it. With `size` the mark is exactly that share
+    of the element's width; without, the default: a sixth of the element, at most MARK_R_MAX px on screen."""
+    if size is not None:
+        return size * w / MARK_SPAN[shape]
+    return min(max(60.0, min(w, h) * 0.16), MARK_R_MAX / scale)
+
+
+def _mark_box(shape: str, point: dict, rect: tuple, scale: float,
+              size: float | None = None) -> tuple[float, float, float, float]:
     """Centre and size, in table units, of a mark as Stage.tsx Marks draws it over an element at `rect`."""
     cx, cy, w, h = rect
     x, y = cx - w / 2 + point["x"] * w, cy - h / 2 + point["y"] * h
-    r = min(max(60.0, min(w, h) * 0.16), MARK_R_MAX / scale)
+    r = mark_radius(shape, size, w, h, scale)
     if shape == "circle":
         x0, y0, x1, y1 = x - r, y - 0.8 * r, x + r, y + 0.8 * r
     elif shape == "underline":
@@ -656,9 +670,9 @@ def _mark_box(shape: str, point: dict, rect: tuple, scale: float) -> tuple[float
 
 def _marks_at(ms: int, marks: list[tuple], spans: dict, scale: float, easing: str) -> list[tuple]:
     out = []
-    for a, b, on, shape, point in marks:
+    for a, b, on, shape, point, size in marks:
         if a <= ms < b and on in spans and (rect := _rect_at(spans[on], ms, easing)) is not None:
-            out.append(_mark_box(shape, point, rect, scale))
+            out.append(_mark_box(shape, point, rect, scale, size))
     return out
 
 
@@ -1070,7 +1084,7 @@ def compile_timeline(sb: dict, world: dict, script: dict, words: list[Word], rec
         ev = {"at_ms": t, "dur_ms": x.dur, "do": do, "beat": beats[x.beat]["id"]}
         if on:
             ev["on"] = on
-        for k in ("to", "text", "shape", "point", "focus", "zoom", "highlight", "from", "why", "sound"):
+        for k in ("to", "text", "shape", "point", "size", "focus", "zoom", "highlight", "from", "why", "sound"):
             if k in a:
                 ev[k] = a[k]
         if do == "enter":
