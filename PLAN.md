@@ -1138,6 +1138,16 @@ Plan v5 zamknięty. Dalej punkty z §12/§13, które nie wymagają kredytów ani
     ekranie). Strona napisu, która dotyka znacznika (z marginesem 16 px) przez > 15% czasu, idzie na inną
     wysokość; gdy wszystkie wysokości zasłaniają znacznik, kompilacja kończy się błędem. W south_sea zmieniły
     się 3 strony (11,3–12,6 s: „Sea,” pod podkreśleniem, „in 1720.” na górę); inne odcinki bez zmian.
+  - **B4 (część): `studio/grid.py`.** Siatka współrzędnych na elemencie, w ułamkach całego pudełka tak jak
+    `point` w `Stage.tsx` (obraz `object-fit: cover`, ramka papieru wliczona; wycinanka bez ramki, z marginesem
+    obrysu). Linie co 0,05 / 0,10 (w `--region` gęściej), etykiety na czterech brzegach z obrysem. `--with-marks`
+    rysuje znaczniki z `storyboard.json` o rozmiarze z chwili, w której gra je timeline (liczba znaczników w
+    storyboardzie i timeline musi się zgadzać, inaczej błąd „compile the timeline first”). Footage: `--time` =
+    sekundy w pliku źródłowym. Odstępstwo od §14: nie dodaje opcji `--grid` do `--stills`; zamiast tego osobny
+    moduł, bo punkt czyta się z obrazu elementu, nie z kadru po ruchu kamery. Pole `size` dla znaczników
+    (krótsze podkreślenie pod krótkim słowem) nie jest zrobione — zostaje w B4.
+    Użycie na south_sea: podkreślenie „1720” z (0,8425; 0,5285) na (0,852; 0,523), tuż pod cyframi; klatka
+    13,2 s z Remotion zgodna z siatką, kompilacja (z regułą B3) bez błędów.
 
 ## 11. Kiedy wrócić do mocniejszego modelu
 

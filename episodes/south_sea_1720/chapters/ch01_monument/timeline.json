@@ -506,8 +506,8 @@
       "on": "scheme",
       "shape": "underline",
       "point": {
-        "x": 0.8425,
-        "y": 0.5285
+        "x": 0.852,
+        "y": 0.523
       },
       "why": "the year, cut under the name"
     },
@@ -2387,5 +2387,5 @@
       "y": 1410
     }
   ],
-  "input_hash": "02370ee8211a10af8733ef458efa102ffaffff38c4a1879043e14a1cae004311"
+  "input_hash": "e9873163fc1d67a92ff8b2657824381329f16c2f1ee5460d6306dc79afaf4e29"
 }

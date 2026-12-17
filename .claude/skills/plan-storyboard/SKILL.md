@@ -85,6 +85,10 @@ Read the draft beat by beat against the script and decide as an editor:
    match it (identify / prove / consequence / question / mood).
 3. Evidence on screen for every claim:
    - a print with a `mark` or `stamp` where the words point at it;
+     read every `mark` point off the picture, never guess it: `python -m studio.grid --episode <slug>
+     --chapter <id> --cast <id> --region x0,y0,x1,y1 --out <png>` puts a grid in the same fractions
+     `point` uses (border included); after compiling the timeline, add `--with-marks` to see each mark
+     where Stage will draw it, then confirm with one still. Footage: `--time` = seconds into its file;
    - a quote card only where the source's own words matter.
 4. Movement follows the story. A `push` goes where the words point; a `pull` gives context. No
    effect without a `why` a viewer would recognise.
