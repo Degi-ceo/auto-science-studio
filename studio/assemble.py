@@ -2,12 +2,13 @@
 
 Each chapter leaves chapters/<id>/output/chapter_<format>[_draft].mp4 (its picture, with a preview sound)
 and .wav (voice and effects). This step, with ffmpeg only:
-  - joins the pictures: a plain cut copies them without re-encoding; a crossfade (`transition_in`)
-    re-encodes the film once;
+  - joins the pictures: plain cuts only copy them without re-encoding; a film with a crossfade
+    (`transition_in`) is re-encoded once, with `xfade` at the crossfades and `concat` at the cuts;
   - joins the dialogue the same way, lays music under it (one track runs on over consecutive chapters
     that chose it and crossfades into the next), dips it at stills and ducks it under the voice;
   - brings the whole film to the episode's loudness (-14 LUFS by default);
-  - writes subtitles.srt and chapters_yt.txt from the chapters' timelines, moved to film time.
+  - writes subtitles.srt and chapters_yt.txt from the chapters' timelines, moved to film time;
+  - checks with ffprobe that the film's video and audio last the planned length, or fails.
 """
 import json
 import tempfile
@@ -84,16 +85,36 @@ def _srt_time(ms: int) -> str:
     return f"{h:02d}:{m:02d}:{s:02d},{ms:03d}"
 
 
-def srt(parts: list[Part]) -> str:
-    """Caption pages of every chapter, in film time, as SubRip."""
-    out, n = [], 0
+SRT_GAP_MS = 30            # a page that runs into the next chapter's first page ends this much before it
+LENGTH_TOLERANCE_S = 0.25  # the joined film's video and audio streams against the planned length
+
+
+def srt_cues(parts: list[Part]) -> list[tuple[int, int, str]]:
+    """Caption pages of every chapter in film time, (start ms, end ms, text). Where a crossfade lays one
+    chapter over the next, a page of the first that runs into the second's first page is cut short
+    SRT_GAP_MS before it: subtitles never overlap."""
+    cues: list[list] = []
     for p in parts:
         off = round(p.start_s * 1000)
+        first = len(cues)
         for page in p.timeline["captions"]:
-            n += 1
-            text = " ".join(w["text"] for w in page["words"])
-            out.append(f"{n}\n{_srt_time(off + page['start_ms'])} --> {_srt_time(off + page['end_ms'])}\n{text}\n")
-    return "\n".join(out)
+            cues.append([off + page["start_ms"], off + page["end_ms"],
+                         " ".join(w["text"] for w in page["words"])])
+        if first and first < len(cues):
+            nxt = cues[first][0]
+            for c in cues[:first]:
+                if c[1] > nxt - SRT_GAP_MS:
+                    c[1] = max(c[0] + 1, nxt - SRT_GAP_MS)
+                    if c[0] >= nxt:
+                        raise AudioError(f"chapter {p.chapter.id}: a caption page of the chapter before starts "
+                                         f"after this chapter's first page ({c[2]!r}); the crossfade is too long")
+    return [(a, b, t) for a, b, t in cues]
+
+
+def srt(parts: list[Part]) -> str:
+    """Caption pages of every chapter, in film time, as SubRip (srt_cues)."""
+    return "\n".join(f"{n}\n{_srt_time(a)} --> {_srt_time(b)}\n{t}\n"
+                     for n, (a, b, t) in enumerate(srt_cues(parts), start=1))
 
 
 def chapters_yt(parts: list[Part]) -> str:
@@ -106,6 +127,23 @@ def chapters_yt(parts: list[Part]) -> str:
     return "\n".join(lines) + "\n"
 
 
+def video_graph(parts: list[Part]) -> tuple[str, str]:
+    """The filter graph that joins the chapters' pictures: `xfade` only where a chapter crossfades in,
+    `concat` at every plain cut. (A cut must not be a very short xfade: ffmpeg drops the second input when
+    the fade would end even a fraction of a frame after the end of the first, which lost a whole chapter.)
+    Returns (graph, output label)."""
+    graph = [f"[{i}:v]settb=AVTB,setpts=PTS-STARTPTS[s{i}]" for i in range(len(parts))]
+    last = "[s0]"
+    for i, p in enumerate(parts[1:], start=1):
+        xf = p.chapter.crossfade_ms / 1000
+        if xf:
+            graph.append(f"{last}[s{i}]xfade=transition=fade:duration={xf:.3f}:offset={p.start_s:.3f}[v{i}]")
+        else:
+            graph.append(f"{last}[s{i}]concat=n=2:v=1:a=0[v{i}]")
+        last = f"[v{i}]"
+    return ";".join(graph), last
+
+
 def _join_video(parts: list[Part], dest: Path, tmp: Path) -> None:
     if all(p.chapter.crossfade_ms == 0 for p in parts[1:]):
         lst = tmp / "concat.txt"
@@ -116,13 +154,31 @@ def _join_video(parts: list[Part], dest: Path, tmp: Path) -> None:
     cmd = ["ffmpeg", "-hide_banner", "-nostats", "-y"]
     for p in parts:
         cmd += ["-i", str(p.video)]
-    graph, last = [], "[0:v]"
-    for i, p in enumerate(parts[1:], start=1):
-        xf = p.chapter.crossfade_ms / 1000
-        dur = xf or 0.001  # a plain cut inside a film that also crossfades: a one-millisecond fade
-        graph.append(f"{last}[{i}:v]xfade=transition=fade:duration={dur:.3f}:offset={p.start_s:.3f}[v{i}]")
-        last = f"[v{i}]"
-    _run([*cmd, "-filter_complex", ";".join(graph), "-map", last, *VIDEO_CODEC, "-an", str(dest)])
+    graph, last = video_graph(parts)
+    _run([*cmd, "-filter_complex", graph, "-map", last, *VIDEO_CODEC, "-an", str(dest)])
+
+
+def stream_lengths(path: Path) -> dict[str, float]:
+    """Length in seconds of the first video and the first audio stream (ffprobe)."""
+    out = {}
+    for kind in ("v", "a"):
+        r = _run(["ffprobe", "-v", "error", "-select_streams", f"{kind}:0", "-show_entries", "stream=duration",
+                  "-of", "default=nw=1:nk=1", str(path)])
+        text = r.stdout.strip().splitlines()
+        out["video" if kind == "v" else "audio"] = float(text[0]) if text and text[0] != "N/A" else 0.0
+    return out
+
+
+def check_length(path: Path, planned_s: float, tolerance_s: float = LENGTH_TOLERANCE_S,
+                 streams: tuple[str, ...] = ("video", "audio")) -> dict[str, float]:
+    """Raises AudioError unless the file's streams (video and audio by default; a missing one counts as 0 s)
+    last the planned length (± tolerance)."""
+    got = {k: v for k, v in stream_lengths(path).items() if k in streams}
+    bad = {k: v for k, v in got.items() if abs(v - planned_s) > tolerance_s}
+    if bad:
+        raise AudioError(f"{path.name}: " + ", ".join(f"{k} stream {v:.3f}s" for k, v in bad.items())
+                         + f", planned {planned_s:.3f}s (± {tolerance_s}s); a chapter was lost or cut in the join")
+    return got
 
 
 def _join_dialogue(parts: list[Part], dest: Path) -> None:
@@ -181,7 +237,9 @@ def assemble(ep: Episode, parts: list[Part], dest: Path) -> dict:
             cmd += ["-i", str(f)]
         _run([*cmd, "-filter_complex", graph, "-map", "[pre]", "-c:a", "pcm_s24le", str(premix)])
         voiced = any((p.timeline.get("audio") or {}).get("voice") for p in parts)
+        check_length(picture, length, streams=("video",))
         figures = mix.finish(premix, picture, dest, ep.target_lufs(), voiced=voiced)
+    figures["streams_s"] = check_length(dest, length)
     (dest.parent / "subtitles.srt").write_text(srt(parts), encoding="utf-8")
     (dest.parent / "chapters_yt.txt").write_text(chapters_yt(parts), encoding="utf-8")
     figures["length_s"] = round(length, 3)

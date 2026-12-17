@@ -27,8 +27,7 @@
       },
       "caption": "Specimen of the Atlantic Cable, 1856–65 · The Met",
       "layout": {
-        "zone": "center",
-        "scale": 0.8
+        "zone": "center"
       }
     },
     {
@@ -45,8 +44,7 @@
       },
       "caption": "Medal for Cyrus W. Field, 1858 · G. H. Lovett",
       "layout": {
-        "zone": "grid_2x1_a",
-        "scale": 0.85
+        "zone": "grid_2x1_a"
       }
     },
     {
@@ -131,8 +129,7 @@
       },
       "caption": "Laying the cable at mid-ocean, 1858 · RMG",
       "layout": {
-        "zone": "center",
-        "scale": 0.9
+        "zone": "center"
       }
     }
   ],

@@ -28,8 +28,7 @@
         },
         "tilt_deg": -1.5,
         "landscape": {
-          "zone": "center",
-          "scale": 0.8
+          "zone": "center"
         }
       }
     },

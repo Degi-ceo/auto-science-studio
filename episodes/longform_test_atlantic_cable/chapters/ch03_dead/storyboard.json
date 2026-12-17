@@ -95,8 +95,7 @@
       },
       "caption": "Specimen of the Atlantic Cable, 1856–65 · The Met",
       "layout": {
-        "zone": "center",
-        "scale": 0.8
+        "zone": "center"
       }
     },
     {
@@ -138,8 +137,7 @@
       },
       "caption": "Great Eastern laying the cable · RMG BHC3380",
       "layout": {
-        "zone": "center",
-        "scale": 0.9
+        "zone": "center"
       }
     }
   ],

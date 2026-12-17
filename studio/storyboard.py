@@ -1146,6 +1146,10 @@ def compile_timeline(sb: dict, world: dict, script: dict, words: list[Word], rec
                           key=lambda kv: "beside" in layout.for_orientation(kv[1].get("layout", {}), geo.orientation)):
         homes[cid] = (dict(overlay_place) if el["kind"] in OVERLAY_KINDS
                       else layout.resolve(el.get("home") or el["layout"], looks[cid], geo, homes))
+    for cid, el in cast.items():
+        if el["kind"] in layout.PICTURE_KINDS and "layout" in el and "home" not in el:
+            if why := layout.too_small(el["layout"], homes[cid], looks[cid], geo):
+                errors.append(f"cast '{cid}' ({el['kind']}) {why}")
     rects = {cid: _rect(homes[cid], looks[cid].aspect, geo, border[cid]) for cid in cast}
     home_rects = dict(rects)
     places = dict(homes)  # where each element is now, as the film goes
@@ -1155,6 +1159,10 @@ def compile_timeline(sb: dict, world: dict, script: dict, words: list[Word], rec
     open_text: dict[str, tuple[int, str]] = {}  # element id or label key -> (since, what)
     stamps: list[tuple[int, int, set[str]]] = []
     camera = [{"at_ms": 0, "dur_ms": 0, "cut": True, **_camera(sb["opening"]["camera"], rects, geo, frame=frame)}]
+    # what the camera is framing (None: the table); a push stays where it is until a pull or a cut moves it,
+    # so once its subject has left, the next cut goes back to the table (longform_test_atlantic_cable: a map
+    # entered under a 2x push on a print that had gone, and showed one coast of the ocean)
+    shot = {"on": None if sb["opening"]["camera"]["on"] == "table" else sb["opening"]["camera"]["on"], "left": None}
     sets = [{"at_ms": 0, "set": sb["opening"].get("set", "light")}]
     events, sfx, drops, hushes, changes = [], [], [], [], []
     still_until = -1
@@ -1179,6 +1187,10 @@ def compile_timeline(sb: dict, world: dict, script: dict, words: list[Word], rec
                 errors.append(f"beat '{b['id']}': the cut frames '{cam['on']}', which is not on the table then")
             else:
                 camera.append({"at_ms": b["start_ms"], "dur_ms": 0, "cut": True, **_camera(cam, rects, geo, frame=frame)})
+                shot.update(on=None if cam["on"] == "table" else cam["on"], left=None)
+        elif shot["on"] is not None and shot["on"] not in visible:
+            camera.append({"at_ms": b["start_ms"], "dur_ms": 0, "cut": True, **_camera({"on": "table"}, rects, geo)})
+            shot.update(on=None, left=None)
         changes.append((b["start_ms"], b["start_ms"] + 1))
 
     for x in timed:
@@ -1200,6 +1212,11 @@ def compile_timeline(sb: dict, world: dict, script: dict, words: list[Word], rec
         if do == "enter":
             if on in visible:
                 errors.append(f"{where}: already on the table")
+            cut_now = bool(pending_cuts) and beats[pending_cuts[0]]["start_ms"] == t  # it reframes at this instant
+            if shot["left"] is not None and not cut_now:
+                errors.append(f"{where}: the camera is still pushed in on '{shot['on']}', which left the table at "
+                              f"{shot['left'] / 1000:.2f}s, so '{on}' would be seen through that close-up; "
+                              f"pull to the table or cut first")
             visible.add(on)
             entered_at.setdefault(on, t)
             el = cast[on]
@@ -1214,6 +1231,8 @@ def compile_timeline(sb: dict, world: dict, script: dict, words: list[Word], rec
             errors.append(f"{where}: '{on}' is not on the table (enter it first)")
         if do == "exit":
             visible.discard(on)
+            if on == shot["on"]:
+                shot["left"] = t
             for key in [k for k in open_text if k == on or k.startswith(on + "/")]:
                 close_text(key, t)
         elif do == "move":
@@ -1242,9 +1261,11 @@ def compile_timeline(sb: dict, world: dict, script: dict, words: list[Word], rec
                     target = _camera({"on": on, "fit": "cover", "focus": a.get("focus")}, rects, geo, frame=frame)
                     target["scale"] = round(camera[-1]["scale"] * zoom, 4)
             camera.append({"at_ms": t, "dur_ms": x.dur, "cut": False, **target})
+            shot.update(on=on, left=None)
         elif do == "pull":
             camera.append({"at_ms": t, "dur_ms": x.dur, "cut": False,
                            **_camera({"on": on or "table", "fit": "whole"}, rects, geo)})
+            shot.update(on=None if on in (None, "table") else on, left=None)
         if a.get("sound"):
             sfx.append({"at_ms": t, "src": f"audio/sfx/{a['sound']}.wav"})
         elif on in cast and do not in CAMERA_ACTIONS and (name := foley(do, cast[on]["kind"])):

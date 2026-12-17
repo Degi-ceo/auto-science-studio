@@ -35,8 +35,7 @@
       },
       "caption": "Laying the cable at mid-ocean, 1858 · RMG",
       "layout": {
-        "zone": "grid_2x1_a",
-        "scale": 0.9
+        "zone": "grid_2x1_a"
       }
     },
     {
@@ -135,8 +134,7 @@
       },
       "caption": "Celebration of Ocean Telegraphing, 1858 · NMAH",
       "layout": {
-        "zone": "center",
-        "scale": 0.9
+        "zone": "center"
       }
     }
   ],

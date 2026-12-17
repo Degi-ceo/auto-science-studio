@@ -18,7 +18,7 @@ from pathlib import Path
 
 LAND = Path(__file__).parent / "data" / "land-50m.json"
 BOX_W = 1000.0
-PAD = 0.22          # room around the stops, as a share of their span
+PAD = 0.3          # room around the stops, as a share of their span
 MIN_SPAN_DEG = 6.0  # a route between two nearby towns still shows its country
 MIN_STEP = 2.5      # box units: points closer than this to the last kept one are dropped
 
