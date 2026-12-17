@@ -241,7 +241,7 @@
     {
       "id": "house",
       "kind": "print",
-      "caption": "South Sea House, Dividend Hall · Rowlandson & Pugin",
+      "caption": "South Sea House, Dividend Hall, 1808–10 · Rowlandson & Pugin",
       "home": {
         "x": 0.5,
         "y": 0.1812,
@@ -2391,5 +2391,5 @@
       "y": 1410
     }
   ],
-  "input_hash": "8953e1ccbdb76df100b7d55477a49585e207620567226c21e8ddf3226705cebf"
+  "input_hash": "4e43d4997468705716c1aabe68e373bc05715b0ea22e93e7268ff597b18fa163"
 }

@@ -1159,6 +1159,22 @@ Plan v5 zamknięty. Dalej punkty z §12/§13, które nie wymagają kredytów ani
     south_sea: „1720” size 0,055 w (0,855; 0,523); „DESTRUCTION OF” 0,14; „SOUTH SEA” 0,13 w x 0,862 (te dwa
     wyglądały tak samo, ale ich długość zależała od zbliżenia); kółko przy diable 0,16 — wcześniej wychodziło
     za lewą krawędź ryciny. Kółko karuzeli bez zmian. Kompilacja z B3 bez kolizji, `watch` przechodzi.
+- 2026-12-17 — Etap A `south_sea_1720`, decyzje właściciela (0 kredytów):
+  - Blok 1 zostaje: „Read it:” celowo odczytuje inskrypcję. **Zmiana kontraktu skryptu:** twierdzenie może mieć
+    `read_aloud: true` (`chapter_script.schema.json`); lint nie prosi wtedy o przeredagowanie cytatu. Bez tego
+    pola build bez `--draft` zablokowałby się na ostrzeżeniu wbrew decyzji.
+  - **Bramka werdyktów (Etap A pkt 3):** build bez `--draft` wymaga `OK` w każdym wierszu `review.md`
+    (`verify.rows_not_ok`), nie tylko `meta.reviewed`. `studio.package` wypisuje te wiersze w „Not ready”.
+  - Muzyka: `manual/archives.mp3`, kopia `tulips/manual/archives.mp3` (ElevenLabs Music, 75 s, już opłacona).
+    **Licencja ElevenLabs Music dla planu Starter nadal niepotwierdzona — przed publiczną publikacją potwierdzić
+    albo podmienić podkład na YouTube Audio Library.** Zapisane w nowym opcjonalnym polu
+    `publish.before_public` (`episode.schema.json`): każda pozycja jest w `upload.md` pod „Not ready”, nigdy w
+    opisie. `publish.synthetic`: głos (ElevenLabs) i muzyka (ElevenLabs Music) — wcześniej lista była pusta.
+  - `review.md`: podpis Dividend Hall z datą „1808–10” (nie sugeruje 1720); twierdzenie #5 poprawione z
+    „Whel Ride” na „Who'l Ride” (odczyt z `studio.grid`). Werdykty OK: wiersze 1, 2, 3, 5, 8, 9. Wiersze 4, 6, 7
+    (ceny 128/550/1000, Diabeł i Fortuna, 150 £) czekają na właściciela; `meta.reviewed` zostaje `false`.
+  - Draft z głosem i muzyką: 63,8 s, −14,1 LUFS, −2,3 dBTP, `watch --continuous` przechodzi (głośność i cisza
+    sprawdzane, film jest normalizowany).
 
 ## 11. Kiedy wrócić do mocniejszego modelu
 

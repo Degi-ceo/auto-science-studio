@@ -229,6 +229,11 @@
         "altered_content": {
           "type": "boolean",
           "description": "Answer for YouTube's 'altered or synthetic content' question (realistic people, places or events made or changed)."
+        },
+        "before_public": {
+          "type": "array",
+          "items": {"type": "string", "minLength": 1},
+          "description": "What must be settled before a public upload (a licence to confirm, a track to replace). Never in the description; upload.md lists each under 'Not ready' until it is removed."
         }
       }
     }

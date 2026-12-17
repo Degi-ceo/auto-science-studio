@@ -112,6 +112,8 @@ def main() -> None:
         print(f"[validate] {ch.id}: {len(ch.view['blocks'])} blocks, {len(rows)} claims, "
               f"{unverified} need a human check -> {rel(review)}")
         gate += [f"{ch.id}: {p}" for p in lint_problems + problems]
+        if not args.draft:
+            gate += [f"{ch.id}: {p}" for p in verify.rows_not_ok(review)]
     gate += lint.lint_voice(ep.all_blocks())
     print(f"[validate] domain {ep.domain['id']} ({ep.domain['verification']['mode']}), "
           f"{len(ep.chapters)} chapters, format {fmt}")

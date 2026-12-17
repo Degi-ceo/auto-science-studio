@@ -9,7 +9,10 @@
     "reviewed": false
   },
   "audio": {
-    "target_lufs": -14.0
+    "target_lufs": -14.0,
+    "music_tracks": {
+      "archives": "manual/archives.mp3"
+    }
   },
   "sources": {
     "met_396205": {
@@ -42,7 +45,8 @@
     {
       "id": "ch01_monument",
       "title": "A monument to a crash",
-      "transition_in": "none"
+      "transition_in": "none",
+      "music": "archives"
     }
   ],
   "publish": {
@@ -55,7 +59,19 @@
       "economic history",
       "essay"
     ],
-    "synthetic": [],
-    "altered_content": false
+    "synthetic": [
+      {
+        "what": "narration voice",
+        "tool": "ElevenLabs"
+      },
+      {
+        "what": "music",
+        "tool": "ElevenLabs Music"
+      }
+    ],
+    "altered_content": false,
+    "before_public": [
+      "Music 'archives' (ElevenLabs Music, Starter plan): confirm the licence allows a public, monetised upload, or replace it with a track from the YouTube Audio Library."
+    ]
   }
 }

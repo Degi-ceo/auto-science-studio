@@ -53,6 +53,10 @@
                   "type": "string",
                   "minLength": 1,
                   "description": "Verbatim words from the source; required by domains in strict_quote mode."
+                },
+                "read_aloud": {
+                  "type": "boolean",
+                  "description": "The narration reads the quote on purpose (an inscription read off the screen): the owner's decision, so the lint does not ask to rephrase it."
                 }
               }
             }

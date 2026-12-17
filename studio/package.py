@@ -16,6 +16,7 @@ from pathlib import Path
 
 from studio import config
 from studio.episode import Episode, EpisodeError, load_episode
+from studio.verify import rows_not_ok
 
 TITLE_MAX = 100          # YouTube title limit, characters
 DESCRIPTION_MAX = 5000   # YouTube description limit, characters
@@ -80,6 +81,9 @@ def upload_md(ep: Episode, film: Path, figures: dict, chapters_yt: str, sources_
         not_ready.append("the film is a draft render (`--draft`); build it without `--draft` for upload")
     if not meta["reviewed"]:
         not_ready.append("`meta.reviewed` is false: the owner has not approved the script")
+    for ch in ep.chapters:
+        not_ready += [f"{ch.id}: {p}" for p in rows_not_ok(ch.dir / "review.md")]
+    not_ready += [f"before a public upload: {x}" for x in pub.get("before_public", [])]
     if gate is None:
         not_ready.append(f"no watch report for {film.name}: run `python -m studio.watch {_show(film)}`")
     elif gate != "pass":

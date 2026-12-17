@@ -143,6 +143,22 @@ def previous_verdicts(path: Path) -> dict[tuple, str]:
     return out
 
 
+def rows_not_ok(path: Path) -> list[str]:
+    """Rows of review.md whose verdict is not `OK` (empty included): a release needs every claim approved."""
+    out = []
+    if not path.exists():
+        return [f"{path.name} is missing"]
+    n = 0
+    for line in path.read_text(encoding="utf-8").splitlines():
+        cells = [c.strip() for c in re.split(r"(?<!\\)\|", line)[1:-1]]
+        if len(cells) == 7 and cells[0].isdigit():
+            n += 1
+            if cells[6] != "OK":
+                out.append(f"review.md row {n} (block {cells[0]}): verdict "
+                           f"{repr(cells[6]) if cells[6] else 'missing'}, needs OK")
+    return out
+
+
 def previous_statuses(path: Path) -> dict[tuple, str]:
     """Quote checks already written in review.md, keyed like previous_verdicts."""
     out: dict[tuple, str] = {}

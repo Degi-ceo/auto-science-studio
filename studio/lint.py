@@ -55,7 +55,7 @@ def lint_blocks(script: dict) -> list[str]:
             problems.append(f"{tag}: unnamed authority '{m.group(0)}'; name the person or the lab")
         if SPOKEN_CITATION.search(low):
             problems.append(f"{tag}: a citation read aloud; show the source on screen instead")
-        if any(echoes(b["narration"], c.get("quote", "")) for c in b.get("claims", [])):
+        if any(echoes(b["narration"], c.get("quote", "")) for c in b.get("claims", []) if not c.get("read_aloud")):
             problems.append(f"{tag}: the narration repeats its source quote; say it in your own words")
     return problems
 

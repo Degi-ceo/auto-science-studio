@@ -88,3 +88,20 @@ def test_editor_notes_give_each_chapter_its_start_and_music(ep):
     notes = package.editor_notes(ep, copy.deepcopy(FIGURES), plans)
     assert "Starts at 90.00 s" in notes and "`manual/archives.mp3`" in notes
     assert "### 1. beat" in notes and "# Shot plan" not in notes
+
+
+def test_what_must_be_settled_before_a_public_upload_stays_out_of_the_description(ep):
+    ep = copy.copy(ep)
+    ep.data = copy.deepcopy(ep.data)
+    ep.data["publish"]["before_public"] = ["confirm the music licence"]
+    text, errors = _sheet(ep)
+    assert errors == []
+    not_ready = text.split("## Not ready", 1)[1].split("## Files", 1)[0]
+    assert "before a public upload: confirm the music licence" in not_ready
+    assert "music licence" not in text.split("```")[1]   # the description
+
+
+def test_rows_of_review_md_without_ok_are_not_ready(ep):
+    text, _ = _sheet(ep)
+    rows = package.rows_not_ok(ep.chapters[0].dir / "review.md")
+    assert rows and all(f"{ep.chapters[0].id}: {r}" in text for r in rows)

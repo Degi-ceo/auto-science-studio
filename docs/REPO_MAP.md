@@ -192,8 +192,8 @@ Z czasem (`storyboard.compile_timeline`):
 | Plik | Co robi |
 |---|---|
 | `script.py` | Reguły skryptu rozdziału: `check_script` (schemat, id bloków 1..n, twierdzenie ze źródłem lub `no_claim_reason`, cytat wymagany w `strict_quote`, `TODO` jako ostrzeżenie w szkicu), `check_sources` (typ źródła dozwolony w domenie), `check_length` (słowa i bloki całego odcinka). |
-| `lint.py` | Lint głosu narracji wg `prompts/voice_profile.md`: frazy typowe dla modeli, brak pytania / „you” / pierwszej osoby, nienazwane autorytety, narracja przepisana z cytatu (n-gramy). |
-| `verify.py` | `verify_script`: w `strict_quote` pobiera pełny tekst (Europe PMC) lub abstrakt i sprawdza cytat; w `source_required` / `editorial` statusy do ręcznej kontroli; liczby bez pokrycia. Pisze `review.md`, zachowując werdykty człowieka. `--offline` = UNVERIFIED. |
+| `lint.py` | Lint głosu narracji wg `prompts/voice_profile.md`: frazy typowe dla modeli, brak pytania / „you” / pierwszej osoby, nienazwane autorytety, narracja przepisana z cytatu (n-gramy; pomija twierdzenia z `read_aloud`). |
+| `verify.py` | `verify_script`: w `strict_quote` pobiera pełny tekst (Europe PMC) lub abstrakt i sprawdza cytat; w `source_required` / `editorial` statusy do ręcznej kontroli; liczby bez pokrycia. Pisze `review.md`, zachowując werdykty człowieka. `rows_not_ok`: wiersze bez `OK` (bramka buildu bez `--draft` i „Not ready”). `--offline` = UNVERIFIED. |
 
 ### Źródła (`studio/sources/`)
 | Plik | Co robi |
@@ -244,7 +244,7 @@ Z czasem (`storyboard.compile_timeline`):
 |---|---|
 | `assemble.py` | `place` (start rozdziałów w filmie; przenikanie nakłada), `music_runs`, `film_drops`, `srt`, `chapters_yt`, `assemble` (obraz: `concat` lub `xfade`, dialog: `acrossfade`, muzyka, głośność) → `final_<kadr>.mp4`, `subtitles.srt`, `chapters_yt.txt`, `final_….json`. |
 | `watch.py` | `python -m studio.watch <mp4> [--fps 2] [--continuous] [--chapter]`: arkusze klatek z czasami (`watch/sheet_NN.jpg`), cięcia i długości ujęć, zamrożony obraz, czerń, cisza, LUFS i true peak, `report.md` z sekcją „Gate”; kod 1 przy niespełnionej bramce. Cichy szkic (`*_draft` z `"normalized": false`) nie jest sprawdzany z LUFS ani ciszy. |
-| `package.py` | `python -m studio.package --episode <slug> [--draft]`: `output/upload.md` (tytuł, opis z rozdziałami, źródłami i informacją o AI, tagi, przypięty komentarz z liczbą cytatów na źródło, ustawienia YouTube, lista „Not ready”) i `output/editor_notes.md` (plan ujęć każdego rozdziału z jego startem w filmie i muzyką). |
+| `package.py` | `python -m studio.package --episode <slug> [--draft]`: `output/upload.md` (tytuł, opis z rozdziałami, źródłami i informacją o AI, tagi, przypięty komentarz z liczbą cytatów na źródło, ustawienia YouTube, lista „Not ready”: draft, `meta.reviewed`, wiersze `review.md` bez OK, `publish.before_public`) i `output/editor_notes.md` (plan ujęć każdego rozdziału z jego startem w filmie i muzyką). |
 
 ### Dane
 | Plik | Co robi |

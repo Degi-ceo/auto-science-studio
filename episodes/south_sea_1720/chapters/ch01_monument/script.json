@@ -8,7 +8,8 @@
         {
           "text": "Hogarth's print The South Sea Scheme shows a monument inscribed as erected in memory of the destruction of the city by the South Sea in 1720.",
           "source_id": "met_396205",
-          "quote": "THIS MONUMENT WAS ERECTED IN MEMORY OF THE DESTRUCTION OF THIS CITY BY THE SOUTH SEA IN 1720"
+          "quote": "THIS MONUMENT WAS ERECTED IN MEMORY OF THE DESTRUCTION OF THIS CITY BY THE SOUTH SEA IN 1720",
+          "read_aloud": true
         }
       ]
     },
@@ -44,7 +45,7 @@
       "narration": "Would you have stayed off? Almost nobody did. Look at the middle of the picture: a merry-go-round, packed with riders, going nowhere.",
       "claims": [
         {
-          "text": "At the centre of the print a merry-go-round labelled 'Whel Ride' carries a crowd of riders.",
+          "text": "At the centre of the print a merry-go-round labelled 'Who'l Ride' carries a crowd of riders.",
           "source_id": "met_396205"
         }
       ]
