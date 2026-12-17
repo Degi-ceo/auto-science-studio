@@ -1,0 +1,147 @@
+{
+  "blocks": [
+    {
+      "id": 1,
+      "chapter": "First contact",
+      "narration": "The first try, in 1857, was a failure. Three hundred miles of cable were lost.",
+      "claims": [
+        {
+          "text": "The first attempt, in 1857, failed.",
+          "source_id": "wiki_cable",
+          "quote": "The first attempt, in 1857, was a failure."
+        },
+        {
+          "text": "Three hundred miles of cable were lost.",
+          "source_id": "wiki_cable",
+          "quote": "Three hundred miles (480 km) of cable were lost"
+        }
+      ]
+    },
+    {
+      "id": 2,
+      "chapter": "First contact",
+      "narration": "In 1858 they tried again, and this time they started in the middle of the ocean.",
+      "claims": [
+        {
+          "text": "The directors approved a mid-ocean start on the 1858 voyage.",
+          "source_id": "wiki_cable",
+          "quote": "Bright convinced the directors to approve a mid-ocean start on the subsequent 1858 voyage."
+        }
+      ]
+    },
+    {
+      "id": 3,
+      "chapter": "First contact",
+      "narration": "The cable broke after less than 3 nautical miles. Then after about 54. Then after about 200.",
+      "claims": [
+        {
+          "text": "The cable broke after less than 3, about 54 and about 200 nautical miles.",
+          "source_id": "wiki_cable",
+          "quote": "The cable broke after less than 3 nautical miles (5.6 km; 3.5 mi), again after about 54 nautical miles (100 km; 62 mi), and for a third time when about 200 nautical miles (370 km; 230 mi) had been run out of each vessel."
+        }
+      ]
+    },
+    {
+      "id": 4,
+      "chapter": "First contact",
+      "narration": "On 29 July 1858, they spliced the ends in mid-ocean and sailed apart. Agamemnon steamed east, towards Ireland. Niagara steamed west, towards Newfoundland.",
+      "claims": [
+        {
+          "text": "The middle splice was finished on 29 July 1858.",
+          "source_id": "wiki_cable",
+          "quote": "The ships set out again on 17 July, and the middle splice was finished on 29 July 1858."
+        },
+        {
+          "text": "Agamemnon paid out cable eastwards towards Valentia Island and Niagara westward towards Newfoundland.",
+          "source_id": "wiki_cable",
+          "quote": "Agamemnon payed out eastwards towards Valentia Island, and Niagara westward towards Newfoundland."
+        },
+        {
+          "text": "A print shows the Niagara, Valorous, Gordon and Agamemnon laying the cable at mid-ocean.",
+          "source_id": "commons_mid_ocean"
+        }
+      ]
+    },
+    {
+      "id": 5,
+      "chapter": "First contact",
+      "narration": "By 5 August, both ends were ashore.",
+      "claims": [
+        {
+          "text": "Agamemnon arrived at Valentia Island on 5 August.",
+          "source_id": "wiki_cable",
+          "quote": "Agamemnon arrived at Valentia Island on 5 August; the shore end was landed at Knightstown and laid to the nearby cable house."
+        }
+      ]
+    },
+    {
+      "id": 6,
+      "chapter": "First contact",
+      "narration": "Test messages began on 10 August 1858. The first one was read at Valentia two days later.",
+      "claims": [
+        {
+          "text": "Test messages were sent from Newfoundland beginning 10 August 1858; the first was read at Valentia on 12 August.",
+          "source_id": "wiki_cable",
+          "quote": "Test messages were sent from Newfoundland beginning 10 August 1858."
+        },
+        {
+          "text": "The first test message was read at Valentia on 12 August.",
+          "source_id": "wiki_cable",
+          "quote": "The first was successfully read at Valentia on 12 August and in Newfoundland on 13 August."
+        }
+      ]
+    },
+    {
+      "id": 7,
+      "chapter": "First contact",
+      "narration": "Then came the big moment: Queen Victoria wrote to President James Buchanan. Her message took 67 minutes to get through.",
+      "claims": [
+        {
+          "text": "The first official telegram between the continents was from Queen Victoria to President James Buchanan.",
+          "source_id": "wiki_cable",
+          "quote": "The first official telegram to pass between two continents that day was a letter of congratulations from Queen Victoria of the United Kingdom to President of the United States James Buchanan."
+        },
+        {
+          "text": "Queen Victoria's message took 67 minutes to transmit to Newfoundland.",
+          "source_id": "wiki_cable",
+          "quote": "The inaugural message from Queen Victoria took 67 minutes to transmit to Newfoundland"
+        }
+      ]
+    },
+    {
+      "id": 8,
+      "chapter": "First contact",
+      "narration": "The President answered with a wish: may the Atlantic telegraph prove to be a bond of perpetual peace and friendship between the kindred nations.",
+      "claims": [
+        {
+          "text": "Buchanan replied hoping the telegraph would be a bond of perpetual peace and friendship between the kindred nations.",
+          "source_id": "wiki_cable",
+          "quote": "May the Atlantic telegraph, under the blessing of Heaven, prove to be a bond of perpetual peace and friendship between the kindred nations"
+        }
+      ]
+    },
+    {
+      "id": 9,
+      "chapter": "First contact",
+      "narration": "America went wild. On 1 September there was a parade, a torchlight procession, and fireworks that set the Town Hall on fire.",
+      "claims": [
+        {
+          "text": "On 1 September there was a parade, a torchlight procession and fireworks that caused a fire in the Town Hall.",
+          "source_id": "wiki_cable",
+          "quote": "On 1 September there was a parade, followed by an evening torchlight procession and a fireworks display that caused a fire in the Town Hall."
+        },
+        {
+          "text": "The print Celebration All Over the United States in Honor of Ocean Telegraphing, September 1858 records the celebrations.",
+          "source_id": "commons_celebration"
+        }
+      ]
+    },
+    {
+      "id": 10,
+      "chapter": "First contact",
+      "narration": "But how long would a wire like that last?",
+      "claims": [],
+      "no_claim_reason": "question"
+    }
+  ]
+}

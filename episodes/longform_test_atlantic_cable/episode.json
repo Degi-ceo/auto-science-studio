@@ -1,0 +1,113 @@
+{
+  "version": 5,
+  "meta": {
+    "slug": "longform_test_atlantic_cable",
+    "title": "A wire across the ocean",
+    "format": "long_16x9",
+    "domain": "history",
+    "language": "en",
+    "reviewed": false
+  },
+  "audio": {
+    "target_lufs": -14.0,
+    "music_tracks": {
+      "main": "manual/music.mp3",
+      "archives": "manual/archives.mp3"
+    }
+  },
+  "sources": {
+    "wiki_cable": {
+      "citation": "Transatlantic telegraph cable, English Wikipedia (revision 1389817533), a secondary source",
+      "url": "https://en.wikipedia.org/wiki/Transatlantic_telegraph_cable",
+      "type": "wikipedia",
+      "tier": "secondary"
+    },
+    "met_7708": {
+      "citation": "Specimen of the Atlantic Cable (1856–65), The Metropolitan Museum of Art, 7708",
+      "url": "https://www.metmuseum.org/art/collection/search/7708",
+      "type": "url"
+    },
+    "met_436223": {
+      "citation": "Robert Charles Dudley, Landing the Shore End of the Atlantic Cable (1866), The Metropolitan Museum of Art, 436223",
+      "url": "https://www.metmuseum.org/art/collection/search/436223",
+      "type": "url"
+    },
+    "met_383838": {
+      "citation": "Robert Charles Dudley, News Received Through the Atlantic Cable From All Parts of the World, etc. (1866), The Metropolitan Museum of Art, 383838",
+      "url": "https://www.metmuseum.org/art/collection/search/383838",
+      "type": "url"
+    },
+    "commons_mid_ocean": {
+      "citation": "The Niagara, Valorous, Gordon and Agamemnon laying the cable at mid-ocean, Royal Museums Greenwich PU6212 (Wikimedia Commons, public domain)",
+      "url": "https://commons.wikimedia.org/wiki/File:The_Niagara,_Valorous,_Gordon_and_Agamemnon_laying_the_cable_at_mid-ocean_RMG_PU6212.tiff",
+      "type": "url"
+    },
+    "commons_celebration": {
+      "citation": "Celebration All Over the United States in Honor of Ocean Telegraphing, September 1858, NMAH 60.2401 (Wikimedia Commons, CC0)",
+      "url": "https://commons.wikimedia.org/wiki/File:Celebration_All_Over_the_United_States_in_Honor_of_Ocean_Telegraphing,_September_1858_(NMAH_60.2401).tif",
+      "type": "url"
+    },
+    "commons_great_eastern": {
+      "citation": "The steamship Great Eastern laying the first successful Atlantic cable, Royal Museums Greenwich BHC3380 (Wikimedia Commons, public domain)",
+      "url": "https://commons.wikimedia.org/wiki/File:The_steamship_Great_Eastern_laying_the_first_successful_Atlantic_cable_RMG_BHC3380.tiff",
+      "type": "url"
+    },
+    "archive_telephon1946": {
+      "citation": "Telephone and Telegraph (1946), Burton Holmes Films, Prelinger Archives, Internet Archive (public domain)",
+      "url": "https://archive.org/details/Telephon1946",
+      "type": "url"
+    },
+    "met_13021": {
+      "citation": "George Hampden Lovett, To Cyrus W. Field from New York Friends, for Laying the First Atlantic Cable (1858), The Metropolitan Museum of Art, 13021",
+      "url": "https://www.metmuseum.org/art/collection/search/13021",
+      "type": "url"
+    }
+  },
+  "chapters": [
+    {
+      "id": "ch01_idea",
+      "title": "A rope across the ocean",
+      "music": "main",
+      "transition_in": "none"
+    },
+    {
+      "id": "ch02_contact",
+      "title": "First contact",
+      "music": "archives",
+      "transition_in": "crossfade_600ms"
+    },
+    {
+      "id": "ch03_dead",
+      "title": "The cable goes dead",
+      "music": "main",
+      "transition_in": "none"
+    },
+    {
+      "id": "ch04_speed",
+      "title": "Eight words a minute",
+      "music": "archives",
+      "transition_in": "none"
+    }
+  ],
+  "publish": {
+    "summary": "TEST EPISODE (long_16x9 engine test, draft voice, placeholder music). The first transatlantic telegraph cable, 1857 to 1866: a failure, three weeks of glory in 1858, a lost cable in 1865 and success in 1866.",
+    "tags": [
+      "Atlantic cable",
+      "telegraph",
+      "Great Eastern",
+      "Cyrus Field",
+      "history of technology",
+      "history"
+    ],
+    "synthetic": [
+      {
+        "what": "music (test placeholder copied from another episode)",
+        "tool": "ElevenLabs Music"
+      }
+    ],
+    "altered_content": false,
+    "before_public": [
+      "TEST AUDIO: music.mp3 and archives.mp3 are placeholders copied from the tulips episode; there is no narration voice (draft build). Do not upload."
+    ]
+  }
+}

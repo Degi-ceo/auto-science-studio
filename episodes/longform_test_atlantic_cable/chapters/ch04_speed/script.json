@@ -1,0 +1,146 @@
+{
+  "blocks": [
+    {
+      "id": 1,
+      "chapter": "Eight words a minute",
+      "narration": "A year later, on 13 July 1866, Great Eastern started paying out once more.",
+      "claims": [
+        {
+          "text": "On 13 July 1866 Great Eastern started paying out cable again.",
+          "source_id": "wiki_cable",
+          "quote": "On 13 July 1866, Great Eastern started paying out once more."
+        },
+        {
+          "text": "Robert Charles Dudley drew Landing the Shore End of the Atlantic Cable.",
+          "source_id": "met_436223"
+        }
+      ]
+    },
+    {
+      "id": 2,
+      "chapter": "Eight words a minute",
+      "narration": "On 27 July, she reached Heart's Content, Newfoundland, in a thick fog.",
+      "claims": [
+        {
+          "text": "On 27 July the expedition reached Heart's Content, Newfoundland, in a thick fog.",
+          "source_id": "wiki_cable",
+          "quote": "Despite problems with the weather on the evening of Friday, 27 July, the expedition reached the port of Heart's Content, Newfoundland in a thick fog."
+        }
+      ]
+    },
+    {
+      "id": 3,
+      "chapter": "Eight words a minute",
+      "narration": "The engineer Daniel Gooch sent word home: perfect communication established between England and America.",
+      "claims": [
+        {
+          "text": "Daniel Gooch telegraphed that perfect communication was established between England and America.",
+          "source_id": "wiki_cable",
+          "quote": "Perfect communication established between England and America; God grant it will be a lasting source of benefit to our country."
+        }
+      ]
+    },
+    {
+      "id": 4,
+      "chapter": "Eight words a minute",
+      "narration": "Then they went back for the cable lost in 1865, lying 2.5 miles down.",
+      "claims": [
+        {
+          "text": "In August 1866 ships went back to grapple the lost cable of 1865.",
+          "source_id": "wiki_cable",
+          "quote": "In August 1866, several ships, including Great Eastern, put to sea again in order to grapple the lost cable of 1865."
+        },
+        {
+          "text": "The lost cable lay 2.5 miles down.",
+          "source_id": "wiki_cable",
+          "quote": "Locating a cable 2.5 mi (4.0 km) down would be like looking for a small needle in a large haystack."
+        }
+      ]
+    },
+    {
+      "id": 5,
+      "chapter": "Eight words a minute",
+      "narration": "They fished for it with grappling hooks on rope. When they finally caught it, it took 26 hours to bring it safely on board.",
+      "claims": [
+        {
+          "text": "Albany fished for the lost cable with a grappling hook on a rope.",
+          "source_id": "wiki_cable",
+          "quote": "Albany slowly fished for the lost cable with a five-pronged grappling hook at the end of a stout rope."
+        },
+        {
+          "text": "It took 26 hours to get the cable safely on board Great Eastern.",
+          "source_id": "wiki_cable",
+          "quote": "it took 26 hours to get it safely on board Great Eastern"
+        }
+      ]
+    },
+    {
+      "id": 6,
+      "chapter": "Eight words a minute",
+      "narration": "They spliced it and finished the run. Now there were two working cables under the Atlantic.",
+      "claims": [
+        {
+          "text": "The 1865 cable was retrieved and spliced, so two cables were in service.",
+          "source_id": "wiki_cable",
+          "quote": "The 1865 cable was also retrieved and spliced, so two cables were in service."
+        }
+      ]
+    },
+    {
+      "id": 7,
+      "chapter": "Eight words a minute",
+      "narration": "And the speed? The 1858 cable needed two minutes for a single letter: about 0.1 words per minute.",
+      "claims": [
+        {
+          "text": "The 1858 cable took two minutes per character, about 0.1 words per minute.",
+          "source_id": "wiki_cable",
+          "quote": "it took two minutes to transmit just one character (a single letter or a single number), a rate of about 0.1 words per minute"
+        }
+      ]
+    },
+    {
+      "id": 8,
+      "chapter": "Eight words a minute",
+      "narration": "The 1866 cable sent 8 words a minute. That is 80 times faster. Even in the 20th century, cables would only reach about 120 words per minute.",
+      "claims": [
+        {
+          "text": "The 1866 cable could transmit 8 words a minute, 80 times faster than the 1858 cable.",
+          "source_id": "wiki_cable",
+          "quote": "The 1866 cable could transmit 8 words a minute—80 times faster than the 1858 cable."
+        },
+        {
+          "text": "Only in the 20th century did transatlantic cables reach even 120 words per minute.",
+          "source_id": "wiki_cable",
+          "quote": "It was not until the 20th century that message transmission speeds over transatlantic cables would reach even 120 words per minute."
+        }
+      ]
+    },
+    {
+      "id": 9,
+      "chapter": "Eight words a minute",
+      "narration": "Since 1866, there has always been a cable between the continents. Telegraph offices like this one lived at its ends.",
+      "claims": [
+        {
+          "text": "Since 1866 there has been a permanent cable connection between the continents.",
+          "source_id": "wiki_cable",
+          "quote": "Since 1866, there has been a permanent cable connection between the continents."
+        },
+        {
+          "text": "The film Telephone and Telegraph shows a telegraph office at work.",
+          "source_id": "archive_telephon1946"
+        }
+      ]
+    },
+    {
+      "id": 10,
+      "chapter": "Eight words a minute",
+      "narration": "An artist summed it up in 1866: News Received Through the Atlantic Cable From All Parts of the World. Not bad for a slice of cable.",
+      "claims": [
+        {
+          "text": "Robert Charles Dudley drew News Received Through the Atlantic Cable From All Parts of the World, etc. in 1866.",
+          "source_id": "met_383838"
+        }
+      ]
+    }
+  ]
+}

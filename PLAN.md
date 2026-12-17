@@ -1264,6 +1264,24 @@ Plan v5 zamknięty. Dalej punkty z §12/§13, które nie wymagają kredytów ani
     rangę z deklaracji źródła (`tier` w `episode.json`), nie z adresu: Mackay (1841) opisuje wydarzenia z lat 30.
     XVII w. z drugiej ręki, więc pozostaje `secondary`, choć to stara książka. Adapter takiego hosta nie może
     wnioskować `primary`; domyślną rangę z adresu ma dziś tylko Wikipedia (zawsze `secondary`).
+- 2026-12-17 — **Test `long_16x9` na zamrożonym silniku (`longform_test_atlantic_cable`): twardy błąd w `assemble`,
+  build zatrzymany, silnik bez zmian.** 4 rozdziały, 684 słowa, `--draft`, 0 kredytów.
+  - **Błąd blokujący (nie łatany):** `assemble._join_video` robi cięcie (`transition_in: none`) w filmie, który ma
+    też xfade, jako `xfade` 1 ms z `offset = start_s` rozdziału. To dokładnie koniec dotychczasowego łańcucha, a
+    ffmpeg 6.1.1 przy `offset + duration` choćby o ułamek klatki dalej niż koniec pierwszego wejścia po cichu pomija
+    drugie wejście. Wynik: `final_long_16x9_draft.mp4` ma 189,67 s zamiast 258,6 s, brak całego ch04, a `assemble`
+    zgłasza 258,6 s, wpisuje ch04 do `chapters_yt.txt` (3:10) i kończy kodem 0 (cichy błąd). Granica ch02→ch03 przeszła
+    przypadkiem zaokrąglenia. Odtworzenie bez silnika: dwa klipy testsrc 2 s + 1 s, `xfade=duration=0.001:offset=2.000`
+    (i 1.999) → wynik 2,0 s; `offset=1.95` → 2,97 s. Propozycja poprawki (czeka na zgodę): cięcia łączyć `concat`
+    (lub `trim` + `concat` po xfade), a po złożeniu porównać długość pliku z `place()` i przy różnicy > 1 klatki
+    kończyć błędem.
+  - `subtitles.srt`: ostatnia strona napisów ch01 (62,402–63,032 s) nachodzi na pierwszą ch02 (od 62,767 s) o 265 ms
+    na granicy xfade; `srt()` nie przycina stron do `start_s` następnego rozdziału.
+  - `map_route` w 16:9 (strefa `center`): mapa wyrenderowana zbyt blisko — widać tylko Nowofundlandię, trasa wychodzi
+    za prawą krawędź, Irlandii nie widać w ogóle (ch01 i ch02). `timeline_bar` w `center` rysuje się w lewej
+    trzeciej części kadru.
+  - Bez `voiceover` szkic nie jest normalizowany (−18,9 LUFS; `voiced=False`, zgodnie z kodem); `watch` pomija wtedy
+    głośność i ciszę, ale zgłasza 15 „zamrożeń” 2,5–3,5 s (etykiety i karty bez ruchu kamery).
 
 ## 11. Kiedy wrócić do mocniejszego modelu
 

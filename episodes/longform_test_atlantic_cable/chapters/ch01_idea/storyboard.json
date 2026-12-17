@@ -1,0 +1,565 @@
+{
+  "version": 1,
+  "world": {
+    "id": "modern_dossier",
+    "why": "A case file on a Victorian engineering gamble: dark desk, sharp type, real prints and objects."
+  },
+  "opening": {
+    "set": "dark",
+    "camera": {
+      "on": "cable",
+      "fit": "whole"
+    }
+  },
+  "cast": [
+    {
+      "id": "cable",
+      "kind": "cutout",
+      "source": {
+        "type": "met_object",
+        "target": "7708",
+        "crop": {
+          "x": 0.1,
+          "y": 0.16,
+          "w": 0.85,
+          "h": 0.72
+        }
+      },
+      "caption": "Specimen of the Atlantic Cable, 1856–65 · The Met",
+      "layout": {
+        "zone": "center",
+        "scale": 0.8
+      }
+    },
+    {
+      "id": "card",
+      "kind": "title_card",
+      "title": "A ROPE ACROSS THE OCEAN"
+    },
+    {
+      "id": "medal",
+      "kind": "print",
+      "source": {
+        "type": "met_object",
+        "target": "13021"
+      },
+      "caption": "Medal for Cyrus W. Field, 1858 · G. H. Lovett",
+      "layout": {
+        "zone": "grid_2x1_a",
+        "scale": 0.85
+      }
+    },
+    {
+      "id": "miles",
+      "kind": "label",
+      "text": "2,500 nautical miles",
+      "style": "name",
+      "layout": {
+        "zone": "grid_2x1_b"
+      }
+    },
+    {
+      "id": "thomson",
+      "kind": "label",
+      "text": "William Thomson",
+      "style": "name",
+      "layout": {
+        "zone": "grid_2x1_a"
+      }
+    },
+    {
+      "id": "signal",
+      "kind": "label",
+      "text": "signal maths, 1854",
+      "style": "name",
+      "layout": {
+        "zone": "grid_2x1_b"
+      }
+    },
+    {
+      "id": "map",
+      "kind": "map_route",
+      "layout": {
+        "zone": "center"
+      },
+      "stops": [
+        {
+          "place": "Valentia",
+          "lon": -10.3,
+          "lat": 51.93
+        },
+        {
+          "place": "Trinity Bay",
+          "lon": -53.5,
+          "lat": 47.8
+        }
+      ]
+    },
+    {
+      "id": "wash",
+      "kind": "label",
+      "text": "Washington",
+      "style": "name",
+      "layout": {
+        "zone": "grid_3x1_a"
+      }
+    },
+    {
+      "id": "bill",
+      "kind": "label",
+      "text": "the cable bill",
+      "style": "name",
+      "layout": {
+        "zone": "grid_3x1_b"
+      }
+    },
+    {
+      "id": "pierce",
+      "kind": "label",
+      "text": "signed: F. Pierce",
+      "style": "name",
+      "layout": {
+        "zone": "grid_3x1_c"
+      }
+    },
+    {
+      "id": "ships",
+      "kind": "print",
+      "source": {
+        "type": "commons_photo",
+        "target": "File:The Niagara, Valorous, Gordon and Agamemnon laying the cable at mid-ocean RMG PU6212.tiff"
+      },
+      "caption": "Laying the cable at mid-ocean, 1858 · RMG",
+      "layout": {
+        "zone": "center",
+        "scale": 0.9
+      }
+    }
+  ],
+  "beats": [
+    {
+      "id": "hook",
+      "at": "1:This",
+      "question": "What is this thing?",
+      "job": "identify",
+      "camera_drift": "glide",
+      "actions": [
+        {
+          "at": "1:This",
+          "do": "enter",
+          "why": "a real object from the first frame",
+          "on": "cable",
+          "dur": 0
+        },
+        {
+          "at": "1:lamp",
+          "do": "push",
+          "why": "look closer at the 'lamp'",
+          "on": "cable",
+          "focus": {
+            "x": 0.5,
+            "y": 0.5
+          },
+          "zoom": 1.5,
+          "dur": 400
+        }
+      ]
+    },
+    {
+      "id": "reveal",
+      "at": "1:It",
+      "question": "So what is it?",
+      "job": "identify",
+      "actions": [
+        {
+          "at": "1:Atlantic",
+          "do": "pull",
+          "why": "back to the whole piece as it is named",
+          "dur": 700
+        },
+        {
+          "at": "1:joined",
+          "do": "label",
+          "why": "what it joined",
+          "on": "cable",
+          "text": "Europe to America"
+        },
+        {
+          "at": "1:telegraph",
+          "do": "stamp",
+          "why": "name the object",
+          "on": "cable",
+          "text": "THE CABLE"
+        }
+      ]
+    },
+    {
+      "id": "inside",
+      "at": "2:Look",
+      "question": "What is it made of?",
+      "job": "prove",
+      "actions": [
+        {
+          "at": "2:copper",
+          "do": "label",
+          "why": "the core, as it is named",
+          "on": "cable",
+          "text": "copper core"
+        },
+        {
+          "at": "2:steel",
+          "do": "label",
+          "why": "the outside layer",
+          "on": "cable",
+          "text": "steel wire"
+        }
+      ]
+    },
+    {
+      "id": "title",
+      "at": "3:In",
+      "question": "Who started this?",
+      "job": "identify",
+      "cut": {
+        "why": "question_changes",
+        "note": "from the object to the man"
+      },
+      "actions": [
+        {
+          "at": "3:In",
+          "do": "exit",
+          "why": "new part: the plan",
+          "on": "cable",
+          "dur": 0
+        },
+        {
+          "at": "3:In",
+          "do": "enter",
+          "why": "chapter card",
+          "on": "card"
+        }
+      ]
+    },
+    {
+      "id": "field",
+      "at": "3:Cyrus",
+      "question": "Who was Cyrus Field?",
+      "job": "identify",
+      "cut": {
+        "why": "viewer_wants_to_see",
+        "note": "Field's medal"
+      },
+      "actions": [
+        {
+          "at": "3:Cyrus",
+          "do": "exit",
+          "why": "the card has done its job",
+          "on": "card",
+          "dur": 0
+        },
+        {
+          "at": "3:Cyrus",
+          "do": "enter",
+          "why": "his own medal, from his New York friends",
+          "on": "medal",
+          "dur": 0
+        },
+        {
+          "at": "3:Field",
+          "do": "label",
+          "why": "whose medal it is",
+          "on": "medal",
+          "text": "Cyrus W. Field"
+        },
+        {
+          "at": "3:whole",
+          "do": "push",
+          "why": "the medal's face",
+          "on": "medal",
+          "focus": {
+            "x": 0.5,
+            "y": 0.45
+          },
+          "zoom": 1.3,
+          "dur": 800
+        }
+      ]
+    },
+    {
+      "id": "order",
+      "at": "4:Before",
+      "question": "How serious was he?",
+      "job": "prove",
+      "actions": [
+        {
+          "at": "4:ordered",
+          "do": "enter",
+          "why": "the size of the order, as it is said",
+          "on": "miles"
+        }
+      ]
+    },
+    {
+      "id": "thomson",
+      "at": "5:That",
+      "question": "Who else mattered?",
+      "job": "identify",
+      "cut": {
+        "why": "question_changes",
+        "note": "Thomson"
+      },
+      "actions": [
+        {
+          "at": "5:That",
+          "do": "exit",
+          "why": "next person",
+          "on": "medal",
+          "dur": 0
+        },
+        {
+          "at": "5:That",
+          "do": "exit",
+          "why": "next person",
+          "on": "miles",
+          "dur": 0
+        },
+        {
+          "at": "5:That",
+          "do": "enter",
+          "why": "the physicist's name",
+          "on": "thomson",
+          "dur": 0
+        },
+        {
+          "at": "5:maths",
+          "do": "enter",
+          "why": "what he worked out",
+          "on": "signal"
+        }
+      ]
+    },
+    {
+      "id": "remember",
+      "at": "5:Remember",
+      "question": "Why remember him?",
+      "job": "question",
+      "actions": [
+        {
+          "at": "5:Remember",
+          "do": "still",
+          "why": "a beat to remember the name",
+          "dur": 900
+        }
+      ]
+    },
+    {
+      "id": "route",
+      "at": "6:The",
+      "question": "Where would it go?",
+      "job": "identify",
+      "cut": {
+        "why": "time_or_place_jumps",
+        "note": "the route"
+      },
+      "actions": [
+        {
+          "at": "6:The",
+          "do": "exit",
+          "why": "to the map",
+          "on": "thomson",
+          "dur": 0
+        },
+        {
+          "at": "6:The",
+          "do": "exit",
+          "why": "to the map",
+          "on": "signal",
+          "dur": 0
+        },
+        {
+          "at": "6:The",
+          "do": "enter",
+          "why": "the ocean it had to cross",
+          "on": "map",
+          "dur": 0
+        },
+        {
+          "at": "6:Valentia",
+          "do": "draw",
+          "why": "the route drawn as it is said",
+          "on": "map",
+          "dur": 3200
+        }
+      ]
+    },
+    {
+      "id": "heavy",
+      "at": "7:And",
+      "question": "How big a job was it?",
+      "job": "prove",
+      "cut": {
+        "why": "return_to_opening",
+        "note": "the specimen"
+      },
+      "actions": [
+        {
+          "at": "7:And",
+          "do": "exit",
+          "why": "back to the object",
+          "on": "map",
+          "dur": 0
+        },
+        {
+          "at": "7:And",
+          "do": "enter",
+          "why": "the cable again: it was heavy",
+          "on": "cable",
+          "dur": 0
+        },
+        {
+          "at": "7:nautical",
+          "do": "push",
+          "why": "weight is in the armour",
+          "on": "cable",
+          "focus": {
+            "x": 0.5,
+            "y": 0.5
+          },
+          "zoom": 1.4,
+          "dur": 800
+        },
+        {
+          "at": "7:cable",
+          "do": "pull",
+          "why": "whole piece again for the number",
+          "dur": 400
+        },
+        {
+          "at": "7:nearly",
+          "do": "stamp",
+          "why": "the weight",
+          "on": "cable",
+          "text": "1.1 TONS"
+        }
+      ]
+    },
+    {
+      "id": "pierce",
+      "at": "8:The",
+      "question": "Who signed off?",
+      "job": "prove",
+      "cut": {
+        "why": "time_or_place_jumps",
+        "note": "Washington"
+      },
+      "actions": [
+        {
+          "at": "8:The",
+          "do": "exit",
+          "why": "to Washington",
+          "on": "cable",
+          "dur": 0
+        },
+        {
+          "at": "8:The",
+          "do": "enter",
+          "why": "where the plan went next",
+          "on": "wash",
+          "dur": 0
+        },
+        {
+          "at": "8:bill",
+          "do": "exit",
+          "why": "from the city to the law",
+          "on": "wash",
+          "dur": 0
+        },
+        {
+          "at": "8:bill",
+          "do": "enter",
+          "why": "the law",
+          "on": "bill",
+          "dur": 0
+        },
+        {
+          "at": "8:signed",
+          "do": "enter",
+          "why": "who signed it",
+          "on": "pierce"
+        }
+      ]
+    },
+    {
+      "id": "ships",
+      "at": "9:No",
+      "question": "How do you carry it?",
+      "job": "consequence",
+      "cut": {
+        "why": "viewer_wants_to_see",
+        "note": "the ships"
+      },
+      "camera_drift": "glide",
+      "actions": [
+        {
+          "at": "9:No",
+          "do": "exit",
+          "why": "to the ships",
+          "on": "pierce",
+          "dur": 0
+        },
+        {
+          "at": "9:No",
+          "do": "exit",
+          "why": "to the ships",
+          "on": "bill",
+          "dur": 0
+        },
+        {
+          "at": "9:hold",
+          "do": "push",
+          "why": "the hulls, low in the water",
+          "on": "ships",
+          "focus": {
+            "x": 0.5,
+            "y": 0.55
+          },
+          "zoom": 1.25,
+          "dur": 700
+        },
+        {
+          "at": "9:No",
+          "do": "enter",
+          "why": "the ships that carried it",
+          "on": "ships",
+          "dur": 0
+        },
+        {
+          "at": "9:Agamemnon",
+          "do": "push",
+          "why": "the warships, as they are named",
+          "on": "ships",
+          "focus": {
+            "x": 0.45,
+            "y": 0.55
+          },
+          "zoom": 1.6,
+          "dur": 900
+        }
+      ]
+    },
+    {
+      "id": "wrong",
+      "at": "9:What",
+      "question": "What could go wrong?",
+      "job": "question",
+      "actions": [
+        {
+          "at": "9:What",
+          "do": "pull",
+          "why": "the whole sea: the question hangs",
+          "dur": 700
+        }
+      ]
+    }
+  ]
+}

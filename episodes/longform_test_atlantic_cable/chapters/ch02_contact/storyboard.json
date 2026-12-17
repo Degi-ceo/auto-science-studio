@@ -1,0 +1,548 @@
+{
+  "version": 1,
+  "world": {
+    "id": "modern_dossier",
+    "why": "A case file on a Victorian engineering gamble: dark desk, sharp type, real prints and objects."
+  },
+  "opening": {
+    "set": "dark",
+    "camera": {
+      "on": "table",
+      "fit": "whole"
+    }
+  },
+  "cast": [
+    {
+      "id": "card",
+      "kind": "title_card",
+      "title": "FIRST CONTACT"
+    },
+    {
+      "id": "lost",
+      "kind": "label",
+      "text": "cable lost at sea",
+      "style": "name",
+      "layout": {
+        "zone": "center"
+      }
+    },
+    {
+      "id": "ships",
+      "kind": "print",
+      "source": {
+        "type": "commons_photo",
+        "target": "File:The Niagara, Valorous, Gordon and Agamemnon laying the cable at mid-ocean RMG PU6212.tiff"
+      },
+      "caption": "Laying the cable at mid-ocean, 1858 · RMG",
+      "layout": {
+        "zone": "grid_2x1_a",
+        "scale": 0.9
+      }
+    },
+    {
+      "id": "b1",
+      "kind": "label",
+      "text": "3 miles",
+      "style": "name",
+      "layout": {
+        "zone": "grid_3x1_c"
+      }
+    },
+    {
+      "id": "b2",
+      "kind": "label",
+      "text": "54 miles",
+      "style": "name",
+      "layout": {
+        "zone": "grid_3x1_c"
+      }
+    },
+    {
+      "id": "b3",
+      "kind": "label",
+      "text": "200 miles",
+      "style": "name",
+      "layout": {
+        "zone": "grid_3x1_c"
+      }
+    },
+    {
+      "id": "map",
+      "kind": "map_route",
+      "layout": {
+        "zone": "center"
+      },
+      "stops": [
+        {
+          "place": "Trinity Bay",
+          "lon": -53.5,
+          "lat": 47.8
+        },
+        {
+          "place": "mid-ocean",
+          "lon": -32.0,
+          "lat": 52.0
+        },
+        {
+          "place": "Valentia",
+          "lon": -10.3,
+          "lat": 51.93
+        }
+      ]
+    },
+    {
+      "id": "royal",
+      "kind": "label",
+      "text": "Queen Victoria",
+      "style": "name",
+      "layout": {
+        "zone": "grid_3x1_a"
+      }
+    },
+    {
+      "id": "mins",
+      "kind": "label",
+      "text": "67 minutes",
+      "style": "name",
+      "layout": {
+        "zone": "grid_3x1_b"
+      }
+    },
+    {
+      "id": "pres",
+      "kind": "label",
+      "text": "President Buchanan",
+      "style": "name",
+      "layout": {
+        "zone": "grid_3x1_c"
+      }
+    },
+    {
+      "id": "bond",
+      "kind": "quote_card",
+      "source_id": "wiki_cable",
+      "layout": {
+        "zone": "center"
+      },
+      "quote": "May the Atlantic telegraph, under the blessing of Heaven, prove to be a bond of perpetual peace and friendship between the kindred nations"
+    },
+    {
+      "id": "party",
+      "kind": "print",
+      "source": {
+        "type": "commons_photo",
+        "target": "File:Celebration All Over the United States in Honor of Ocean Telegraphing, September 1858 (NMAH 60.2401).tif"
+      },
+      "caption": "Celebration of Ocean Telegraphing, 1858 · NMAH",
+      "layout": {
+        "zone": "center",
+        "scale": 0.9
+      }
+    }
+  ],
+  "beats": [
+    {
+      "id": "title",
+      "at": "1:The",
+      "question": "What happened first?",
+      "job": "identify",
+      "actions": [
+        {
+          "at": "1:The",
+          "do": "enter",
+          "why": "chapter card",
+          "on": "card",
+          "dur": 0
+        }
+      ]
+    },
+    {
+      "id": "lost",
+      "at": "1:Three",
+      "question": "How bad was it?",
+      "job": "prove",
+      "cut": {
+        "why": "question_changes",
+        "note": "the loss"
+      },
+      "actions": [
+        {
+          "at": "1:Three",
+          "do": "exit",
+          "why": "the card has done its job",
+          "on": "card",
+          "dur": 0
+        },
+        {
+          "at": "1:Three",
+          "do": "enter",
+          "why": "the loss, in miles",
+          "on": "lost",
+          "dur": 0
+        }
+      ]
+    },
+    {
+      "id": "again",
+      "at": "2:In",
+      "question": "What did they change?",
+      "job": "identify",
+      "cut": {
+        "why": "viewer_wants_to_see",
+        "note": "mid-ocean"
+      },
+      "camera_drift": "glide",
+      "actions": [
+        {
+          "at": "2:In",
+          "do": "exit",
+          "why": "to the ships",
+          "on": "lost",
+          "dur": 0
+        },
+        {
+          "at": "2:In",
+          "do": "enter",
+          "why": "the ships in mid-ocean",
+          "on": "ships",
+          "dur": 0
+        },
+        {
+          "at": "2:middle",
+          "do": "push",
+          "why": "the middle of the ocean",
+          "on": "ships",
+          "focus": {
+            "x": 0.5,
+            "y": 0.55
+          },
+          "zoom": 1.4,
+          "dur": 900
+        }
+      ]
+    },
+    {
+      "id": "breaks",
+      "at": "3:The",
+      "question": "Did it work?",
+      "job": "prove",
+      "actions": [
+        {
+          "at": "3:less",
+          "do": "enter",
+          "why": "first break",
+          "on": "b1"
+        },
+        {
+          "at": "3:54",
+          "do": "exit",
+          "why": "next break",
+          "on": "b1",
+          "dur": 0
+        },
+        {
+          "at": "3:54",
+          "do": "enter",
+          "why": "second break",
+          "on": "b2",
+          "dur": 0
+        },
+        {
+          "at": "3:200",
+          "do": "exit",
+          "why": "next break",
+          "on": "b2",
+          "dur": 0
+        },
+        {
+          "at": "3:200",
+          "do": "enter",
+          "why": "third break",
+          "on": "b3",
+          "dur": 0
+        }
+      ]
+    },
+    {
+      "id": "splice",
+      "at": "4:On",
+      "question": "Where did they meet?",
+      "job": "identify",
+      "cut": {
+        "why": "time_or_place_jumps",
+        "note": "the map"
+      },
+      "actions": [
+        {
+          "at": "4:On",
+          "do": "exit",
+          "why": "to the map",
+          "on": "ships",
+          "dur": 0
+        },
+        {
+          "at": "4:On",
+          "do": "exit",
+          "why": "to the map",
+          "on": "b3",
+          "dur": 0
+        },
+        {
+          "at": "4:On",
+          "do": "enter",
+          "why": "the splice point and both shores",
+          "on": "map",
+          "dur": 0
+        },
+        {
+          "at": "4:spliced",
+          "do": "draw",
+          "why": "the two ships sail apart along the line",
+          "on": "map",
+          "dur": 5000
+        }
+      ]
+    },
+    {
+      "id": "ashore",
+      "at": "5:By",
+      "question": "Did they make it?",
+      "job": "consequence",
+      "actions": [
+        {
+          "at": "5:By",
+          "do": "push",
+          "why": "Newfoundland: the western end ashore",
+          "on": "map",
+          "focus": {
+            "x": 0.15,
+            "y": 0.6
+          },
+          "zoom": 1.4,
+          "dur": 800
+        }
+      ]
+    },
+    {
+      "id": "tests",
+      "at": "6:Test",
+      "question": "Did it carry a signal?",
+      "job": "prove",
+      "actions": [
+        {
+          "at": "6:Test",
+          "do": "pull",
+          "why": "the whole line carries the tests",
+          "dur": 700
+        },
+        {
+          "at": "6:Valentia",
+          "do": "push",
+          "why": "Ireland, where it was read",
+          "on": "map",
+          "focus": {
+            "x": 0.85,
+            "y": 0.4
+          },
+          "zoom": 1.4,
+          "dur": 800
+        }
+      ]
+    },
+    {
+      "id": "queen",
+      "at": "7:Then",
+      "question": "Who spoke first?",
+      "job": "identify",
+      "cut": {
+        "why": "question_changes",
+        "note": "the message"
+      },
+      "actions": [
+        {
+          "at": "7:Then",
+          "do": "exit",
+          "why": "from the line to the people",
+          "on": "map",
+          "dur": 0
+        },
+        {
+          "at": "7:Then",
+          "do": "pull",
+          "why": "reset",
+          "dur": 0
+        },
+        {
+          "at": "7:Then",
+          "do": "enter",
+          "why": "the first official message",
+          "on": "royal",
+          "dur": 0
+        },
+        {
+          "at": "7:James",
+          "do": "enter",
+          "why": "the receiver",
+          "on": "pres"
+        },
+        {
+          "at": "7:67",
+          "do": "exit",
+          "why": "the sender has spoken",
+          "on": "royal",
+          "dur": 0
+        },
+        {
+          "at": "7:67",
+          "do": "enter",
+          "why": "how long it took",
+          "on": "mins",
+          "dur": 0
+        }
+      ]
+    },
+    {
+      "id": "reply",
+      "at": "8:The",
+      "question": "What did the President say?",
+      "job": "prove",
+      "cut": {
+        "why": "viewer_wants_to_see",
+        "note": "the reply"
+      },
+      "actions": [
+        {
+          "at": "8:The",
+          "do": "exit",
+          "why": "to his words",
+          "on": "mins",
+          "dur": 0
+        },
+        {
+          "at": "8:The",
+          "do": "exit",
+          "why": "to his words",
+          "on": "pres",
+          "dur": 0
+        },
+        {
+          "at": "8:The",
+          "do": "enter",
+          "why": "his own words",
+          "on": "bond",
+          "dur": 0
+        },
+        {
+          "at": "8:may",
+          "do": "push",
+          "why": "into the words",
+          "on": "bond",
+          "focus": {
+            "x": 0.5,
+            "y": 0.5
+          },
+          "zoom": 1.1,
+          "dur": 600
+        },
+        {
+          "at": "8:peace",
+          "do": "push",
+          "why": "the key words",
+          "on": "bond",
+          "focus": {
+            "x": 0.5,
+            "y": 0.5
+          },
+          "zoom": 1.25,
+          "dur": 600
+        }
+      ]
+    },
+    {
+      "id": "party",
+      "at": "9:America",
+      "question": "How did people react?",
+      "job": "consequence",
+      "cut": {
+        "why": "viewer_wants_to_see",
+        "note": "the party"
+      },
+      "camera_drift": "glide",
+      "actions": [
+        {
+          "at": "9:America",
+          "do": "exit",
+          "why": "to the street",
+          "on": "bond",
+          "dur": 0
+        },
+        {
+          "at": "9:America",
+          "do": "enter",
+          "why": "the celebration, printed in 1858",
+          "on": "party",
+          "dur": 0
+        }
+      ]
+    },
+    {
+      "id": "date",
+      "at": "9:On",
+      "question": "When?",
+      "job": "identify",
+      "actions": [
+        {
+          "at": "9:On",
+          "do": "stamp",
+          "why": "the date",
+          "on": "party",
+          "text": "1 SEPTEMBER"
+        },
+        {
+          "at": "9:torchlight",
+          "do": "push",
+          "why": "into the crowd",
+          "on": "party",
+          "focus": {
+            "x": 0.5,
+            "y": 0.55
+          },
+          "zoom": 1.3,
+          "dur": 700
+        },
+        {
+          "at": "9:fireworks",
+          "do": "push",
+          "why": "the fireworks",
+          "on": "party",
+          "focus": {
+            "x": 0.5,
+            "y": 0.3
+          },
+          "zoom": 1.7,
+          "dur": 700
+        }
+      ]
+    },
+    {
+      "id": "last",
+      "at": "10:But",
+      "question": "Would it last?",
+      "job": "question",
+      "actions": [
+        {
+          "at": "10:But",
+          "do": "pull",
+          "why": "back out: the question",
+          "dur": 800
+        },
+        {
+          "at": "10:last",
+          "do": "still",
+          "why": "the question hangs",
+          "dur": 800
+        }
+      ]
+    }
+  ]
+}

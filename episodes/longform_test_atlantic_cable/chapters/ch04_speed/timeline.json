@@ -1,0 +1,2527 @@
+{
+  "version": 5,
+  "format": "long_16x9",
+  "fps": 30,
+  "width": 1920,
+  "height": 1080,
+  "safe": [
+    96,
+    72,
+    1824,
+    1008
+  ],
+  "captions_mode": "srt_only",
+  "duration_ms": 68938,
+  "draft": true,
+  "world": {
+    "id": "modern_dossier",
+    "description": "A case file on a dark graphite desk: business, technology, crime and essays. Prints and cutouts lie on the desk lit from above, cold blue marks the evidence, red stamps the facts. The 'light' set is the main desk; 'dark' is the darker back room the story cuts to.",
+    "sets": {
+      "light": {
+        "surface": "#14171C",
+        "surface_edge": "#0E1014",
+        "ink": "#E8ECF1",
+        "ink_soft": "#8B95A3",
+        "grain": 0.05,
+        "wash": "#2A3340",
+        "gill": "#3B6E8F"
+      },
+      "dark": {
+        "surface": "#0B0D10",
+        "surface_edge": "#050607",
+        "ink": "#F1F5F9",
+        "ink_soft": "#7C8794",
+        "grain": 0.04,
+        "wash": "#1E2630",
+        "gill": "#2E5A78"
+      }
+    },
+    "accent": "#38BDF8",
+    "stamp": "#F43F5E",
+    "print": {
+      "border": 6,
+      "border_color": "#F5F7FA",
+      "shadow": "0px 14px 30px rgba(0, 0, 0, 0.55)",
+      "max_rotate": 2,
+      "ink": "#14171C",
+      "ink_soft": "#5B6573"
+    },
+    "label": {
+      "font": "display",
+      "size": 44,
+      "case": "upper"
+    },
+    "source_strip": {
+      "size": 28
+    },
+    "light_from": "top",
+    "texture": {
+      "opacity": 0.05,
+      "step_fps": 8,
+      "blend": "overlay",
+      "vignette": 0.3
+    },
+    "captions": {
+      "font": "display",
+      "weight": 800,
+      "size": 86,
+      "case": "as_written",
+      "halo_px": 10,
+      "shadow": "0px 4px 14px rgba(0, 0, 0, 0.6)",
+      "active": "pill",
+      "active_fill": "#38BDF8",
+      "active_text": "#0B0D10"
+    },
+    "cutout": {
+      "outline_px": 8,
+      "outline_color": "#F5F7FA",
+      "roughness": 0.15,
+      "shadow": "0px 12px 14px rgba(0, 0, 0, 0.55)",
+      "boil": null
+    },
+    "depth": {
+      "blur_px": 2.6,
+      "brightness": 0.75,
+      "opacity": 0.7,
+      "ms": 300
+    },
+    "title_card": {
+      "font": "display",
+      "weight": 900,
+      "case": "upper",
+      "scrim": 0.92,
+      "hold_ms": {
+        "portrait": 1000,
+        "landscape": 2500
+      }
+    },
+    "motion": {
+      "easing": "editorial_snap"
+    }
+  },
+  "audio": {
+    "voice": null,
+    "music": null,
+    "speech": [
+      [
+        0,
+        4678
+      ],
+      [
+        5148,
+        9601
+      ],
+      [
+        10071,
+        16557
+      ],
+      [
+        17027,
+        21191
+      ],
+      [
+        21661,
+        29478
+      ],
+      [
+        29948,
+        35640
+      ],
+      [
+        36110,
+        42198
+      ],
+      [
+        42668,
+        51690
+      ],
+      [
+        52160,
+        59518
+      ],
+      [
+        59988,
+        68318
+      ]
+    ],
+    "drops": [
+      [
+        46960,
+        47860
+      ]
+    ],
+    "hushes": []
+  },
+  "sets": [
+    {
+      "at_ms": 0,
+      "set": "dark"
+    }
+  ],
+  "camera": [
+    {
+      "at_ms": 0,
+      "dur_ms": 0,
+      "cut": true,
+      "x": 960.0,
+      "y": 540.0,
+      "scale": 1.0
+    },
+    {
+      "at_ms": 7710,
+      "dur_ms": 800,
+      "cut": false,
+      "x": 960.0,
+      "y": 550.6,
+      "scale": 1.8388
+    },
+    {
+      "at_ms": 10071,
+      "dur_ms": 0,
+      "cut": false,
+      "x": 960.0,
+      "y": 540.0,
+      "scale": 1.0
+    },
+    {
+      "at_ms": 12685,
+      "dur_ms": 800,
+      "cut": false,
+      "x": 960.0,
+      "y": 540.0,
+      "scale": 1.5697
+    },
+    {
+      "at_ms": 17027,
+      "dur_ms": 0,
+      "cut": false,
+      "x": 960.0,
+      "y": 540.0,
+      "scale": 1.0
+    },
+    {
+      "at_ms": 25942,
+      "dur_ms": 700,
+      "cut": false,
+      "x": 415.7,
+      "y": 569.6,
+      "scale": 2.3884
+    },
+    {
+      "at_ms": 29948,
+      "dur_ms": 0,
+      "cut": false,
+      "x": 960.0,
+      "y": 540.0,
+      "scale": 1.0
+    },
+    {
+      "at_ms": 57098,
+      "dur_ms": 1200,
+      "cut": false,
+      "x": 960.0,
+      "y": 515.5,
+      "scale": 1.592
+    },
+    {
+      "at_ms": 59988,
+      "dur_ms": 0,
+      "cut": false,
+      "x": 960.0,
+      "y": 540.0,
+      "scale": 1.0
+    },
+    {
+      "at_ms": 62054,
+      "dur_ms": 900,
+      "cut": false,
+      "x": 960.0,
+      "y": 445.2,
+      "scale": 1.8389
+    },
+    {
+      "at_ms": 66504,
+      "dur_ms": 900,
+      "cut": false,
+      "x": 960.0,
+      "y": 540.0,
+      "scale": 1.0
+    }
+  ],
+  "cast": [
+    {
+      "id": "card",
+      "kind": "title_card",
+      "title": "EIGHT WORDS A MINUTE",
+      "home": {
+        "x": 0.5,
+        "y": 0.5,
+        "w": 0.9
+      },
+      "aspect": 0.6
+    },
+    {
+      "id": "landing",
+      "kind": "print",
+      "caption": "Landing the Shore End, 1866 · R. C. Dudley",
+      "home": {
+        "x": 0.5,
+        "y": 0.4773,
+        "w": 0.5338
+      },
+      "aspect": 0.6817,
+      "src": "assets/cast_landing.jpg",
+      "width": 2400,
+      "height": 1636,
+      "credit": "CC0"
+    },
+    {
+      "id": "ge",
+      "kind": "print",
+      "caption": "Great Eastern laying the cable · RMG BHC3380",
+      "home": {
+        "x": 0.5,
+        "y": 0.4773,
+        "w": 0.5073
+      },
+      "aspect": 0.7177,
+      "src": "assets/cast_ge.jpg",
+      "width": 1920,
+      "height": 1378,
+      "credit": "Public domain"
+    },
+    {
+      "id": "gooch",
+      "kind": "quote_card",
+      "quote": "Perfect communication established between England and America",
+      "citation": "Transatlantic telegraph cable, English Wikipedia (revision 1389817533), a secondary source",
+      "home": {
+        "x": 0.5,
+        "y": 0.5,
+        "w": 0.7033
+      },
+      "aspect": 0.46
+    },
+    {
+      "id": "lost65",
+      "kind": "label",
+      "text": "the cable of 1865",
+      "style": "name",
+      "home": {
+        "x": 0.275,
+        "y": 0.5,
+        "w": 0.4333
+      },
+      "aspect": 0.14
+    },
+    {
+      "id": "depth",
+      "kind": "label",
+      "text": "2.5 miles down",
+      "style": "name",
+      "home": {
+        "x": 0.725,
+        "y": 0.5,
+        "w": 0.4333
+      },
+      "aspect": 0.14
+    },
+    {
+      "id": "ge2",
+      "kind": "print",
+      "caption": "Great Eastern laying the cable · RMG BHC3380",
+      "home": {
+        "x": 0.275,
+        "y": 0.4773,
+        "w": 0.39
+      },
+      "aspect": 0.7177,
+      "src": "assets/cast_ge2.jpg",
+      "width": 1920,
+      "height": 1378,
+      "credit": "Public domain"
+    },
+    {
+      "id": "hours",
+      "kind": "label",
+      "text": "26 hours",
+      "style": "name",
+      "home": {
+        "x": 0.725,
+        "y": 0.5,
+        "w": 0.4333
+      },
+      "aspect": 0.14
+    },
+    {
+      "id": "cable2",
+      "kind": "cutout",
+      "caption": "Specimen of the Atlantic Cable, 1856–65 · The Met",
+      "home": {
+        "x": 0.275,
+        "y": 0.4611,
+        "w": 0.2708
+      },
+      "aspect": 1.3236,
+      "src": "assets/cast_cable2.png",
+      "width": 1134,
+      "height": 1501,
+      "credit": "CC0"
+    },
+    {
+      "id": "two",
+      "kind": "label",
+      "text": "two cables in service",
+      "style": "name",
+      "home": {
+        "x": 0.725,
+        "y": 0.5,
+        "w": 0.4333
+      },
+      "aspect": 0.14
+    },
+    {
+      "id": "speed",
+      "kind": "chart",
+      "chart": {
+        "type": "bar",
+        "unit": "words a minute",
+        "points": [
+          {
+            "label": "1858",
+            "value": 0.1,
+            "share": 0.0125
+          },
+          {
+            "label": "1866",
+            "value": 8,
+            "share": 1.0
+          }
+        ]
+      },
+      "home": {
+        "x": 0.275,
+        "y": 0.5,
+        "w": 0.4333
+      },
+      "aspect": 0.6
+    },
+    {
+      "id": "ratio",
+      "kind": "label",
+      "text": "80 times faster",
+      "style": "name",
+      "home": {
+        "x": 0.725,
+        "y": 0.5,
+        "w": 0.4333
+      },
+      "aspect": 0.14
+    },
+    {
+      "id": "later",
+      "kind": "label",
+      "text": "later: 120 a minute",
+      "style": "name",
+      "home": {
+        "x": 0.725,
+        "y": 0.5,
+        "w": 0.4333
+      },
+      "aspect": 0.14
+    },
+    {
+      "id": "office",
+      "kind": "footage",
+      "caption": "Telegraph office, 1946 film · Prelinger Archives",
+      "home": {
+        "x": 0.5,
+        "y": 0.4773,
+        "w": 0.5397
+      },
+      "aspect": 0.75,
+      "src": "assets/cast_office.mp4",
+      "width": 640,
+      "height": 480,
+      "credit": "Public Domain",
+      "clips": [
+        {
+          "at_ms": 52160,
+          "from_ms": 118000,
+          "to_ms": 122500
+        },
+        {
+          "at_ms": 56463,
+          "from_ms": 268000,
+          "to_ms": 273000
+        }
+      ]
+    },
+    {
+      "id": "news",
+      "kind": "print",
+      "caption": "News Received Through the Atlantic Cable, 1866 · Dudley",
+      "home": {
+        "x": 0.5,
+        "y": 0.4773,
+        "w": 0.4922
+      },
+      "aspect": 0.74,
+      "src": "assets/cast_news.jpg",
+      "width": 2400,
+      "height": 1776,
+      "credit": "CC0"
+    }
+  ],
+  "beats": [
+    {
+      "id": "title",
+      "start_ms": 0,
+      "job": "identify",
+      "question": "Did they give up?",
+      "camera_drift": "subtle",
+      "end_ms": 2062,
+      "cut": null
+    },
+    {
+      "id": "landing",
+      "start_ms": 2062,
+      "job": "identify",
+      "question": "How did it start?",
+      "camera_drift": "glide",
+      "end_ms": 5148,
+      "cut": "time_or_place_jumps"
+    },
+    {
+      "id": "arrive",
+      "start_ms": 5148,
+      "job": "consequence",
+      "question": "Did it reach America?",
+      "camera_drift": "glide",
+      "end_ms": 10071,
+      "cut": "time_or_place_jumps"
+    },
+    {
+      "id": "gooch",
+      "start_ms": 10071,
+      "job": "prove",
+      "question": "What did they say?",
+      "camera_drift": "subtle",
+      "end_ms": 17027,
+      "cut": "viewer_wants_to_see"
+    },
+    {
+      "id": "depth",
+      "start_ms": 17027,
+      "job": "identify",
+      "question": "And the lost cable?",
+      "camera_drift": "subtle",
+      "end_ms": 21661,
+      "cut": "question_changes"
+    },
+    {
+      "id": "fish",
+      "start_ms": 21661,
+      "job": "prove",
+      "question": "How do you find it?",
+      "camera_drift": "subtle",
+      "end_ms": 29948,
+      "cut": "viewer_wants_to_see"
+    },
+    {
+      "id": "two",
+      "start_ms": 29948,
+      "job": "consequence",
+      "question": "What did they end up with?",
+      "camera_drift": "subtle",
+      "end_ms": 36110,
+      "cut": "question_changes"
+    },
+    {
+      "id": "speed",
+      "start_ms": 36110,
+      "job": "prove",
+      "question": "How fast was it?",
+      "camera_drift": "subtle",
+      "end_ms": 45270,
+      "cut": "question_changes"
+    },
+    {
+      "id": "faster",
+      "start_ms": 45270,
+      "job": "prove",
+      "question": "How much faster?",
+      "camera_drift": "subtle",
+      "end_ms": 52160,
+      "cut": null
+    },
+    {
+      "id": "office",
+      "start_ms": 52160,
+      "job": "consequence",
+      "question": "What did it lead to?",
+      "camera_drift": "subtle",
+      "end_ms": 56463,
+      "cut": "viewer_wants_to_see"
+    },
+    {
+      "id": "office2",
+      "start_ms": 56463,
+      "job": "mood",
+      "question": "Who used it?",
+      "camera_drift": "subtle",
+      "end_ms": 59988,
+      "cut": null
+    },
+    {
+      "id": "news",
+      "start_ms": 59988,
+      "job": "consequence",
+      "question": "How did people see it?",
+      "camera_drift": "glide",
+      "end_ms": 68938,
+      "cut": "return_to_opening"
+    }
+  ],
+  "events": [
+    {
+      "at_ms": 0,
+      "dur_ms": 0,
+      "do": "enter",
+      "beat": "title",
+      "on": "card",
+      "why": "chapter card"
+    },
+    {
+      "at_ms": 2062,
+      "dur_ms": 0,
+      "do": "exit",
+      "beat": "landing",
+      "on": "card",
+      "why": "to the shore"
+    },
+    {
+      "at_ms": 2062,
+      "dur_ms": 0,
+      "do": "enter",
+      "beat": "landing",
+      "on": "landing",
+      "why": "the shore end coming ashore, painted in 1866"
+    },
+    {
+      "at_ms": 3436,
+      "dur_ms": 400,
+      "do": "mark",
+      "beat": "landing",
+      "on": "landing",
+      "shape": "circle",
+      "point": {
+        "x": 0.882,
+        "y": 0.645
+      },
+      "size": 0.07,
+      "why": "the ship the cable comes from"
+    },
+    {
+      "at_ms": 5148,
+      "dur_ms": 0,
+      "do": "exit",
+      "beat": "arrive",
+      "on": "landing",
+      "why": "to the ship"
+    },
+    {
+      "at_ms": 5148,
+      "dur_ms": 0,
+      "do": "enter",
+      "beat": "arrive",
+      "on": "ge",
+      "why": "the Great Eastern"
+    },
+    {
+      "at_ms": 7710,
+      "dur_ms": 800,
+      "do": "push",
+      "beat": "arrive",
+      "on": "ge",
+      "focus": {
+        "x": 0.5,
+        "y": 0.55
+      },
+      "zoom": 1.3,
+      "why": "the ship at the end of the run"
+    },
+    {
+      "at_ms": 10071,
+      "dur_ms": 0,
+      "do": "exit",
+      "beat": "gooch",
+      "on": "ge",
+      "why": "to the words"
+    },
+    {
+      "at_ms": 10071,
+      "dur_ms": 0,
+      "do": "pull",
+      "beat": "gooch",
+      "why": "reset"
+    },
+    {
+      "at_ms": 10071,
+      "dur_ms": 0,
+      "do": "enter",
+      "beat": "gooch",
+      "on": "gooch",
+      "why": "Gooch's own words"
+    },
+    {
+      "at_ms": 12685,
+      "dur_ms": 800,
+      "do": "push",
+      "beat": "gooch",
+      "on": "gooch",
+      "focus": {
+        "x": 0.5,
+        "y": 0.5
+      },
+      "zoom": 1.2,
+      "why": "the words, as they are read"
+    },
+    {
+      "at_ms": 17027,
+      "dur_ms": 0,
+      "do": "exit",
+      "beat": "depth",
+      "on": "gooch",
+      "why": "to the lost cable"
+    },
+    {
+      "at_ms": 17027,
+      "dur_ms": 0,
+      "do": "pull",
+      "beat": "depth",
+      "why": "reset"
+    },
+    {
+      "at_ms": 17027,
+      "dur_ms": 0,
+      "do": "enter",
+      "beat": "depth",
+      "on": "lost65",
+      "why": "which cable"
+    },
+    {
+      "at_ms": 19987,
+      "dur_ms": 320,
+      "do": "enter",
+      "beat": "depth",
+      "on": "depth",
+      "why": "how deep it lay"
+    },
+    {
+      "at_ms": 21661,
+      "dur_ms": 0,
+      "do": "exit",
+      "beat": "fish",
+      "on": "lost65",
+      "why": "how"
+    },
+    {
+      "at_ms": 21661,
+      "dur_ms": 0,
+      "do": "exit",
+      "beat": "fish",
+      "on": "depth",
+      "why": "how"
+    },
+    {
+      "at_ms": 21661,
+      "dur_ms": 0,
+      "do": "enter",
+      "beat": "fish",
+      "on": "ge2",
+      "why": "the ship that went back"
+    },
+    {
+      "at_ms": 23143,
+      "dur_ms": 350,
+      "do": "label",
+      "beat": "fish",
+      "on": "ge2",
+      "text": "grappling hooks",
+      "why": "the tool"
+    },
+    {
+      "at_ms": 25942,
+      "dur_ms": 700,
+      "do": "push",
+      "beat": "fish",
+      "on": "ge2",
+      "focus": {
+        "x": 0.35,
+        "y": 0.6
+      },
+      "zoom": 1.3,
+      "why": "the stern, where the cable came up"
+    },
+    {
+      "at_ms": 27172,
+      "dur_ms": 320,
+      "do": "enter",
+      "beat": "fish",
+      "on": "hours",
+      "why": "how long it took"
+    },
+    {
+      "at_ms": 29948,
+      "dur_ms": 0,
+      "do": "exit",
+      "beat": "two",
+      "on": "ge2",
+      "why": "result"
+    },
+    {
+      "at_ms": 29948,
+      "dur_ms": 0,
+      "do": "pull",
+      "beat": "two",
+      "why": "reset"
+    },
+    {
+      "at_ms": 29948,
+      "dur_ms": 0,
+      "do": "exit",
+      "beat": "two",
+      "on": "hours",
+      "why": "result"
+    },
+    {
+      "at_ms": 29948,
+      "dur_ms": 0,
+      "do": "enter",
+      "beat": "two",
+      "on": "cable2",
+      "why": "the cable again"
+    },
+    {
+      "at_ms": 33328,
+      "dur_ms": 320,
+      "do": "enter",
+      "beat": "two",
+      "on": "two",
+      "why": "the result"
+    },
+    {
+      "at_ms": 36110,
+      "dur_ms": 0,
+      "do": "exit",
+      "beat": "speed",
+      "on": "two",
+      "why": "to the numbers"
+    },
+    {
+      "at_ms": 36110,
+      "dur_ms": 0,
+      "do": "exit",
+      "beat": "speed",
+      "on": "cable2",
+      "why": "to the numbers"
+    },
+    {
+      "at_ms": 36110,
+      "dur_ms": 0,
+      "do": "enter",
+      "beat": "speed",
+      "on": "speed",
+      "why": "the two speeds"
+    },
+    {
+      "at_ms": 38048,
+      "dur_ms": 5500,
+      "do": "draw",
+      "beat": "speed",
+      "on": "speed",
+      "why": "the bars grow as the speeds are said"
+    },
+    {
+      "at_ms": 45774,
+      "dur_ms": 320,
+      "do": "enter",
+      "beat": "faster",
+      "on": "ratio",
+      "why": "the ratio, as it is said"
+    },
+    {
+      "at_ms": 46960,
+      "dur_ms": 900,
+      "do": "still",
+      "beat": "faster",
+      "why": "hold the numbers"
+    },
+    {
+      "at_ms": 50448,
+      "dur_ms": 0,
+      "do": "exit",
+      "beat": "faster",
+      "on": "ratio",
+      "why": "the next number"
+    },
+    {
+      "at_ms": 50448,
+      "dur_ms": 0,
+      "do": "enter",
+      "beat": "faster",
+      "on": "later",
+      "why": "the later speed"
+    },
+    {
+      "at_ms": 52160,
+      "dur_ms": 0,
+      "do": "exit",
+      "beat": "office",
+      "on": "speed",
+      "why": "to real life"
+    },
+    {
+      "at_ms": 52160,
+      "dur_ms": 0,
+      "do": "exit",
+      "beat": "office",
+      "on": "later",
+      "why": "to real life"
+    },
+    {
+      "at_ms": 52160,
+      "dur_ms": 0,
+      "do": "enter",
+      "beat": "office",
+      "on": "office",
+      "why": "a telegraph office on film"
+    },
+    {
+      "at_ms": 57098,
+      "dur_ms": 1200,
+      "do": "push",
+      "beat": "office2",
+      "on": "office",
+      "focus": {
+        "x": 0.5,
+        "y": 0.5
+      },
+      "zoom": 1.25,
+      "why": "into the room of operators"
+    },
+    {
+      "at_ms": 59988,
+      "dur_ms": 0,
+      "do": "exit",
+      "beat": "news",
+      "on": "office",
+      "why": "to the print"
+    },
+    {
+      "at_ms": 59988,
+      "dur_ms": 0,
+      "do": "pull",
+      "beat": "news",
+      "why": "reset"
+    },
+    {
+      "at_ms": 59988,
+      "dur_ms": 0,
+      "do": "enter",
+      "beat": "news",
+      "on": "news",
+      "why": "the artist's verdict, 1866"
+    },
+    {
+      "at_ms": 62054,
+      "dur_ms": 900,
+      "do": "push",
+      "beat": "news",
+      "on": "news",
+      "focus": {
+        "x": 0.5,
+        "y": 0.4
+      },
+      "zoom": 1.3,
+      "why": "the title of the print"
+    },
+    {
+      "at_ms": 66504,
+      "dur_ms": 900,
+      "do": "pull",
+      "beat": "news",
+      "why": "the whole picture to end"
+    }
+  ],
+  "focus": [
+    {
+      "at_ms": 2062,
+      "on": "landing",
+      "state": "active"
+    },
+    {
+      "at_ms": 5148,
+      "on": "ge",
+      "state": "active"
+    },
+    {
+      "at_ms": 10071,
+      "on": "gooch",
+      "state": "active"
+    },
+    {
+      "at_ms": 17027,
+      "on": "lost65",
+      "state": "active"
+    },
+    {
+      "at_ms": 19987,
+      "on": "depth",
+      "state": "active"
+    },
+    {
+      "at_ms": 19987,
+      "on": "lost65",
+      "state": "background"
+    },
+    {
+      "at_ms": 21661,
+      "on": "ge2",
+      "state": "active"
+    },
+    {
+      "at_ms": 27172,
+      "on": "hours",
+      "state": "active"
+    },
+    {
+      "at_ms": 27172,
+      "on": "ge2",
+      "state": "background"
+    },
+    {
+      "at_ms": 29948,
+      "on": "hours",
+      "state": "normal"
+    },
+    {
+      "at_ms": 29948,
+      "on": "cable2",
+      "state": "active"
+    },
+    {
+      "at_ms": 33328,
+      "on": "two",
+      "state": "active"
+    },
+    {
+      "at_ms": 33328,
+      "on": "cable2",
+      "state": "background"
+    },
+    {
+      "at_ms": 36110,
+      "on": "speed",
+      "state": "active"
+    },
+    {
+      "at_ms": 45774,
+      "on": "ratio",
+      "state": "active"
+    },
+    {
+      "at_ms": 45774,
+      "on": "speed",
+      "state": "background"
+    },
+    {
+      "at_ms": 46960,
+      "on": "speed",
+      "state": "normal"
+    },
+    {
+      "at_ms": 46960,
+      "on": "ratio",
+      "state": "normal"
+    },
+    {
+      "at_ms": 50448,
+      "on": "later",
+      "state": "active"
+    },
+    {
+      "at_ms": 50448,
+      "on": "speed",
+      "state": "background"
+    },
+    {
+      "at_ms": 52160,
+      "on": "office",
+      "state": "active"
+    },
+    {
+      "at_ms": 59988,
+      "on": "news",
+      "state": "active"
+    },
+    {
+      "at_ms": 66504,
+      "on": "news",
+      "state": "normal"
+    }
+  ],
+  "sfx": [
+    {
+      "at_ms": 2062,
+      "src": "audio/sfx/foley/paper_slide_1.wav",
+      "gain_db": -26,
+      "foley": true
+    },
+    {
+      "at_ms": 5148,
+      "src": "audio/sfx/foley/paper_slide_2.wav",
+      "gain_db": -26,
+      "foley": true
+    },
+    {
+      "at_ms": 5148,
+      "src": "audio/sfx/foley/paper_slide_2.wav",
+      "gain_db": -26,
+      "foley": true
+    },
+    {
+      "at_ms": 10071,
+      "src": "audio/sfx/foley/paper_slide_2.wav",
+      "gain_db": -26,
+      "foley": true
+    },
+    {
+      "at_ms": 21661,
+      "src": "audio/sfx/foley/paper_slide_1.wav",
+      "gain_db": -26,
+      "foley": true
+    },
+    {
+      "at_ms": 29948,
+      "src": "audio/sfx/foley/paper_slide_2.wav",
+      "gain_db": -26,
+      "foley": true
+    },
+    {
+      "at_ms": 29948,
+      "src": "audio/sfx/foley/paper_slide_1.wav",
+      "gain_db": -26,
+      "foley": true
+    },
+    {
+      "at_ms": 59988,
+      "src": "audio/sfx/foley/paper_slide_2.wav",
+      "gain_db": -26,
+      "foley": true
+    }
+  ],
+  "captions": [
+    {
+      "start_ms": 0,
+      "end_ms": 964,
+      "words": [
+        {
+          "text": "A",
+          "start_ms": 0,
+          "end_ms": 160
+        },
+        {
+          "text": "year",
+          "start_ms": 200,
+          "end_ms": 464
+        },
+        {
+          "text": "later,",
+          "start_ms": 504,
+          "end_ms": 834
+        }
+      ]
+    },
+    {
+      "start_ms": 964,
+      "end_ms": 1668,
+      "words": [
+        {
+          "text": "on",
+          "start_ms": 964,
+          "end_ms": 1124
+        },
+        {
+          "text": "13",
+          "start_ms": 1164,
+          "end_ms": 1324
+        },
+        {
+          "text": "July",
+          "start_ms": 1364,
+          "end_ms": 1628
+        }
+      ]
+    },
+    {
+      "start_ms": 1668,
+      "end_ms": 2062,
+      "words": [
+        {
+          "text": "1866,",
+          "start_ms": 1668,
+          "end_ms": 1932
+        }
+      ]
+    },
+    {
+      "start_ms": 2062,
+      "end_ms": 2934,
+      "words": [
+        {
+          "text": "Great",
+          "start_ms": 2062,
+          "end_ms": 2392
+        },
+        {
+          "text": "Eastern",
+          "start_ms": 2432,
+          "end_ms": 2894
+        }
+      ]
+    },
+    {
+      "start_ms": 2934,
+      "end_ms": 4110,
+      "words": [
+        {
+          "text": "started",
+          "start_ms": 2934,
+          "end_ms": 3396
+        },
+        {
+          "text": "paying",
+          "start_ms": 3436,
+          "end_ms": 3832
+        },
+        {
+          "text": "out",
+          "start_ms": 3872,
+          "end_ms": 4070
+        }
+      ]
+    },
+    {
+      "start_ms": 4110,
+      "end_ms": 4978,
+      "words": [
+        {
+          "text": "once",
+          "start_ms": 4110,
+          "end_ms": 4374
+        },
+        {
+          "text": "more.",
+          "start_ms": 4414,
+          "end_ms": 4678
+        }
+      ]
+    },
+    {
+      "start_ms": 5148,
+      "end_ms": 5942,
+      "words": [
+        {
+          "text": "On",
+          "start_ms": 5148,
+          "end_ms": 5308
+        },
+        {
+          "text": "27",
+          "start_ms": 5348,
+          "end_ms": 5508
+        },
+        {
+          "text": "July,",
+          "start_ms": 5548,
+          "end_ms": 5812
+        }
+      ]
+    },
+    {
+      "start_ms": 5942,
+      "end_ms": 6682,
+      "words": [
+        {
+          "text": "she",
+          "start_ms": 5942,
+          "end_ms": 6140
+        },
+        {
+          "text": "reached",
+          "start_ms": 6180,
+          "end_ms": 6642
+        }
+      ]
+    },
+    {
+      "start_ms": 6682,
+      "end_ms": 7710,
+      "words": [
+        {
+          "text": "Heart's",
+          "start_ms": 6682,
+          "end_ms": 7078
+        },
+        {
+          "text": "Content,",
+          "start_ms": 7118,
+          "end_ms": 7580
+        }
+      ]
+    },
+    {
+      "start_ms": 7710,
+      "end_ms": 8633,
+      "words": [
+        {
+          "text": "Newfoundland,",
+          "start_ms": 7710,
+          "end_ms": 8503
+        }
+      ]
+    },
+    {
+      "start_ms": 8633,
+      "end_ms": 9403,
+      "words": [
+        {
+          "text": "in",
+          "start_ms": 8633,
+          "end_ms": 8793
+        },
+        {
+          "text": "a",
+          "start_ms": 8833,
+          "end_ms": 8993
+        },
+        {
+          "text": "thick",
+          "start_ms": 9033,
+          "end_ms": 9363
+        }
+      ]
+    },
+    {
+      "start_ms": 9403,
+      "end_ms": 9901,
+      "words": [
+        {
+          "text": "fog.",
+          "start_ms": 9403,
+          "end_ms": 9601
+        }
+      ]
+    },
+    {
+      "start_ms": 10071,
+      "end_ms": 10877,
+      "words": [
+        {
+          "text": "The",
+          "start_ms": 10071,
+          "end_ms": 10269
+        },
+        {
+          "text": "engineer",
+          "start_ms": 10309,
+          "end_ms": 10837
+        }
+      ]
+    },
+    {
+      "start_ms": 10877,
+      "end_ms": 11987,
+      "words": [
+        {
+          "text": "Daniel",
+          "start_ms": 10877,
+          "end_ms": 11273
+        },
+        {
+          "text": "Gooch",
+          "start_ms": 11313,
+          "end_ms": 11643
+        },
+        {
+          "text": "sent",
+          "start_ms": 11683,
+          "end_ms": 11947
+        }
+      ]
+    },
+    {
+      "start_ms": 11987,
+      "end_ms": 12685,
+      "words": [
+        {
+          "text": "word",
+          "start_ms": 11987,
+          "end_ms": 12251
+        },
+        {
+          "text": "home:",
+          "start_ms": 12291,
+          "end_ms": 12555
+        }
+      ]
+    },
+    {
+      "start_ms": 12685,
+      "end_ms": 13187,
+      "words": [
+        {
+          "text": "perfect",
+          "start_ms": 12685,
+          "end_ms": 13147
+        }
+      ]
+    },
+    {
+      "start_ms": 13187,
+      "end_ms": 14086,
+      "words": [
+        {
+          "text": "communication",
+          "start_ms": 13187,
+          "end_ms": 14046
+        }
+      ]
+    },
+    {
+      "start_ms": 14086,
+      "end_ms": 14853,
+      "words": [
+        {
+          "text": "established",
+          "start_ms": 14086,
+          "end_ms": 14813
+        }
+      ]
+    },
+    {
+      "start_ms": 14853,
+      "end_ms": 15857,
+      "words": [
+        {
+          "text": "between",
+          "start_ms": 14853,
+          "end_ms": 15315
+        },
+        {
+          "text": "England",
+          "start_ms": 15355,
+          "end_ms": 15817
+        }
+      ]
+    },
+    {
+      "start_ms": 15857,
+      "end_ms": 16857,
+      "words": [
+        {
+          "text": "and",
+          "start_ms": 15857,
+          "end_ms": 16055
+        },
+        {
+          "text": "America.",
+          "start_ms": 16095,
+          "end_ms": 16557
+        }
+      ]
+    },
+    {
+      "start_ms": 17027,
+      "end_ms": 17939,
+      "words": [
+        {
+          "text": "Then",
+          "start_ms": 17027,
+          "end_ms": 17291
+        },
+        {
+          "text": "they",
+          "start_ms": 17331,
+          "end_ms": 17595
+        },
+        {
+          "text": "went",
+          "start_ms": 17635,
+          "end_ms": 17899
+        }
+      ]
+    },
+    {
+      "start_ms": 17939,
+      "end_ms": 18719,
+      "words": [
+        {
+          "text": "back",
+          "start_ms": 17939,
+          "end_ms": 18203
+        },
+        {
+          "text": "for",
+          "start_ms": 18243,
+          "end_ms": 18441
+        },
+        {
+          "text": "the",
+          "start_ms": 18481,
+          "end_ms": 18679
+        }
+      ]
+    },
+    {
+      "start_ms": 18719,
+      "end_ms": 19593,
+      "words": [
+        {
+          "text": "cable",
+          "start_ms": 18719,
+          "end_ms": 19049
+        },
+        {
+          "text": "lost",
+          "start_ms": 19089,
+          "end_ms": 19353
+        },
+        {
+          "text": "in",
+          "start_ms": 19393,
+          "end_ms": 19553
+        }
+      ]
+    },
+    {
+      "start_ms": 19593,
+      "end_ms": 19987,
+      "words": [
+        {
+          "text": "1865,",
+          "start_ms": 19593,
+          "end_ms": 19857
+        }
+      ]
+    },
+    {
+      "start_ms": 19987,
+      "end_ms": 20927,
+      "words": [
+        {
+          "text": "lying",
+          "start_ms": 19987,
+          "end_ms": 20317
+        },
+        {
+          "text": "2.5",
+          "start_ms": 20357,
+          "end_ms": 20517
+        },
+        {
+          "text": "miles",
+          "start_ms": 20557,
+          "end_ms": 20887
+        }
+      ]
+    },
+    {
+      "start_ms": 20927,
+      "end_ms": 21491,
+      "words": [
+        {
+          "text": "down.",
+          "start_ms": 20927,
+          "end_ms": 21191
+        }
+      ]
+    },
+    {
+      "start_ms": 21661,
+      "end_ms": 22639,
+      "words": [
+        {
+          "text": "They",
+          "start_ms": 21661,
+          "end_ms": 21925
+        },
+        {
+          "text": "fished",
+          "start_ms": 21965,
+          "end_ms": 22361
+        },
+        {
+          "text": "for",
+          "start_ms": 22401,
+          "end_ms": 22599
+        }
+      ]
+    },
+    {
+      "start_ms": 22639,
+      "end_ms": 23778,
+      "words": [
+        {
+          "text": "it",
+          "start_ms": 22639,
+          "end_ms": 22799
+        },
+        {
+          "text": "with",
+          "start_ms": 22839,
+          "end_ms": 23103
+        },
+        {
+          "text": "grappling",
+          "start_ms": 23143,
+          "end_ms": 23738
+        }
+      ]
+    },
+    {
+      "start_ms": 23778,
+      "end_ms": 24832,
+      "words": [
+        {
+          "text": "hooks",
+          "start_ms": 23778,
+          "end_ms": 24108
+        },
+        {
+          "text": "on",
+          "start_ms": 24148,
+          "end_ms": 24308
+        },
+        {
+          "text": "rope.",
+          "start_ms": 24348,
+          "end_ms": 24612
+        }
+      ]
+    },
+    {
+      "start_ms": 24832,
+      "end_ms": 25942,
+      "words": [
+        {
+          "text": "When",
+          "start_ms": 24832,
+          "end_ms": 25096
+        },
+        {
+          "text": "they",
+          "start_ms": 25136,
+          "end_ms": 25400
+        },
+        {
+          "text": "finally",
+          "start_ms": 25440,
+          "end_ms": 25902
+        }
+      ]
+    },
+    {
+      "start_ms": 25942,
+      "end_ms": 26668,
+      "words": [
+        {
+          "text": "caught",
+          "start_ms": 25942,
+          "end_ms": 26338
+        },
+        {
+          "text": "it,",
+          "start_ms": 26378,
+          "end_ms": 26538
+        }
+      ]
+    },
+    {
+      "start_ms": 26668,
+      "end_ms": 27372,
+      "words": [
+        {
+          "text": "it",
+          "start_ms": 26668,
+          "end_ms": 26828
+        },
+        {
+          "text": "took",
+          "start_ms": 26868,
+          "end_ms": 27132
+        },
+        {
+          "text": "26",
+          "start_ms": 27172,
+          "end_ms": 27332
+        }
+      ]
+    },
+    {
+      "start_ms": 27372,
+      "end_ms": 28312,
+      "words": [
+        {
+          "text": "hours",
+          "start_ms": 27372,
+          "end_ms": 27702
+        },
+        {
+          "text": "to",
+          "start_ms": 27742,
+          "end_ms": 27902
+        },
+        {
+          "text": "bring",
+          "start_ms": 27942,
+          "end_ms": 28272
+        }
+      ]
+    },
+    {
+      "start_ms": 28312,
+      "end_ms": 29148,
+      "words": [
+        {
+          "text": "it",
+          "start_ms": 28312,
+          "end_ms": 28472
+        },
+        {
+          "text": "safely",
+          "start_ms": 28512,
+          "end_ms": 28908
+        },
+        {
+          "text": "on",
+          "start_ms": 28948,
+          "end_ms": 29108
+        }
+      ]
+    },
+    {
+      "start_ms": 29148,
+      "end_ms": 29778,
+      "words": [
+        {
+          "text": "board.",
+          "start_ms": 29148,
+          "end_ms": 29478
+        }
+      ]
+    },
+    {
+      "start_ms": 29948,
+      "end_ms": 30954,
+      "words": [
+        {
+          "text": "They",
+          "start_ms": 29948,
+          "end_ms": 30212
+        },
+        {
+          "text": "spliced",
+          "start_ms": 30252,
+          "end_ms": 30714
+        },
+        {
+          "text": "it",
+          "start_ms": 30754,
+          "end_ms": 30914
+        }
+      ]
+    },
+    {
+      "start_ms": 30954,
+      "end_ms": 31998,
+      "words": [
+        {
+          "text": "and",
+          "start_ms": 30954,
+          "end_ms": 31152
+        },
+        {
+          "text": "finished",
+          "start_ms": 31192,
+          "end_ms": 31720
+        },
+        {
+          "text": "the",
+          "start_ms": 31760,
+          "end_ms": 31958
+        }
+      ]
+    },
+    {
+      "start_ms": 31998,
+      "end_ms": 32416,
+      "words": [
+        {
+          "text": "run.",
+          "start_ms": 31998,
+          "end_ms": 32196
+        }
+      ]
+    },
+    {
+      "start_ms": 32416,
+      "end_ms": 33328,
+      "words": [
+        {
+          "text": "Now",
+          "start_ms": 32416,
+          "end_ms": 32614
+        },
+        {
+          "text": "there",
+          "start_ms": 32654,
+          "end_ms": 32984
+        },
+        {
+          "text": "were",
+          "start_ms": 33024,
+          "end_ms": 33288
+        }
+      ]
+    },
+    {
+      "start_ms": 33328,
+      "end_ms": 34504,
+      "words": [
+        {
+          "text": "two",
+          "start_ms": 33328,
+          "end_ms": 33526
+        },
+        {
+          "text": "working",
+          "start_ms": 33566,
+          "end_ms": 34028
+        },
+        {
+          "text": "cables",
+          "start_ms": 34068,
+          "end_ms": 34464
+        }
+      ]
+    },
+    {
+      "start_ms": 34504,
+      "end_ms": 35112,
+      "words": [
+        {
+          "text": "under",
+          "start_ms": 34504,
+          "end_ms": 34834
+        },
+        {
+          "text": "the",
+          "start_ms": 34874,
+          "end_ms": 35072
+        }
+      ]
+    },
+    {
+      "start_ms": 35112,
+      "end_ms": 35940,
+      "words": [
+        {
+          "text": "Atlantic.",
+          "start_ms": 35112,
+          "end_ms": 35640
+        }
+      ]
+    },
+    {
+      "start_ms": 36110,
+      "end_ms": 37136,
+      "words": [
+        {
+          "text": "And",
+          "start_ms": 36110,
+          "end_ms": 36308
+        },
+        {
+          "text": "the",
+          "start_ms": 36348,
+          "end_ms": 36546
+        },
+        {
+          "text": "speed?",
+          "start_ms": 36586,
+          "end_ms": 36916
+        }
+      ]
+    },
+    {
+      "start_ms": 37136,
+      "end_ms": 38048,
+      "words": [
+        {
+          "text": "The",
+          "start_ms": 37136,
+          "end_ms": 37334
+        },
+        {
+          "text": "1858",
+          "start_ms": 37374,
+          "end_ms": 37638
+        },
+        {
+          "text": "cable",
+          "start_ms": 37678,
+          "end_ms": 38008
+        }
+      ]
+    },
+    {
+      "start_ms": 38048,
+      "end_ms": 39224,
+      "words": [
+        {
+          "text": "needed",
+          "start_ms": 38048,
+          "end_ms": 38444
+        },
+        {
+          "text": "two",
+          "start_ms": 38484,
+          "end_ms": 38682
+        },
+        {
+          "text": "minutes",
+          "start_ms": 38722,
+          "end_ms": 39184
+        }
+      ]
+    },
+    {
+      "start_ms": 39224,
+      "end_ms": 40098,
+      "words": [
+        {
+          "text": "for",
+          "start_ms": 39224,
+          "end_ms": 39422
+        },
+        {
+          "text": "a",
+          "start_ms": 39462,
+          "end_ms": 39622
+        },
+        {
+          "text": "single",
+          "start_ms": 39662,
+          "end_ms": 40058
+        }
+      ]
+    },
+    {
+      "start_ms": 40098,
+      "end_ms": 40624,
+      "words": [
+        {
+          "text": "letter:",
+          "start_ms": 40098,
+          "end_ms": 40494
+        }
+      ]
+    },
+    {
+      "start_ms": 40624,
+      "end_ms": 41564,
+      "words": [
+        {
+          "text": "about",
+          "start_ms": 40624,
+          "end_ms": 40954
+        },
+        {
+          "text": "0.1",
+          "start_ms": 40994,
+          "end_ms": 41154
+        },
+        {
+          "text": "words",
+          "start_ms": 41194,
+          "end_ms": 41524
+        }
+      ]
+    },
+    {
+      "start_ms": 41564,
+      "end_ms": 42498,
+      "words": [
+        {
+          "text": "per",
+          "start_ms": 41564,
+          "end_ms": 41762
+        },
+        {
+          "text": "minute.",
+          "start_ms": 41802,
+          "end_ms": 42198
+        }
+      ]
+    },
+    {
+      "start_ms": 42668,
+      "end_ms": 43580,
+      "words": [
+        {
+          "text": "The",
+          "start_ms": 42668,
+          "end_ms": 42866
+        },
+        {
+          "text": "1866",
+          "start_ms": 42906,
+          "end_ms": 43170
+        },
+        {
+          "text": "cable",
+          "start_ms": 43210,
+          "end_ms": 43540
+        }
+      ]
+    },
+    {
+      "start_ms": 43580,
+      "end_ms": 44454,
+      "words": [
+        {
+          "text": "sent",
+          "start_ms": 43580,
+          "end_ms": 43844
+        },
+        {
+          "text": "8",
+          "start_ms": 43884,
+          "end_ms": 44044
+        },
+        {
+          "text": "words",
+          "start_ms": 44084,
+          "end_ms": 44414
+        }
+      ]
+    },
+    {
+      "start_ms": 44454,
+      "end_ms": 45270,
+      "words": [
+        {
+          "text": "a",
+          "start_ms": 44454,
+          "end_ms": 44614
+        },
+        {
+          "text": "minute.",
+          "start_ms": 44654,
+          "end_ms": 45050
+        }
+      ]
+    },
+    {
+      "start_ms": 45270,
+      "end_ms": 45974,
+      "words": [
+        {
+          "text": "That",
+          "start_ms": 45270,
+          "end_ms": 45534
+        },
+        {
+          "text": "is",
+          "start_ms": 45574,
+          "end_ms": 45734
+        },
+        {
+          "text": "80",
+          "start_ms": 45774,
+          "end_ms": 45934
+        }
+      ]
+    },
+    {
+      "start_ms": 45974,
+      "end_ms": 46960,
+      "words": [
+        {
+          "text": "times",
+          "start_ms": 45974,
+          "end_ms": 46304
+        },
+        {
+          "text": "faster.",
+          "start_ms": 46344,
+          "end_ms": 46740
+        }
+      ]
+    },
+    {
+      "start_ms": 46960,
+      "end_ms": 47702,
+      "words": [
+        {
+          "text": "Even",
+          "start_ms": 46960,
+          "end_ms": 47224
+        },
+        {
+          "text": "in",
+          "start_ms": 47264,
+          "end_ms": 47424
+        },
+        {
+          "text": "the",
+          "start_ms": 47464,
+          "end_ms": 47662
+        }
+      ]
+    },
+    {
+      "start_ms": 47702,
+      "end_ms": 48598,
+      "words": [
+        {
+          "text": "20th",
+          "start_ms": 47702,
+          "end_ms": 47966
+        },
+        {
+          "text": "century,",
+          "start_ms": 48006,
+          "end_ms": 48468
+        }
+      ]
+    },
+    {
+      "start_ms": 48598,
+      "end_ms": 49708,
+      "words": [
+        {
+          "text": "cables",
+          "start_ms": 48598,
+          "end_ms": 48994
+        },
+        {
+          "text": "would",
+          "start_ms": 49034,
+          "end_ms": 49364
+        },
+        {
+          "text": "only",
+          "start_ms": 49404,
+          "end_ms": 49668
+        }
+      ]
+    },
+    {
+      "start_ms": 49708,
+      "end_ms": 50686,
+      "words": [
+        {
+          "text": "reach",
+          "start_ms": 49708,
+          "end_ms": 50038
+        },
+        {
+          "text": "about",
+          "start_ms": 50078,
+          "end_ms": 50408
+        },
+        {
+          "text": "120",
+          "start_ms": 50448,
+          "end_ms": 50646
+        }
+      ]
+    },
+    {
+      "start_ms": 50686,
+      "end_ms": 51990,
+      "words": [
+        {
+          "text": "words",
+          "start_ms": 50686,
+          "end_ms": 51016
+        },
+        {
+          "text": "per",
+          "start_ms": 51056,
+          "end_ms": 51254
+        },
+        {
+          "text": "minute.",
+          "start_ms": 51294,
+          "end_ms": 51690
+        }
+      ]
+    },
+    {
+      "start_ms": 52160,
+      "end_ms": 52924,
+      "words": [
+        {
+          "text": "Since",
+          "start_ms": 52160,
+          "end_ms": 52490
+        },
+        {
+          "text": "1866,",
+          "start_ms": 52530,
+          "end_ms": 52794
+        }
+      ]
+    },
+    {
+      "start_ms": 52924,
+      "end_ms": 53968,
+      "words": [
+        {
+          "text": "there",
+          "start_ms": 52924,
+          "end_ms": 53254
+        },
+        {
+          "text": "has",
+          "start_ms": 53294,
+          "end_ms": 53492
+        },
+        {
+          "text": "always",
+          "start_ms": 53532,
+          "end_ms": 53928
+        }
+      ]
+    },
+    {
+      "start_ms": 53968,
+      "end_ms": 54842,
+      "words": [
+        {
+          "text": "been",
+          "start_ms": 53968,
+          "end_ms": 54232
+        },
+        {
+          "text": "a",
+          "start_ms": 54272,
+          "end_ms": 54432
+        },
+        {
+          "text": "cable",
+          "start_ms": 54472,
+          "end_ms": 54802
+        }
+      ]
+    },
+    {
+      "start_ms": 54842,
+      "end_ms": 55582,
+      "words": [
+        {
+          "text": "between",
+          "start_ms": 54842,
+          "end_ms": 55304
+        },
+        {
+          "text": "the",
+          "start_ms": 55344,
+          "end_ms": 55542
+        }
+      ]
+    },
+    {
+      "start_ms": 55582,
+      "end_ms": 56463,
+      "words": [
+        {
+          "text": "continents.",
+          "start_ms": 55582,
+          "end_ms": 56243
+        }
+      ]
+    },
+    {
+      "start_ms": 56463,
+      "end_ms": 57600,
+      "words": [
+        {
+          "text": "Telegraph",
+          "start_ms": 56463,
+          "end_ms": 57058
+        },
+        {
+          "text": "offices",
+          "start_ms": 57098,
+          "end_ms": 57560
+        }
+      ]
+    },
+    {
+      "start_ms": 57600,
+      "end_ms": 58446,
+      "words": [
+        {
+          "text": "like",
+          "start_ms": 57600,
+          "end_ms": 57864
+        },
+        {
+          "text": "this",
+          "start_ms": 57904,
+          "end_ms": 58168
+        },
+        {
+          "text": "one",
+          "start_ms": 58208,
+          "end_ms": 58406
+        }
+      ]
+    },
+    {
+      "start_ms": 58446,
+      "end_ms": 59254,
+      "words": [
+        {
+          "text": "lived",
+          "start_ms": 58446,
+          "end_ms": 58776
+        },
+        {
+          "text": "at",
+          "start_ms": 58816,
+          "end_ms": 58976
+        },
+        {
+          "text": "its",
+          "start_ms": 59016,
+          "end_ms": 59214
+        }
+      ]
+    },
+    {
+      "start_ms": 59254,
+      "end_ms": 59818,
+      "words": [
+        {
+          "text": "ends.",
+          "start_ms": 59254,
+          "end_ms": 59518
+        }
+      ]
+    },
+    {
+      "start_ms": 59988,
+      "end_ms": 61060,
+      "words": [
+        {
+          "text": "An",
+          "start_ms": 59988,
+          "end_ms": 60148
+        },
+        {
+          "text": "artist",
+          "start_ms": 60188,
+          "end_ms": 60584
+        },
+        {
+          "text": "summed",
+          "start_ms": 60624,
+          "end_ms": 61020
+        }
+      ]
+    },
+    {
+      "start_ms": 61060,
+      "end_ms": 61660,
+      "words": [
+        {
+          "text": "it",
+          "start_ms": 61060,
+          "end_ms": 61220
+        },
+        {
+          "text": "up",
+          "start_ms": 61260,
+          "end_ms": 61420
+        },
+        {
+          "text": "in",
+          "start_ms": 61460,
+          "end_ms": 61620
+        }
+      ]
+    },
+    {
+      "start_ms": 61660,
+      "end_ms": 62054,
+      "words": [
+        {
+          "text": "1866:",
+          "start_ms": 61660,
+          "end_ms": 61924
+        }
+      ]
+    },
+    {
+      "start_ms": 62054,
+      "end_ms": 62926,
+      "words": [
+        {
+          "text": "News",
+          "start_ms": 62054,
+          "end_ms": 62318
+        },
+        {
+          "text": "Received",
+          "start_ms": 62358,
+          "end_ms": 62886
+        }
+      ]
+    },
+    {
+      "start_ms": 62926,
+      "end_ms": 63666,
+      "words": [
+        {
+          "text": "Through",
+          "start_ms": 62926,
+          "end_ms": 63388
+        },
+        {
+          "text": "the",
+          "start_ms": 63428,
+          "end_ms": 63626
+        }
+      ]
+    },
+    {
+      "start_ms": 63666,
+      "end_ms": 64604,
+      "words": [
+        {
+          "text": "Atlantic",
+          "start_ms": 63666,
+          "end_ms": 64194
+        },
+        {
+          "text": "Cable",
+          "start_ms": 64234,
+          "end_ms": 64564
+        }
+      ]
+    },
+    {
+      "start_ms": 64604,
+      "end_ms": 65516,
+      "words": [
+        {
+          "text": "From",
+          "start_ms": 64604,
+          "end_ms": 64868
+        },
+        {
+          "text": "All",
+          "start_ms": 64908,
+          "end_ms": 65106
+        },
+        {
+          "text": "Parts",
+          "start_ms": 65146,
+          "end_ms": 65476
+        }
+      ]
+    },
+    {
+      "start_ms": 65516,
+      "end_ms": 66504,
+      "words": [
+        {
+          "text": "of",
+          "start_ms": 65516,
+          "end_ms": 65676
+        },
+        {
+          "text": "the",
+          "start_ms": 65716,
+          "end_ms": 65914
+        },
+        {
+          "text": "World.",
+          "start_ms": 65954,
+          "end_ms": 66284
+        }
+      ]
+    },
+    {
+      "start_ms": 66504,
+      "end_ms": 67218,
+      "words": [
+        {
+          "text": "Not",
+          "start_ms": 66504,
+          "end_ms": 66702
+        },
+        {
+          "text": "bad",
+          "start_ms": 66742,
+          "end_ms": 66940
+        },
+        {
+          "text": "for",
+          "start_ms": 66980,
+          "end_ms": 67178
+        }
+      ]
+    },
+    {
+      "start_ms": 67218,
+      "end_ms": 67988,
+      "words": [
+        {
+          "text": "a",
+          "start_ms": 67218,
+          "end_ms": 67378
+        },
+        {
+          "text": "slice",
+          "start_ms": 67418,
+          "end_ms": 67748
+        },
+        {
+          "text": "of",
+          "start_ms": 67788,
+          "end_ms": 67948
+        }
+      ]
+    },
+    {
+      "start_ms": 67988,
+      "end_ms": 68618,
+      "words": [
+        {
+          "text": "cable.",
+          "start_ms": 67988,
+          "end_ms": 68318
+        }
+      ]
+    }
+  ],
+  "input_hash": "b2c9def9ad8f78313f8673b6b78f378b28967cc6aceb9a5a82b8a080bdce2717"
+}
