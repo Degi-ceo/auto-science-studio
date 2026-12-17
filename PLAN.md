@@ -1332,3 +1332,46 @@ wzorce konkurencji, pakiet uploadu) są tu włączone w kolejność. Jeden etap 
 ### Etap 8 — wzorce i pakiet publikacji (z v3, Etapy 1 i 6)
 - Rozbiór konkurencji przez Gemini na komputerze Kamila (wymaga Remote Control i `agy`).
 - `output/upload.md`: tytuły, opis ze źródłami i rozdziałami, tagi, informacja o treści syntetycznej.
+
+## 14. Plan v6 — od szkicu do pierwszej publikacji (propozycja z 2026-12-17, czeka na akceptację)
+
+Cel: jeden film `south_sea_1720` gotowy do wrzucenia, a po drodze naprawa tego, co pokazał jego przegląd.
+Kolejność według wartości: najpierw to, co blokuje publikację, potem to, co przyspiesza następne odcinki.
+
+### Etap A — `south_sea_1720` do publikacji (blokuje: decyzje Kamila)
+1. Kamil: werdykty 9 twierdzeń w `chapters/ch01_monument/review.md` i decyzja o bloku 1 (narracja powtarza
+   napis z pomnika; przeredagowanie = nowe nagranie ok. 200 znaków, ok. 100 kredytów).
+2. Muzyka: plik Kamila w `manual/` (0 kredytów) albo ElevenLabs Music, jeden utwór ok. 65 s (cena przed
+   wywołaniem). Przed publikacją: warunki licencji muzyki ElevenLabs dla planu Starter (otwarte od 2026-12-11).
+3. Build bez `--draft`: wymaga werdyktów OK w `review.md` (v3 Etap 7, dziś niespełnione) — dopisać tę bramkę.
+4. Pakiet: `package.py` → `upload.md` (tytuł, opis ze źródłami i licencjami, tagi), 5 tytułów + 5 tekstów okładki.
+5. Pełny render, `watch`, przegląd, wysyłka Kamilowi. Publikuje Kamil.
+
+### Etap B — błędy systemu znalezione na `south_sea_1720` (0 kredytów)
+1. Build `--offline` nadpisuje w `review.md` sprawdzone cytaty na `UNVERIFIED_QUOTE`. Offline ma zostawiać
+   poprzednie werdykty i to mówić. Test.
+2. Pusty kadr przy wymianie elementów (0,4–1 s, np. 14,0 s): reguła kompilatora — po cięciu nowy element ma wejść
+   w ciągu 300 ms albo błąd z podpowiedzią (`dur: 0` dla ruchu kamery przy cięciu).
+3. Napisy na pełnoekranowej rycinie zakrywają dowód (podkreślenie „SOUTH SEA”). `place_captions` ma brać pod
+   uwagę znaczniki, nie tylko elementy; gdy nie ma miejsca — błąd zamiast cichego nałożenia.
+4. Punkty znaczników zgadywane na oko (3 rundy klatek). `--stills t --grid`: klatka z siatką współrzędnych
+   elementu, żeby punkt czytać z obrazu. Pole `size` dla znaczników (krótkie słowo = krótkie podkreślenie):
+   zmiana kontraktu storyboardu → wpis w §10.
+
+### Etap C — porządki (0 kredytów; częściowo Kamil)
+1. Kamil: merge PR #2, przestawienie PR #3 na `main`, merge.
+2. v3 Etap 8: sprzeczności w PLAN.md (limity słów, kolejność sekcji, stan §9), REPO_MAP, lista zadań.
+
+### Etap D — drugi odcinek szybciej niż pierwszy (koszt: głos, za zgodą)
+1. Nowy temat w domenie `history` lub `essay` od zera: `draft_storyboard --fetch-candidates` + Archive
+   (`prelinger`, `universal_newsreels`) — prawdziwe nagranie w filmie, nie tylko ryciny.
+2. Trafność kandydatów (dziś 2/6): zapytanie z encji skryptu (`sources`, nazwy, lata) zamiast słów bitu;
+   miara na `south_sea_1720` i drugim odcinku.
+3. Mierzyć czas od pomysłu do szkicu; cel: szkic z głosem w jednej sesji.
+
+### Etap E — wzorce konkurencji (wstrzymane do decyzji Kamila)
+v3 Etap 1 przez Gemini/`agy` na komputerze Kamila (Remote Control). Do tego czasu progi z `research_notes/`.
+
+### Koszty
+- Etap A: muzyka (jeśli ElevenLabs) i ewentualnie ok. 100 kredytów na poprawiony blok 1.
+- Etap D: głos drugiego odcinka, ok. 500 kredytów za 60 s. Każde wywołanie osobno za zgodą.
