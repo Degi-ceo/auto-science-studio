@@ -8,6 +8,7 @@ Exits with code 1 when a gate in the report fails.
 Writes <video dir>/watch/sheet_NN.jpg and report.md.
 """
 import argparse
+import json
 import re
 import subprocess
 import sys
@@ -107,6 +108,15 @@ def _gaps(video: Path, duration: float, has_audio: bool):
     return parse_gaps(p.stderr, duration)
 
 
+def silent_draft(video: Path) -> bool:
+    """A draft built without a voiceover: assemble.py left its effects at their own level and said so
+    ("normalized": false in the film's .json). Loudness and silence are not the draft's to pass."""
+    side = video.with_suffix(".json")
+    if not video.stem.endswith("_draft") or not side.is_file():
+        return False
+    return json.loads(side.read_text(encoding="utf-8")).get("normalized") is False
+
+
 def watch(video: Path, fps: float = 2.0, continuous: bool = False) -> tuple[Path, list[str]]:
     out_dir = video.parent / "watch"
     out_dir.mkdir(exist_ok=True)
@@ -154,13 +164,15 @@ def watch(video: Path, fps: float = 2.0, continuous: bool = False) -> tuple[Path
     failures += [f"shot {a:.1f}-{b:.1f} s lasts {b - a:.1f} s (limit {MAX_SHOT_S:g} s)" for a, b in long_shots]
     failures += [f"picture frozen {a:.1f}-{b:.1f} s" for a, b in frozen]
     lufs, peak = _ebur128(video) if loud else (None, None)
-    if lufs is not None and abs(lufs - TARGET_LUFS) > LUFS_TOLERANCE:
+    no_voice = silent_draft(video)
+    if not no_voice and lufs is not None and abs(lufs - TARGET_LUFS) > LUFS_TOLERANCE:
         failures.append(f"integrated loudness {lufs:.1f} LUFS (target {TARGET_LUFS:g} ± {LUFS_TOLERANCE:g})")
     if peak is not None and peak > MAX_TRUE_PEAK:
         failures.append(f"true peak {peak:.1f} dBTP (limit {MAX_TRUE_PEAK:g})")
     black, silent = _gaps(video, duration, bool(loud))
     failures += [f"black picture {a:.1f}-{b:.1f} s" for a, b in black]
-    failures += [f"silence {a:.1f}-{b:.1f} s" for a, b in silent]
+    if not no_voice:
+        failures += [f"silence {a:.1f}-{b:.1f} s" for a, b in silent]
     lines = [f"# Watch report: {video.name}", "",
              f"{len(thumbs) / fps:.1f} s, sampled at {fps:g} frames per second.", "", "## Contact sheets", ""]
     lines += [f"- {p.name}: {a:.1f}-{b:.1f} s" for p, a, b in sheets]
@@ -179,6 +191,8 @@ def watch(video: Path, fps: float = 2.0, continuous: bool = False) -> tuple[Path
                      else "- integrated loudness not measured")
     else:
         lines.append("- no audio track")
+    if no_voice:
+        lines.append("- silent draft (no voiceover, not normalized): loudness and silence checks skipped")
     lines += ["", "## Gate", ""]
     lines += [f"- FAIL: {f}" for f in failures] or ["- pass"]
     report = out_dir / "report.md"

@@ -1082,7 +1082,9 @@ Plan v5 zamknięty. Dalej punkty z §12/§13, które nie wymagają kredytów ani
   `main`, gdy praca się zaczęła):
   - **Miks niemego draftu** (`mix.finish(..., voiced=False)`, `assemble`): gdy żaden rozdział nie ma głosu, nie ma
     normalizacji do −14 LUFS — efekty świata zostają na swoich poziomach (zamiast +33 dB), limiter zostaje. Wynik ma
-    `"normalized": false`. Test `test_a_silent_draft_keeps_its_effect_levels`.
+    `"normalized": false`. Test `test_a_silent_draft_keeps_its_effect_levels`. Na `south_sea_1720`: wzmocnienie
+    0 dB, −46,9 LUFS (wcześniej +32,9 dB do −14,1). `watch` przy filmie `*_draft` z `"normalized": false` w swoim
+    `.json` pomija LUFS i ciszę (cichy szkic nie ma ich jak spełnić) i pisze to w raporcie; obraz bez zmian w bramce.
   - **Internet Archive** (`archive_video`, nowy dostawca `archive` w `history` i `essay`; `science` bez zmian):
     kontrakt `storyboard.schema.json` (enum `source.type`) i `domain.schema.json` (enum `providers`) rozszerzone.
     - Licencja z `licenseurl`, ściśle (§5).

@@ -242,7 +242,7 @@ Z czasem (`storyboard.compile_timeline`):
 | Plik | Co robi |
 |---|---|
 | `assemble.py` | `place` (start rozdziałów w filmie; przenikanie nakłada), `music_runs`, `film_drops`, `srt`, `chapters_yt`, `assemble` (obraz: `concat` lub `xfade`, dialog: `acrossfade`, muzyka, głośność) → `final_<kadr>.mp4`, `subtitles.srt`, `chapters_yt.txt`, `final_….json`. |
-| `watch.py` | `python -m studio.watch <mp4> [--fps 2] [--continuous] [--chapter]`: arkusze klatek z czasami (`watch/sheet_NN.jpg`), cięcia i długości ujęć, zamrożony obraz, czerń, cisza, LUFS i true peak, `report.md` z sekcją „Gate”; kod 1 przy niespełnionej bramce. |
+| `watch.py` | `python -m studio.watch <mp4> [--fps 2] [--continuous] [--chapter]`: arkusze klatek z czasami (`watch/sheet_NN.jpg`), cięcia i długości ujęć, zamrożony obraz, czerń, cisza, LUFS i true peak, `report.md` z sekcją „Gate”; kod 1 przy niespełnionej bramce. Cichy szkic (`*_draft` z `"normalized": false`) nie jest sprawdzany z LUFS ani ciszy. |
 | `package.py` | `python -m studio.package --episode <slug> [--draft]`: `output/upload.md` (tytuł, opis z rozdziałami, źródłami i informacją o AI, tagi, przypięty komentarz z liczbą cytatów na źródło, ustawienia YouTube, lista „Not ready”) i `output/editor_notes.md` (plan ujęć każdego rozdziału z jego startem w filmie i muzyką). |
 
 ### Dane

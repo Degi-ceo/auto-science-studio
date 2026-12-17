@@ -52,3 +52,25 @@ def test_each_tile_shows_the_frame_of_its_printed_time(tmp_path, rate, expected)
     _marker_video(video, rate)
     files = watch._frames(video, 2.0, tmp_path)
     assert _frame_numbers(files) == expected
+
+
+def _quiet_draft(folder, normalized):
+    import json
+    import subprocess
+    video = folder / "final_short_9x16_draft.mp4"
+    subprocess.run(["ffmpeg", "-v", "error", "-y", "-f", "lavfi", "-i", "testsrc2=s=320x568:r=30:d=4",
+                    "-f", "lavfi", "-i", "anoisesrc=c=pink:a=0.002:d=4", "-shortest",
+                    "-c:v", "libx264", "-pix_fmt", "yuv420p", "-c:a", "aac", str(video)], check=True)
+    video.with_suffix(".json").write_text(json.dumps({"normalized": normalized}), encoding="utf-8")
+    return video
+
+
+def test_a_silent_draft_is_not_failed_for_its_loudness(tmp_path):
+    report, failures = watch.watch(_quiet_draft(tmp_path, normalized=False))
+    assert not [f for f in failures if "loudness" in f or "silence" in f]
+    assert "loudness and silence checks skipped" in report.read_text()
+
+
+def test_a_normalized_film_is_still_held_to_the_loudness_target(tmp_path):
+    _, failures = watch.watch(_quiet_draft(tmp_path, normalized=True))
+    assert any("loudness" in f for f in failures)
