@@ -748,8 +748,12 @@ def drift_at(keys: list[dict], beats: list[dict], drops: list[list[int]], ms: in
 
 
 def camera_at(keys: list[dict], ms: int, easing: str = "smooth_cubic") -> tuple[float, float, float]:
-    """The camera at `ms`, as state.ts cameraAt computes it (without the small drift)."""
+    """The camera at `ms`, as state.ts cameraAt computes it (without the small drift). A move starts from
+    wherever the camera is when it begins; those starts are worked out once, in order (linear, not a
+    recursion per move: a word-locked edit has dozens of moves)."""
     ease = EASINGS[easing]
+    starts: list[tuple[float, float, float]] = []
+
     def at(t: int, upto: int) -> tuple[float, float, float]:
         v = (keys[0]["x"], keys[0]["y"], keys[0]["scale"])
         for i in range(1, upto):
@@ -759,11 +763,13 @@ def camera_at(keys: list[dict], ms: int, easing: str = "smooth_cubic") -> tuple[
             if k["cut"] or k["dur_ms"] <= 0:
                 v = (k["x"], k["y"], k["scale"])
                 continue
-            x0, y0, s0 = at(k["at_ms"], i)
+            x0, y0, s0 = starts[i]
             p = ease(min(1.0, max(0.0, (t - k["at_ms"]) / k["dur_ms"])))
             v = (x0 + (k["x"] - x0) * p, y0 + (k["y"] - y0) * p,
                  math.exp(math.log(s0) + (math.log(k["scale"]) - math.log(s0)) * p))
         return v
+    for i, k in enumerate(keys):
+        starts.append(at(k["at_ms"], i) if i else (k["x"], k["y"], k["scale"]))
     return at(ms, len(keys))
 
 

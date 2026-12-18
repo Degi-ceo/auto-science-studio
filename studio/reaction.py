@@ -12,6 +12,7 @@ longer than GAP_MAX_MS without a visual event. Measured on longform_test_atlanti
 """
 from __future__ import annotations
 
+import math
 import re
 
 REACTION_MIN = 0.8
@@ -21,6 +22,10 @@ REACT_AFTER_MS = 400
 QUICK_CAMERA_MS = 1200      # a camera move this short is an edit; a longer one is a drift
 PHRASE_JOIN_MS = 250        # key words closer than this make one phrase
 NOT_VISUAL = {"exit", "still", "hush"}
+CAMERA_DOS = {"push", "pull", "punch"}   # counted through the camera keys they make, if the frame moves
+CAMERA_MIN_ZOOM = 0.04
+CAMERA_MIN_SHIFT = 0.03
+HOLD_MAX_MS = 3500        # a still (the question held open) may stand this long without change
 
 STOP = set("""a an the and or but nor so yet of to in on at by for with from into onto over under after before
 about above below between through during without within against among across upon off out up down
@@ -107,14 +112,46 @@ def key_phrases(words: list, names: list[str] | None = None) -> list[dict]:
     return phrases
 
 
+def visual_spans(tl: dict) -> list[tuple[int, int]]:
+    """(start, end) of everything the eye registers as a change: events on the table (not exits, holds,
+    hushes or camera actions; an entrance or a line drawn out moves for its dur_ms) and camera keys that
+    really move the frame (a cut, or a quick move that changes the zoom by CAMERA_MIN_ZOOM or shifts the view
+    by CAMERA_MIN_SHIFT of the frame width). A pull when the camera already shows the whole table changes
+    nothing and is not a reaction; a slow drift is not an edit."""
+    from studio.storyboard import camera_at
+
+    spans = {(e["at_ms"], e["at_ms"] + max(0, e.get("dur_ms", 0))) for e in tl["events"]
+             if e["do"] not in NOT_VISUAL and e["do"] not in CAMERA_DOS}
+    keys = tl.get("camera", [])
+    width = tl.get("width", 1920)
+    for i, k in enumerate(keys):
+        if k["at_ms"] <= 0 or (not k.get("cut") and k.get("dur_ms", 0) > QUICK_CAMERA_MS):
+            continue
+        x0, y0, s0 = camera_at(keys, k["at_ms"] - 1)
+        zoom = abs(k["scale"] / s0 - 1)
+        shift = math.hypot(k["x"] - x0, k["y"] - y0) * s0 / width
+        if zoom >= CAMERA_MIN_ZOOM or shift >= CAMERA_MIN_SHIFT:
+            spans.add((k["at_ms"], k["at_ms"] + (0 if k.get("cut") else k.get("dur_ms", 0))))
+    return sorted(spans)
+
+
 def visual_times(tl: dict) -> list[int]:
-    """Start times of everything the eye registers as a change: events (not exits, holds or hushes),
-    camera cuts and quick camera moves."""
-    times = {e["at_ms"] for e in tl["events"] if e["do"] not in NOT_VISUAL}
-    for k in tl.get("camera", []):
-        if k["at_ms"] > 0 and (k.get("cut") or k.get("dur_ms", 0) <= QUICK_CAMERA_MS):
-            times.add(k["at_ms"])
-    return sorted(times)
+    """Start times of visual_spans: the moments the picture answers something."""
+    return sorted({a for a, _ in visual_spans(tl)})
+
+
+def still_gaps(tl: dict) -> list[tuple[int, int]]:
+    """(length, start) of the stretches where nothing on screen changes, longest first. A stretch with a
+    deliberate hold in it (still: the question stays open, the music drops) may stand up to HOLD_MAX_MS."""
+    holds = [e["at_ms"] for e in tl["events"] if e["do"] == "still"]
+    out, cursor = [], 0
+    for a, z in visual_spans(tl) + [(tl["duration_ms"], tl["duration_ms"])]:
+        if a > cursor:
+            hold = a - cursor <= HOLD_MAX_MS and any(cursor - 50 <= h < a for h in holds)
+            if not hold:
+                out.append((a - cursor, cursor))
+        cursor = max(cursor, z)
+    return sorted(out, reverse=True)
 
 
 def measure(tl: dict, words: list, names: list[str] | None = None) -> dict:
@@ -123,8 +160,7 @@ def measure(tl: dict, words: list, names: list[str] | None = None) -> dict:
     phrases = key_phrases(words, names)
     misses = [p for p in phrases
               if not any(p["start_ms"] - REACT_BEFORE_MS <= v <= p["end_ms"] + REACT_AFTER_MS for v in vis)]
-    edges = [0] + vis + [tl["duration_ms"]]
-    gaps = sorted(((b - a, a) for a, b in zip(edges, edges[1:])), reverse=True)
+    gaps = still_gaps(tl)
     dur_s = tl["duration_ms"] / 1000
     return {"duration_s": round(dur_s, 1), "events": len(vis),
             "events_per_10s": round(len(vis) / dur_s * 10, 1) if dur_s else 0.0,

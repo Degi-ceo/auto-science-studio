@@ -40,10 +40,14 @@ def test_reaction_counts_events_near_the_words_and_gaps():
     assert "stretches without any change on screen" in probs[1]
 
 
-def test_exits_and_slow_drifts_are_not_reactions_but_quick_moves_are():
-    t = {"duration_ms": 2000, "events": [{"at_ms": 400, "do": "exit", "on": "x"}],
-         "camera": [{"at_ms": 0, "dur_ms": 0, "cut": True}, {"at_ms": 900, "dur_ms": 5000},
-                    {"at_ms": 1200, "dur_ms": 600}]}
+def test_exits_slow_drifts_and_moves_that_change_nothing_are_not_reactions():
+    K = lambda at, dur, scale, x=960, cut=False: {"at_ms": at, "dur_ms": dur, "cut": cut, "x": x, "y": 540,
+                                                  "scale": scale}
+    t = {"duration_ms": 3000, "width": 1920,
+         "events": [{"at_ms": 400, "do": "exit", "on": "x"}, {"at_ms": 1200, "do": "push", "on": "x"},
+                    {"at_ms": 2500, "do": "pull"}],
+         "camera": [K(0, 0, 1.0, cut=True), K(900, 5000, 1.3), K(1200, 600, 1.4),
+                    K(2500, 600, 1.4)]}           # the pull ends where the camera already is: no change
     assert reaction.visual_times(t) == [1200]
 
 
