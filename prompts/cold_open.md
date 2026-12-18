@@ -44,9 +44,12 @@ any block.
 ## Rule for the shots (scenes.json)
 
 What is on screen says no more than the sources. For every shot, name the claim quote that each visible
-thing comes from: the place, the ship, the building, what people do, the time of day, the weather. A
-`place` shot starts plain (grey day, a few low houses, no pier, no rain, no night) and a detail goes in only
-when a quote has it. Built scenes say "reconstruction" or "schematic" in the label. A print or an object is
+thing comes from: the place, the ship, the building, what people do, the time of day, the weather.
+People, ships and buildings are never built from bpy shapes: a place with people in it is a
+`parallax_scene` of an archive print of that place (Met, Commons, RMG, Archive), split into planes in
+depth; the Blender scenes themselves are only maps, technical cutaways, documents in perspective and an
+object on a plinth. Choose a print made at the time or of the event; if none exists, show the nearest
+document instead of inventing a scene. Built scenes (cutaways) say "schematic" in the label. A print or an object is
 labelled with what its record says (title, maker, date), never with the date of the story when the record
 gives another. The shot must show what the voice says at that moment: check each `at` word against the
 picture.

@@ -3,6 +3,7 @@ import copy
 import json
 import math
 import shutil
+from pathlib import Path
 
 import numpy as np
 import pytest
@@ -181,11 +182,12 @@ def record(tmp_path, **over):
 
 def test_audit_passes_a_sourced_scene_and_lists_every_credit(pilot, tmp_path):
     _, ch, scenes = pilot
-    recs = {"ships": record(tmp_path), "cable": record(tmp_path, license="CC0", author="The Met")}
+    recs = {"ships": record(tmp_path), "cable": record(tmp_path, license="CC0", author="The Met"),
+            "harbour": record(tmp_path, license="CC0", author="Robert Charles Dudley")}
     problems, manifest = audit_scene.audit(scenes, recs, WORLD, ch.view)
     assert problems == []
     whats = " ".join(m["what"] for m in manifest)
-    assert "ships" in whats and "cable" in whats and "Inter" in whats and "land outlines" in whats
+    assert "ships" in whats and "cable" in whats and "harbour" in whats and "Inter" in whats and "land outlines" in whats
     assert "procedural" in " ".join(m["author"] for m in manifest)
     out = audit_scene.write_credits(manifest, tmp_path / "out", "Pilot")
     assert "| typeface Inter |" in out.read_text()
@@ -374,27 +376,57 @@ def test_rain_is_seeded_and_only_where_the_shot_asks():
     assert np.array_equal(np.asarray(wet), np.asarray(again))
 
 
-def test_place_shot_needs_a_title_and_gets_an_arrival_hit(pilot):
+def test_place_shots_are_gone_and_a_parallax_scene_shows_a_print(pilot):
     ep, ch, scenes = pilot
+    old = copy.deepcopy(scenes)
+    old["shots"][1] = {"id": "shore", "type": "place", "at": old["shots"][1]["at"], "title": "Valentia"}
+    errs = pipeline.check_scenes(old, ch.view)
+    assert len(errs) == 1 and "parallax_scene" in errs[0]
     bad = copy.deepcopy(scenes)
-    shore = next(s for s in bad["shots"] if s["type"] == "place")
-    del shore["title"]
-    assert any("needs 'title'" in e for e in pipeline.check_scenes(bad, ch.view))
+    shore = next(s for s in bad["shots"] if s["type"] == "parallax_scene")
+    shore["cast"] = "cable"
+    assert any("shows a print" in e for e in pipeline.check_scenes(bad, ch.view))
+    del shore["cast"]
+    assert any("needs 'cast'" in e for e in pipeline.check_scenes(bad, ch.view))
+
+
+def test_parallax_scene_gets_an_arrival_whoosh_and_a_click_on_its_mark(pilot):
+    ep, ch, scenes = pilot
     pl = pipeline.plan(scenes, ch.view, timed_words(ch.view), 30000, WORLD)
-    sp = next(s for s in pl["shots"] if s["type"] == "place")
+    sp = next(s for s in pl["shots"] if s["type"] == "parallax_scene")
     assert any(h["kind"] == "whoosh" and abs(h["at_s"] - sp["start_s"] - 0.05) < 1e-3 for h in pl["hits"])
+    assert any(h["why"] == f"{sp['id']}: mark" for h in pl["hits"])
+
+
+def _toy_print(path: Path) -> Path:
+    """Sky on top, a dark hill with a sharp skyline, a ruled field below."""
+    w, h = 320, 200
+    yy, xx = np.mgrid[0:h, 0:w]
+    a = np.full((h, w, 3), 210, np.uint8)
+    hill = yy > 80 + 25 * np.sin(xx / 40)
+    a[hill] = 90
+    a[(yy > 140) & (xx % 12 < 2)] = 30
+    Image.fromarray(a).save(path)
+    return path
 
 
 @pytest.mark.skipif(not shutil.which("blender"), reason="Blender is not installed")
-def test_scene_builder_renders_a_place_with_its_red_key_building(tmp_path):
-    shot = {"id": "p", "type": "place", "title": "Test", "figures": 2, "haze": 0.0,
-            "camera": {"move": "hold"}}
-    job = {"world": WORLD, "shot": shot, "assets": {},
-           "render": {"width": 192, "height": 108, "fps": 24, "samples": 1, "frames": 10, "only": [5],
+def test_scene_builder_renders_a_print_in_depth_with_its_title_and_red_mark(tmp_path):
+    from studio import depth_layers
+    src = _toy_print(tmp_path / "print.png")
+    data = depth_layers.split(src, tmp_path / "layers", {"bands": 3, "subject": "none"}, WORLD["parallax"]["grade"])
+    shot = {"id": "p", "type": "parallax_scene", "cast": "x", "title": "Test", "haze": 0.0, "beam": False,
+            "mark": {"x": 0.3, "y": 0.75, "w": 0.4, "h": 0.1, "kind": "underline"}, "mark_at": 0.0,
+            "camera": {"move": "truck", "amount": 1.0}}
+    px = {"size": data["size"], "layers": [vars(l) for l in data["layers"]],
+          "accent_layer": depth_layers.layer_at(data, 0.5, 0.85)}
+    job = {"world": WORLD, "shot": shot, "assets": {}, "parallax": px,
+           "render": {"width": 192, "height": 108, "fps": 24, "samples": 1, "frames": 10, "only": [9],
                       "out": str(tmp_path / "f")}}
     pipeline.run_blender(job, tmp_path / "job.json")
-    a = np.asarray(Image.open(tmp_path / "f" / "00005.png").convert("RGB"), dtype=int)
-    assert ((a[..., 0] - a[..., 1] > 60) & (a[..., 0] > 120)).any()   # the outline and the cable
+    a = np.asarray(Image.open(tmp_path / "f" / "00009.png").convert("RGB"), dtype=int)
+    assert ((a[..., 0] - a[..., 1] > 60) & (a[..., 0] > 120)).any()   # the red mark
+    assert (a.mean(-1) > 150).any() and (a.mean(-1) < 60).any()       # sky and hill both on screen
 
 
 # --- round 3: render speed ---------------------------------------------------------------------------

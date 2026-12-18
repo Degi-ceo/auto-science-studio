@@ -28,7 +28,7 @@ import numpy as np
 from jsonschema import Draft7Validator
 from PIL import Image, ImageDraw, ImageFont
 
-from studio import align, assets, audio, config, domain, mix, sound_gen, tts_text
+from studio import align, assets, audio, config, depth_layers, domain, mix, sound_gen, tts_text
 from studio.blender import audit_scene, geom
 
 SCHEMA = config.ROOT_DIR / "schemas" / "scenes.schema.json"
@@ -42,7 +42,8 @@ MAP_ASPECT = 0.62
 KOKORO_DIR = config.CACHE_DIR / "kokoro"
 KOKORO_FILES = {"model": "kokoro-v1.0.int8.onnx", "voices": "voices-v1.0.bin"}
 KOKORO_URL = "https://github.com/thewh1teagle/kokoro-onnx/releases/download/model-files-v1.0/"
-TYPE_FIELDS = {"map": ["map"], "document": ["cast"], "hero": ["title"], "cutaway": ["layers"], "place": ["title"]}
+TYPE_FIELDS = {"map": ["map"], "document": ["cast"], "hero": ["title"], "cutaway": ["layers"],
+               "parallax_scene": ["cast"]}
 
 
 class PipelineError(Exception):
@@ -72,6 +73,9 @@ def check_scenes(scenes: dict, view: dict) -> list[str]:
     """Schema, then what a schema cannot say: anchors name real words in order, each type has its fields,
     a cutaway has exactly one red layer, a document shows a print and a hero a cutout."""
     schema = json.loads(SCHEMA.read_text(encoding="utf-8"))
+    if any(sh.get("type") == "place" for sh in scenes.get("shots", [])):
+        return ["shot type 'place' was removed: people, ships and buildings are not built from bpy shapes; "
+                "show an archive print of the place in depth with 'parallax_scene'"]
     errs = [f"scenes.json {'/'.join(map(str, e.path)) or '(root)'}: {e.message}"
             for e in sorted(Draft7Validator(schema).iter_errors(scenes), key=lambda e: list(e.path))]
     if errs:
@@ -114,9 +118,9 @@ def check_scenes(scenes: dict, view: dict) -> list[str]:
             targets = [p for p in sh["map"]["places"] if p.get("target")]
             if len(targets) != 1:
                 errs.append(f"{name}: exactly one place is the target (has {len(targets)})")
-        if sh["type"] in ("document", "hero") and sh.get("cast"):
+        if sh["type"] in ("document", "hero", "parallax_scene") and sh.get("cast"):
             el = cast.get(sh["cast"])
-            want = "print" if sh["type"] == "document" else "cutout"
+            want = "cutout" if sh["type"] == "hero" else "print"
             if el and el["kind"] != want:
                 errs.append(f"{name}: a {sh['type']} shot shows a {want}, cast '{el['id']}' is a {el['kind']}")
     errs += cold_open_problems(scenes, view)
@@ -231,8 +235,11 @@ def plan(scenes: dict, view: dict, words: list, voice_ms: int, world: dict) -> d
                          "why": f"{sh['id']}: target"})
         if sh["type"] == "hero":
             hits.append({"at_s": sp["start_s"] + 0.05, "kind": "boom", "why": f"{sh['id']}: reveal"})
-        if sh["type"] == "place":
+        if sh["type"] == "parallax_scene":
             hits.append({"at_s": sp["start_s"] + 0.05, "kind": "whoosh", "why": f"{sh['id']}: arrival"})
+            if sh.get("mark"):
+                hits.append({"at_s": sp["start_s"] + span * sh.get("mark_at", 0.4), "kind": "click",
+                             "why": f"{sh['id']}: mark"})
         if sh["type"] == "cutaway":
             hits.append({"at_s": sp["start_s"] + span * sh.get("reveal", [0.1, 0.55])[0], "kind": "whoosh",
                          "why": f"{sh['id']}: reveal"})
@@ -244,6 +251,30 @@ def plan(scenes: dict, view: dict, words: list, voice_ms: int, world: dict) -> d
         if not kept or h["at_s"] - kept[-1]["at_s"] >= 0.25:
             kept.append({**h, "at_s": round(h["at_s"], 3)})
     return {"fps": fps, "duration_s": round(dur, 3), "shots": shots, "hits": kept}
+
+
+# --- parallax planes --------------------------------------------------------------------------------
+
+PARALLAX_KEYS = ("bands", "splits", "subject", "subject_box", "focus")
+
+
+def parallax_layers(sh: dict, rec: dict, world: dict, dest: Path) -> dict:
+    """The print of a parallax_scene split into planes (cached); which plane carries the red mark."""
+    spec = {k: sh[k] for k in PARALLAX_KEYS if k in sh}
+    if "overlap" in sh:
+        spec["reveal"] = sh["overlap"]
+    if "focus" not in spec and sh.get("mark"):
+        a = sh["mark"]
+        spec["focus"] = {"x": a["x"] + a["w"] / 2, "y": a["y"] + a["h"] / 2}
+    try:
+        data = depth_layers.split(Path(rec["abs_path"]), dest, spec, world.get("parallax", {}).get("grade", {}))
+    except depth_layers.LayerError as e:
+        raise PipelineError([f"shot '{sh['id']}': {e}"])
+    out = {"size": data["size"], "layers": [vars(l) for l in data["layers"]], "notes": data["notes"]}
+    if sh.get("mark"):
+        a = sh["mark"]
+        out["accent_layer"] = depth_layers.layer_at(data, a["x"] + a["w"] / 2, a["y"] + a["h"])
+    return out
 
 
 # --- map geometry -----------------------------------------------------------------------------------
@@ -572,6 +603,8 @@ def build_chapter(ep, ch, draft: bool, stills_only: bool = False, log=print) -> 
              "render": {**rs, "frames": frames, "only": only, "out": str(dest)}}
         if sh["type"] == "map":
             j["map"] = map_geometry(sh["map"]["places"], labels=sh["map"].get("labels"))
+        if sh["type"] == "parallax_scene":
+            j["parallax"] = parallax_layers(sh, recs[sh["cast"]], world, work / "layers" / sh["id"])
         return j
 
     # 6. stills sheet

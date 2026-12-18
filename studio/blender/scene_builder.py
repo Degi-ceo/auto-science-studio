@@ -20,7 +20,7 @@ import bpy  # type: ignore[import-not-found]
 sys.path.insert(0, str(Path(__file__).resolve().parents[2]))
 from studio.blender import geom  # noqa: E402
 
-TYPES = ("map", "document", "hero", "cutaway", "place")
+TYPES = ("map", "document", "hero", "cutaway", "parallax_scene")
 # EEVEE switches that cost time on a software GPU (Mesa llvmpipe); worlds/<id>.json render.eevee overrides
 EEVEE_DEFAULTS = {"soft_shadows": True, "gtao": True, "bloom": True, "shadow_cube": 1024, "shadow_cascade": 2048,
                   "dof": True, "volumetrics": True}
@@ -609,246 +609,138 @@ def build_cutaway(world: dict, shot: dict, job: dict):
     return base, update
 
 
-# --- place: a procedural street or harbour, mannequin figures, a giant title behind ---------------------
+# --- parallax_scene: an archive print split into planes in depth (people, ships, places come from prints) ---
 
-def limb(name: str, p0, p1, r: float, mat) -> bpy.types.Object:
-    """An ellipsoid from joint p0 to joint p1 (a mannequin segment)."""
-    from mathutils import Vector  # type: ignore[import-not-found]
-    v0, v1 = Vector(p0), Vector(p1)
-    bpy.ops.mesh.primitive_uv_sphere_add(segments=16, ring_count=8, radius=1, location=(v0 + v1) / 2)
-    ob = bpy.context.object
-    ob.name = name
-    ob.scale = (r, r, max(r, (v1 - v0).length / 2 + r * 0.35))
-    ob.rotation_mode = "QUATERNION"
-    ob.rotation_quaternion = (v1 - v0).to_track_quat("Z", "Y")
-    ob.data.materials.append(mat)
-    for poly in ob.data.polygons:
-        poly.use_smooth = True
-    return ob
-
-
-# Joints of a 1.75 m mannequin facing +Y (x right, z up), per pose.
-POSES = {
-    "stand": {"pelvis": (0, 0, 0.95), "neck": (0, 0, 1.48), "head": (0, 0.01, 1.63),
-              "hands": [(0.24, 0.02, 0.78), (-0.24, 0.02, 0.78)], "elbows": [(0.24, -0.02, 1.1), (-0.24, -0.02, 1.1)],
-              "knees": [(0.1, 0.03, 0.5), (-0.1, 0.03, 0.5)], "feet": [(0.11, 0.05, 0.06), (-0.11, 0.05, 0.06)]},
-    "haul": {"pelvis": (0, 0, 0.92), "neck": (0, -0.24, 1.42), "head": (0, -0.27, 1.57),
-             "hands": [(0.07, 0.42, 1.0), (-0.07, 0.3, 1.0)], "elbows": [(0.2, 0.1, 1.1), (-0.2, 0.02, 1.12)],
-             "knees": [(0.11, 0.33, 0.52), (-0.11, -0.12, 0.48)], "feet": [(0.11, 0.52, 0.06), (-0.11, -0.42, 0.06)]},
-    "point": {"pelvis": (0, 0, 0.95), "neck": (0, 0.02, 1.48), "head": (0, 0.04, 1.63),
-              "hands": [(0.32, 0.62, 1.5), (-0.24, 0.02, 0.8)], "elbows": [(0.27, 0.3, 1.43), (-0.25, -0.02, 1.1)],
-              "knees": [(0.1, 0.05, 0.5), (-0.1, 0.0, 0.5)], "feet": [(0.11, 0.1, 0.06), (-0.11, -0.04, 0.06)]},
-}
+def layer_material(name: str, path: str, strength: float) -> bpy.types.Material:
+    """A print layer as light, not as a lit surface: the grade was done on the picture (noir), so the
+    plane shows it as it is; fog in front of it still dims and pales the far planes."""
+    m = bpy.data.materials.new(name)
+    m.use_nodes = True
+    nt = m.node_tree
+    for n in list(nt.nodes):
+        nt.nodes.remove(n)
+    tex = nt.nodes.new("ShaderNodeTexImage")
+    tex.image = bpy.data.images.load(path, check_existing=True)
+    tex.interpolation = "Cubic"
+    tex.extension = "EXTEND"
+    em = nt.nodes.new("ShaderNodeEmission")
+    em.inputs["Strength"].default_value = strength
+    tr = nt.nodes.new("ShaderNodeBsdfTransparent")
+    mix = nt.nodes.new("ShaderNodeMixShader")
+    out = nt.nodes.new("ShaderNodeOutputMaterial")
+    nt.links.new(tex.outputs["Color"], em.inputs["Color"])
+    nt.links.new(tex.outputs["Alpha"], mix.inputs["Fac"])
+    nt.links.new(tr.outputs[0], mix.inputs[1])
+    nt.links.new(em.outputs[0], mix.inputs[2])
+    nt.links.new(mix.outputs[0], out.inputs["Surface"])
+    m.blend_method = "BLEND"
+    m.shadow_method = "NONE"
+    m.show_transparent_back = False
+    return m
 
 
-def figure(world: dict, loc, yaw: float, pose: str, mat=None) -> bpy.types.Object:
-    """A smooth pale mannequin (no face, no clothes), standing at loc and turned by yaw (radians)."""
-    j = POSES[pose]
-    mat = mat or material("bf_figure", world["figure"]["color"], world["figure"]["roughness"])
-    root = bpy.data.objects.new("bf_figure", None)
-    bpy.context.collection.objects.link(root)
-    root.location = loc
-    root.rotation_euler = (0, 0, yaw)
-    px, py, pz = j["pelvis"]
-    nx, ny, nz = j["neck"]
-    parts = [limb("torso", (px, py, pz + 0.08), (nx, ny, nz - 0.08), 0.17, mat),
-             limb("hips", (px, py, pz - 0.02), (px, py, pz + 0.12), 0.15, mat)]
-    bpy.ops.mesh.primitive_uv_sphere_add(segments=20, ring_count=10, radius=0.105, location=j["head"])
-    head = bpy.context.object
-    head.scale = (0.9, 1.0, 1.15)
-    head.data.materials.append(mat)
-    parts.append(head)
-    for side, sx in ((0, 1), (1, -1)):
-        sh = (nx + sx * 0.2, ny, nz - 0.04)
-        hip = (px + sx * 0.1, py, pz - 0.04)
-        parts.append(limb("upper_arm", sh, j["elbows"][side], 0.055, mat))
-        parts.append(limb("fore_arm", j["elbows"][side], j["hands"][side], 0.045, mat))
-        parts.append(limb("thigh", hip, j["knees"][side], 0.075, mat))
-        parts.append(limb("shin", j["knees"][side], j["feet"][side], 0.058, mat))
-    for ob in parts:
-        for poly in ob.data.polygons:
-            poly.use_smooth = True
-        ob.parent = root
-    return root
+def build_parallax(world: dict, shot: dict, job: dict):
+    """An archive print in depth: its planes (studio/depth_layers.py) stood at different distances, each
+    sized so that from the start pose they line up into the original picture; the camera moves and the
+    near planes slide against the far ones. Fog between them, the title between the farthest plane and the
+    next, a red mark drawn on the plane that holds the marked place."""
+    px = job["parallax"]
+    iw, ih = px["size"]
+    layers = px["layers"]
+    lens = shot.get("lens", 35)
+    half = 18.0 / lens                                   # tan(hfov/2), 36 mm sensor
+    aspect = job["render"]["width"] / job["render"]["height"]
+    dn = shot.get("depth", {})
+    far, near = dn.get("far", 40.0), dn.get("near", 12.0)
+    bands = [l for l in layers if l["kind"] == "band"]
+    # inverse depth spaced evenly: equal steps of parallax between neighbouring planes
+    inv = [1 / far + (1 / near - 1 / far) * i / max(1, len(bands) - 1) for i in range(len(bands))]
+    dist = {l["order"]: 1 / v for l, v in zip(bands, inv)}
+    for l in layers:
+        if l["kind"] == "subject":
+            dist[l["order"]] = near * 0.8
+    over = shot.get("overscan", 1.18)
+    fy = shot.get("frame_y", 0.5)                        # which part of the print's height the frame shows
+    z0 = 2.0
 
+    def plane_dims(d: float) -> tuple[float, float]:
+        vis_w = 2 * d * half
+        w_m = max(over * vis_w, over * vis_w / aspect * iw / ih)
+        return w_m, w_m * ih / iw
 
-def gable(name: str, w: float, d: float, h: float, roof_h: float, loc, mat, roof_mat=None):
-    """A house: a box w x d x h with a pitched roof whose ridge runs along x. Returns (body, roof)."""
-    import bmesh  # type: ignore[import-not-found]
-    x, y, z = loc
-    body = box(name, (w, d, h), (x, y, z + h / 2), mat)
-    me = bpy.data.meshes.new(name + "_roof")
-    bm = bmesh.new()
-    o = 0.12
-    v = [bm.verts.new(c) for c in ((-w / 2 - o, -d / 2 - o, 0), (w / 2 + o, -d / 2 - o, 0), (w / 2 + o, 0, roof_h),
-                                   (-w / 2 - o, 0, roof_h), (-w / 2 - o, d / 2 + o, 0), (w / 2 + o, d / 2 + o, 0))]
-    bm.faces.new((v[0], v[1], v[2], v[3]))
-    bm.faces.new((v[3], v[2], v[5], v[4]))
-    bm.faces.new((v[0], v[3], v[4]))
-    bm.faces.new((v[1], v[5], v[2]))
-    bm.faces.new((v[0], v[4], v[5], v[1]))
-    bm.normal_update()
-    bm.to_mesh(me)
-    bm.free()
-    roof = bpy.data.objects.new(name + "_roof", me)
-    bpy.context.collection.objects.link(roof)
-    roof.location = (x, y, z + h)
-    roof.data.materials.append(roof_mat or mat)
-    return body, roof
+    def to_world(d: float, x: float, y: float) -> tuple[float, float, float]:
+        w_m, h_m = plane_dims(d)
+        return ((x - 0.5) * w_m, d, z0 + (fy - y) * h_m)
 
+    strength = world.get("parallax", {}).get("exposure", 1.0)
+    for l in layers:
+        d = dist[l["order"]]
+        w_m, h_m = plane_dims(d)
+        bpy.ops.mesh.primitive_plane_add(size=1, location=to_world(d, 0.5, 0.5))
+        ob = bpy.context.object
+        ob.name = f"bf_layer{l['order']}"
+        ob.scale = (w_m, h_m, 1)
+        ob.rotation_euler = (math.radians(90), 0, 0)
+        ob.data.materials.append(layer_material(f"bf_layer{l['order']}", l["path"], strength))
 
-def outline(ob: bpy.types.Object, mat, thick: float = 0.045) -> bpy.types.Object:
-    """A red line drawing over an object's edges (a wireframe copy), the 'this one' marker of the style."""
-    cp = ob.copy()
-    cp.data = ob.data.copy()
-    bpy.context.collection.objects.link(cp)
-    cp.data.materials.clear()
-    cp.data.materials.append(mat)
-    wf = cp.modifiers.new("wire", "WIREFRAME")
-    wf.thickness = thick
-    wf.use_even_offset = True
-    wf.use_replace = True
-    return cp
+    if shot.get("title"):
+        d_far = dist[bands[0]["order"]]
+        d_next = dist[bands[1]["order"]] if len(bands) > 1 else d_far * 0.8
+        d = (d_far + d_next) / 2
+        vis_w = 2 * d * half
+        size = shot.get("title_size", vis_w * shot.get("title_width", 0.62) / (0.78 * max(1, len(shot["title"]))))
+        tx = shot.get("title_x", 0.5)
+        loc = to_world(d, tx, shot.get("title_y", 0.3))
+        title_mat = material("bf_title", world["type"]["title_color"], 0.5, 1.0)
+        text(shot["title"].upper(), world["type"]["title_font"], size, title_mat, loc,
+             rot=(math.radians(90), 0, 0), extrude=0.0, spacing=1.05)
 
+    bars = []
+    mk = shot.get("mark")
+    if mk:
+        i = px.get("accent_layer", 0)
+        d = dist[layers[i]["order"]] - 0.05
+        w_m, h_m = plane_dims(d)
+        th = h_m * 0.004
+        x0, y0, x1, y1 = mk["x"], mk["y"], mk["x"] + mk["w"], mk["y"] + mk["h"]
+        acc = accent(world, 0.8)
+        if mk.get("kind", "box") == "underline":
+            specs = [((x0 + x1) / 2, y1, (mk["w"] * w_m, 0.01, th), "x")]
+        else:
+            specs = [((x0 + x1) / 2, y0, (mk["w"] * w_m, 0.01, th), "x"),
+                     (x1, (y0 + y1) / 2, (th, 0.01, mk["h"] * h_m), "z"),
+                     ((x0 + x1) / 2, y1, (mk["w"] * w_m, 0.01, th), "x"),
+                     (x0, (y0 + y1) / 2, (th, 0.01, mk["h"] * h_m), "z")]
+        for j, (x, y, size, axis) in enumerate(specs):
+            b = box(f"bf_mark{j}", size, to_world(d, x, y), acc)
+            bars.append((b, size, axis))
 
-def build_place(world: dict, shot: dict, job: dict):
-    """A harbour built from code: a quay, gabled houses, the ship at anchor offshore, the key building outlined
-    in red, the red cable from the ship over the water to its door, mannequins hauling it, and the place name
-    in giant letters standing behind. Nothing here is decoration for its own sake: time of day, rain, a pier
-    and the size of the town are off unless the shot asks for them, so the scene says no more than the source."""
-    import random
-    rnd = random.Random(shot.get("seed", 7))
-    night = bool(shot.get("night"))
-    cl = clay(world)
-    dark = clay(world, "#5D626A", "bf_clay_dark")
-    roofm = clay(world, "#6E737B", "bf_roof")
-    glass = material("bf_window", "#1A1D22", 0.2)
-    lit = material("bf_window_lit", "#FFF1D8", 0.3, 3.0)
-    acc = accent(world, 0.7)
-    # quay (land, y > 0) and the sea (y < 0)
-    box("bf_quay", (90, 50, 0.4), (0, 25, 0.2), clay(world, "#4A4E55", "bf_quay"))
-    bpy.ops.mesh.primitive_plane_add(size=160, location=(0, -75, 0.02))
-    bpy.context.object.data.materials.append(material("bf_sea", "#15191E", 0.12))
-    box("bf_sea_wall", (90, 0.6, 0.5), (0, 0.3, 0.25), dark)
-    # houses: low, scattered (a village unless the shot asks for more rows and storeys)
-    rows = (6.0, 11.5)[: shot.get("rows", 1)]
-    max_st = shot.get("max_storeys", 2)
-    for row, y0 in enumerate(rows):
-        x = -30.0
-        while x < 30:
-            w, d = rnd.uniform(3.0, 5.0), rnd.uniform(3, 4.5)
-            h = 2.2 + 1.5 * rnd.randint(0, max_st - 1) + rnd.uniform(0, 0.5)
-            if abs(x - 4) > 5 or row:
-                body, roof = gable(f"bf_house{row}_{x:.0f}", w, d, h, rnd.uniform(0.9, 1.5),
-                                   (x + w / 2, y0 + rnd.uniform(-1.0, 1.0), 0.4), cl if rnd.random() < 0.6 else dark, roofm)
-                for fl in range(max(1, int(h // 1.6))):
-                    for k in range(max(1, int(w // 1.3))):
-                        wx = x + 0.7 + k * 1.3
-                        if wx > x + w - 0.4:
-                            break
-                        box("bf_win", (0.55, 0.06, 0.8), (wx, body.location.y - d / 2 - 0.02, 0.4 + 0.9 + fl * 1.6),
-                            lit if night and rnd.random() < 0.18 else glass)
-            x += w + rnd.uniform(1.5, 5.0)
-    # the key building, outlined in red
-    kb = shot.get("key", {"x": 4.0, "y": 3.2, "w": 5.0, "d": 3.0, "h": 2.6})
-    body, roof = gable("bf_key_house", kb["w"], kb["d"], kb["h"], 1.1, (kb["x"], kb["y"], 0.4), cl, roofm)
-    door = (kb["x"] - kb["w"] * 0.25, kb["y"] - kb["d"] / 2)
-    box("bf_door", (0.9, 0.08, 1.8), (door[0], door[1] - 0.03, 1.3), glass)
-    outline(body, acc)
-    outline(roof, acc)
-    if night:
-        for lx in (-12, -4, 9, 17):
-            ld = bpy.data.lights.new("bf_lamp", "POINT")
-            ld.energy, ld.color, ld.shadow_soft_size = 160, (1.0, 0.9, 0.75), 0.15
-            lo = bpy.data.objects.new("bf_lamp", ld)
-            bpy.context.collection.objects.link(lo)
-            lo.location = (lx, 1.6, 3.7)
-    px0 = shot.get("pier_x", 0.8)
-    if shot.get("pier"):
-        box("bf_pier", (1.8, 9.0, 0.18), (px0, -4.5, 0.55), cl)
-    # the ship at anchor offshore: hull, deck, three masts with yards, one funnel
-    sx0, sy0 = shot.get("ship_x", -15.0), shot.get("ship_y", -5.0)
-    hull = box("bf_hull", (16, 3.0, 2.0), (sx0, sy0, 0.7), dark)
-    bev = hull.modifiers.new("bev", "BEVEL")
-    bev.width, bev.segments = 0.6, 3
-    box("bf_deck", (15, 2.7, 0.15), (sx0, sy0, 1.75), cl)
-    for i, mx in enumerate((-5.0, 0.5, 5.4)):
-        mh = 12 - i * 0.7
-        bpy.ops.mesh.primitive_cylinder_add(radius=0.12, depth=mh, location=(sx0 + mx, sy0, 1.8 + mh / 2))
-        bpy.context.object.data.materials.append(dark)
-        for yh in (5.5, 8.5, mh - 1.0):
-            box("bf_yard", (0.12, 4.6 - yh * 0.22, 0.1), (sx0 + mx, sy0, 1.8 + yh), dark)
-    bpy.ops.mesh.primitive_cylinder_add(radius=0.45, depth=2.6, location=(sx0 + 2.8, sy0, 3.0))
-    bpy.context.object.data.materials.append(dark)
-    # the cable: from the ship's stern over the water, up the beach, through the haulers' hands, to the door
-    stern = (sx0 + 7.5, sy0 + 0.8, 1.1)
-    shore = (-1.0, -0.2, 0.45)
-    haul_a, haul_b = (-0.2, 0.9), (door[0] - 0.4, door[1] - 0.7)
-    pts = [stern, (stern[0] + 1.0, stern[1] + 1.5, 0.06), ((stern[0] + shore[0]) / 2, (stern[1] + shore[1]) / 2, 0.06),
-           (shore[0] - 0.4, shore[1] - 2.0, 0.06), shore]
-    n_fig = shot.get("figures", 4)
-    hand_pts = []
-    for i in range(n_fig):
-        f = (i + 0.5) / n_fig
-        hand_pts.append((haul_a[0] + (haul_b[0] - haul_a[0]) * f, haul_a[1] + (haul_b[1] - haul_a[1]) * f, 1.4))
-    pts += [(haul_a[0], haul_a[1], 1.0)] + hand_pts + [(haul_b[0], haul_b[1], 1.3), (door[0], door[1] - 0.1, 0.9)]
-    rc = bpy.data.curves.new("bf_cable", "CURVE")
-    rc.dimensions = "3D"
-    rc.bevel_depth = 0.06
-    rc.bevel_resolution = 2
-    sp = rc.splines.new("NURBS")
-    sp.points.add(len(pts) - 1)
-    for i, (x, y, z) in enumerate(pts):
-        sp.points[i].co = (x, y, z, 1)
-    sp.use_endpoint_u = True
-    sp.order_u = 3
-    cable = bpy.data.objects.new("bf_cable", rc)
-    bpy.context.collection.objects.link(cable)
-    cable.data.materials.append(acc)
-    # haulers face the sea along the cable and lean back
-    dx, dy = haul_a[0] - haul_b[0], haul_a[1] - haul_b[1]
-    n = math.hypot(dx, dy)
-    fx, fy = dx / n, dy / n
-    yaw = math.atan2(-fx, fy)
-    figs = [figure(world, (hx - fx * 0.38, hy - fy * 0.38, 0.4), yaw, "haul") for hx, hy, _ in hand_pts]
-    # the name, huge and white, standing behind the town
-    title_mat = material("bf_title", world["type"]["title_color"], 0.5, 1.6 if night else 0.6)
-    size = shot.get("title_size", 8.0)
-    title = text(shot["title"].upper(), world["type"]["title_font"], size, title_mat,
-                 (shot.get("title_x", 0.0), 24.0, size * 0.5 + 5.0), rot=(math.radians(90), 0, 0), extrude=0.3, spacing=1.05)
-    if night:
-        key_light(world, target=(0, 6, 0), dist=30, azimuth_deg=150, power_scale=9.0, size_scale=4.0)
-        key_light(world, target=(0, 0, 0), dist=24, azimuth_deg=-20, power_scale=2.5, size_scale=6.0)
-    else:
-        # flat overcast daylight: a big soft sun and a strong sky fill
-        sun = bpy.data.lights.new("bf_sun", "SUN")
-        sun.energy, sun.angle, sun.color = 3.0, math.radians(25), geom.hex_rgb("#E6ECF5")
-        so = bpy.data.objects.new("bf_sun", sun)
-        bpy.context.collection.objects.link(so)
-        so.rotation_euler = (math.radians(55), 0, math.radians(-35))
-        bpy.context.scene.world.node_tree.nodes["Background"].inputs["Strength"].default_value = 0.9
-        bpy.context.scene.world.node_tree.nodes["Background"].inputs["Color"].default_value = (*geom.hex_rgb("#6B737E"), 1)
-    haze(shot.get("haze", 0.012 if night else 0.005))
-    focus = ((haul_a[0] + haul_b[0]) / 2, (haul_a[1] + haul_b[1]) / 2, 1.0)
-    # from along the beach: the haulers and the cable house on the right, the cable running out over the
-    # water to the ship on the left, the name standing behind the village
-    base = {"eye": (7.0, -12.5, 2.3), "target": (-6.5, 1.0, 2.8), "focus": focus, "fstop": 2.8}
-    if "camera_eye" in shot:
-        base["eye"] = tuple(shot["camera_eye"])
-    draw = shot.get("cable_draw", [0.0, 0.5])
+    haze(shot.get("haze", 0.012))
+    if shot.get("beam", True):
+        data = bpy.data.lights.new("bf_beam", "SPOT")
+        data.energy = shot.get("beam_w", 9000)
+        data.spot_size = math.radians(30)
+        data.spot_blend = 0.6
+        data.color = geom.hex_rgb(world["light"]["color"])
+        li = bpy.data.objects.new("bf_beam", data)
+        bpy.context.collection.objects.link(li)
+        li.location = (-far * 0.35, far * 0.25, z0 + far * 0.45)
+        li.rotation_euler = geom.look_rotation(li.location, (0, far * 0.6, z0))
+
+    d_mid = 1 / ((1 / far + 1 / near) / 2)
+    base = {"eye": (0.0, 0.0, z0), "target": (0.0, d_mid, z0), "focus": (0.0, d_mid, z0), "fstop": 11}
+    at = shot.get("mark_at", 0.4)
 
     def update(t: float, t_s: float) -> None:
-        rc.bevel_factor_end = max(0.25, geom.smooth((t - draw[0]) / max(1e-6, draw[1] - draw[0])))
-        k = geom.smooth(t / 0.4)
-        title.location.z = size * 0.5 + 5.0 - (1 - k) * 2.0
-        sway = math.sin(t_s * 2.4) * 0.03          # the haulers pull in time
-        for f in figs:
-            f.rotation_euler[0] = -0.05 + sway
+        for j, (b, size, axis) in enumerate(bars):
+            k = geom.smooth((t - at - j * 0.06) / 0.12)
+            sx, sy, sz = size
+            b.scale = (max(1e-4, sx * k), sy, sz) if axis == "x" else (sx, sy, max(1e-4, sz * k))
     return base, update
 
 
 BUILDERS = {"map": build_map, "document": build_document, "hero": build_hero, "cutaway": build_cutaway,
-            "place": build_place}
+            "parallax_scene": build_parallax}
 
 
 T0 = __import__("time").time()
@@ -861,7 +753,7 @@ def run(job: dict) -> int:
         return 2
     reset()
     sc = setup_render(world, r)
-    if shot["type"] != "place":
+    if shot["type"] != "parallax_scene":
         grid_floor(world)
     base, update = BUILDERS[shot["type"]](world, shot, job)
     cam = camera(shot.get("lens", 35))

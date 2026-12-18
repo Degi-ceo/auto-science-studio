@@ -1422,6 +1422,29 @@ Plan v5 zamknięty. Dalej punkty z §12/§13, które nie wymagają kredytów ani
 - Ujęcia z ludźmi i miejscami (`place`): Kamil — „nie budujemy ludzi, statków ani architektury z prostych brył bpy”.
   Kod `place` zostaje do decyzji A/B (modele CC0 z nowych hostów albo archiwalne ryciny w głębi); pilot go jeszcze używa.
 
+### 2026-12-18 — `blackfiles` runda 4: `parallax_scene` zamiast brył `place` (decyzja Kamila: wariant B)
+- Zasada (Kamil): „nie budujemy ludzi, statków ani architektury z prostych brył bpy”. Blender `bpy` zostaje tylko do
+  map 3D, przekrojów technicznych, dokumentów w perspektywie i obiektu na cokole. Ludzie i miejsca = archiwalna
+  rycina w głębi 3D. Typ ujęcia `place` usunięty (kod, schemat, testy); stary plik z `place` = błąd z podpowiedzią.
+- Nowy moduł `studio/depth_layers.py` (CPU, bez nowych hostów i płatnych API): ton noir z kolorów świata
+  (`parallax.grade`), 2–4 pasy głębi przecinane szwami o minimalnej energii (programowanie dynamiczne po gradiencie):
+  górny szew jedzie po linii horyzontu/wzgórz (prawdziwy skok głębi), niższe przez spokojne fragmenty (woda, łąka);
+  pierwszy plan z maski u2net (opcjonalne pole szukania), dziury za bliższymi planami wypełniane z otoczenia
+  (normalized convolution), każdy plan sięga trochę pod bliższy. Cache po treści obrazu, parametrach i wersji algorytmu.
+- Kontrakt `scenes.json`: typ `parallax_scene` (wymaga `cast` rodzaju `print`), pola `bands`, `splits`, `subject`,
+  `subject_box`, `focus`, `overlap`, `depth`, `frame_y`, `title_y`, `title_width`, `beam`, `overscan`; czerwony akcent
+  przez istniejące `mark`/`mark_at` (rysowany na planie, który pokazuje to miejsce); usunięte pola `place`
+  (`figures`, `key`, `ship_x`, `ship_y`, `pier`, `pier_x`, `night`, `rows`, `max_storeys`, `cable_draw`, `seed`,
+  `camera_eye`). Świat `blackfiles`: blok `parallax` (ekspozycja, ton).
+- Blender: plany jako emisja w odległościach równomiernych w odwrotności głębi, każdy przeskalowany tak, by z pozycji
+  startowej składały się w oryginalną rycinę; mgła, snop światła, tytuł między najdalszym a następnym planem.
+- Pilot, ujęcie 2: litografia R. C. Dudleya „Valentia in 1857-1858 at the Time of the Laying of the Former Cable”
+  (The Met 364366, CC0, 1865) — port Knightstown z epoki. Odrzucona 383807: obraz nie zgadza się z tytułem rekordu.
+  Czerwone podkreślenie pod Knightstown, VALENTIA na niebie, bryg z pierwszego planu wjeżdża w kadr (truck).
+  Podpis bez dat (audyt: daty na ekranie muszą mieć twierdzenie w skrypcie).
+- Ujęcie 1: etykieta ATLANTIC OCEAN (lon −13,4, lat 49,3, rozmiar 0,3) leży na oceanie tuż pod Valentią, więc
+  zostaje cała w kadrze przez cały przelot (sprawdzone na klatkach 0 %, 75 %, 100 %).
+
 ## 11. Kiedy wrócić do mocniejszego modelu
 
 Sonnet powinien wystarczyć do M0–M7. Przełączenie ma sens tylko dla:

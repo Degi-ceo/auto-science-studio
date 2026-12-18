@@ -200,8 +200,9 @@
               "document",
               "hero",
               "cutaway",
-              "place"
-            ]
+              "parallax_scene"
+            ],
+            "description": "parallax_scene: an archive print in depth. People, ships and buildings come from prints, never from bpy primitives ('place' was removed)."
           },
           "at": {
             "$ref": "#/definitions/anchor"
@@ -341,7 +342,8 @@
             "type": "string"
           },
           "mark": {
-            "$ref": "#/definitions/box"
+            "$ref": "#/definitions/box",
+            "description": "document/parallax_scene: the red box or underline, in 0..1 of the print"
           },
           "mark_at": {
             "type": "number",
@@ -441,96 +443,141 @@
             "type": "number",
             "minimum": 0,
             "maximum": 0.08,
-            "description": "place: fog density in the air"
+            "description": "parallax_scene: fog density between the planes"
           },
-          "seed": {
+          "title_x": {
+            "type": "number",
+            "description": "hero/parallax_scene: horizontal place of the title (parallax_scene: 0..1 of the print)"
+          },
+          "rim": {
+            "type": "boolean",
+            "description": "hero cut-out: a cool back-light rim on its upper edge and a pool of light behind the plinth (default true)"
+          },
+          "bands": {
             "type": "integer",
-            "description": "place: which procedural town"
+            "minimum": 2,
+            "maximum": 4,
+            "description": "parallax_scene: depth bands of the print (far at the top), default 3"
           },
-          "key": {
+          "splits": {
+            "type": "array",
+            "items": {
+              "type": "number",
+              "exclusiveMinimum": 0,
+              "exclusiveMaximum": 1
+            },
+            "minItems": 1,
+            "maxItems": 3,
+            "description": "parallax_scene: where the cuts between bands are searched (0..1 of the height); the cut follows the quietest line near each"
+          },
+          "subject": {
+            "enum": [
+              "auto",
+              "none",
+              "required"
+            ],
+            "description": "parallax_scene: a nearest plane for the main shape (u2net); auto = only when the mask looks like a subject"
+          },
+          "subject_box": {
             "type": "object",
             "required": [
               "x",
               "y",
               "w",
-              "d",
               "h"
             ],
             "additionalProperties": false,
-            "description": "place: the key building, outlined in red, where the cable ends",
             "properties": {
               "x": {
-                "type": "number"
+                "type": "number",
+                "minimum": 0,
+                "maximum": 1
               },
               "y": {
-                "type": "number"
+                "type": "number",
+                "minimum": 0,
+                "maximum": 1
               },
               "w": {
-                "type": "number"
-              },
-              "d": {
-                "type": "number"
+                "type": "number",
+                "minimum": 0,
+                "maximum": 1
               },
               "h": {
-                "type": "number"
+                "type": "number",
+                "minimum": 0,
+                "maximum": 1
               }
-            }
+            },
+            "description": "parallax_scene: where in the print to look for the subject"
           },
-          "figures": {
-            "type": "integer",
+          "focus": {
+            "type": "object",
+            "required": [
+              "x",
+              "y"
+            ],
+            "additionalProperties": false,
+            "properties": {
+              "x": {
+                "type": "number",
+                "minimum": 0,
+                "maximum": 1
+              },
+              "y": {
+                "type": "number",
+                "minimum": 0,
+                "maximum": 1
+              }
+            },
+            "description": "parallax_scene: centre of the lamp's pool of light (default: the mark)"
+          },
+          "overlap": {
+            "type": "number",
             "minimum": 0,
-            "maximum": 12,
-            "description": "place: mannequins hauling the cable"
+            "maximum": 0.2,
+            "description": "parallax_scene: how far a plane reaches under the nearer one (0..1 of the height)"
           },
-          "ship_x": {
-            "type": "number"
-          },
-          "title_x": {
-            "type": "number"
-          },
-          "camera_eye": {
-            "type": "array",
-            "items": {
-              "type": "number"
+          "depth": {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "near": {
+                "type": "number",
+                "minimum": 3
+              },
+              "far": {
+                "type": "number",
+                "minimum": 5
+              }
             },
-            "minItems": 3,
-            "maxItems": 3
+            "description": "parallax_scene: distance of the nearest and farthest band (m)"
           },
-          "cable_draw": {
-            "type": "array",
-            "items": {
-              "type": "number"
-            },
-            "minItems": 2,
-            "maxItems": 2
+          "frame_y": {
+            "type": "number",
+            "minimum": 0,
+            "maximum": 1,
+            "description": "parallax_scene: the part of the print's height in the frame"
           },
-          "pier_x": {
-            "type": "number"
+          "title_y": {
+            "type": "number",
+            "minimum": 0,
+            "maximum": 1,
+            "description": "parallax_scene: height of the title in the print (0 = top)"
           },
-          "night": {
+          "title_width": {
+            "type": "number",
+            "minimum": 0.2,
+            "maximum": 1
+          },
+          "beam": {
             "type": "boolean",
-            "description": "place: night (lit windows, lamps); only when the source says so"
+            "description": "parallax_scene: a lamp beam through the fog (default true)"
           },
-          "pier": {
-            "type": "boolean",
-            "description": "place: a pier; only when the source has one"
-          },
-          "rows": {
-            "type": "integer",
-            "minimum": 1,
-            "maximum": 2
-          },
-          "max_storeys": {
-            "type": "integer",
-            "minimum": 1,
-            "maximum": 4
-          },
-          "ship_y": {
-            "type": "number"
-          },
-          "rim": {
-            "type": "boolean",
-            "description": "hero cut-out: a cool back-light rim on its upper edge and a pool of light behind the plinth (default true)"
+          "overscan": {
+            "type": "number",
+            "minimum": 1.05,
+            "maximum": 1.6
           }
         },
         "additionalProperties": false

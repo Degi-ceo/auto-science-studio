@@ -25,7 +25,7 @@ PROCEDURAL = {
     "document": "spotlit floor, red frame mark (bpy code)",
     "hero": "plinth, title lettering (bpy code)",
     "cutaway": "stripped cross-section layers and strands (bpy code)",
-    "place": "harbour buildings, ship, pier, mannequin figures, title lettering (bpy code)",
+    "parallax_scene": "planes in depth cut from the print, fog, lamp beam, title lettering (bpy code; the picture is the cast print)",
 }
 MAP_DATA = {
     "what": "land outlines (studio/data/land-50m.json)",
@@ -41,7 +41,7 @@ def _screen_texts(shot: dict) -> list[str]:
     out = []
     hud = shot.get("hud") or {}
     out += [hud.get("title", ""), hud.get("sub", "")]
-    if shot["type"] in ("hero", "place"):
+    if shot["type"] in ("hero", "parallax_scene") and shot.get("title"):
         out.append(shot.get("title", ""))
     if shot["type"] == "map":
         out += [p["name"] for p in shot["map"]["places"]]

@@ -100,5 +100,16 @@
     "lang": "en-us",
     "speed": 0.94,
     "gap_s": 0.35
+  },
+  "parallax": {
+    "exposure": 0.85,
+    "grade": {
+      "desaturate": 0.82,
+      "gamma": 1.5,
+      "shadow": "#0B0D10",
+      "highlight": "#D9DCE1",
+      "pool": 0.5,
+      "pool_dark": 0.7
+    }
   }
 }

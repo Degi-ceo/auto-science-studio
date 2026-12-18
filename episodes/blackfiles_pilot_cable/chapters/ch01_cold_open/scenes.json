@@ -22,6 +22,20 @@
       }
     },
     {
+      "id": "harbour",
+      "kind": "print",
+      "source": {
+        "type": "met_object",
+        "target": "364366",
+        "crop": {
+          "x": 0.012,
+          "y": 0.012,
+          "w": 0.976,
+          "h": 0.973
+        }
+      }
+    },
+    {
       "id": "cable",
       "kind": "cutout",
       "source": {
@@ -69,9 +83,9 @@
           },
           {
             "name": "Atlantic Ocean",
-            "lon": -30.0,
-            "lat": 46.0,
-            "size": 0.85,
+            "lon": -13.4,
+            "lat": 49.3,
+            "size": 0.3,
             "rot_deg": 0
           }
         ]
@@ -94,21 +108,35 @@
     },
     {
       "id": "shore",
-      "type": "place",
+      "type": "parallax_scene",
       "at": "2:The",
+      "cast": "harbour",
       "title": "Valentia",
+      "title_y": 0.27,
       "camera": {
-        "move": "push",
-        "amount": 0.25
+        "move": "truck",
+        "amount": 1.2
       },
+      "bands": 3,
+      "subject_box": {
+        "x": 0.68,
+        "y": 0.25,
+        "w": 0.3,
+        "h": 0.65
+      },
+      "mark": {
+        "x": 0.1,
+        "y": 0.6,
+        "w": 0.52,
+        "h": 0.08,
+        "kind": "underline"
+      },
+      "mark_at": 0.45,
       "hud": {
         "title": "Knightstown, Valentia",
-        "sub": "Shore end laid to the cable house · reconstruction"
+        "sub": "The harbour in the cable years · R. C. Dudley, The Met"
       },
-      "ambience": "ocean",
-      "lens": 24,
-      "figures": 4,
-      "title_x": -16.0
+      "ambience": "ocean"
     },
     {
       "id": "print",
