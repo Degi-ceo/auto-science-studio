@@ -201,9 +201,9 @@
         {
           "at": "1:A",
           "do": "enter",
-          "why": "chapter card",
+          "why": "chapter card, built slowly under the first line",
           "on": "card",
-          "dur": 0
+          "dur": 2000
         }
       ]
     },
@@ -316,6 +316,18 @@
           "dur": 0
         },
         {
+          "at": "3:Gooch",
+          "do": "push",
+          "why": "his message",
+          "on": "gooch",
+          "focus": {
+            "x": 0.5,
+            "y": 0.5
+          },
+          "zoom": 1.1,
+          "dur": 600
+        },
+        {
           "at": "3:perfect",
           "do": "push",
           "why": "the words, as they are read",
@@ -326,6 +338,18 @@
           },
           "zoom": 1.2,
           "dur": 800
+        },
+        {
+          "at": "3:England",
+          "do": "push",
+          "why": "England and America",
+          "on": "gooch",
+          "focus": {
+            "x": 0.5,
+            "y": 0.55
+          },
+          "zoom": 1.3,
+          "dur": 600
         }
       ]
     },
@@ -358,6 +382,24 @@
           "why": "which cable",
           "on": "lost65",
           "dur": 0
+        },
+        {
+          "at": "4:back",
+          "do": "push",
+          "why": "the cable they had lost",
+          "on": "lost65",
+          "focus": {
+            "x": 0.5,
+            "y": 0.5
+          },
+          "zoom": 1.15,
+          "dur": 600
+        },
+        {
+          "at": "4:1865",
+          "do": "pull",
+          "why": "room for the depth",
+          "dur": 500
         },
         {
           "at": "4:lying",
@@ -507,6 +549,24 @@
           "why": "the bars grow as the speeds are said",
           "on": "speed",
           "dur": 5500
+        },
+        {
+          "at": "8:sent",
+          "do": "push",
+          "why": "the 1866 bar",
+          "on": "speed",
+          "focus": {
+            "x": 0.7,
+            "y": 0.5
+          },
+          "zoom": 1.2,
+          "dur": 700
+        },
+        {
+          "at": "8:a",
+          "do": "pull",
+          "why": "room for the ratio",
+          "dur": 500
         }
       ]
     },
@@ -526,10 +586,10 @@
           "at": "8:Even",
           "do": "still",
           "why": "hold the numbers",
-          "dur": 900
+          "dur": 700
         },
         {
-          "at": "8:120",
+          "at": "8:century",
           "do": "exit",
           "why": "the next number",
           "on": "ratio",
@@ -541,6 +601,18 @@
           "why": "the later speed",
           "on": "later",
           "dur": 0
+        },
+        {
+          "at": "8:per",
+          "do": "push",
+          "why": "the later speed",
+          "on": "later",
+          "focus": {
+            "x": 0.5,
+            "y": 0.5
+          },
+          "zoom": 1.15,
+          "dur": 500
         }
       ]
     },

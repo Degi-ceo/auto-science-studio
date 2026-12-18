@@ -151,9 +151,9 @@
         {
           "at": "1:The",
           "do": "enter",
-          "why": "chapter card",
+          "why": "chapter card, built slowly under the first line",
           "on": "card",
-          "dur": 0
+          "dur": 2000
         }
       ]
     },
@@ -182,10 +182,40 @@
           "dur": 0
         },
         {
+          "at": "1:Thomson",
+          "do": "push",
+          "why": "the careful one",
+          "on": "thomson",
+          "focus": {
+            "x": 0.5,
+            "y": 0.5
+          },
+          "zoom": 1.15,
+          "dur": 600
+        },
+        {
+          "at": "1:physicist",
+          "do": "pull",
+          "why": "room for the other man",
+          "dur": 600
+        },
+        {
           "at": "1:Wildman",
           "do": "enter",
           "why": "the electrician",
           "on": "white"
+        },
+        {
+          "at": "1:electrician",
+          "do": "push",
+          "why": "the man in charge",
+          "on": "white",
+          "focus": {
+            "x": 0.5,
+            "y": 0.5
+          },
+          "zoom": 1.15,
+          "dur": 600
         }
       ]
     },
@@ -197,6 +227,12 @@
       "actions": [
         {
           "at": "2:Thomson",
+          "do": "pull",
+          "why": "back to Thomson",
+          "dur": 300
+        },
+        {
+          "at": "2:better",
           "do": "exit",
           "why": "Thomson's turn",
           "on": "white",
@@ -209,8 +245,20 @@
           "on": "detector"
         },
         {
+          "at": "2:signal",
+          "do": "push",
+          "why": "the weak signal he wanted to read",
+          "on": "detector",
+          "focus": {
+            "x": 0.5,
+            "y": 0.5
+          },
+          "zoom": 1.15,
+          "dur": 600
+        },
+        {
           "at": "2:mirror",
-          "do": "still",
+          "do": "pull",
           "why": "the name of the device",
           "dur": 600
         }
@@ -248,6 +296,18 @@
           "do": "enter",
           "why": "what he pushed through it",
           "on": "volts"
+        },
+        {
+          "at": "3:volts",
+          "do": "push",
+          "why": "the number",
+          "on": "volts",
+          "focus": {
+            "x": 0.5,
+            "y": 0.5
+          },
+          "zoom": 1.2,
+          "dur": 600
         }
       ]
     },
@@ -301,6 +361,18 @@
           "do": "enter",
           "why": "how slow",
           "on": "hours"
+        },
+        {
+          "at": "4:Valentia",
+          "do": "push",
+          "why": "sixteen hours",
+          "on": "hours",
+          "focus": {
+            "x": 0.5,
+            "y": 0.5
+          },
+          "zoom": 1.15,
+          "dur": 600
         }
       ]
     },
@@ -342,6 +414,18 @@
           "why": "the weak part",
           "on": "cable",
           "text": "old 1857 cable"
+        },
+        {
+          "at": "5:spliced",
+          "do": "push",
+          "why": "where the old cable was spliced in",
+          "on": "cable",
+          "focus": {
+            "x": 0.5,
+            "y": 0.5
+          },
+          "zoom": 1.2,
+          "dur": 800
         }
       ]
     },
@@ -415,6 +499,18 @@
           "dur": 0
         },
         {
+          "at": "7:732",
+          "do": "push",
+          "why": "the number",
+          "on": "msgs",
+          "focus": {
+            "x": 0.5,
+            "y": 0.5
+          },
+          "zoom": 1.2,
+          "dur": 800
+        },
+        {
           "at": "7:Then",
           "do": "still",
           "why": "silence",
@@ -451,7 +547,7 @@
           "do": "draw",
           "why": "the line reaches 1865",
           "on": "years",
-          "dur": 900
+          "dur": 3000
         }
       ]
     },
@@ -512,6 +608,18 @@
           "why": "sailing date",
           "on": "ge",
           "text": "15 JULY 1865"
+        },
+        {
+          "at": "9:sailed",
+          "do": "push",
+          "why": "she sails",
+          "on": "ge",
+          "focus": {
+            "x": 0.55,
+            "y": 0.5
+          },
+          "zoom": 1.15,
+          "dur": 800
         }
       ]
     },

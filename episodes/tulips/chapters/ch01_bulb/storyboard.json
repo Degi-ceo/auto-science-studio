@@ -268,17 +268,35 @@
           "why": "the flower's road starts on the map"
         },
         {
+          "at": "2:flower",
+          "do": "push",
+          "on": "map",
+          "why": "the flower's long road, before the names",
+          "focus": {
+            "x": 0.5,
+            "y": 0.5
+          },
+          "zoom": 1.15,
+          "dur": 600
+        },
+        {
+          "at": "2:Dutch",
+          "do": "pull",
+          "why": "room for the first witness",
+          "dur": 500
+        },
+        {
           "at": "2:1559",
           "do": "enter",
           "on": "gesner",
           "why": "name, place and year as spoken"
         },
         {
-          "at": "2:grown",
+          "at": "2:saw",
           "do": "draw",
           "on": "map",
           "why": "the line travels from Constantinople as the bulbs did",
-          "dur": 3000
+          "dur": 4600
         }
       ],
       "camera_drift": "glide"
@@ -475,6 +493,18 @@
           "do": "enter",
           "on": "total",
           "why": "the sum lands on its words"
+        },
+        {
+          "at": "4:for#2",
+          "do": "push",
+          "on": "total",
+          "why": "all that for one bulb",
+          "focus": {
+            "x": 0.5,
+            "y": 0.5
+          },
+          "zoom": 1.15,
+          "dur": 600
         }
       ],
       "camera_drift": "glide"

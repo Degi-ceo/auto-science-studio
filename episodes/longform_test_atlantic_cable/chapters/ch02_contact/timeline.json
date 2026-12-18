@@ -11,7 +11,7 @@
     1008
   ],
   "captions_mode": "srt_only",
-  "duration_ms": 65681,
+  "duration_ms": 70560,
   "draft": true,
   "world": {
     "id": "modern_dossier",
@@ -100,54 +100,122 @@
     }
   },
   "audio": {
-    "voice": null,
+    "voice": "chapters/ch02_contact/audio/voice.wav",
     "music": null,
     "speech": [
       [
         0,
-        5030
+        1980
       ],
       [
-        5500,
-        10432
+        2580,
+        3200
       ],
       [
-        10902,
-        16842
+        3890,
+        6280
       ],
       [
-        17312,
-        27158
+        7030,
+        8820
       ],
       [
-        27628,
-        29862
+        9320,
+        11740
       ],
       [
-        30332,
-        35922
+        12460,
+        15260
       ],
       [
-        36392,
-        43909
+        15930,
+        17220
       ],
       [
-        44379,
-        53519
+        18090,
+        19540
       ],
       [
-        53989,
-        62065
+        20510,
+        20820
       ],
       [
-        62535,
-        65061
+        21740,
+        22520
+      ],
+      [
+        23000,
+        25640
+      ],
+      [
+        26270,
+        28680
+      ],
+      [
+        29340,
+        31840
+      ],
+      [
+        32380,
+        32780
+      ],
+      [
+        33500,
+        34600
+      ],
+      [
+        35360,
+        36960
+      ],
+      [
+        37580,
+        38260
+      ],
+      [
+        39070,
+        41540
+      ],
+      [
+        42180,
+        43600
+      ],
+      [
+        44170,
+        46720
+      ],
+      [
+        47300,
+        49940
+      ],
+      [
+        50530,
+        52100
+      ],
+      [
+        52650,
+        58380
+      ],
+      [
+        59090,
+        60620
+      ],
+      [
+        61220,
+        61600
+      ],
+      [
+        62320,
+        67520
+      ],
+      [
+        68170,
+        70200
       ]
     ],
     "drops": [
       [
-        64797,
-        65597
+        69840,
+        70640
       ]
     ],
     "hushes": []
@@ -168,7 +236,23 @@
       "scale": 1.0
     },
     {
-      "at_ms": 9228,
+      "at_ms": 5360,
+      "dur_ms": 600,
+      "cut": false,
+      "x": 960.0,
+      "y": 540.0,
+      "scale": 1.5043
+    },
+    {
+      "at_ms": 7030,
+      "dur_ms": 0,
+      "cut": true,
+      "x": 960.0,
+      "y": 540.0,
+      "scale": 1.0
+    },
+    {
+      "at_ms": 10840,
       "dur_ms": 900,
       "cut": false,
       "x": 528.0,
@@ -176,7 +260,7 @@
       "scale": 2.4055
     },
     {
-      "at_ms": 17312,
+      "at_ms": 20510,
       "dur_ms": 0,
       "cut": true,
       "x": 960.0,
@@ -184,15 +268,23 @@
       "scale": 1.0
     },
     {
-      "at_ms": 27628,
+      "at_ms": 28260,
+      "dur_ms": 700,
+      "cut": false,
+      "x": 1432.6,
+      "y": 459.0,
+      "scale": 1.5943
+    },
+    {
+      "at_ms": 30100,
       "dur_ms": 800,
       "cut": false,
       "x": 487.4,
       "y": 621.0,
-      "scale": 1.7169
+      "scale": 2.0726
     },
     {
-      "at_ms": 30332,
+      "at_ms": 32380,
       "dur_ms": 700,
       "cut": false,
       "x": 960.0,
@@ -200,23 +292,39 @@
       "scale": 1.0
     },
     {
-      "at_ms": 34482,
+      "at_ms": 34220,
+      "dur_ms": 1100,
+      "cut": false,
+      "x": 960.0,
+      "y": 540.0,
+      "scale": 1.3245
+    },
+    {
+      "at_ms": 35960,
+      "dur_ms": 2000,
+      "cut": false,
+      "x": 960.0,
+      "y": 540.0,
+      "scale": 1.5894
+    },
+    {
+      "at_ms": 40180,
       "dur_ms": 800,
       "cut": false,
       "x": 1432.6,
       "y": 459.0,
-      "scale": 1.7169
+      "scale": 2.2252
     },
     {
-      "at_ms": 36392,
-      "dur_ms": 0,
+      "at_ms": 42180,
+      "dur_ms": 600,
       "cut": false,
       "x": 960.0,
       "y": 540.0,
       "scale": 1.0
     },
     {
-      "at_ms": 46718,
+      "at_ms": 52650,
       "dur_ms": 600,
       "cut": false,
       "x": 960.0,
@@ -224,7 +332,7 @@
       "scale": 1.4389
     },
     {
-      "at_ms": 50506,
+      "at_ms": 55580,
       "dur_ms": 600,
       "cut": false,
       "x": 960.0,
@@ -232,7 +340,15 @@
       "scale": 1.7986
     },
     {
-      "at_ms": 53989,
+      "at_ms": 57560,
+      "dur_ms": 600,
+      "cut": false,
+      "x": 960.0,
+      "y": 602.1,
+      "scale": 2.4281
+    },
+    {
+      "at_ms": 59090,
       "dur_ms": 0,
       "cut": true,
       "x": 960.0,
@@ -240,7 +356,7 @@
       "scale": 1.0
     },
     {
-      "at_ms": 57848,
+      "at_ms": 63440,
       "dur_ms": 700,
       "cut": false,
       "x": 960.0,
@@ -248,7 +364,7 @@
       "scale": 1.6556
     },
     {
-      "at_ms": 59578,
+      "at_ms": 64879,
       "dur_ms": 700,
       "cut": false,
       "x": 960.0,
@@ -256,7 +372,7 @@
       "scale": 2.8145
     },
     {
-      "at_ms": 62535,
+      "at_ms": 68170,
       "dur_ms": 800,
       "cut": false,
       "x": 960.0,
@@ -441,121 +557,121 @@
       "start_ms": 0,
       "job": "identify",
       "question": "What happened first?",
-      "camera_drift": "subtle",
-      "end_ms": 2650,
+      "camera_drift": "glide",
+      "end_ms": 3890,
       "cut": null
     },
     {
       "id": "lost",
-      "start_ms": 2650,
+      "start_ms": 3890,
       "job": "prove",
       "question": "How bad was it?",
-      "camera_drift": "subtle",
-      "end_ms": 5500,
+      "camera_drift": "glide",
+      "end_ms": 7030,
       "cut": "question_changes"
     },
     {
       "id": "again",
-      "start_ms": 5500,
+      "start_ms": 7030,
       "job": "identify",
       "question": "What did they change?",
       "camera_drift": "glide",
-      "end_ms": 10902,
+      "end_ms": 12460,
       "cut": "viewer_wants_to_see"
     },
     {
       "id": "breaks",
-      "start_ms": 10902,
+      "start_ms": 12460,
       "job": "prove",
       "question": "Did it work?",
       "camera_drift": "subtle",
-      "end_ms": 17312,
+      "end_ms": 20510,
       "cut": null
     },
     {
       "id": "splice",
-      "start_ms": 17312,
+      "start_ms": 20510,
       "job": "identify",
       "question": "Where did they meet?",
-      "camera_drift": "subtle",
-      "end_ms": 27628,
+      "camera_drift": "glide",
+      "end_ms": 32380,
       "cut": "time_or_place_jumps"
     },
     {
       "id": "ashore",
-      "start_ms": 27628,
+      "start_ms": 32380,
       "job": "consequence",
       "question": "Did they make it?",
-      "camera_drift": "subtle",
-      "end_ms": 30332,
+      "camera_drift": "glide",
+      "end_ms": 35360,
       "cut": null
     },
     {
       "id": "tests",
-      "start_ms": 30332,
+      "start_ms": 35360,
       "job": "prove",
       "question": "Did it carry a signal?",
-      "camera_drift": "subtle",
-      "end_ms": 36392,
+      "camera_drift": "glide",
+      "end_ms": 43260,
       "cut": null
     },
     {
       "id": "queen",
-      "start_ms": 36392,
+      "start_ms": 43260,
       "job": "identify",
       "question": "Who spoke first?",
-      "camera_drift": "subtle",
-      "end_ms": 44379,
+      "camera_drift": "glide",
+      "end_ms": 50530,
       "cut": "question_changes"
     },
     {
       "id": "reply",
-      "start_ms": 44379,
+      "start_ms": 50530,
       "job": "prove",
       "question": "What did the President say?",
-      "camera_drift": "subtle",
-      "end_ms": 53989,
+      "camera_drift": "glide",
+      "end_ms": 59090,
       "cut": "viewer_wants_to_see"
     },
     {
       "id": "party",
-      "start_ms": 53989,
+      "start_ms": 59090,
       "job": "consequence",
       "question": "How did people react?",
       "camera_drift": "glide",
-      "end_ms": 55279,
+      "end_ms": 61220,
       "cut": "viewer_wants_to_see"
     },
     {
       "id": "date",
-      "start_ms": 55279,
+      "start_ms": 61220,
       "job": "identify",
       "question": "When?",
       "camera_drift": "subtle",
-      "end_ms": 62535,
+      "end_ms": 68170,
       "cut": null
     },
     {
       "id": "last",
-      "start_ms": 62535,
+      "start_ms": 68170,
       "job": "question",
       "question": "Would it last?",
       "camera_drift": "subtle",
-      "end_ms": 65681,
+      "end_ms": 70560,
       "cut": null
     }
   ],
   "events": [
     {
       "at_ms": 0,
-      "dur_ms": 0,
+      "dur_ms": 2000,
       "do": "enter",
       "beat": "title",
       "on": "card",
-      "why": "chapter card"
+      "why": "chapter card, built slowly under the first line"
     },
     {
-      "at_ms": 2650,
+      "at_ms": 3890,
       "dur_ms": 0,
       "do": "exit",
       "beat": "lost",
@@ -563,7 +679,7 @@
       "why": "the card has done its job"
     },
     {
-      "at_ms": 2650,
+      "at_ms": 3890,
       "dur_ms": 0,
       "do": "enter",
       "beat": "lost",
@@ -571,7 +687,20 @@
       "why": "the loss, in miles"
     },
     {
-      "at_ms": 5500,
+      "at_ms": 5360,
+      "dur_ms": 600,
+      "do": "push",
+      "beat": "lost",
+      "on": "lost",
+      "focus": {
+        "x": 0.5,
+        "y": 0.5
+      },
+      "zoom": 1.15,
+      "why": "the loss sinks in"
+    },
+    {
+      "at_ms": 7030,
       "dur_ms": 0,
       "do": "exit",
       "beat": "again",
@@ -579,7 +708,7 @@
       "why": "to the ships"
     },
     {
-      "at_ms": 5500,
+      "at_ms": 7030,
       "dur_ms": 0,
       "do": "enter",
       "beat": "again",
@@ -587,7 +716,7 @@
       "why": "the ships in mid-ocean"
     },
     {
-      "at_ms": 9228,
+      "at_ms": 10840,
       "dur_ms": 900,
       "do": "push",
       "beat": "again",
@@ -600,7 +729,7 @@
       "why": "the middle of the ocean"
     },
     {
-      "at_ms": 12250,
+      "at_ms": 13460,
       "dur_ms": 320,
       "do": "enter",
       "beat": "breaks",
@@ -608,7 +737,7 @@
       "why": "first break"
     },
     {
-      "at_ms": 15220,
+      "at_ms": 16840,
       "dur_ms": 0,
       "do": "exit",
       "beat": "breaks",
@@ -616,7 +745,7 @@
       "why": "next break"
     },
     {
-      "at_ms": 15220,
+      "at_ms": 16840,
       "dur_ms": 0,
       "do": "enter",
       "beat": "breaks",
@@ -624,7 +753,7 @@
       "why": "second break"
     },
     {
-      "at_ms": 16644,
+      "at_ms": 19140,
       "dur_ms": 0,
       "do": "exit",
       "beat": "breaks",
@@ -632,7 +761,7 @@
       "why": "next break"
     },
     {
-      "at_ms": 16644,
+      "at_ms": 19140,
       "dur_ms": 0,
       "do": "enter",
       "beat": "breaks",
@@ -640,7 +769,7 @@
       "why": "third break"
     },
     {
-      "at_ms": 17312,
+      "at_ms": 20510,
       "dur_ms": 0,
       "do": "exit",
       "beat": "splice",
@@ -648,7 +777,7 @@
       "why": "to the map"
     },
     {
-      "at_ms": 17312,
+      "at_ms": 20510,
       "dur_ms": 0,
       "do": "exit",
       "beat": "splice",
@@ -656,7 +785,7 @@
       "why": "to the map"
     },
     {
-      "at_ms": 17312,
+      "at_ms": 20510,
       "dur_ms": 0,
       "do": "enter",
       "beat": "splice",
@@ -664,35 +793,74 @@
       "why": "the splice point and both shores"
     },
     {
-      "at_ms": 18714,
-      "dur_ms": 5000,
+      "at_ms": 21740,
+      "dur_ms": 6000,
       "do": "draw",
       "beat": "splice",
       "on": "map",
-      "why": "the two ships sail apart along the line"
+      "why": "the line from the splice to both shores"
     },
     {
-      "at_ms": 27628,
+      "at_ms": 28260,
+      "dur_ms": 700,
+      "do": "push",
+      "beat": "splice",
+      "on": "map",
+      "focus": {
+        "x": 0.85,
+        "y": 0.4
+      },
+      "zoom": 1.3,
+      "why": "Agamemnon's way: east to Ireland"
+    },
+    {
+      "at_ms": 30100,
       "dur_ms": 800,
       "do": "push",
-      "beat": "ashore",
+      "beat": "splice",
       "on": "map",
       "focus": {
         "x": 0.15,
         "y": 0.6
       },
-      "zoom": 1.4,
-      "why": "Newfoundland: the western end ashore"
+      "zoom": 1.3,
+      "why": "Niagara's way: west to Newfoundland"
     },
     {
-      "at_ms": 30332,
+      "at_ms": 32380,
       "dur_ms": 700,
       "do": "pull",
+      "beat": "ashore",
+      "why": "both ends at once"
+    },
+    {
+      "at_ms": 34220,
+      "dur_ms": 1100,
+      "do": "push",
+      "beat": "ashore",
+      "on": "map",
+      "focus": {
+        "x": 0.5,
+        "y": 0.5
+      },
+      "zoom": 1.08,
+      "why": "both shores at once"
+    },
+    {
+      "at_ms": 35960,
+      "dur_ms": 2000,
+      "do": "push",
       "beat": "tests",
+      "on": "map",
+      "focus": {
+        "x": 0.5,
+        "y": 0.5
+      },
+      "zoom": 1.2,
       "why": "the whole line carries the tests"
     },
     {
-      "at_ms": 34482,
+      "at_ms": 40180,
       "dur_ms": 800,
       "do": "push",
       "beat": "tests",
@@ -705,7 +873,14 @@
       "why": "Ireland, where it was read"
     },
     {
-      "at_ms": 36392,
+      "at_ms": 42180,
+      "dur_ms": 600,
+      "do": "pull",
+      "beat": "tests",
+      "why": "back out for the big moment"
+    },
+    {
+      "at_ms": 43260,
       "dur_ms": 0,
       "do": "exit",
       "beat": "queen",
@@ -713,22 +888,15 @@
       "why": "from the line to the people"
     },
     {
-      "at_ms": 36392,
-      "dur_ms": 0,
-      "do": "pull",
-      "beat": "queen",
-      "why": "reset"
-    },
-    {
-      "at_ms": 36392,
-      "dur_ms": 0,
+      "at_ms": 43260,
+      "dur_ms": 320,
       "do": "enter",
       "beat": "queen",
       "on": "royal",
       "why": "the first official message"
     },
     {
-      "at_ms": 40145,
+      "at_ms": 45800,
       "dur_ms": 320,
       "do": "enter",
       "beat": "queen",
@@ -736,7 +904,7 @@
       "why": "the receiver"
     },
     {
-      "at_ms": 42307,
+      "at_ms": 48040,
       "dur_ms": 0,
       "do": "exit",
       "beat": "queen",
@@ -744,7 +912,7 @@
       "why": "the sender has spoken"
     },
     {
-      "at_ms": 42307,
+      "at_ms": 48040,
       "dur_ms": 0,
       "do": "enter",
       "beat": "queen",
@@ -752,7 +920,7 @@
       "why": "how long it took"
     },
     {
-      "at_ms": 44379,
+      "at_ms": 50530,
       "dur_ms": 0,
       "do": "exit",
       "beat": "reply",
@@ -760,7 +928,7 @@
       "why": "to his words"
     },
     {
-      "at_ms": 44379,
+      "at_ms": 50530,
       "dur_ms": 0,
       "do": "exit",
       "beat": "reply",
@@ -768,7 +936,7 @@
       "why": "to his words"
     },
     {
-      "at_ms": 44379,
+      "at_ms": 50530,
       "dur_ms": 0,
       "do": "enter",
       "beat": "reply",
@@ -776,7 +944,7 @@
       "why": "his own words"
     },
     {
-      "at_ms": 46718,
+      "at_ms": 52650,
       "dur_ms": 600,
       "do": "push",
       "beat": "reply",
@@ -789,7 +957,7 @@
       "why": "into the words"
     },
     {
-      "at_ms": 50506,
+      "at_ms": 55580,
       "dur_ms": 600,
       "do": "push",
       "beat": "reply",
@@ -802,7 +970,20 @@
       "why": "the key words"
     },
     {
-      "at_ms": 53989,
+      "at_ms": 57560,
+      "dur_ms": 600,
+      "do": "push",
+      "beat": "reply",
+      "on": "bond",
+      "focus": {
+        "x": 0.5,
+        "y": 0.6
+      },
+      "zoom": 1.35,
+      "why": "the last words"
+    },
+    {
+      "at_ms": 59090,
       "dur_ms": 0,
       "do": "exit",
       "beat": "party",
@@ -810,7 +991,7 @@
       "why": "to the street"
     },
     {
-      "at_ms": 53989,
+      "at_ms": 59090,
       "dur_ms": 0,
       "do": "enter",
       "beat": "party",
@@ -818,7 +999,7 @@
       "why": "the celebration, printed in 1858"
     },
     {
-      "at_ms": 55279,
+      "at_ms": 61220,
       "dur_ms": 180,
       "do": "stamp",
       "beat": "date",
@@ -827,7 +1008,7 @@
       "why": "the date"
     },
     {
-      "at_ms": 57848,
+      "at_ms": 63440,
       "dur_ms": 700,
       "do": "push",
       "beat": "date",
@@ -840,7 +1021,7 @@
       "why": "into the crowd"
     },
     {
-      "at_ms": 59578,
+      "at_ms": 64879,
       "dur_ms": 700,
       "do": "push",
       "beat": "date",
@@ -853,14 +1034,14 @@
       "why": "the fireworks"
     },
     {
-      "at_ms": 62535,
+      "at_ms": 68170,
       "dur_ms": 800,
       "do": "pull",
       "beat": "last",
       "why": "back out: the question"
     },
     {
-      "at_ms": 64797,
+      "at_ms": 69840,
       "dur_ms": 800,
       "do": "still",
       "beat": "last",
@@ -869,112 +1050,117 @@
   ],
   "focus": [
     {
-      "at_ms": 2650,
+      "at_ms": 3890,
       "on": "lost",
       "state": "active"
     },
     {
-      "at_ms": 5500,
+      "at_ms": 7030,
       "on": "ships",
       "state": "active"
     },
     {
-      "at_ms": 12250,
+      "at_ms": 13460,
       "on": "b1",
       "state": "active"
     },
     {
-      "at_ms": 12250,
+      "at_ms": 13460,
       "on": "ships",
       "state": "background"
     },
     {
-      "at_ms": 15220,
+      "at_ms": 16840,
       "on": "b2",
       "state": "active"
     },
     {
-      "at_ms": 16644,
+      "at_ms": 19140,
       "on": "b3",
       "state": "active"
     },
     {
-      "at_ms": 17312,
+      "at_ms": 20510,
       "on": "map",
       "state": "active"
     },
     {
-      "at_ms": 30332,
+      "at_ms": 32380,
       "on": "map",
       "state": "normal"
     },
     {
-      "at_ms": 34482,
+      "at_ms": 34220,
       "on": "map",
       "state": "active"
     },
     {
-      "at_ms": 36392,
+      "at_ms": 42180,
+      "on": "map",
+      "state": "normal"
+    },
+    {
+      "at_ms": 43260,
       "on": "royal",
       "state": "active"
     },
     {
-      "at_ms": 40145,
+      "at_ms": 45800,
       "on": "pres",
       "state": "active"
     },
     {
-      "at_ms": 40145,
+      "at_ms": 45800,
       "on": "royal",
       "state": "background"
     },
     {
-      "at_ms": 42307,
+      "at_ms": 48040,
       "on": "mins",
       "state": "active"
     },
     {
-      "at_ms": 42307,
+      "at_ms": 48040,
       "on": "pres",
       "state": "background"
     },
     {
-      "at_ms": 44379,
+      "at_ms": 50530,
       "on": "bond",
       "state": "active"
     },
     {
-      "at_ms": 53989,
+      "at_ms": 59090,
       "on": "party",
       "state": "active"
     },
     {
-      "at_ms": 62535,
+      "at_ms": 68170,
       "on": "party",
       "state": "normal"
     }
   ],
   "sfx": [
     {
-      "at_ms": 5500,
+      "at_ms": 7030,
       "src": "audio/sfx/foley/paper_slide_1.wav",
       "gain_db": -26,
       "foley": true
     },
     {
-      "at_ms": 17312,
+      "at_ms": 20510,
       "src": "audio/sfx/foley/paper_slide_2.wav",
       "gain_db": -26,
       "foley": true
     },
     {
-      "at_ms": 53989,
+      "at_ms": 59090,
       "src": "audio/sfx/foley/paper_slide_2.wav",
       "gain_db": -26,
       "foley": true
     },
     {
-      "at_ms": 55279,
+      "at_ms": 61220,
       "src": "audio/sfx/foley/stamp.wav",
       "gain_db": -26,
       "foley": true
@@ -983,1280 +1169,1286 @@
   "captions": [
     {
       "start_ms": 0,
-      "end_ms": 936,
+      "end_ms": 1040,
       "words": [
         {
           "text": "The",
           "start_ms": 0,
-          "end_ms": 198
+          "end_ms": 180
         },
         {
           "text": "first",
-          "start_ms": 238,
-          "end_ms": 568
+          "start_ms": 180,
+          "end_ms": 440
         },
         {
           "text": "try,",
-          "start_ms": 608,
-          "end_ms": 806
+          "start_ms": 440,
+          "end_ms": 740
         }
       ]
     },
     {
-      "start_ms": 936,
-      "end_ms": 1530,
+      "start_ms": 1040,
+      "end_ms": 2280,
       "words": [
         {
           "text": "in",
-          "start_ms": 936,
-          "end_ms": 1096
+          "start_ms": 1040,
+          "end_ms": 1200
         },
         {
           "text": "1857,",
-          "start_ms": 1136,
-          "end_ms": 1400
+          "start_ms": 1200,
+          "end_ms": 1980
         }
       ]
     },
     {
-      "start_ms": 1530,
-      "end_ms": 2650,
+      "start_ms": 2580,
+      "end_ms": 3500,
       "words": [
         {
           "text": "was",
-          "start_ms": 1530,
-          "end_ms": 1728
+          "start_ms": 2580,
+          "end_ms": 2720
         },
         {
           "text": "a",
-          "start_ms": 1768,
-          "end_ms": 1928
+          "start_ms": 2720,
+          "end_ms": 2880
         },
         {
           "text": "failure.",
-          "start_ms": 1968,
-          "end_ms": 2430
+          "start_ms": 2880,
+          "end_ms": 3200
         }
       ]
     },
     {
-      "start_ms": 2650,
-      "end_ms": 3522,
+      "start_ms": 3890,
+      "end_ms": 4240,
       "words": [
         {
           "text": "Three",
-          "start_ms": 2650,
-          "end_ms": 2980
+          "start_ms": 3890,
+          "end_ms": 4053
         },
         {
           "text": "hundred",
-          "start_ms": 3020,
-          "end_ms": 3482
+          "start_ms": 4053,
+          "end_ms": 4240
         }
       ]
     },
     {
-      "start_ms": 3522,
-      "end_ms": 4462,
+      "start_ms": 4240,
+      "end_ms": 5660,
       "words": [
         {
           "text": "miles",
-          "start_ms": 3522,
-          "end_ms": 3852
+          "start_ms": 4240,
+          "end_ms": 5020
         },
         {
           "text": "of",
-          "start_ms": 3892,
-          "end_ms": 4052
+          "start_ms": 5020,
+          "end_ms": 5360
         },
         {
           "text": "cable",
-          "start_ms": 4092,
-          "end_ms": 4422
+          "start_ms": 5360,
+          "end_ms": 5660
         }
       ]
     },
     {
-      "start_ms": 4462,
-      "end_ms": 5330,
+      "start_ms": 5660,
+      "end_ms": 6580,
       "words": [
         {
           "text": "were",
-          "start_ms": 4462,
-          "end_ms": 4726
+          "start_ms": 5660,
+          "end_ms": 5900
         },
         {
           "text": "lost.",
-          "start_ms": 4766,
-          "end_ms": 5030
+          "start_ms": 5900,
+          "end_ms": 6280
         }
       ]
     },
     {
-      "start_ms": 5500,
-      "end_ms": 6308,
+      "start_ms": 7030,
+      "end_ms": 8240,
       "words": [
         {
           "text": "In",
-          "start_ms": 5500,
-          "end_ms": 5660
+          "start_ms": 7030,
+          "end_ms": 7250
         },
         {
           "text": "1858",
-          "start_ms": 5700,
-          "end_ms": 5964
+          "start_ms": 7120,
+          "end_ms": 7940
         },
         {
           "text": "they",
-          "start_ms": 6004,
-          "end_ms": 6268
+          "start_ms": 8160,
+          "end_ms": 8240
         }
       ]
     },
     {
-      "start_ms": 6308,
-      "end_ms": 7138,
+      "start_ms": 8240,
+      "end_ms": 9120,
       "words": [
         {
           "text": "tried",
-          "start_ms": 6308,
-          "end_ms": 6638
+          "start_ms": 8240,
+          "end_ms": 8480
         },
         {
           "text": "again,",
-          "start_ms": 6678,
-          "end_ms": 7008
+          "start_ms": 8480,
+          "end_ms": 8820
         }
       ]
     },
     {
-      "start_ms": 7138,
-      "end_ms": 7984,
+      "start_ms": 9320,
+      "end_ms": 10080,
       "words": [
         {
           "text": "and",
-          "start_ms": 7138,
-          "end_ms": 7336
+          "start_ms": 9320,
+          "end_ms": 9540
         },
         {
           "text": "this",
-          "start_ms": 7376,
-          "end_ms": 7640
+          "start_ms": 9420,
+          "end_ms": 9620
         },
         {
           "text": "time",
-          "start_ms": 7680,
-          "end_ms": 7944
+          "start_ms": 9620,
+          "end_ms": 9960
         }
       ]
     },
     {
-      "start_ms": 7984,
-      "end_ms": 8990,
+      "start_ms": 10080,
+      "end_ms": 10740,
       "words": [
         {
           "text": "they",
-          "start_ms": 7984,
-          "end_ms": 8248
+          "start_ms": 10080,
+          "end_ms": 10160
         },
         {
           "text": "started",
-          "start_ms": 8288,
-          "end_ms": 8750
+          "start_ms": 10160,
+          "end_ms": 10500
         },
         {
           "text": "in",
-          "start_ms": 8790,
-          "end_ms": 8950
+          "start_ms": 10500,
+          "end_ms": 10740
         }
       ]
     },
     {
-      "start_ms": 8990,
-      "end_ms": 9864,
+      "start_ms": 10740,
+      "end_ms": 11340,
       "words": [
         {
           "text": "the",
-          "start_ms": 8990,
-          "end_ms": 9188
+          "start_ms": 10740,
+          "end_ms": 10840
         },
         {
           "text": "middle",
-          "start_ms": 9228,
-          "end_ms": 9624
+          "start_ms": 10840,
+          "end_ms": 11140
         },
         {
           "text": "of",
-          "start_ms": 9664,
-          "end_ms": 9824
+          "start_ms": 11140,
+          "end_ms": 11340
         }
       ]
     },
     {
-      "start_ms": 9864,
-      "end_ms": 10732,
+      "start_ms": 11340,
+      "end_ms": 12040,
       "words": [
         {
           "text": "the",
-          "start_ms": 9864,
-          "end_ms": 10062
+          "start_ms": 11340,
+          "end_ms": 11480
         },
         {
           "text": "ocean.",
-          "start_ms": 10102,
-          "end_ms": 10432
+          "start_ms": 11480,
+          "end_ms": 11740
         }
       ]
     },
     {
-      "start_ms": 10902,
-      "end_ms": 11880,
+      "start_ms": 12460,
+      "end_ms": 13120,
       "words": [
         {
           "text": "The",
-          "start_ms": 10902,
-          "end_ms": 11100
+          "start_ms": 12460,
+          "end_ms": 12580
         },
         {
           "text": "cable",
-          "start_ms": 11140,
-          "end_ms": 11470
+          "start_ms": 12540,
+          "end_ms": 12780
         },
         {
           "text": "broke",
-          "start_ms": 11510,
-          "end_ms": 11840
+          "start_ms": 12780,
+          "end_ms": 13120
         }
       ]
     },
     {
-      "start_ms": 11880,
-      "end_ms": 12858,
+      "start_ms": 13120,
+      "end_ms": 14000,
       "words": [
         {
           "text": "after",
-          "start_ms": 11880,
-          "end_ms": 12210
+          "start_ms": 13120,
+          "end_ms": 13460
         },
         {
           "text": "less",
-          "start_ms": 12250,
-          "end_ms": 12514
+          "start_ms": 13460,
+          "end_ms": 13740
         },
         {
           "text": "than",
-          "start_ms": 12554,
-          "end_ms": 12818
+          "start_ms": 13740,
+          "end_ms": 14000
         }
       ]
     },
     {
-      "start_ms": 12858,
-      "end_ms": 14176,
+      "start_ms": 14000,
+      "end_ms": 15560,
       "words": [
         {
           "text": "3",
-          "start_ms": 12858,
-          "end_ms": 13018
+          "start_ms": 14000,
+          "end_ms": 14380
         },
         {
           "text": "nautical",
-          "start_ms": 13058,
-          "end_ms": 13586
+          "start_ms": 14380,
+          "end_ms": 14820
         },
         {
           "text": "miles.",
-          "start_ms": 13626,
-          "end_ms": 13956
+          "start_ms": 14820,
+          "end_ms": 15260
         }
       ]
     },
     {
-      "start_ms": 14176,
-      "end_ms": 15220,
+      "start_ms": 15930,
+      "end_ms": 16840,
       "words": [
         {
           "text": "Then",
-          "start_ms": 14176,
-          "end_ms": 14440
+          "start_ms": 15930,
+          "end_ms": 16250
         },
         {
           "text": "after",
-          "start_ms": 14480,
-          "end_ms": 14810
+          "start_ms": 16360,
+          "end_ms": 16600
         },
         {
           "text": "about",
-          "start_ms": 14850,
-          "end_ms": 15180
+          "start_ms": 16600,
+          "end_ms": 16840
         }
       ]
     },
     {
-      "start_ms": 15220,
-      "end_ms": 15600,
+      "start_ms": 16840,
+      "end_ms": 17520,
       "words": [
         {
           "text": "54.",
-          "start_ms": 15220,
-          "end_ms": 15380
+          "start_ms": 16840,
+          "end_ms": 17220
         }
       ]
     },
     {
-      "start_ms": 15600,
-      "end_ms": 16644,
+      "start_ms": 18090,
+      "end_ms": 19140,
       "words": [
         {
           "text": "Then",
-          "start_ms": 15600,
-          "end_ms": 15864
+          "start_ms": 18090,
+          "end_ms": 18430
         },
         {
           "text": "after",
-          "start_ms": 15904,
-          "end_ms": 16234
+          "start_ms": 18560,
+          "end_ms": 18840
         },
         {
           "text": "about",
-          "start_ms": 16274,
-          "end_ms": 16604
+          "start_ms": 18840,
+          "end_ms": 19140
         }
       ]
     },
     {
-      "start_ms": 16644,
-      "end_ms": 17142,
+      "start_ms": 19140,
+      "end_ms": 19840,
       "words": [
         {
           "text": "200.",
-          "start_ms": 16644,
-          "end_ms": 16842
+          "start_ms": 19140,
+          "end_ms": 19540
         }
       ]
     },
     {
-      "start_ms": 17312,
-      "end_ms": 18016,
+      "start_ms": 20510,
+      "end_ms": 21120,
       "words": [
         {
           "text": "On",
-          "start_ms": 17312,
-          "end_ms": 17472
+          "start_ms": 20510,
+          "end_ms": 20750
         },
         {
           "text": "29",
-          "start_ms": 17512,
-          "end_ms": 17672
+          "start_ms": 20620,
+          "end_ms": 20620
         },
         {
           "text": "July",
-          "start_ms": 17712,
-          "end_ms": 17976
+          "start_ms": 20620,
+          "end_ms": 20820
         }
       ]
     },
     {
-      "start_ms": 18016,
-      "end_ms": 18410,
+      "start_ms": 21740,
+      "end_ms": 22820,
       "words": [
         {
           "text": "1858,",
-          "start_ms": 18016,
-          "end_ms": 18280
+          "start_ms": 21740,
+          "end_ms": 22520
         }
       ]
     },
     {
-      "start_ms": 18410,
-      "end_ms": 19454,
+      "start_ms": 23000,
+      "end_ms": 23680,
       "words": [
         {
           "text": "they",
-          "start_ms": 18410,
-          "end_ms": 18674
+          "start_ms": 23000,
+          "end_ms": 23040
         },
         {
           "text": "spliced",
-          "start_ms": 18714,
-          "end_ms": 19176
+          "start_ms": 23040,
+          "end_ms": 23460
         },
         {
           "text": "the",
-          "start_ms": 19216,
-          "end_ms": 19414
+          "start_ms": 23460,
+          "end_ms": 23680
         }
       ]
     },
     {
-      "start_ms": 19454,
-      "end_ms": 20526,
+      "start_ms": 23680,
+      "end_ms": 24600,
       "words": [
         {
           "text": "ends",
-          "start_ms": 19454,
-          "end_ms": 19718
+          "start_ms": 23680,
+          "end_ms": 23860
         },
         {
           "text": "in",
-          "start_ms": 19758,
-          "end_ms": 19918
+          "start_ms": 23860,
+          "end_ms": 24060
         },
         {
           "text": "mid-ocean",
-          "start_ms": 19958,
-          "end_ms": 20486
+          "start_ms": 24060,
+          "end_ms": 24600
         }
       ]
     },
     {
-      "start_ms": 20526,
-      "end_ms": 21750,
+      "start_ms": 24600,
+      "end_ms": 25940,
       "words": [
         {
           "text": "and",
-          "start_ms": 20526,
-          "end_ms": 20724
+          "start_ms": 24600,
+          "end_ms": 24900
         },
         {
           "text": "sailed",
-          "start_ms": 20764,
-          "end_ms": 21160
+          "start_ms": 24900,
+          "end_ms": 25280
         },
         {
           "text": "apart.",
-          "start_ms": 21200,
-          "end_ms": 21530
+          "start_ms": 25280,
+          "end_ms": 25640
         }
       ]
     },
     {
-      "start_ms": 21750,
-      "end_ms": 22887,
+      "start_ms": 26270,
+      "end_ms": 27180,
       "words": [
         {
           "text": "Agamemnon",
-          "start_ms": 21750,
-          "end_ms": 22345
+          "start_ms": 26270,
+          "end_ms": 26820
         },
         {
           "text": "steamed",
-          "start_ms": 22385,
-          "end_ms": 22847
+          "start_ms": 26820,
+          "end_ms": 27180
         }
       ]
     },
     {
-      "start_ms": 22887,
-      "end_ms": 23281,
+      "start_ms": 27180,
+      "end_ms": 28020,
       "words": [
         {
           "text": "east,",
-          "start_ms": 22887,
-          "end_ms": 23151
+          "start_ms": 27180,
+          "end_ms": 27720
         }
       ]
     },
     {
-      "start_ms": 23281,
-      "end_ms": 24465,
+      "start_ms": 28020,
+      "end_ms": 28980,
       "words": [
         {
           "text": "towards",
-          "start_ms": 23281,
-          "end_ms": 23743
+          "start_ms": 28020,
+          "end_ms": 28260
         },
         {
           "text": "Ireland.",
-          "start_ms": 23783,
-          "end_ms": 24245
+          "start_ms": 28260,
+          "end_ms": 28680
         }
       ]
     },
     {
-      "start_ms": 24465,
-      "end_ms": 25469,
+      "start_ms": 29340,
+      "end_ms": 30100,
       "words": [
         {
           "text": "Niagara",
-          "start_ms": 24465,
-          "end_ms": 24927
+          "start_ms": 29340,
+          "end_ms": 29740
         },
         {
           "text": "steamed",
-          "start_ms": 24967,
-          "end_ms": 25429
+          "start_ms": 29720,
+          "end_ms": 30100
         }
       ]
     },
     {
-      "start_ms": 25469,
-      "end_ms": 25863,
+      "start_ms": 30100,
+      "end_ms": 30640,
       "words": [
         {
           "text": "west,",
-          "start_ms": 25469,
-          "end_ms": 25733
+          "start_ms": 30100,
+          "end_ms": 30640
         }
       ]
     },
     {
-      "start_ms": 25863,
-      "end_ms": 26365,
+      "start_ms": 30640,
+      "end_ms": 31140,
       "words": [
         {
           "text": "towards",
-          "start_ms": 25863,
-          "end_ms": 26325
+          "start_ms": 30640,
+          "end_ms": 31140
         }
       ]
     },
     {
-      "start_ms": 26365,
-      "end_ms": 27458,
+      "start_ms": 31140,
+      "end_ms": 32140,
       "words": [
         {
           "text": "Newfoundland.",
-          "start_ms": 26365,
-          "end_ms": 27158
+          "start_ms": 31140,
+          "end_ms": 31840
         }
       ]
     },
     {
-      "start_ms": 27628,
-      "end_ms": 28554,
+      "start_ms": 32380,
+      "end_ms": 33080,
       "words": [
         {
           "text": "By",
-          "start_ms": 27628,
-          "end_ms": 27788
+          "start_ms": 32380,
+          "end_ms": 32639
         },
         {
           "text": "5",
-          "start_ms": 27828,
-          "end_ms": 27988
+          "start_ms": 32479,
+          "end_ms": 32479
         },
         {
           "text": "August,",
-          "start_ms": 28028,
-          "end_ms": 28424
+          "start_ms": 32479,
+          "end_ms": 32780
         }
       ]
     },
     {
-      "start_ms": 28554,
-      "end_ms": 29466,
+      "start_ms": 33500,
+      "end_ms": 34220,
       "words": [
         {
           "text": "both",
-          "start_ms": 28554,
-          "end_ms": 28818
+          "start_ms": 33500,
+          "end_ms": 33680
         },
         {
           "text": "ends",
-          "start_ms": 28858,
-          "end_ms": 29122
+          "start_ms": 33680,
+          "end_ms": 34020
         },
         {
           "text": "were",
-          "start_ms": 29162,
-          "end_ms": 29426
+          "start_ms": 34020,
+          "end_ms": 34220
         }
       ]
     },
     {
-      "start_ms": 29466,
-      "end_ms": 30162,
+      "start_ms": 34220,
+      "end_ms": 34900,
       "words": [
         {
           "text": "ashore.",
-          "start_ms": 29466,
-          "end_ms": 29862
+          "start_ms": 34220,
+          "end_ms": 34600
         }
       ]
     },
     {
-      "start_ms": 30332,
-      "end_ms": 31204,
+      "start_ms": 35360,
+      "end_ms": 35960,
       "words": [
         {
           "text": "Test",
-          "start_ms": 30332,
-          "end_ms": 30596
+          "start_ms": 35360,
+          "end_ms": 35700
         },
         {
           "text": "messages",
-          "start_ms": 30636,
-          "end_ms": 31164
+          "start_ms": 35560,
+          "end_ms": 35960
         }
       ]
     },
     {
-      "start_ms": 31204,
-      "end_ms": 31974,
+      "start_ms": 35960,
+      "end_ms": 36620,
       "words": [
         {
           "text": "began",
-          "start_ms": 31204,
-          "end_ms": 31534
+          "start_ms": 35960,
+          "end_ms": 36380
         },
         {
           "text": "on",
-          "start_ms": 31574,
-          "end_ms": 31734
+          "start_ms": 36380,
+          "end_ms": 36620
         },
         {
           "text": "10",
-          "start_ms": 31774,
-          "end_ms": 31934
+          "start_ms": 36620,
+          "end_ms": 36620
         }
       ]
     },
     {
-      "start_ms": 31974,
-      "end_ms": 32894,
+      "start_ms": 36620,
+      "end_ms": 37260,
       "words": [
         {
           "text": "August",
-          "start_ms": 31974,
-          "end_ms": 32370
-        },
-        {
-          "text": "1858.",
-          "start_ms": 32410,
-          "end_ms": 32674
+          "start_ms": 36620,
+          "end_ms": 36960
         }
       ]
     },
     {
-      "start_ms": 32894,
-      "end_ms": 33740,
+      "start_ms": 37580,
+      "end_ms": 38560,
+      "words": [
+        {
+          "text": "1858.",
+          "start_ms": 37580,
+          "end_ms": 38260
+        }
+      ]
+    },
+    {
+      "start_ms": 39070,
+      "end_ms": 39660,
       "words": [
         {
           "text": "The",
-          "start_ms": 32894,
-          "end_ms": 33092
+          "start_ms": 39070,
+          "end_ms": 39230
         },
         {
           "text": "first",
-          "start_ms": 33132,
-          "end_ms": 33462
+          "start_ms": 39160,
+          "end_ms": 39420
         },
         {
           "text": "one",
-          "start_ms": 33502,
-          "end_ms": 33700
+          "start_ms": 39420,
+          "end_ms": 39660
         }
       ]
     },
     {
-      "start_ms": 33740,
-      "end_ms": 34482,
+      "start_ms": 39660,
+      "end_ms": 40180,
       "words": [
         {
           "text": "was",
-          "start_ms": 33740,
-          "end_ms": 33938
+          "start_ms": 39660,
+          "end_ms": 39860
         },
         {
           "text": "read",
-          "start_ms": 33978,
-          "end_ms": 34242
+          "start_ms": 39860,
+          "end_ms": 40060
         },
         {
           "text": "at",
-          "start_ms": 34282,
-          "end_ms": 34442
+          "start_ms": 40060,
+          "end_ms": 40180
         }
       ]
     },
     {
-      "start_ms": 34482,
-      "end_ms": 35592,
+      "start_ms": 40180,
+      "end_ms": 41240,
       "words": [
         {
           "text": "Valentia",
-          "start_ms": 34482,
-          "end_ms": 35010
+          "start_ms": 40180,
+          "end_ms": 40740
         },
         {
           "text": "two",
-          "start_ms": 35050,
-          "end_ms": 35248
+          "start_ms": 40740,
+          "end_ms": 41020
         },
         {
           "text": "days",
-          "start_ms": 35288,
-          "end_ms": 35552
+          "start_ms": 41020,
+          "end_ms": 41240
         }
       ]
     },
     {
-      "start_ms": 35592,
-      "end_ms": 36222,
+      "start_ms": 41240,
+      "end_ms": 41840,
       "words": [
         {
           "text": "later.",
-          "start_ms": 35592,
-          "end_ms": 35922
+          "start_ms": 41240,
+          "end_ms": 41540
         }
       ]
     },
     {
-      "start_ms": 36392,
-      "end_ms": 37238,
+      "start_ms": 42180,
+      "end_ms": 42920,
       "words": [
         {
           "text": "Then",
-          "start_ms": 36392,
-          "end_ms": 36656
+          "start_ms": 42180,
+          "end_ms": 42520
         },
         {
           "text": "came",
-          "start_ms": 36696,
-          "end_ms": 36960
+          "start_ms": 42460,
+          "end_ms": 42760
         },
         {
           "text": "the",
-          "start_ms": 37000,
-          "end_ms": 37198
+          "start_ms": 42760,
+          "end_ms": 42920
         }
       ]
     },
     {
-      "start_ms": 37238,
-      "end_ms": 38002,
+      "start_ms": 42920,
+      "end_ms": 43900,
       "words": [
         {
           "text": "big",
-          "start_ms": 37238,
-          "end_ms": 37436
+          "start_ms": 42920,
+          "end_ms": 43260
         },
         {
           "text": "moment:",
-          "start_ms": 37476,
-          "end_ms": 37872
+          "start_ms": 43260,
+          "end_ms": 43600
         }
       ]
     },
     {
-      "start_ms": 38002,
-      "end_ms": 38940,
+      "start_ms": 44170,
+      "end_ms": 44840,
       "words": [
         {
           "text": "Queen",
-          "start_ms": 38002,
-          "end_ms": 38332
+          "start_ms": 44170,
+          "end_ms": 44430
         },
         {
           "text": "Victoria",
-          "start_ms": 38372,
-          "end_ms": 38900
+          "start_ms": 44400,
+          "end_ms": 44840
         }
       ]
     },
     {
-      "start_ms": 38940,
-      "end_ms": 40145,
+      "start_ms": 44840,
+      "end_ms": 45800,
       "words": [
         {
           "text": "wrote",
-          "start_ms": 38940,
-          "end_ms": 39270
+          "start_ms": 44840,
+          "end_ms": 45240
         },
         {
           "text": "to",
-          "start_ms": 39310,
-          "end_ms": 39470
+          "start_ms": 45240,
+          "end_ms": 45440
         },
         {
           "text": "President",
-          "start_ms": 39510,
-          "end_ms": 40105
+          "start_ms": 45440,
+          "end_ms": 45800
         }
       ]
     },
     {
-      "start_ms": 40145,
-      "end_ms": 41263,
+      "start_ms": 45800,
+      "end_ms": 47020,
       "words": [
         {
           "text": "James",
-          "start_ms": 40145,
-          "end_ms": 40475
+          "start_ms": 45800,
+          "end_ms": 46220
         },
         {
           "text": "Buchanan.",
-          "start_ms": 40515,
-          "end_ms": 41043
+          "start_ms": 46220,
+          "end_ms": 46720
         }
       ]
     },
     {
-      "start_ms": 41263,
-      "end_ms": 42307,
+      "start_ms": 47300,
+      "end_ms": 48040,
       "words": [
         {
           "text": "Her",
-          "start_ms": 41263,
-          "end_ms": 41461
+          "start_ms": 47300,
+          "end_ms": 47460
         },
         {
           "text": "message",
-          "start_ms": 41501,
-          "end_ms": 41963
+          "start_ms": 47420,
+          "end_ms": 47740
         },
         {
           "text": "took",
-          "start_ms": 42003,
-          "end_ms": 42267
+          "start_ms": 47740,
+          "end_ms": 48040
         }
       ]
     },
     {
-      "start_ms": 42307,
-      "end_ms": 43209,
+      "start_ms": 48040,
+      "end_ms": 49540,
       "words": [
         {
           "text": "67",
-          "start_ms": 42307,
-          "end_ms": 42467
+          "start_ms": 48040,
+          "end_ms": 48740
         },
         {
           "text": "minutes",
-          "start_ms": 42507,
-          "end_ms": 42969
+          "start_ms": 48740,
+          "end_ms": 49280
         },
         {
           "text": "to",
-          "start_ms": 43009,
-          "end_ms": 43169
+          "start_ms": 49280,
+          "end_ms": 49540
         }
       ]
     },
     {
-      "start_ms": 43209,
-      "end_ms": 44209,
+      "start_ms": 49540,
+      "end_ms": 50240,
       "words": [
         {
           "text": "get",
-          "start_ms": 43209,
-          "end_ms": 43407
+          "start_ms": 49540,
+          "end_ms": 49680
         },
         {
           "text": "through.",
-          "start_ms": 43447,
-          "end_ms": 43909
+          "start_ms": 49680,
+          "end_ms": 49940
         }
       ]
     },
     {
-      "start_ms": 44379,
-      "end_ms": 45252,
+      "start_ms": 50530,
+      "end_ms": 51000,
       "words": [
         {
           "text": "The",
-          "start_ms": 44379,
-          "end_ms": 44577
+          "start_ms": 50530,
+          "end_ms": 50790
         },
         {
           "text": "President",
-          "start_ms": 44617,
-          "end_ms": 45212
+          "start_ms": 50620,
+          "end_ms": 51000
         }
       ]
     },
     {
-      "start_ms": 45252,
-      "end_ms": 46324,
+      "start_ms": 51000,
+      "end_ms": 51780,
       "words": [
         {
           "text": "answered",
-          "start_ms": 45252,
-          "end_ms": 45780
+          "start_ms": 51000,
+          "end_ms": 51480
         },
         {
           "text": "with",
-          "start_ms": 45820,
-          "end_ms": 46084
+          "start_ms": 51480,
+          "end_ms": 51680
         },
         {
           "text": "a",
-          "start_ms": 46124,
-          "end_ms": 46284
+          "start_ms": 51680,
+          "end_ms": 51780
         }
       ]
     },
     {
-      "start_ms": 46324,
-      "end_ms": 46718,
+      "start_ms": 51780,
+      "end_ms": 52400,
       "words": [
         {
           "text": "wish:",
-          "start_ms": 46324,
-          "end_ms": 46588
+          "start_ms": 51780,
+          "end_ms": 52100
         }
       ]
     },
     {
-      "start_ms": 46718,
-      "end_ms": 47762,
+      "start_ms": 52650,
+      "end_ms": 53320,
       "words": [
         {
           "text": "may",
-          "start_ms": 46718,
-          "end_ms": 46916
+          "start_ms": 52650,
+          "end_ms": 52850
         },
         {
           "text": "the",
-          "start_ms": 46956,
-          "end_ms": 47154
+          "start_ms": 52780,
+          "end_ms": 52900
         },
         {
           "text": "Atlantic",
-          "start_ms": 47194,
-          "end_ms": 47722
+          "start_ms": 52900,
+          "end_ms": 53320
         }
       ]
     },
     {
-      "start_ms": 47762,
-      "end_ms": 48967,
+      "start_ms": 53320,
+      "end_ms": 54500,
       "words": [
         {
           "text": "telegraph",
-          "start_ms": 47762,
-          "end_ms": 48357
+          "start_ms": 53320,
+          "end_ms": 53940
         },
         {
           "text": "prove",
-          "start_ms": 48397,
-          "end_ms": 48727
+          "start_ms": 53940,
+          "end_ms": 54300
         },
         {
           "text": "to",
-          "start_ms": 48767,
-          "end_ms": 48927
+          "start_ms": 54300,
+          "end_ms": 54500
         }
       ]
     },
     {
-      "start_ms": 48967,
-      "end_ms": 49671,
+      "start_ms": 54500,
+      "end_ms": 55040,
       "words": [
         {
           "text": "be",
-          "start_ms": 48967,
-          "end_ms": 49127
+          "start_ms": 54500,
+          "end_ms": 54640
         },
         {
           "text": "a",
-          "start_ms": 49167,
-          "end_ms": 49327
+          "start_ms": 54640,
+          "end_ms": 54760
         },
         {
           "text": "bond",
-          "start_ms": 49367,
-          "end_ms": 49631
+          "start_ms": 54760,
+          "end_ms": 55040
         }
       ]
     },
     {
-      "start_ms": 49671,
-      "end_ms": 50876,
+      "start_ms": 55040,
+      "end_ms": 56260,
       "words": [
         {
           "text": "of",
-          "start_ms": 49671,
-          "end_ms": 49831
+          "start_ms": 55040,
+          "end_ms": 55220
         },
         {
           "text": "perpetual",
-          "start_ms": 49871,
-          "end_ms": 50466
+          "start_ms": 55220,
+          "end_ms": 55580
         },
         {
           "text": "peace",
-          "start_ms": 50506,
-          "end_ms": 50836
+          "start_ms": 55580,
+          "end_ms": 56260
         }
       ]
     },
     {
-      "start_ms": 50876,
-      "end_ms": 51815,
+      "start_ms": 56260,
+      "end_ms": 56920,
       "words": [
         {
           "text": "and",
-          "start_ms": 50876,
-          "end_ms": 51074
+          "start_ms": 56260,
+          "end_ms": 56420
         },
         {
           "text": "friendship",
-          "start_ms": 51114,
-          "end_ms": 51775
+          "start_ms": 56420,
+          "end_ms": 56920
         }
       ]
     },
     {
-      "start_ms": 51815,
-      "end_ms": 52555,
+      "start_ms": 56920,
+      "end_ms": 57560,
       "words": [
         {
           "text": "between",
-          "start_ms": 51815,
-          "end_ms": 52277
+          "start_ms": 56920,
+          "end_ms": 57340
         },
         {
           "text": "the",
-          "start_ms": 52317,
-          "end_ms": 52515
+          "start_ms": 57340,
+          "end_ms": 57560
         }
       ]
     },
     {
-      "start_ms": 52555,
-      "end_ms": 53819,
+      "start_ms": 57560,
+      "end_ms": 58680,
       "words": [
         {
           "text": "kindred",
-          "start_ms": 52555,
-          "end_ms": 53017
+          "start_ms": 57560,
+          "end_ms": 57980
         },
         {
           "text": "nations.",
-          "start_ms": 53057,
-          "end_ms": 53519
+          "start_ms": 57980,
+          "end_ms": 58380
         }
       ]
     },
     {
-      "start_ms": 53989,
-      "end_ms": 55279,
+      "start_ms": 59090,
+      "end_ms": 60920,
       "words": [
         {
           "text": "America",
-          "start_ms": 53989,
-          "end_ms": 54451
+          "start_ms": 59090,
+          "end_ms": 59520
         },
         {
           "text": "went",
-          "start_ms": 54491,
-          "end_ms": 54755
+          "start_ms": 59520,
+          "end_ms": 60020
         },
         {
           "text": "wild.",
-          "start_ms": 54795,
-          "end_ms": 55059
+          "start_ms": 60020,
+          "end_ms": 60620
         }
       ]
     },
     {
-      "start_ms": 55279,
-      "end_ms": 56314,
+      "start_ms": 61220,
+      "end_ms": 61900,
       "words": [
         {
           "text": "On",
-          "start_ms": 55279,
-          "end_ms": 55439
+          "start_ms": 61220,
+          "end_ms": 61300
         },
         {
           "text": "1",
-          "start_ms": 55479,
-          "end_ms": 55639
+          "start_ms": 61300,
+          "end_ms": 61300
         },
         {
           "text": "September",
-          "start_ms": 55679,
-          "end_ms": 56274
+          "start_ms": 61300,
+          "end_ms": 61600
         }
       ]
     },
     {
-      "start_ms": 56314,
-      "end_ms": 57122,
+      "start_ms": 62320,
+      "end_ms": 62620,
       "words": [
         {
           "text": "there",
-          "start_ms": 56314,
-          "end_ms": 56644
+          "start_ms": 62320,
+          "end_ms": 62380
         },
         {
           "text": "was",
-          "start_ms": 56684,
-          "end_ms": 56882
+          "start_ms": 62380,
+          "end_ms": 62520
         },
         {
           "text": "a",
-          "start_ms": 56922,
-          "end_ms": 57082
+          "start_ms": 62520,
+          "end_ms": 62620
         }
       ]
     },
     {
-      "start_ms": 57122,
-      "end_ms": 57648,
+      "start_ms": 62620,
+      "end_ms": 63280,
       "words": [
         {
           "text": "parade,",
-          "start_ms": 57122,
-          "end_ms": 57518
+          "start_ms": 62620,
+          "end_ms": 62980
         }
       ]
     },
     {
-      "start_ms": 57648,
-      "end_ms": 58549,
+      "start_ms": 63380,
+      "end_ms": 63960,
       "words": [
         {
           "text": "a",
-          "start_ms": 57648,
-          "end_ms": 57808
+          "start_ms": 63380,
+          "end_ms": 63440
         },
         {
           "text": "torchlight",
-          "start_ms": 57848,
-          "end_ms": 58509
+          "start_ms": 63440,
+          "end_ms": 63960
         }
       ]
     },
     {
-      "start_ms": 58549,
-      "end_ms": 59340,
+      "start_ms": 63960,
+      "end_ms": 64800,
       "words": [
         {
           "text": "procession,",
-          "start_ms": 58549,
-          "end_ms": 59210
+          "start_ms": 63960,
+          "end_ms": 64580
         }
       ]
     },
     {
-      "start_ms": 59340,
-      "end_ms": 60517,
+      "start_ms": 64800,
+      "end_ms": 65820,
       "words": [
         {
           "text": "and",
-          "start_ms": 59340,
-          "end_ms": 59538
+          "start_ms": 64800,
+          "end_ms": 64879
         },
         {
           "text": "fireworks",
-          "start_ms": 59578,
-          "end_ms": 60173
+          "start_ms": 64879,
+          "end_ms": 65459
         },
         {
           "text": "that",
-          "start_ms": 60213,
-          "end_ms": 60477
+          "start_ms": 65459,
+          "end_ms": 65820
         }
       ]
     },
     {
-      "start_ms": 60517,
-      "end_ms": 61297,
+      "start_ms": 65820,
+      "end_ms": 66500,
       "words": [
         {
           "text": "set",
-          "start_ms": 60517,
-          "end_ms": 60715
+          "start_ms": 65820,
+          "end_ms": 66060
         },
         {
           "text": "the",
-          "start_ms": 60755,
-          "end_ms": 60953
+          "start_ms": 66060,
+          "end_ms": 66200
         },
         {
           "text": "Town",
-          "start_ms": 60993,
-          "end_ms": 61257
+          "start_ms": 66200,
+          "end_ms": 66500
         }
       ]
     },
     {
-      "start_ms": 61297,
-      "end_ms": 62365,
+      "start_ms": 66500,
+      "end_ms": 67820,
       "words": [
         {
           "text": "Hall",
-          "start_ms": 61297,
-          "end_ms": 61561
+          "start_ms": 66500,
+          "end_ms": 66820
         },
         {
           "text": "on",
-          "start_ms": 61601,
-          "end_ms": 61761
+          "start_ms": 66820,
+          "end_ms": 67040
         },
         {
           "text": "fire.",
-          "start_ms": 61801,
-          "end_ms": 62065
+          "start_ms": 67040,
+          "end_ms": 67520
         }
       ]
     },
     {
-      "start_ms": 62535,
-      "end_ms": 63315,
+      "start_ms": 68170,
+      "end_ms": 68800,
       "words": [
         {
           "text": "But",
-          "start_ms": 62535,
-          "end_ms": 62733
+          "start_ms": 68170,
+          "end_ms": 68330
         },
         {
           "text": "how",
-          "start_ms": 62773,
-          "end_ms": 62971
+          "start_ms": 68240,
+          "end_ms": 68480
         },
         {
           "text": "long",
-          "start_ms": 63011,
-          "end_ms": 63275
+          "start_ms": 68480,
+          "end_ms": 68800
         }
       ]
     },
     {
-      "start_ms": 63315,
-      "end_ms": 64189,
+      "start_ms": 68800,
+      "end_ms": 69360,
       "words": [
         {
           "text": "would",
-          "start_ms": 63315,
-          "end_ms": 63645
+          "start_ms": 68800,
+          "end_ms": 69000
         },
         {
           "text": "a",
-          "start_ms": 63685,
-          "end_ms": 63845
+          "start_ms": 69000,
+          "end_ms": 69080
         },
         {
           "text": "wire",
-          "start_ms": 63885,
-          "end_ms": 64149
+          "start_ms": 69080,
+          "end_ms": 69360
         }
       ]
     },
     {
-      "start_ms": 64189,
-      "end_ms": 65361,
+      "start_ms": 69360,
+      "end_ms": 70500,
       "words": [
         {
           "text": "like",
-          "start_ms": 64189,
-          "end_ms": 64453
+          "start_ms": 69360,
+          "end_ms": 69600
         },
         {
           "text": "that",
-          "start_ms": 64493,
-          "end_ms": 64757
+          "start_ms": 69600,
+          "end_ms": 69840
         },
         {
           "text": "last?",
-          "start_ms": 64797,
-          "end_ms": 65061
+          "start_ms": 69840,
+          "end_ms": 70200
         }
       ]
     }
   ],
-  "input_hash": "e9ff0d0ab80ecad05e455b153d446c35f8f87920d24f9099af167d4183ca2ef9"
+  "input_hash": "c4743465e4819591bea859edd99100db06b56c93b043b1bbe5286d4c05e1a1a6"
 }

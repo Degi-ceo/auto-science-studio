@@ -148,9 +148,9 @@
         {
           "at": "1:The",
           "do": "enter",
-          "why": "chapter card",
+          "why": "chapter card, built slowly under the first line",
           "on": "card",
-          "dur": 0
+          "dur": 2000
         }
       ]
     },
@@ -177,6 +177,18 @@
           "why": "the loss, in miles",
           "on": "lost",
           "dur": 0
+        },
+        {
+          "at": "1:cable",
+          "do": "push",
+          "why": "the loss sinks in",
+          "on": "lost",
+          "focus": {
+            "x": 0.5,
+            "y": 0.5
+          },
+          "zoom": 1.15,
+          "dur": 600
         }
       ]
     },
@@ -293,11 +305,35 @@
           "dur": 0
         },
         {
-          "at": "4:spliced",
+          "at": "4:1858",
           "do": "draw",
-          "why": "the two ships sail apart along the line",
+          "why": "the line from the splice to both shores",
           "on": "map",
-          "dur": 5000
+          "dur": 6000
+        },
+        {
+          "at": "4:Ireland",
+          "do": "push",
+          "why": "Agamemnon's way: east to Ireland",
+          "on": "map",
+          "focus": {
+            "x": 0.85,
+            "y": 0.4
+          },
+          "zoom": 1.3,
+          "dur": 700
+        },
+        {
+          "at": "4:west",
+          "do": "push",
+          "why": "Niagara's way: west to Newfoundland",
+          "on": "map",
+          "focus": {
+            "x": 0.15,
+            "y": 0.6
+          },
+          "zoom": 1.3,
+          "dur": 800
         }
       ]
     },
@@ -309,15 +345,21 @@
       "actions": [
         {
           "at": "5:By",
+          "do": "pull",
+          "why": "both ends at once",
+          "dur": 700
+        },
+        {
+          "at": "5:ashore",
           "do": "push",
-          "why": "Newfoundland: the western end ashore",
+          "why": "both shores at once",
           "on": "map",
           "focus": {
-            "x": 0.15,
-            "y": 0.6
+            "x": 0.5,
+            "y": 0.5
           },
-          "zoom": 1.4,
-          "dur": 800
+          "zoom": 1.08,
+          "dur": 1100
         }
       ]
     },
@@ -328,10 +370,16 @@
       "job": "prove",
       "actions": [
         {
-          "at": "6:Test",
-          "do": "pull",
+          "at": "6:began",
+          "do": "push",
           "why": "the whole line carries the tests",
-          "dur": 700
+          "on": "map",
+          "focus": {
+            "x": 0.5,
+            "y": 0.5
+          },
+          "zoom": 1.2,
+          "dur": 2000
         },
         {
           "at": "6:Valentia",
@@ -344,12 +392,18 @@
           },
           "zoom": 1.4,
           "dur": 800
+        },
+        {
+          "at": "7:Then",
+          "do": "pull",
+          "why": "back out for the big moment",
+          "dur": 600
         }
       ]
     },
     {
       "id": "queen",
-      "at": "7:Then",
+      "at": "7:moment",
       "question": "Who spoke first?",
       "job": "identify",
       "cut": {
@@ -358,24 +412,17 @@
       },
       "actions": [
         {
-          "at": "7:Then",
+          "at": "7:moment",
           "do": "exit",
           "why": "from the line to the people",
           "on": "map",
           "dur": 0
         },
         {
-          "at": "7:Then",
-          "do": "pull",
-          "why": "reset",
-          "dur": 0
-        },
-        {
-          "at": "7:Then",
+          "at": "7:moment",
           "do": "enter",
           "why": "the first official message",
-          "on": "royal",
-          "dur": 0
+          "on": "royal"
         },
         {
           "at": "7:James",
@@ -452,6 +499,18 @@
             "y": 0.5
           },
           "zoom": 1.25,
+          "dur": 600
+        },
+        {
+          "at": "8:kindred",
+          "do": "push",
+          "why": "the last words",
+          "on": "bond",
+          "focus": {
+            "x": 0.5,
+            "y": 0.6
+          },
+          "zoom": 1.35,
           "dur": 600
         }
       ]

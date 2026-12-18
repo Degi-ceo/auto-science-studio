@@ -11,7 +11,7 @@
     1008
   ],
   "captions_mode": "srt_only",
-  "duration_ms": 61226,
+  "duration_ms": 70000,
   "draft": true,
   "world": {
     "id": "modern_dossier",
@@ -100,64 +100,124 @@
     }
   },
   "audio": {
-    "voice": null,
+    "voice": "chapters/ch03_dead/audio/voice.wav",
     "music": null,
     "speech": [
       [
         0,
-        8559
+        1260
       ],
       [
-        9029,
-        14792
+        1870,
+        2820
       ],
       [
-        15262,
-        20471
+        3550,
+        5580
       ],
       [
-        20941,
-        28476
+        6340,
+        8980
       ],
       [
-        28946,
-        34046
+        9650,
+        12300
       ],
       [
-        34516,
-        38730
+        12930,
+        13500
       ],
       [
-        39200,
-        42154
+        13980,
+        15200
       ],
       [
-        42624,
-        48120
+        15910,
+        17000
       ],
       [
-        48590,
-        54180
+        17690,
+        20760
       ],
       [
-        54650,
-        60606
+        21560,
+        23160
+      ],
+      [
+        23830,
+        28620
+      ],
+      [
+        29210,
+        34280
+      ],
+      [
+        34910,
+        36320
+      ],
+      [
+        36800,
+        39780
+      ],
+      [
+        40460,
+        43440
+      ],
+      [
+        44270,
+        45380
+      ],
+      [
+        46360,
+        50640
+      ],
+      [
+        51150,
+        52580
+      ],
+      [
+        53290,
+        57320
+      ],
+      [
+        58030,
+        58320
+      ],
+      [
+        59220,
+        60020
+      ],
+      [
+        60540,
+        61560
+      ],
+      [
+        62250,
+        62680
+      ],
+      [
+        63380,
+        65840
+      ],
+      [
+        66360,
+        68000
+      ],
+      [
+        68510,
+        69680
       ]
     ],
     "drops": [
       [
-        13563,
-        14163
-      ],
-      [
-        41388,
-        42388
+        44270,
+        45270
       ]
     ],
     "hushes": [
       [
-        38466,
-        40066
+        39440,
+        41040
       ]
     ]
   },
@@ -177,15 +237,103 @@
       "scale": 1.0
     },
     {
-      "at_ms": 35983,
+      "at_ms": 3780,
+      "dur_ms": 600,
+      "cut": false,
+      "x": 528.0,
+      "y": 540.0,
+      "scale": 2.4417
+    },
+    {
+      "at_ms": 5060,
+      "dur_ms": 600,
+      "cut": false,
+      "x": 960.0,
+      "y": 540.0,
+      "scale": 1.0
+    },
+    {
+      "at_ms": 8240,
+      "dur_ms": 600,
+      "cut": false,
+      "x": 1392.0,
+      "y": 540.0,
+      "scale": 2.4417
+    },
+    {
+      "at_ms": 9650,
+      "dur_ms": 300,
+      "cut": false,
+      "x": 960.0,
+      "y": 540.0,
+      "scale": 1.0
+    },
+    {
+      "at_ms": 11820,
+      "dur_ms": 600,
+      "cut": false,
+      "x": 1392.0,
+      "y": 540.0,
+      "scale": 2.4417
+    },
+    {
+      "at_ms": 14060,
+      "dur_ms": 600,
+      "cut": false,
+      "x": 960.0,
+      "y": 540.0,
+      "scale": 1.0
+    },
+    {
+      "at_ms": 19580,
+      "dur_ms": 600,
+      "cut": false,
+      "x": 528.0,
+      "y": 540.0,
+      "scale": 2.5479
+    },
+    {
+      "at_ms": 21560,
+      "dur_ms": 0,
+      "cut": true,
+      "x": 960.0,
+      "y": 540.0,
+      "scale": 1.0
+    },
+    {
+      "at_ms": 28100,
+      "dur_ms": 600,
+      "cut": false,
+      "x": 1392.0,
+      "y": 540.0,
+      "scale": 2.4417
+    },
+    {
+      "at_ms": 29210,
+      "dur_ms": 0,
+      "cut": true,
+      "x": 960.0,
+      "y": 540.0,
+      "scale": 1.0
+    },
+    {
+      "at_ms": 33600,
+      "dur_ms": 800,
+      "cut": false,
+      "x": 960.0,
+      "y": 515.5,
+      "scale": 1.5284
+    },
+    {
+      "at_ms": 36900,
       "dur_ms": 900,
       "cut": false,
       "x": 960.0,
       "y": 515.5,
-      "scale": 2.0379
+      "scale": 2.4454
     },
     {
-      "at_ms": 36988,
+      "at_ms": 37820,
       "dur_ms": 500,
       "cut": false,
       "x": 960.0,
@@ -193,7 +341,7 @@
       "scale": 1.0
     },
     {
-      "at_ms": 39200,
+      "at_ms": 40460,
       "dur_ms": 0,
       "cut": false,
       "x": 960.0,
@@ -201,7 +349,23 @@
       "scale": 1.0
     },
     {
-      "at_ms": 49132,
+      "at_ms": 41240,
+      "dur_ms": 800,
+      "cut": false,
+      "x": 960.0,
+      "y": 540.0,
+      "scale": 1.5697
+    },
+    {
+      "at_ms": 46360,
+      "dur_ms": 0,
+      "cut": true,
+      "x": 960.0,
+      "y": 540.0,
+      "scale": 1.0
+    },
+    {
+      "at_ms": 53760,
       "dur_ms": 900,
       "cut": false,
       "x": 905.9,
@@ -209,7 +373,7 @@
       "scale": 1.783
     },
     {
-      "at_ms": 51248,
+      "at_ms": 57040,
       "dur_ms": 400,
       "cut": false,
       "x": 960.0,
@@ -217,23 +381,31 @@
       "scale": 1.0
     },
     {
-      "at_ms": 55576,
+      "at_ms": 60640,
+      "dur_ms": 800,
+      "cut": false,
+      "x": 1014.1,
+      "y": 515.5,
+      "scale": 1.4646
+    },
+    {
+      "at_ms": 63380,
       "dur_ms": 600,
       "cut": false,
       "x": 797.7,
       "y": 593.5,
-      "scale": 1.5283
+      "scale": 1.7575
     },
     {
-      "at_ms": 57886,
+      "at_ms": 66740,
       "dur_ms": 700,
       "cut": false,
       "x": 743.5,
       "y": 593.5,
-      "scale": 2.7509
+      "scale": 3.1635
     },
     {
-      "at_ms": 60342,
+      "at_ms": 69260,
       "dur_ms": 900,
       "cut": false,
       "x": 960.0,
@@ -413,121 +585,121 @@
       "start_ms": 0,
       "job": "identify",
       "question": "What went wrong?",
-      "camera_drift": "subtle",
-      "end_ms": 3044,
+      "camera_drift": "glide",
+      "end_ms": 3550,
       "cut": null
     },
     {
       "id": "men",
-      "start_ms": 3044,
+      "start_ms": 3550,
       "job": "identify",
       "question": "Who were they?",
-      "camera_drift": "subtle",
-      "end_ms": 9029,
+      "camera_drift": "glide",
+      "end_ms": 9650,
       "cut": "question_changes"
     },
     {
       "id": "thomson",
-      "start_ms": 9029,
+      "start_ms": 9650,
       "job": "prove",
       "question": "What did Thomson do?",
-      "camera_drift": "subtle",
-      "end_ms": 15262,
+      "camera_drift": "glide",
+      "end_ms": 15910,
       "cut": null
     },
     {
       "id": "white",
-      "start_ms": 15262,
+      "start_ms": 15910,
       "job": "prove",
       "question": "And Whitehouse?",
-      "camera_drift": "subtle",
-      "end_ms": 20941,
+      "camera_drift": "glide",
+      "end_ms": 21560,
       "cut": null
     },
     {
       "id": "signs",
-      "start_ms": 20941,
+      "start_ms": 21560,
       "job": "prove",
       "question": "Were there warnings?",
-      "camera_drift": "subtle",
-      "end_ms": 28946,
+      "camera_drift": "glide",
+      "end_ms": 29210,
       "cut": "question_changes"
     },
     {
       "id": "weak",
-      "start_ms": 28946,
+      "start_ms": 29210,
       "job": "identify",
       "question": "Where did it break?",
       "camera_drift": "glide",
-      "end_ms": 34516,
+      "end_ms": 34910,
       "cut": "viewer_wants_to_see"
     },
     {
       "id": "dead",
-      "start_ms": 34516,
+      "start_ms": 34910,
       "job": "consequence",
       "question": "What happened?",
       "camera_drift": "subtle",
-      "end_ms": 39200,
+      "end_ms": 40460,
       "cut": null
     },
     {
       "id": "count",
-      "start_ms": 39200,
+      "start_ms": 40460,
       "job": "prove",
       "question": "How much did it carry?",
-      "camera_drift": "subtle",
-      "end_ms": 42624,
+      "camera_drift": "glide",
+      "end_ms": 46360,
       "cut": "question_changes"
     },
     {
       "id": "years",
-      "start_ms": 42624,
+      "start_ms": 46360,
       "job": "identify",
       "question": "When did they try again?",
-      "camera_drift": "subtle",
-      "end_ms": 47288,
+      "camera_drift": "glide",
+      "end_ms": 51700,
       "cut": "time_or_place_jumps"
     },
     {
       "id": "ship",
-      "start_ms": 47288,
+      "start_ms": 51700,
       "job": "identify",
       "question": "What ship?",
       "camera_drift": "glide",
-      "end_ms": 48590,
+      "end_ms": 53290,
       "cut": "viewer_wants_to_see"
     },
     {
       "id": "tanks",
-      "start_ms": 48590,
+      "start_ms": 53290,
       "job": "prove",
       "question": "How much could she carry?",
       "camera_drift": "subtle",
-      "end_ms": 54650,
+      "end_ms": 62250,
       "cut": null
     },
     {
       "id": "snap",
-      "start_ms": 54650,
+      "start_ms": 62250,
       "job": "consequence",
       "question": "Did it work?",
       "camera_drift": "subtle",
-      "end_ms": 61226,
+      "end_ms": 70000,
       "cut": null
     }
   ],
   "events": [
     {
       "at_ms": 0,
-      "dur_ms": 0,
+      "dur_ms": 2000,
       "do": "enter",
       "beat": "title",
       "on": "card",
-      "why": "chapter card"
+      "why": "chapter card, built slowly under the first line"
     },
     {
-      "at_ms": 3044,
+      "at_ms": 3550,
       "dur_ms": 0,
       "do": "exit",
       "beat": "men",
@@ -535,7 +707,7 @@
       "why": "to the two men"
     },
     {
-      "at_ms": 3044,
+      "at_ms": 3550,
       "dur_ms": 0,
       "do": "enter",
       "beat": "men",
@@ -543,7 +715,27 @@
       "why": "the physicist"
     },
     {
-      "at_ms": 5931,
+      "at_ms": 3780,
+      "dur_ms": 600,
+      "do": "push",
+      "beat": "men",
+      "on": "thomson",
+      "focus": {
+        "x": 0.5,
+        "y": 0.5
+      },
+      "zoom": 1.15,
+      "why": "the careful one"
+    },
+    {
+      "at_ms": 5060,
+      "dur_ms": 600,
+      "do": "pull",
+      "beat": "men",
+      "why": "room for the other man"
+    },
+    {
+      "at_ms": 6480,
       "dur_ms": 320,
       "do": "enter",
       "beat": "men",
@@ -551,7 +743,27 @@
       "why": "the electrician"
     },
     {
-      "at_ms": 9029,
+      "at_ms": 8240,
+      "dur_ms": 600,
+      "do": "push",
+      "beat": "men",
+      "on": "white",
+      "focus": {
+        "x": 0.5,
+        "y": 0.5
+      },
+      "zoom": 1.15,
+      "why": "the man in charge"
+    },
+    {
+      "at_ms": 9650,
+      "dur_ms": 300,
+      "do": "pull",
+      "beat": "thomson",
+      "why": "back to Thomson"
+    },
+    {
+      "at_ms": 10500,
       "dur_ms": 0,
       "do": "exit",
       "beat": "thomson",
@@ -559,7 +771,7 @@
       "why": "Thomson's turn"
     },
     {
-      "at_ms": 10167,
+      "at_ms": 10500,
       "dur_ms": 320,
       "do": "enter",
       "beat": "thomson",
@@ -567,14 +779,27 @@
       "why": "his instrument"
     },
     {
-      "at_ms": 13563,
+      "at_ms": 11820,
       "dur_ms": 600,
-      "do": "still",
+      "do": "push",
+      "beat": "thomson",
+      "on": "detector",
+      "focus": {
+        "x": 0.5,
+        "y": 0.5
+      },
+      "zoom": 1.15,
+      "why": "the weak signal he wanted to read"
+    },
+    {
+      "at_ms": 14060,
+      "dur_ms": 600,
+      "do": "pull",
       "beat": "thomson",
       "why": "the name of the device"
     },
     {
-      "at_ms": 15262,
+      "at_ms": 15910,
       "dur_ms": 0,
       "do": "exit",
       "beat": "white",
@@ -582,7 +807,7 @@
       "why": "now the other man"
     },
     {
-      "at_ms": 15262,
+      "at_ms": 15910,
       "dur_ms": 0,
       "do": "exit",
       "beat": "white",
@@ -590,7 +815,7 @@
       "why": "now the other man"
     },
     {
-      "at_ms": 15262,
+      "at_ms": 15910,
       "dur_ms": 0,
       "do": "enter",
       "beat": "white",
@@ -598,7 +823,7 @@
       "why": "Whitehouse"
     },
     {
-      "at_ms": 17957,
+      "at_ms": 18200,
       "dur_ms": 320,
       "do": "enter",
       "beat": "white",
@@ -606,7 +831,20 @@
       "why": "what he pushed through it"
     },
     {
-      "at_ms": 20941,
+      "at_ms": 19580,
+      "dur_ms": 600,
+      "do": "push",
+      "beat": "white",
+      "on": "volts",
+      "focus": {
+        "x": 0.5,
+        "y": 0.5
+      },
+      "zoom": 1.2,
+      "why": "the number"
+    },
+    {
+      "at_ms": 21560,
       "dur_ms": 0,
       "do": "exit",
       "beat": "signs",
@@ -614,7 +852,7 @@
       "why": "from the men to the signal"
     },
     {
-      "at_ms": 20941,
+      "at_ms": 21560,
       "dur_ms": 0,
       "do": "exit",
       "beat": "signs",
@@ -622,7 +860,7 @@
       "why": "from the men to the signal"
     },
     {
-      "at_ms": 20941,
+      "at_ms": 21560,
       "dur_ms": 0,
       "do": "enter",
       "beat": "signs",
@@ -630,7 +868,7 @@
       "why": "the warning"
     },
     {
-      "at_ms": 23553,
+      "at_ms": 23900,
       "dur_ms": 0,
       "do": "exit",
       "beat": "signs",
@@ -638,7 +876,7 @@
       "why": "which warning"
     },
     {
-      "at_ms": 23553,
+      "at_ms": 23900,
       "dur_ms": 0,
       "do": "enter",
       "beat": "signs",
@@ -646,7 +884,7 @@
       "why": "the reply copy"
     },
     {
-      "at_ms": 26370,
+      "at_ms": 26140,
       "dur_ms": 320,
       "do": "enter",
       "beat": "signs",
@@ -654,7 +892,20 @@
       "why": "how slow"
     },
     {
-      "at_ms": 28946,
+      "at_ms": 28100,
+      "dur_ms": 600,
+      "do": "push",
+      "beat": "signs",
+      "on": "hours",
+      "focus": {
+        "x": 0.5,
+        "y": 0.5
+      },
+      "zoom": 1.15,
+      "why": "sixteen hours"
+    },
+    {
+      "at_ms": 29210,
       "dur_ms": 0,
       "do": "exit",
       "beat": "weak",
@@ -662,7 +913,7 @@
       "why": "to the cable"
     },
     {
-      "at_ms": 28946,
+      "at_ms": 29210,
       "dur_ms": 0,
       "do": "exit",
       "beat": "weak",
@@ -670,7 +921,7 @@
       "why": "to the cable"
     },
     {
-      "at_ms": 28946,
+      "at_ms": 29210,
       "dur_ms": 0,
       "do": "enter",
       "beat": "weak",
@@ -678,7 +929,7 @@
       "why": "the cable itself"
     },
     {
-      "at_ms": 32168,
+      "at_ms": 31780,
       "dur_ms": 350,
       "do": "label",
       "beat": "weak",
@@ -687,7 +938,20 @@
       "why": "the weak part"
     },
     {
-      "at_ms": 35983,
+      "at_ms": 33600,
+      "dur_ms": 800,
+      "do": "push",
+      "beat": "weak",
+      "on": "cable",
+      "focus": {
+        "x": 0.5,
+        "y": 0.5
+      },
+      "zoom": 1.2,
+      "why": "where the old cable was spliced in"
+    },
+    {
+      "at_ms": 36900,
       "dur_ms": 900,
       "do": "push",
       "beat": "dead",
@@ -700,14 +964,14 @@
       "why": "the insulation, under the armour"
     },
     {
-      "at_ms": 36988,
+      "at_ms": 37820,
       "dur_ms": 500,
       "do": "pull",
       "beat": "dead",
       "why": "the whole cable for the verdict"
     },
     {
-      "at_ms": 38466,
+      "at_ms": 39440,
       "dur_ms": 180,
       "do": "stamp",
       "beat": "dead",
@@ -716,7 +980,7 @@
       "why": "the verdict"
     },
     {
-      "at_ms": 39200,
+      "at_ms": 40460,
       "dur_ms": 0,
       "do": "exit",
       "beat": "count",
@@ -724,14 +988,14 @@
       "why": "the count"
     },
     {
-      "at_ms": 39200,
+      "at_ms": 40460,
       "dur_ms": 0,
       "do": "pull",
       "beat": "count",
       "why": "reset"
     },
     {
-      "at_ms": 39200,
+      "at_ms": 40460,
       "dur_ms": 0,
       "do": "enter",
       "beat": "count",
@@ -739,14 +1003,27 @@
       "why": "the total"
     },
     {
-      "at_ms": 41388,
+      "at_ms": 41240,
+      "dur_ms": 800,
+      "do": "push",
+      "beat": "count",
+      "on": "msgs",
+      "focus": {
+        "x": 0.5,
+        "y": 0.5
+      },
+      "zoom": 1.2,
+      "why": "the number"
+    },
+    {
+      "at_ms": 44270,
       "dur_ms": 1000,
       "do": "still",
       "beat": "count",
       "why": "silence"
     },
     {
-      "at_ms": 42624,
+      "at_ms": 46360,
       "dur_ms": 0,
       "do": "exit",
       "beat": "years",
@@ -754,7 +1031,7 @@
       "why": "time line"
     },
     {
-      "at_ms": 42624,
+      "at_ms": 46360,
       "dur_ms": 0,
       "do": "enter",
       "beat": "years",
@@ -762,15 +1039,15 @@
       "why": "the years so far"
     },
     {
-      "at_ms": 43908,
-      "dur_ms": 900,
+      "at_ms": 47340,
+      "dur_ms": 3000,
       "do": "draw",
       "beat": "years",
       "on": "years",
       "why": "the line reaches 1865"
     },
     {
-      "at_ms": 47288,
+      "at_ms": 51700,
       "dur_ms": 0,
       "do": "exit",
       "beat": "ship",
@@ -778,7 +1055,7 @@
       "why": "the ship"
     },
     {
-      "at_ms": 47288,
+      "at_ms": 51700,
       "dur_ms": 0,
       "do": "enter",
       "beat": "ship",
@@ -786,7 +1063,7 @@
       "why": "the Great Eastern"
     },
     {
-      "at_ms": 49132,
+      "at_ms": 53760,
       "dur_ms": 900,
       "do": "push",
       "beat": "tanks",
@@ -799,14 +1076,14 @@
       "why": "the hull"
     },
     {
-      "at_ms": 51248,
+      "at_ms": 57040,
       "dur_ms": 400,
       "do": "pull",
       "beat": "tanks",
       "why": "the whole ship for the date"
     },
     {
-      "at_ms": 52198,
+      "at_ms": 58140,
       "dur_ms": 180,
       "do": "stamp",
       "beat": "tanks",
@@ -815,7 +1092,20 @@
       "why": "sailing date"
     },
     {
-      "at_ms": 55576,
+      "at_ms": 60640,
+      "dur_ms": 800,
+      "do": "push",
+      "beat": "tanks",
+      "on": "ge",
+      "focus": {
+        "x": 0.55,
+        "y": 0.5
+      },
+      "zoom": 1.15,
+      "why": "she sails"
+    },
+    {
+      "at_ms": 63380,
       "dur_ms": 600,
       "do": "push",
       "beat": "snap",
@@ -828,7 +1118,7 @@
       "why": "the stern"
     },
     {
-      "at_ms": 57886,
+      "at_ms": 66740,
       "dur_ms": 700,
       "do": "push",
       "beat": "snap",
@@ -841,7 +1131,7 @@
       "why": "the stern, where it snapped"
     },
     {
-      "at_ms": 60342,
+      "at_ms": 69260,
       "dur_ms": 900,
       "do": "pull",
       "beat": "snap",
@@ -850,142 +1140,162 @@
   ],
   "focus": [
     {
-      "at_ms": 3044,
+      "at_ms": 3550,
       "on": "thomson",
       "state": "active"
     },
     {
-      "at_ms": 5931,
+      "at_ms": 5060,
+      "on": "thomson",
+      "state": "normal"
+    },
+    {
+      "at_ms": 6480,
       "on": "white",
       "state": "active"
     },
     {
-      "at_ms": 5931,
+      "at_ms": 6480,
       "on": "thomson",
       "state": "background"
     },
     {
-      "at_ms": 10167,
-      "on": "detector",
-      "state": "active"
-    },
-    {
-      "at_ms": 13563,
+      "at_ms": 9650,
       "on": "thomson",
       "state": "normal"
     },
     {
-      "at_ms": 13563,
+      "at_ms": 9650,
+      "on": "white",
+      "state": "normal"
+    },
+    {
+      "at_ms": 10500,
+      "on": "detector",
+      "state": "active"
+    },
+    {
+      "at_ms": 10500,
+      "on": "thomson",
+      "state": "background"
+    },
+    {
+      "at_ms": 14060,
+      "on": "thomson",
+      "state": "normal"
+    },
+    {
+      "at_ms": 14060,
       "on": "detector",
       "state": "normal"
     },
     {
-      "at_ms": 15262,
+      "at_ms": 15910,
       "on": "white",
       "state": "active"
     },
     {
-      "at_ms": 17957,
+      "at_ms": 18200,
       "on": "volts",
       "state": "active"
     },
     {
-      "at_ms": 17957,
+      "at_ms": 18200,
       "on": "white",
       "state": "background"
     },
     {
-      "at_ms": 20941,
+      "at_ms": 21560,
       "on": "signs",
       "state": "active"
     },
     {
-      "at_ms": 23553,
+      "at_ms": 23900,
       "on": "qmsg",
       "state": "active"
     },
     {
-      "at_ms": 26370,
+      "at_ms": 26140,
       "on": "hours",
       "state": "active"
     },
     {
-      "at_ms": 26370,
+      "at_ms": 26140,
       "on": "qmsg",
       "state": "background"
     },
     {
-      "at_ms": 28946,
+      "at_ms": 29210,
       "on": "cable",
       "state": "active"
     },
     {
-      "at_ms": 36988,
+      "at_ms": 37820,
       "on": "cable",
       "state": "normal"
     },
     {
-      "at_ms": 38466,
+      "at_ms": 39440,
       "on": "cable",
       "state": "active"
     },
     {
-      "at_ms": 39200,
+      "at_ms": 40460,
       "on": "msgs",
       "state": "active"
     },
     {
-      "at_ms": 41388,
+      "at_ms": 44270,
       "on": "msgs",
       "state": "normal"
     },
     {
-      "at_ms": 42624,
+      "at_ms": 46360,
       "on": "years",
       "state": "active"
     },
     {
-      "at_ms": 47288,
+      "at_ms": 51700,
       "on": "ge",
       "state": "active"
     },
     {
-      "at_ms": 51248,
+      "at_ms": 57040,
       "on": "ge",
       "state": "normal"
     },
     {
-      "at_ms": 52198,
+      "at_ms": 58140,
       "on": "ge",
       "state": "active"
     },
     {
-      "at_ms": 60342,
+      "at_ms": 69260,
       "on": "ge",
       "state": "normal"
     }
   ],
   "sfx": [
     {
-      "at_ms": 28946,
+      "at_ms": 29210,
       "src": "audio/sfx/foley/paper_slide_1.wav",
       "gain_db": -26,
       "foley": true
     },
     {
-      "at_ms": 38466,
+      "at_ms": 39440,
       "src": "audio/sfx/foley/stamp.wav",
       "gain_db": -26,
       "foley": true
     },
     {
-      "at_ms": 47288,
+      "at_ms": 51700,
       "src": "audio/sfx/foley/paper_slide_1.wav",
       "gain_db": -26,
       "foley": true
     },
     {
-      "at_ms": 52198,
+      "at_ms": 58140,
       "src": "audio/sfx/foley/stamp.wav",
       "gain_db": -26,
       "foley": true
@@ -994,1218 +1304,1213 @@
   "captions": [
     {
       "start_ms": 0,
-      "end_ms": 978,
+      "end_ms": 780,
       "words": [
         {
           "text": "The",
           "start_ms": 0,
-          "end_ms": 198
+          "end_ms": 180
         },
         {
           "text": "trouble",
-          "start_ms": 238,
-          "end_ms": 700
+          "start_ms": 180,
+          "end_ms": 480
         },
         {
           "text": "had",
-          "start_ms": 740,
-          "end_ms": 938
+          "start_ms": 480,
+          "end_ms": 780
         }
       ]
     },
     {
-      "start_ms": 978,
-      "end_ms": 1662,
+      "start_ms": 780,
+      "end_ms": 1560,
       "words": [
         {
           "text": "a",
-          "start_ms": 978,
-          "end_ms": 1138
+          "start_ms": 780,
+          "end_ms": 920
         },
         {
           "text": "name.",
-          "start_ms": 1178,
-          "end_ms": 1442
+          "start_ms": 920,
+          "end_ms": 1260
         }
       ]
     },
     {
-      "start_ms": 1662,
-      "end_ms": 2360,
+      "start_ms": 1870,
+      "end_ms": 2500,
       "words": [
         {
           "text": "Two",
-          "start_ms": 1662,
-          "end_ms": 1860
+          "start_ms": 1870,
+          "end_ms": 2050
         },
         {
           "text": "names,",
-          "start_ms": 1900,
-          "end_ms": 2230
+          "start_ms": 2020,
+          "end_ms": 2340
         }
       ]
     },
     {
-      "start_ms": 2360,
-      "end_ms": 3044,
+      "start_ms": 2500,
+      "end_ms": 3120,
       "words": [
         {
           "text": "in",
-          "start_ms": 2360,
+          "start_ms": 2500,
           "end_ms": 2520
         },
         {
           "text": "fact.",
-          "start_ms": 2560,
-          "end_ms": 2824
+          "start_ms": 2520,
+          "end_ms": 2820
         }
       ]
     },
     {
-      "start_ms": 3044,
-      "end_ms": 4138,
+      "start_ms": 3550,
+      "end_ms": 4600,
       "words": [
         {
           "text": "William",
-          "start_ms": 3044,
-          "end_ms": 3506
+          "start_ms": 3550,
+          "end_ms": 3830
         },
         {
           "text": "Thomson,",
-          "start_ms": 3546,
-          "end_ms": 4008
+          "start_ms": 3780,
+          "end_ms": 4300
         }
       ]
     },
     {
-      "start_ms": 4138,
-      "end_ms": 4878,
+      "start_ms": 4660,
+      "end_ms": 5060,
       "words": [
         {
           "text": "the",
-          "start_ms": 4138,
-          "end_ms": 4336
+          "start_ms": 4660,
+          "end_ms": 4740
         },
         {
           "text": "careful",
-          "start_ms": 4376,
-          "end_ms": 4838
+          "start_ms": 4740,
+          "end_ms": 5060
         }
       ]
     },
     {
-      "start_ms": 4878,
-      "end_ms": 5693,
+      "start_ms": 5060,
+      "end_ms": 5880,
       "words": [
         {
           "text": "physicist.",
-          "start_ms": 4878,
-          "end_ms": 5473
+          "start_ms": 5060,
+          "end_ms": 5580
         }
       ]
     },
     {
-      "start_ms": 5693,
-      "end_ms": 6433,
+      "start_ms": 6340,
+      "end_ms": 7000,
       "words": [
         {
           "text": "And",
-          "start_ms": 5693,
-          "end_ms": 5891
+          "start_ms": 6340,
+          "end_ms": 6540
         },
         {
           "text": "Wildman",
-          "start_ms": 5931,
-          "end_ms": 6393
+          "start_ms": 6480,
+          "end_ms": 7000
         }
       ]
     },
     {
-      "start_ms": 6433,
-      "end_ms": 7224,
+      "start_ms": 7000,
+      "end_ms": 7900,
       "words": [
         {
           "text": "Whitehouse,",
-          "start_ms": 6433,
-          "end_ms": 7094
+          "start_ms": 7000,
+          "end_ms": 7600
         }
       ]
     },
     {
-      "start_ms": 7224,
-      "end_ms": 7832,
+      "start_ms": 7940,
+      "end_ms": 8240,
       "words": [
         {
           "text": "the",
-          "start_ms": 7224,
-          "end_ms": 7422
+          "start_ms": 7940,
+          "end_ms": 8000
         },
         {
           "text": "chief",
-          "start_ms": 7462,
-          "end_ms": 7792
+          "start_ms": 8000,
+          "end_ms": 8240
         }
       ]
     },
     {
-      "start_ms": 7832,
-      "end_ms": 8859,
+      "start_ms": 8240,
+      "end_ms": 9280,
       "words": [
         {
           "text": "electrician.",
-          "start_ms": 7832,
-          "end_ms": 8559
+          "start_ms": 8240,
+          "end_ms": 8980
         }
       ]
     },
     {
-      "start_ms": 9029,
-      "end_ms": 10167,
+      "start_ms": 9650,
+      "end_ms": 10500,
       "words": [
         {
           "text": "Thomson",
-          "start_ms": 9029,
-          "end_ms": 9491
+          "start_ms": 9650,
+          "end_ms": 9990
         },
         {
           "text": "wanted",
-          "start_ms": 9531,
-          "end_ms": 9927
+          "start_ms": 9920,
+          "end_ms": 10320
         },
         {
           "text": "a",
-          "start_ms": 9967,
-          "end_ms": 10127
+          "start_ms": 10320,
+          "end_ms": 10500
         }
       ]
     },
     {
-      "start_ms": 10167,
-      "end_ms": 11041,
+      "start_ms": 10500,
+      "end_ms": 11240,
       "words": [
         {
           "text": "better",
-          "start_ms": 10167,
-          "end_ms": 10563
+          "start_ms": 10500,
+          "end_ms": 10760
         },
         {
           "text": "way",
-          "start_ms": 10603,
-          "end_ms": 10801
+          "start_ms": 10760,
+          "end_ms": 11040
         },
         {
           "text": "to",
-          "start_ms": 10841,
-          "end_ms": 11001
+          "start_ms": 11040,
+          "end_ms": 11240
         }
       ]
     },
     {
-      "start_ms": 11041,
-      "end_ms": 11849,
+      "start_ms": 11240,
+      "end_ms": 11820,
       "words": [
         {
           "text": "read",
-          "start_ms": 11041,
-          "end_ms": 11305
+          "start_ms": 11240,
+          "end_ms": 11500
         },
         {
           "text": "a",
-          "start_ms": 11345,
-          "end_ms": 11505
+          "start_ms": 11500,
+          "end_ms": 11660
         },
         {
           "text": "weak",
-          "start_ms": 11545,
-          "end_ms": 11809
+          "start_ms": 11660,
+          "end_ms": 11820
         }
       ]
     },
     {
-      "start_ms": 11849,
-      "end_ms": 12465,
+      "start_ms": 11820,
+      "end_ms": 12600,
       "words": [
         {
           "text": "signal.",
-          "start_ms": 11849,
-          "end_ms": 12245
+          "start_ms": 11820,
+          "end_ms": 12300
         }
       ]
     },
     {
-      "start_ms": 12465,
-      "end_ms": 13363,
+      "start_ms": 12930,
+      "end_ms": 13800,
       "words": [
         {
           "text": "He",
-          "start_ms": 12465,
-          "end_ms": 12625
+          "start_ms": 12930,
+          "end_ms": 13090
         },
         {
           "text": "built",
-          "start_ms": 12665,
-          "end_ms": 12995
+          "start_ms": 13020,
+          "end_ms": 13220
         },
         {
           "text": "one:",
-          "start_ms": 13035,
-          "end_ms": 13233
+          "start_ms": 13220,
+          "end_ms": 13500
         }
       ]
     },
     {
-      "start_ms": 13363,
-      "end_ms": 13999,
+      "start_ms": 13980,
+      "end_ms": 14380,
       "words": [
         {
           "text": "a",
-          "start_ms": 13363,
-          "end_ms": 13523
+          "start_ms": 13980,
+          "end_ms": 14060
         },
         {
           "text": "mirror",
-          "start_ms": 13563,
-          "end_ms": 13959
+          "start_ms": 14060,
+          "end_ms": 14380
         }
       ]
     },
     {
-      "start_ms": 13999,
-      "end_ms": 15092,
+      "start_ms": 14380,
+      "end_ms": 15500,
       "words": [
         {
           "text": "galvanometer.",
-          "start_ms": 13999,
-          "end_ms": 14792
+          "start_ms": 14380,
+          "end_ms": 15200
         }
       ]
     },
     {
-      "start_ms": 15262,
-      "end_ms": 16439,
+      "start_ms": 15910,
+      "end_ms": 16680,
       "words": [
         {
           "text": "Whitehouse",
-          "start_ms": 15262,
-          "end_ms": 15923
+          "start_ms": 15910,
+          "end_ms": 16340
         },
         {
           "text": "did",
-          "start_ms": 15963,
-          "end_ms": 16161
+          "start_ms": 16340,
+          "end_ms": 16540
         },
         {
           "text": "the",
-          "start_ms": 16201,
-          "end_ms": 16399
+          "start_ms": 16540,
+          "end_ms": 16680
         }
       ]
     },
     {
-      "start_ms": 16439,
-      "end_ms": 17187,
+      "start_ms": 16680,
+      "end_ms": 17300,
       "words": [
         {
           "text": "opposite.",
-          "start_ms": 16439,
-          "end_ms": 16967
+          "start_ms": 16680,
+          "end_ms": 17000
         }
       ]
     },
     {
-      "start_ms": 17187,
-      "end_ms": 17957,
+      "start_ms": 17690,
+      "end_ms": 18200,
       "words": [
         {
           "text": "He",
-          "start_ms": 17187,
-          "end_ms": 17347
+          "start_ms": 17690,
+          "end_ms": 17850
         },
         {
           "text": "tried",
-          "start_ms": 17387,
-          "end_ms": 17717
+          "start_ms": 17780,
+          "end_ms": 18060
         },
         {
           "text": "to",
-          "start_ms": 17757,
-          "end_ms": 17917
+          "start_ms": 18060,
+          "end_ms": 18200
         }
       ]
     },
     {
-      "start_ms": 17957,
-      "end_ms": 18727,
+      "start_ms": 18200,
+      "end_ms": 18820,
       "words": [
         {
           "text": "drive",
-          "start_ms": 17957,
-          "end_ms": 18287
+          "start_ms": 18200,
+          "end_ms": 18500
         },
         {
           "text": "up",
-          "start_ms": 18327,
-          "end_ms": 18487
+          "start_ms": 18500,
+          "end_ms": 18660
         },
         {
           "text": "to",
-          "start_ms": 18527,
-          "end_ms": 18687
+          "start_ms": 18660,
+          "end_ms": 18820
         }
       ]
     },
     {
-      "start_ms": 18727,
-      "end_ms": 19401,
+      "start_ms": 18820,
+      "end_ms": 20040,
       "words": [
         {
           "text": "2,000",
-          "start_ms": 18727,
-          "end_ms": 18991
+          "start_ms": 18820,
+          "end_ms": 19580
         },
         {
           "text": "volts",
-          "start_ms": 19031,
-          "end_ms": 19361
+          "start_ms": 19580,
+          "end_ms": 20040
         }
       ]
     },
     {
-      "start_ms": 19401,
-      "end_ms": 20771,
+      "start_ms": 20040,
+      "end_ms": 21060,
       "words": [
         {
           "text": "through",
-          "start_ms": 19401,
-          "end_ms": 19863
+          "start_ms": 20040,
+          "end_ms": 20340
         },
         {
           "text": "the",
-          "start_ms": 19903,
-          "end_ms": 20101
+          "start_ms": 20340,
+          "end_ms": 20480
         },
         {
           "text": "cable.",
-          "start_ms": 20141,
-          "end_ms": 20471
+          "start_ms": 20480,
+          "end_ms": 20760
         }
       ]
     },
     {
-      "start_ms": 20941,
-      "end_ms": 21853,
+      "start_ms": 21560,
+      "end_ms": 22200,
       "words": [
         {
           "text": "The",
-          "start_ms": 20941,
-          "end_ms": 21139
+          "start_ms": 21560,
+          "end_ms": 21700
         },
         {
           "text": "signs",
-          "start_ms": 21179,
-          "end_ms": 21509
+          "start_ms": 21640,
+          "end_ms": 22000
         },
         {
           "text": "were",
-          "start_ms": 21549,
-          "end_ms": 21813
+          "start_ms": 22000,
+          "end_ms": 22200
         }
       ]
     },
     {
-      "start_ms": 21853,
-      "end_ms": 22765,
+      "start_ms": 22200,
+      "end_ms": 22820,
       "words": [
         {
           "text": "there",
-          "start_ms": 21853,
-          "end_ms": 22183
+          "start_ms": 22200,
+          "end_ms": 22480
         },
         {
           "text": "from",
-          "start_ms": 22223,
-          "end_ms": 22487
+          "start_ms": 22480,
+          "end_ms": 22700
         },
         {
           "text": "the",
-          "start_ms": 22527,
-          "end_ms": 22725
+          "start_ms": 22700,
+          "end_ms": 22820
         }
       ]
     },
     {
-      "start_ms": 22765,
-      "end_ms": 23315,
+      "start_ms": 22820,
+      "end_ms": 23460,
       "words": [
         {
           "text": "start.",
-          "start_ms": 22765,
-          "end_ms": 23095
+          "start_ms": 22820,
+          "end_ms": 23160
         }
       ]
     },
     {
-      "start_ms": 23315,
-      "end_ms": 24386,
+      "start_ms": 23830,
+      "end_ms": 24280,
       "words": [
         {
           "text": "The",
-          "start_ms": 23315,
-          "end_ms": 23513
+          "start_ms": 23830,
+          "end_ms": 23970
         },
         {
           "text": "confirmation",
-          "start_ms": 23553,
-          "end_ms": 24346
+          "start_ms": 23900,
+          "end_ms": 24280
         }
       ]
     },
     {
-      "start_ms": 24386,
-      "end_ms": 25128,
+      "start_ms": 24280,
+      "end_ms": 25140,
       "words": [
         {
           "text": "copy",
-          "start_ms": 24386,
-          "end_ms": 24650
+          "start_ms": 24280,
+          "end_ms": 24860
         },
         {
           "text": "of",
-          "start_ms": 24690,
-          "end_ms": 24850
+          "start_ms": 24860,
+          "end_ms": 25020
         },
         {
           "text": "the",
-          "start_ms": 24890,
-          "end_ms": 25088
+          "start_ms": 25020,
+          "end_ms": 25140
         }
       ]
     },
     {
-      "start_ms": 25128,
-      "end_ms": 26066,
+      "start_ms": 25140,
+      "end_ms": 25820,
       "words": [
         {
           "text": "Queen's",
-          "start_ms": 25128,
-          "end_ms": 25524
+          "start_ms": 25140,
+          "end_ms": 25520
         },
         {
           "text": "message",
-          "start_ms": 25564,
-          "end_ms": 26026
+          "start_ms": 25520,
+          "end_ms": 25820
         }
       ]
     },
     {
-      "start_ms": 26066,
-      "end_ms": 26940,
+      "start_ms": 25820,
+      "end_ms": 27280,
       "words": [
         {
           "text": "took",
-          "start_ms": 26066,
-          "end_ms": 26330
+          "start_ms": 25820,
+          "end_ms": 26140
         },
         {
           "text": "16",
-          "start_ms": 26370,
-          "end_ms": 26530
+          "start_ms": 26140,
+          "end_ms": 26680
         },
         {
           "text": "hours",
-          "start_ms": 26570,
-          "end_ms": 26900
+          "start_ms": 26680,
+          "end_ms": 27280
         }
       ]
     },
     {
-      "start_ms": 26940,
-      "end_ms": 27748,
+      "start_ms": 27280,
+      "end_ms": 27960,
       "words": [
         {
           "text": "to",
-          "start_ms": 26940,
-          "end_ms": 27100
+          "start_ms": 27280,
+          "end_ms": 27560
         },
         {
           "text": "come",
-          "start_ms": 27140,
-          "end_ms": 27404
+          "start_ms": 27560,
+          "end_ms": 27760
         },
         {
           "text": "back",
-          "start_ms": 27444,
-          "end_ms": 27708
+          "start_ms": 27760,
+          "end_ms": 27960
         }
       ]
     },
     {
-      "start_ms": 27748,
-      "end_ms": 28776,
+      "start_ms": 27960,
+      "end_ms": 28920,
       "words": [
         {
           "text": "to",
-          "start_ms": 27748,
-          "end_ms": 27908
+          "start_ms": 27960,
+          "end_ms": 28100
         },
         {
           "text": "Valentia.",
-          "start_ms": 27948,
-          "end_ms": 28476
+          "start_ms": 28100,
+          "end_ms": 28620
         }
       ]
     },
     {
-      "start_ms": 28946,
-      "end_ms": 29686,
+      "start_ms": 29210,
+      "end_ms": 29580,
       "words": [
         {
           "text": "The",
-          "start_ms": 28946,
-          "end_ms": 29144
+          "start_ms": 29210,
+          "end_ms": 29350
         },
         {
           "text": "weakest",
-          "start_ms": 29184,
-          "end_ms": 29646
+          "start_ms": 29300,
+          "end_ms": 29580
         }
       ]
     },
     {
-      "start_ms": 29686,
-      "end_ms": 30730,
+      "start_ms": 29580,
+      "end_ms": 30480,
       "words": [
         {
           "text": "stretch",
-          "start_ms": 29686,
-          "end_ms": 30148
+          "start_ms": 29580,
+          "end_ms": 30020
         },
         {
           "text": "was",
-          "start_ms": 30188,
-          "end_ms": 30386
+          "start_ms": 30020,
+          "end_ms": 30260
         },
         {
           "text": "near",
-          "start_ms": 30426,
-          "end_ms": 30690
+          "start_ms": 30260,
+          "end_ms": 30480
         }
       ]
     },
     {
-      "start_ms": 30730,
-      "end_ms": 31322,
+      "start_ms": 30480,
+      "end_ms": 31220,
       "words": [
         {
           "text": "Ireland,",
-          "start_ms": 30730,
-          "end_ms": 31192
+          "start_ms": 30480,
+          "end_ms": 30920
         }
       ]
     },
     {
-      "start_ms": 31322,
-      "end_ms": 32168,
+      "start_ms": 31220,
+      "end_ms": 31780,
       "words": [
         {
           "text": "where",
-          "start_ms": 31322,
-          "end_ms": 31652
+          "start_ms": 31220,
+          "end_ms": 31400
         },
         {
           "text": "the",
-          "start_ms": 31692,
-          "end_ms": 31890
+          "start_ms": 31400,
+          "end_ms": 31520
         },
         {
           "text": "old",
-          "start_ms": 31930,
-          "end_ms": 32128
+          "start_ms": 31520,
+          "end_ms": 31780
         }
       ]
     },
     {
-      "start_ms": 32168,
-      "end_ms": 33080,
+      "start_ms": 31780,
+      "end_ms": 33460,
       "words": [
         {
           "text": "1857",
-          "start_ms": 32168,
-          "end_ms": 32432
+          "start_ms": 31780,
+          "end_ms": 32640
         },
         {
           "text": "cable",
-          "start_ms": 32472,
-          "end_ms": 32802
+          "start_ms": 32640,
+          "end_ms": 33260
         },
         {
           "text": "had",
-          "start_ms": 32842,
-          "end_ms": 33040
+          "start_ms": 33260,
+          "end_ms": 33460
         }
       ]
     },
     {
-      "start_ms": 33080,
-      "end_ms": 34346,
+      "start_ms": 33460,
+      "end_ms": 34580,
       "words": [
         {
           "text": "been",
-          "start_ms": 33080,
-          "end_ms": 33344
+          "start_ms": 33460,
+          "end_ms": 33600
         },
         {
           "text": "spliced",
-          "start_ms": 33384,
-          "end_ms": 33846
+          "start_ms": 33600,
+          "end_ms": 34020
         },
         {
           "text": "in.",
-          "start_ms": 33886,
-          "end_ms": 34046
+          "start_ms": 34020,
+          "end_ms": 34280
         }
       ]
     },
     {
-      "start_ms": 34516,
-      "end_ms": 35745,
+      "start_ms": 34910,
+      "end_ms": 36620,
       "words": [
         {
           "text": "In",
-          "start_ms": 34516,
-          "end_ms": 34676
+          "start_ms": 34910,
+          "end_ms": 35030
         },
         {
           "text": "September",
-          "start_ms": 34716,
-          "end_ms": 35311
+          "start_ms": 35000,
+          "end_ms": 35340
         },
         {
           "text": "1858,",
-          "start_ms": 35351,
-          "end_ms": 35615
+          "start_ms": 35340,
+          "end_ms": 36320
         }
       ]
     },
     {
-      "start_ms": 35745,
-      "end_ms": 36684,
+      "start_ms": 36800,
+      "end_ms": 37460,
       "words": [
         {
           "text": "the",
-          "start_ms": 35745,
-          "end_ms": 35943
+          "start_ms": 36800,
+          "end_ms": 36900
         },
         {
           "text": "insulation",
-          "start_ms": 35983,
-          "end_ms": 36644
+          "start_ms": 36900,
+          "end_ms": 37460
         }
       ]
     },
     {
-      "start_ms": 36684,
-      "end_ms": 37316,
+      "start_ms": 37460,
+      "end_ms": 38480,
       "words": [
         {
           "text": "gave",
-          "start_ms": 36684,
-          "end_ms": 36948
+          "start_ms": 37460,
+          "end_ms": 37820
         },
         {
           "text": "way,",
-          "start_ms": 36988,
-          "end_ms": 37186
+          "start_ms": 37820,
+          "end_ms": 38220
         }
       ]
     },
     {
-      "start_ms": 37316,
-      "end_ms": 38162,
+      "start_ms": 38480,
+      "end_ms": 39120,
       "words": [
         {
           "text": "and",
-          "start_ms": 37316,
-          "end_ms": 37514
+          "start_ms": 38480,
+          "end_ms": 38700
         },
         {
           "text": "the",
-          "start_ms": 37554,
-          "end_ms": 37752
+          "start_ms": 38700,
+          "end_ms": 38800
         },
         {
           "text": "cable",
-          "start_ms": 37792,
-          "end_ms": 38122
+          "start_ms": 38800,
+          "end_ms": 39120
         }
       ]
     },
     {
-      "start_ms": 38162,
-      "end_ms": 39030,
+      "start_ms": 39120,
+      "end_ms": 40080,
       "words": [
         {
           "text": "went",
-          "start_ms": 38162,
-          "end_ms": 38426
+          "start_ms": 39120,
+          "end_ms": 39440
         },
         {
           "text": "dead.",
-          "start_ms": 38466,
-          "end_ms": 38730
+          "start_ms": 39440,
+          "end_ms": 39780
         }
       ]
     },
     {
-      "start_ms": 39200,
-      "end_ms": 39728,
+      "start_ms": 40460,
+      "end_ms": 41140,
       "words": [
         {
           "text": "In",
-          "start_ms": 39200,
-          "end_ms": 39360
+          "start_ms": 40460,
+          "end_ms": 40640
         },
         {
           "text": "all,",
-          "start_ms": 39400,
-          "end_ms": 39598
+          "start_ms": 40580,
+          "end_ms": 40840
         }
       ]
     },
     {
-      "start_ms": 39728,
-      "end_ms": 40772,
+      "start_ms": 41240,
+      "end_ms": 43140,
       "words": [
         {
           "text": "732",
-          "start_ms": 39728,
-          "end_ms": 39926
+          "start_ms": 41240,
+          "end_ms": 42220
         },
         {
           "text": "messages",
-          "start_ms": 39966,
-          "end_ms": 40494
+          "start_ms": 42220,
+          "end_ms": 42800
         },
         {
           "text": "had",
-          "start_ms": 40534,
-          "end_ms": 40732
+          "start_ms": 42800,
+          "end_ms": 43140
         }
       ]
     },
     {
-      "start_ms": 40772,
-      "end_ms": 41388,
+      "start_ms": 43140,
+      "end_ms": 43740,
       "words": [
         {
           "text": "passed.",
-          "start_ms": 40772,
-          "end_ms": 41168
+          "start_ms": 43140,
+          "end_ms": 43440
         }
       ]
     },
     {
-      "start_ms": 41388,
-      "end_ms": 42454,
+      "start_ms": 44270,
+      "end_ms": 45680,
       "words": [
         {
           "text": "Then",
-          "start_ms": 41388,
-          "end_ms": 41652
+          "start_ms": 44270,
+          "end_ms": 44670
         },
         {
           "text": "silence.",
-          "start_ms": 41692,
-          "end_ms": 42154
+          "start_ms": 44500,
+          "end_ms": 45380
         }
       ]
     },
     {
-      "start_ms": 42624,
-      "end_ms": 43404,
+      "start_ms": 46360,
+      "end_ms": 46940,
       "words": [
         {
           "text": "The",
-          "start_ms": 42624,
-          "end_ms": 42822
+          "start_ms": 46360,
+          "end_ms": 46600
         },
         {
           "text": "next",
-          "start_ms": 42862,
-          "end_ms": 43126
+          "start_ms": 46420,
+          "end_ms": 46620
         },
         {
           "text": "try",
-          "start_ms": 43166,
-          "end_ms": 43364
+          "start_ms": 46620,
+          "end_ms": 46940
         }
       ]
     },
     {
-      "start_ms": 43404,
-      "end_ms": 44302,
+      "start_ms": 46940,
+      "end_ms": 48320,
       "words": [
         {
           "text": "came",
-          "start_ms": 43404,
-          "end_ms": 43668
+          "start_ms": 46940,
+          "end_ms": 47180
         },
         {
           "text": "in",
-          "start_ms": 43708,
-          "end_ms": 43868
+          "start_ms": 47180,
+          "end_ms": 47340
         },
         {
           "text": "1865,",
-          "start_ms": 43908,
-          "end_ms": 44172
+          "start_ms": 47340,
+          "end_ms": 48320
         }
       ]
     },
     {
-      "start_ms": 44302,
-      "end_ms": 45042,
+      "start_ms": 48320,
+      "end_ms": 49220,
       "words": [
         {
           "text": "with",
-          "start_ms": 44302,
-          "end_ms": 44566
+          "start_ms": 48320,
+          "end_ms": 48940
         },
         {
           "text": "better",
-          "start_ms": 44606,
-          "end_ms": 45002
+          "start_ms": 48940,
+          "end_ms": 49220
         }
       ]
     },
     {
-      "start_ms": 45042,
-      "end_ms": 46048,
+      "start_ms": 49220,
+      "end_ms": 50140,
       "words": [
         {
           "text": "material",
-          "start_ms": 45042,
-          "end_ms": 45570
+          "start_ms": 49220,
+          "end_ms": 49740
         },
         {
           "text": "and",
-          "start_ms": 45610,
-          "end_ms": 45808
+          "start_ms": 49740,
+          "end_ms": 50000
         },
         {
           "text": "a",
-          "start_ms": 45848,
-          "end_ms": 46008
+          "start_ms": 50000,
+          "end_ms": 50140
         }
       ]
     },
     {
-      "start_ms": 46048,
-      "end_ms": 46680,
+      "start_ms": 50140,
+      "end_ms": 50940,
       "words": [
         {
           "text": "new",
-          "start_ms": 46048,
-          "end_ms": 46246
+          "start_ms": 50140,
+          "end_ms": 50300
         },
         {
           "text": "ship:",
-          "start_ms": 46286,
-          "end_ms": 46550
+          "start_ms": 50300,
+          "end_ms": 50640
         }
       ]
     },
     {
-      "start_ms": 46680,
-      "end_ms": 47658,
+      "start_ms": 51150,
+      "end_ms": 52140,
       "words": [
         {
           "text": "the",
-          "start_ms": 46680,
-          "end_ms": 46878
+          "start_ms": 51150,
+          "end_ms": 51270
         },
         {
           "text": "giant",
-          "start_ms": 46918,
-          "end_ms": 47248
+          "start_ms": 51240,
+          "end_ms": 51700
         },
         {
           "text": "Great",
-          "start_ms": 47288,
-          "end_ms": 47618
+          "start_ms": 51700,
+          "end_ms": 52140
         }
       ]
     },
     {
-      "start_ms": 47658,
-      "end_ms": 48420,
+      "start_ms": 52140,
+      "end_ms": 52880,
       "words": [
         {
           "text": "Eastern.",
-          "start_ms": 47658,
-          "end_ms": 48120
+          "start_ms": 52140,
+          "end_ms": 52580
         }
       ]
     },
     {
-      "start_ms": 48590,
-      "end_ms": 49502,
+      "start_ms": 53290,
+      "end_ms": 54180,
       "words": [
         {
           "text": "Her",
-          "start_ms": 48590,
-          "end_ms": 48788
+          "start_ms": 53290,
+          "end_ms": 53690
         },
         {
           "text": "iron",
-          "start_ms": 48828,
-          "end_ms": 49092
+          "start_ms": 53360,
+          "end_ms": 53760
         },
         {
           "text": "tanks",
-          "start_ms": 49132,
-          "end_ms": 49462
-        }
-      ]
-    },
-    {
-      "start_ms": 49502,
-      "end_ms": 50110,
-      "words": [
-        {
-          "text": "held",
-          "start_ms": 49502,
-          "end_ms": 49766
-        },
-        {
-          "text": "2,300",
-          "start_ms": 49806,
-          "end_ms": 50070
-        }
-      ]
-    },
-    {
-      "start_ms": 50110,
-      "end_ms": 51248,
-      "words": [
-        {
-          "text": "nautical",
-          "start_ms": 50110,
-          "end_ms": 50638
-        },
-        {
-          "text": "miles",
-          "start_ms": 50678,
-          "end_ms": 51008
-        },
-        {
-          "text": "of",
-          "start_ms": 51048,
-          "end_ms": 51208
-        }
-      ]
-    },
-    {
-      "start_ms": 51248,
-      "end_ms": 51798,
-      "words": [
-        {
-          "text": "cable.",
-          "start_ms": 51248,
-          "end_ms": 51578
-        }
-      ]
-    },
-    {
-      "start_ms": 51798,
-      "end_ms": 52502,
-      "words": [
-        {
-          "text": "On",
-          "start_ms": 51798,
-          "end_ms": 51958
-        },
-        {
-          "text": "15",
-          "start_ms": 51998,
-          "end_ms": 52158
-        },
-        {
-          "text": "July",
-          "start_ms": 52198,
-          "end_ms": 52462
-        }
-      ]
-    },
-    {
-      "start_ms": 52502,
-      "end_ms": 53480,
-      "words": [
-        {
-          "text": "1865",
-          "start_ms": 52502,
-          "end_ms": 52766
-        },
-        {
-          "text": "she",
-          "start_ms": 52806,
-          "end_ms": 53004
-        },
-        {
-          "text": "sailed",
-          "start_ms": 53044,
-          "end_ms": 53440
-        }
-      ]
-    },
-    {
-      "start_ms": 53480,
-      "end_ms": 54480,
-      "words": [
-        {
-          "text": "for",
-          "start_ms": 53480,
-          "end_ms": 53678
-        },
-        {
-          "text": "Ireland.",
-          "start_ms": 53718,
+          "start_ms": 53760,
           "end_ms": 54180
         }
       ]
     },
     {
-      "start_ms": 54650,
-      "end_ms": 55576,
+      "start_ms": 54180,
+      "end_ms": 55960,
       "words": [
         {
-          "text": "On",
-          "start_ms": 54650,
-          "end_ms": 54810
+          "text": "held",
+          "start_ms": 54180,
+          "end_ms": 54400
         },
         {
-          "text": "2",
-          "start_ms": 54850,
-          "end_ms": 55010
-        },
-        {
-          "text": "August,",
-          "start_ms": 55050,
-          "end_ms": 55446
+          "text": "2,300",
+          "start_ms": 54400,
+          "end_ms": 55960
         }
       ]
     },
     {
-      "start_ms": 55576,
-      "end_ms": 56250,
-      "words": [
-        {
-          "text": "after",
-          "start_ms": 55576,
-          "end_ms": 55906
-        },
-        {
-          "text": "1,062",
-          "start_ms": 55946,
-          "end_ms": 56210
-        }
-      ]
-    },
-    {
-      "start_ms": 56250,
-      "end_ms": 57278,
+      "start_ms": 55960,
+      "end_ms": 57040,
       "words": [
         {
           "text": "nautical",
-          "start_ms": 56250,
-          "end_ms": 56778
+          "start_ms": 55960,
+          "end_ms": 56500
+        },
+        {
+          "text": "miles",
+          "start_ms": 56500,
+          "end_ms": 56780
+        },
+        {
+          "text": "of",
+          "start_ms": 56780,
+          "end_ms": 57040
+        }
+      ]
+    },
+    {
+      "start_ms": 57040,
+      "end_ms": 57620,
+      "words": [
+        {
+          "text": "cable.",
+          "start_ms": 57040,
+          "end_ms": 57320
+        }
+      ]
+    },
+    {
+      "start_ms": 58030,
+      "end_ms": 58620,
+      "words": [
+        {
+          "text": "On",
+          "start_ms": 58030,
+          "end_ms": 58190
+        },
+        {
+          "text": "15",
+          "start_ms": 58140,
+          "end_ms": 58140
+        },
+        {
+          "text": "July",
+          "start_ms": 58140,
+          "end_ms": 58320
+        }
+      ]
+    },
+    {
+      "start_ms": 60540,
+      "end_ms": 61200,
+      "words": [
+        {
+          "text": "she",
+          "start_ms": 60540,
+          "end_ms": 60640
+        },
+        {
+          "text": "sailed",
+          "start_ms": 60640,
+          "end_ms": 61020
+        },
+        {
+          "text": "for",
+          "start_ms": 61020,
+          "end_ms": 61200
+        }
+      ]
+    },
+    {
+      "start_ms": 61200,
+      "end_ms": 61860,
+      "words": [
+        {
+          "text": "Ireland.",
+          "start_ms": 61200,
+          "end_ms": 61560
+        }
+      ]
+    },
+    {
+      "start_ms": 62250,
+      "end_ms": 62980,
+      "words": [
+        {
+          "text": "On",
+          "start_ms": 62250,
+          "end_ms": 62370
+        },
+        {
+          "text": "2",
+          "start_ms": 62360,
+          "end_ms": 62360
+        },
+        {
+          "text": "August,",
+          "start_ms": 62360,
+          "end_ms": 62680
+        }
+      ]
+    },
+    {
+      "start_ms": 63380,
+      "end_ms": 64980,
+      "words": [
+        {
+          "text": "after",
+          "start_ms": 63380,
+          "end_ms": 63600
+        },
+        {
+          "text": "1,062",
+          "start_ms": 63600,
+          "end_ms": 64980
+        }
+      ]
+    },
+    {
+      "start_ms": 64980,
+      "end_ms": 66140,
+      "words": [
+        {
+          "text": "nautical",
+          "start_ms": 64980,
+          "end_ms": 65420
         },
         {
           "text": "miles,",
-          "start_ms": 56818,
-          "end_ms": 57148
+          "start_ms": 65420,
+          "end_ms": 65840
         }
       ]
     },
     {
-      "start_ms": 57278,
-      "end_ms": 58388,
+      "start_ms": 66360,
+      "end_ms": 67160,
       "words": [
         {
           "text": "the",
-          "start_ms": 57278,
-          "end_ms": 57476
+          "start_ms": 66360,
+          "end_ms": 66440
         },
         {
           "text": "cable",
-          "start_ms": 57516,
-          "end_ms": 57846
+          "start_ms": 66420,
+          "end_ms": 66740
         },
         {
           "text": "snapped",
-          "start_ms": 57886,
-          "end_ms": 58348
+          "start_ms": 66740,
+          "end_ms": 67160
         }
       ]
     },
     {
-      "start_ms": 58388,
-      "end_ms": 59390,
+      "start_ms": 67160,
+      "end_ms": 68300,
       "words": [
         {
           "text": "near",
-          "start_ms": 58388,
-          "end_ms": 58652
+          "start_ms": 67160,
+          "end_ms": 67560
         },
         {
           "text": "the",
-          "start_ms": 58692,
-          "end_ms": 58890
+          "start_ms": 67560,
+          "end_ms": 67700
         },
         {
           "text": "stern,",
-          "start_ms": 58930,
-          "end_ms": 59260
+          "start_ms": 67700,
+          "end_ms": 68000
         }
       ]
     },
     {
-      "start_ms": 59390,
-      "end_ms": 60104,
+      "start_ms": 68510,
+      "end_ms": 69020,
       "words": [
         {
           "text": "and",
-          "start_ms": 59390,
-          "end_ms": 59588
+          "start_ms": 68510,
+          "end_ms": 68910
         },
         {
           "text": "the",
-          "start_ms": 59628,
-          "end_ms": 59826
+          "start_ms": 68600,
+          "end_ms": 68700
         },
         {
           "text": "end",
-          "start_ms": 59866,
-          "end_ms": 60064
+          "start_ms": 68700,
+          "end_ms": 69020
         }
       ]
     },
     {
-      "start_ms": 60104,
-      "end_ms": 60906,
+      "start_ms": 69020,
+      "end_ms": 69980,
       "words": [
         {
           "text": "was",
-          "start_ms": 60104,
-          "end_ms": 60302
+          "start_ms": 69020,
+          "end_ms": 69260
         },
         {
           "text": "lost.",
-          "start_ms": 60342,
-          "end_ms": 60606
+          "start_ms": 69260,
+          "end_ms": 69680
         }
       ]
     }
   ],
-  "input_hash": "247d141a10e92a5d15b8945dfab16e05af8f5a303df72bf580fa8a298cc1bb0a"
+  "input_hash": "5a1c40ec66fe485f54936548101559ff6bd39fb22dfc0d3a6ab3613c56f830a7"
 }

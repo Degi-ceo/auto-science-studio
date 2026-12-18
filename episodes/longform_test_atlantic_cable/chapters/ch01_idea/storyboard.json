@@ -204,6 +204,13 @@
           "text": "copper core"
         },
         {
+          "at": "2:gutta-percha",
+          "do": "label",
+          "why": "the insulation, as it is named",
+          "on": "cable",
+          "text": "gutta-percha"
+        },
+        {
           "at": "2:steel",
           "do": "label",
           "why": "the outside layer",
@@ -324,14 +331,43 @@
           "at": "5:That",
           "do": "enter",
           "why": "the physicist's name",
-          "on": "thomson",
-          "dur": 0
+          "on": "thomson"
         },
         {
-          "at": "5:maths",
+          "at": "5:physicist",
+          "do": "push",
+          "why": "lean in on the name",
+          "on": "thomson",
+          "focus": {
+            "x": 0.5,
+            "y": 0.5
+          },
+          "zoom": 1.15,
+          "dur": 600
+        },
+        {
+          "at": "5:worked",
+          "do": "pull",
+          "why": "make room for what he did",
+          "dur": 500
+        },
+        {
+          "at": "5:of",
           "do": "enter",
           "why": "what he worked out",
           "on": "signal"
+        },
+        {
+          "at": "5:long",
+          "do": "push",
+          "why": "the long cable in the maths",
+          "on": "signal",
+          "focus": {
+            "x": 0.5,
+            "y": 0.5
+          },
+          "zoom": 1.15,
+          "dur": 600
         }
       ]
     },
@@ -465,14 +501,14 @@
           "dur": 0
         },
         {
-          "at": "8:bill",
+          "at": "8:cable",
           "do": "exit",
           "why": "from the city to the law",
           "on": "wash",
           "dur": 0
         },
         {
-          "at": "8:bill",
+          "at": "8:cable",
           "do": "enter",
           "why": "the law",
           "on": "bill",
