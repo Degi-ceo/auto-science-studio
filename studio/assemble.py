@@ -89,18 +89,77 @@ SRT_GAP_MS = 30            # a page that runs into the next chapter's first page
 LENGTH_TOLERANCE_S = 0.25  # the joined film's video and audio streams against the planned length
 
 
+MIN_CUE_MS = 250           # a subtitle shorter than this cannot be read: it joins its neighbour
+RECOVER_MAX_MS = 1500      # how far a cue may grow to carry words recovered from the script
+
+
+def _recover_words(cues: list[list], view: dict) -> list[str]:
+    """Put back into the chapter's cues every script word no caption page carries (a page left out because a
+    stamp showed the same word, longform_test_atlantic_cable: 'tons.', '1865,'). A missing word joins the
+    cue before it (or the first cue); that cue grows towards the next one. Returns the recovered words."""
+    from studio.align import norm, script_words
+    tokens = [w.text.replace(" —", "—") for w in script_words(view)]
+    recovered, i = [], 0
+    for k, c in enumerate(cues):
+        first = norm(c[3][0]) if c[3] else None
+        j = i
+        while j < len(tokens) and norm(tokens[j]) != first:
+            j += 1
+        if j == len(tokens):   # the page is not where we expected it: leave the rest alone
+            break
+        if j > i:
+            missing = tokens[i:j]
+            recovered += missing
+            if k:
+                prev = cues[k - 1]
+                prev[2] += " " + " ".join(missing)
+                prev[1] = max(prev[1], min(c[0] - SRT_GAP_MS, prev[1] + RECOVER_MAX_MS))
+            else:
+                c[2] = " ".join(missing) + " " + c[2]
+        i = j + len(c[3])
+    if cues and i < len(tokens):
+        recovered += tokens[i:]
+        cues[-1][2] += " " + " ".join(tokens[i:])
+        cues[-1][1] += min(RECOVER_MAX_MS, 400 * len(tokens[i:]))
+    return recovered
+
+
+def _merge_short(cues: list[list]) -> None:
+    """No cue shorter than MIN_CUE_MS: it joins the cue before it (or the next one, if it is the first)."""
+    k = 0
+    while k < len(cues):
+        c = cues[k]
+        if c[1] - c[0] >= MIN_CUE_MS or len(cues) == 1:
+            k += 1
+            continue
+        if k:
+            prev = cues[k - 1]
+            prev[2] += " " + c[2]
+            prev[1] = max(prev[1], c[1])
+            del cues[k]
+            k -= 1          # the merged cue may still be short
+        else:
+            nxt = cues[1]
+            nxt[2] = c[2] + " " + nxt[2]
+            nxt[0] = c[0]
+            del cues[0]
+
+
 def srt_cues(parts: list[Part]) -> list[tuple[int, int, str]]:
     """Caption pages of every chapter in film time, (start ms, end ms, text). Where a crossfade lays one
     chapter over the next, a page of the first that runs into the second's first page is cut short
     SRT_GAP_MS before it; inside a chapter any page that runs into the next is cut the same way:
-    subtitles never overlap."""
+    subtitles never overlap. Script words no page carries are put back (_recover_words), and a cue left
+    shorter than MIN_CUE_MS joins its neighbour (a chapter's last word under a crossfade lasted 23 ms)."""
     cues: list[list] = []
     for p in parts:
         off = round(p.start_s * 1000)
         first = len(cues)
-        for page in p.timeline["captions"]:
-            cues.append([off + page["start_ms"], off + page["end_ms"],
-                         " ".join(w["text"] for w in page["words"])])
+        mine = [[off + page["start_ms"], off + page["end_ms"], " ".join(w["text"] for w in page["words"]),
+                 [w["text"] for w in page["words"]]] for page in p.timeline["captions"]]
+        if (p.chapter.view or {}).get("blocks"):
+            _recover_words(mine, p.chapter.view)
+        cues += mine
         if first and first < len(cues):
             nxt = cues[first][0]
             for c in cues[:first]:
@@ -113,7 +172,8 @@ def srt_cues(parts: list[Part]) -> list[tuple[int, int, str]]:
     for c, n in zip(cues, cues[1:]):
         if c[0] < n[0] and c[1] > n[0] - SRT_GAP_MS:
             c[1] = max(c[0] + 1, n[0] - SRT_GAP_MS)
-    return [(a, b, t) for a, b, t in cues]
+    _merge_short(cues)
+    return [(a, b, t) for a, b, t, *_ in cues]
 
 
 def srt(parts: list[Part]) -> str:
