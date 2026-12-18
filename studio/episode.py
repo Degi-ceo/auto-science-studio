@@ -149,8 +149,9 @@ def load_episode(ep_dir: Path, draft: bool = False) -> Episode:
             continue
         view = {"meta": data["meta"], "sources": sources, "blocks": doc.get("blocks")}
         e, w = script.check_script(view, draft=draft, domain=dom)
-        if not isinstance(doc, dict) or set(doc) - {"blocks"}:
-            e.append("schema: (root): a chapter script holds only blocks; meta and sources are in episode.json")
+        if not isinstance(doc, dict) or set(doc) - {"blocks", "people", "objects"}:
+            e.append("schema: (root): a chapter script holds blocks (and people/objects for the cast pool); "
+                     "meta and sources are in episode.json")
         errors += [f"chapter {cid}: {x}" for x in e]
         warnings += [f"chapter {cid}: {x}" for x in w]
         music = entry.get("music")

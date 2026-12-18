@@ -79,7 +79,11 @@ def test_a_chapter_script_holds_only_blocks(ep_dir):
     doc = json.loads(p.read_text())
     doc["sources"] = []
     p.write_text(json.dumps(doc))
-    assert any("only blocks" in e for e in _errors(ep_dir))
+    assert any("a chapter script holds blocks" in e for e in _errors(ep_dir))
+    del doc["sources"]
+    doc["people"] = [{"name": "Cyrus Field"}]      # the cast pool's lists are allowed (studio/cast_pool.py)
+    p.write_text(json.dumps(doc))
+    assert episode.load_episode(ep_dir, draft=True).chapters
 
 
 def test_claims_point_at_the_episode_sources(ep_dir):

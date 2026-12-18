@@ -16,8 +16,8 @@ import subprocess
 import sys
 from pathlib import Path
 
-from studio import (align, animatic, assemble, assets, audio, config, credits, domain, episode, library, lint,
-                    mix, shotplan, storyboard, verify)
+from studio import (align, animatic, assemble, assets, audio, cast_pool, config, credits, domain, episode,
+                    library, lint, mix, shotplan, storyboard, verify)
 
 ANIMATIC_WORKERS = 4  # Remotion stills rendered at once
 STAGES = ["validate", "assets", "align", "timeline", "render"]
@@ -143,6 +143,9 @@ def main() -> None:
         problems += [f"{cid}: {x}" for x in assets.required_keys(b["cast"])]
     if problems:
         fail("a storyboard breaks the plan rules", problems)
+    for ch in chosen:   # someone the story keeps naming and never shows (a warning: not everyone has a portrait)
+        for w in cast_pool.unshown(ch.view["blocks"], boards[ch.id], cast_pool.named_people(ch)):
+            print(f"[warn] {ch.id}: {w}")
     for ch in chosen:
         b = boards[ch.id]
         print(f"[validate] {ch.id} storyboard: {len(b['beats'])} beats, {len(b['cast'])} elements, "
