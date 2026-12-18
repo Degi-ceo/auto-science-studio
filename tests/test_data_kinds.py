@@ -52,7 +52,8 @@ BOARD = {
         {"id": "said", "at": "3:As", "question": "Who says so?", "job": "prove", "actions": [
             {"at": "3:As", "do": "exit", "on": "count"},
             {"at": "3:As", "do": "enter", "on": "quote"},
-            {"at": "3:axolotls", "do": "draw", "on": "quote", "dur": 2000}]},
+            {"at": "3:axolotls", "do": "draw", "on": "quote", "dur": 2000},
+            {"at": "3:eggs", "do": "push", "on": "quote", "zoom": 1.2}]},
     ],
 }
 for _a in (x for b in BOARD["beats"] for x in b["actions"]):
@@ -201,3 +202,13 @@ def test_a_timeline_bar_in_the_center_zone_is_centred_on_a_wide_frame():
     l, t, r, b = tl["safe"]
     assert years["home"]["x"] * tl["width"] == pytest.approx((l + r) / 2, abs=1)
     assert years["home"]["y"] * tl["height"] == pytest.approx((t + b) / 2, abs=1)
+
+
+def test_beats_with_only_texts_and_data_glide_on_a_wide_frame_unless_the_board_says_otherwise():
+    wide = _compile(fmt="long_16x9")
+    assert {b["camera_drift"] for b in wide["beats"]} == {"glide"}       # map, timeline, chart, quote: no picture
+    tall = _compile(fmt="short_9x16")
+    assert {b["camera_drift"] for b in tall["beats"]} == {"subtle"}
+    board = copy.deepcopy(BOARD)
+    board["beats"][0]["camera_drift"] = "none"
+    assert _compile(board, fmt="long_16x9")["beats"][0]["camera_drift"] == "none"

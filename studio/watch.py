@@ -18,9 +18,11 @@ from pathlib import Path
 import numpy as np
 from PIL import Image, ImageChops, ImageDraw, ImageFont
 
+from studio import config
+
 COLS, ROWS, THUMB_W = 6, 3, 300
 FROZEN_DIFF = 0.6     # mean pixel change (0-255) under which two samples count as identical
-FROZEN_MIN_S = 2.5
+FROZEN_MIN_S = config.FROZEN_MIN_S   # the storyboard compiler keeps every gap between changes under this
 QUIET_DB = -45.0
 CUT_SCENE = 0.30      # ffmpeg scene score above which a frame change counts as a cut
 MAX_SHOT_S = 6.0      # gate: no single shot (cut to cut) longer than this

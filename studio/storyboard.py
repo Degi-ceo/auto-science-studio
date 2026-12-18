@@ -75,7 +75,10 @@ OVERLAY_KINDS = ("title_card",)               # over the whole safe frame, off t
 TITLE_WORDS = 6
 TEXT_KINDS = ("label", "route", "chain", "map_route", "timeline_bar", "quote_card", "chart")  # kinds that are on-screen text by themselves
 MAX_TEXTS = 2          # on-screen texts at once, besides captions and source strips
-MAX_STILL_MS = 4000    # longest stretch with nothing changing on screen
+MAX_STILL_MS = 4000    # longest stretch with nothing changing on screen while a picture is on the table (its drift moves it)
+# ... and while only texts and drawn data are (a dark table with a few words): strictly under what studio/watch.py
+# calls frozen, since no drift shows there (longform_test_atlantic_cable: 16 freezes of 2.5-11 s, PLAN §10 2026-12-18)
+MAX_BARE_STILL_MS = round(config.FROZEN_MIN_S * 1000) - 1
 MAX_EMPTY_MS = 400     # longest stretch with nothing but the bare table (and captions) on screen
 MAX_SOUNDS = 5         # sound effects per film (accents; the world's foley does not count)
 FOLEY_DIR = config.SFX_DIR / "foley"
@@ -922,6 +925,35 @@ def empty_stretches(events: list[dict], duration_ms: int, limit: int = MAX_EMPTY
     return _gaps(spans, duration_ms, limit)
 
 
+PICTURE_KINDS = ("print", "footage", "cutout", "drawing")   # what a 'subtle' drift is made for
+
+
+def shown_spans(events: list[dict], duration_ms: int) -> list[tuple[str, int, int]]:
+    """(element, from, to) for every stay on the table."""
+    shown: list[tuple[str, int, int]] = []
+    since: dict[str, int] = {}
+    for e in events:
+        if e["do"] == "enter":
+            since[e["on"]] = e["at_ms"]
+        elif e["do"] == "exit" and e["on"] in since:
+            shown.append((e["on"], since.pop(e["on"]), e["at_ms"]))
+    return shown + [(on, t, duration_ms) for on, t in since.items()]
+
+
+def glide_text_beats(beats: list[dict], board_beats: list[dict], events: list[dict], cast: dict,
+                     duration_ms: int) -> None:
+    """On a wide frame a beat with only texts and drawn data on the table (labels, a map, a chart, a title card)
+    glides instead of the settling 'subtle' drift, unless the storyboard chose its drift: a dark table with a
+    few words on it stood still for 2.5-11 s in longform_test_atlantic_cable (PLAN §10, 2026-12-18)."""
+    shown = shown_spans(events, duration_ms)
+    for b, src in zip(beats, board_beats):
+        if "camera_drift" in src:
+            continue
+        on_table = {on for on, a, z in shown if a < b["end_ms"] and z > b["start_ms"]}
+        if not any(cast[on]["kind"] in PICTURE_KINDS for on in on_table):
+            b["camera_drift"] = "glide"
+
+
 def _gaps(spans: list[tuple[int, int]], end: int, limit: int) -> list[tuple[int, int]]:
     out, reach = [], 0
     for a, b in sorted(spans):
@@ -1077,7 +1109,8 @@ def title_card_exits(timed: list["Timed"], cast: dict, world: dict, geo: layout.
 
 def compile_timeline(sb: dict, world: dict, script: dict, words: list[Word], records: dict, duration_ms: int,
                      voice: str | None, draft: bool, fmt: str | None = None,
-                     empty_limit_ms: int | None = MAX_EMPTY_MS) -> tuple[dict, list[str]]:
+                     empty_limit_ms: int | None = MAX_EMPTY_MS,
+                     bare_still_ms: int | None = MAX_BARE_STILL_MS) -> tuple[dict, list[str]]:
     """Storyboard + timed words -> timeline v5 for one frame format (default: the script's).
 
     `voice` is the recording's path inside the render's public folder (the episode folder), or None.
@@ -1271,9 +1304,12 @@ def compile_timeline(sb: dict, world: dict, script: dict, words: list[Word], rec
         elif on in cast and do not in CAMERA_ACTIONS and (name := foley(do, cast[on]["kind"])):
             sfx.append({"at_ms": t, "src": f"audio/sfx/foley/{name}.wav", "gain_db": foley_db, "foley": True})
         events.append(ev)
-        changes.append((t, t + max(x.dur, 1)))
+        # a still holds the picture: studio/watch.py sees it as frozen, so only its start is a change
+        changes.append((t, t + (1 if do == "still" else max(x.dur, 1))))
     for i in pending_cuts:
         do_cut(i)
+    if geo.orientation == "landscape":
+        glide_text_beats(beats, sb["beats"], events, cast, duration_ms)
     for key in list(open_text):
         close_text(key, duration_ms)
 
@@ -1333,9 +1369,16 @@ def compile_timeline(sb: dict, world: dict, script: dict, words: list[Word], rec
     for a0, b0 in (empty_stretches(events, duration_ms, empty_limit_ms) if empty_limit_ms is not None else []):
         errors.append(f"{a0 / 1000:.2f}-{b0 / 1000:.2f}s: the table is empty for {(b0 - a0) / 1000:.1f}s "
                       f"(limit {MAX_EMPTY_MS / 1000:.1f}s); let the next element enter on the word of the cut")
-    for a0, b0 in _gaps(changes, duration_ms, MAX_STILL_MS):
-        errors.append(f"{a0 / 1000:.1f}-{b0 / 1000:.1f}s: nothing changes on screen for {(b0 - a0) / 1000:.1f}s "
-                      f"(limit {MAX_STILL_MS / 1000:.0f}s); add an action or a still")
+    shown = shown_spans(events, duration_ms)
+    # None only for draft_storyboard's own compile: it lists the bare stretches instead (PLAN §10, 2026-12-18)
+    bare = MAX_STILL_MS if bare_still_ms is None else bare_still_ms
+    for a0, b0 in _gaps(changes, duration_ms, min(bare, MAX_STILL_MS)):
+        pictured = any(cast[on]["kind"] in PICTURE_KINDS and a <= a0 and z >= b0 for on, a, z in shown)
+        limit = MAX_STILL_MS if pictured else bare
+        if b0 - a0 > limit:
+            errors.append(f"{a0 / 1000:.1f}-{b0 / 1000:.1f}s: nothing changes on screen for {(b0 - a0) / 1000:.1f}s "
+                          f"(limit {(limit + 1) / 1000:.1f}s" + ("" if pictured else " with only texts on the table, "
+                          "as studio/watch.py") + "); add an action or a still")
     for t0 in sorted({a0 for a0, _, _ in texts}):
         now = [w for a0, b0, w in texts if a0 <= t0 < b0]
         if len(now) > MAX_TEXTS:
