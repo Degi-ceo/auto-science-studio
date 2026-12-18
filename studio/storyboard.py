@@ -79,6 +79,13 @@ MAX_STILL_MS = 4000    # longest stretch with nothing changing on screen while a
 # ... and while only texts and drawn data are (a dark table with a few words): strictly under what studio/watch.py
 # calls frozen, since no drift shows there (longform_test_atlantic_cable: 16 freezes of 2.5-11 s, PLAN §10 2026-12-18)
 MAX_BARE_STILL_MS = round(config.FROZEN_MIN_S * 1000) - 1
+# Anti-slop (PLAN §10, 2026-12-18): a beat may show nothing but words (labels, a route or chain of words, no
+# picture, no data) for at most this long in total; title and quote cards are their own kinds and exempt.
+# A beat's `text_only: {why}` is the explicit exception.
+TEXT_ONLY_MAX_MS = 3000
+BARE_TEXT_KINDS = ("label", "route", "chain")
+EXEMPT_TEXT_KINDS = ("title_card", "quote_card")
+MAX_ASSET_SHOWINGS = 2   # the same picture at most twice an episode, unless its cast element is a `motif`
 MAX_EMPTY_MS = 400     # longest stretch with nothing but the bare table (and captions) on screen
 MAX_SOUNDS = 5         # sound effects per film (accents; the world's foley does not count)
 FOLEY_DIR = config.SFX_DIR / "foley"
@@ -1100,6 +1107,35 @@ def glide_text_beats(beats: list[dict], board_beats: list[dict], events: list[di
             b["camera_drift"] = "glide"
 
 
+def text_only_time(shown: list[tuple[str, int, int]], cast: dict, a: int, z: int) -> int:
+    """Milliseconds of [a, z) when the table holds something, all of it bare words (BARE_TEXT_KINDS), and no
+    title or quote card is up."""
+    cuts = sorted({a, z} | {t for _, f, e in shown for t in (f, e) if a < t < z})
+    total = 0
+    for p, q in zip(cuts, cuts[1:]):
+        kinds = {cast[on]["kind"] for on, f, e in shown if f <= p and e >= q}
+        if kinds and kinds <= set(BARE_TEXT_KINDS):
+            total += q - p
+    return total
+
+
+def asset_repeats(boards: dict[str, dict]) -> list[str]:
+    """The same picture (source type and target) entering more than MAX_ASSET_SHOWINGS times across an
+    episode's chapters, unless one of its cast elements says `motif: true`."""
+    count: dict[tuple, list[str]] = {}
+    motif: set[tuple] = set()
+    for cid, board in boards.items():
+        keys = {el["id"]: (el["source"]["type"], el["source"]["target"]) for el in board["cast"] if "source" in el}
+        motif |= {keys[el["id"]] for el in board["cast"] if el.get("motif") and el["id"] in keys}
+        for beat in board["beats"]:
+            for act in beat["actions"]:
+                if act["do"] == "enter" and act.get("on") in keys:
+                    count.setdefault(keys[act["on"]], []).append(f"{cid}/{beat['id']}")
+    return [f"{t} '{target}' is shown {len(where)} times ({', '.join(where)}); at most {MAX_ASSET_SHOWINGS} "
+            "an episode: find another picture of the subject (studio/cast_pool.py), or mark it motif: true"
+            for (t, target), where in count.items() if len(where) > MAX_ASSET_SHOWINGS and (t, target) not in motif]
+
+
 def _gaps(spans: list[tuple[int, int]], end: int, limit: int) -> list[tuple[int, int]]:
     out, reach = [], 0
     for a, b in sorted(spans):
@@ -1256,7 +1292,8 @@ def title_card_exits(timed: list["Timed"], cast: dict, world: dict, geo: layout.
 def compile_timeline(sb: dict, world: dict, script: dict, words: list[Word], records: dict, duration_ms: int,
                      voice: str | None, draft: bool, fmt: str | None = None,
                      empty_limit_ms: int | None = MAX_EMPTY_MS,
-                     bare_still_ms: int | None = MAX_BARE_STILL_MS) -> tuple[dict, list[str]]:
+                     bare_still_ms: int | None = MAX_BARE_STILL_MS,
+                     text_only_ms: int | None = TEXT_ONLY_MAX_MS) -> tuple[dict, list[str]]:
     """Storyboard + timed words -> timeline v5 for one frame format (default: the script's).
 
     `voice` is the recording's path inside the render's public folder (the episode folder), or None.
@@ -1538,6 +1575,13 @@ def compile_timeline(sb: dict, world: dict, script: dict, words: list[Word], rec
             errors.append(f"{a0 / 1000:.1f}-{b0 / 1000:.1f}s: nothing changes on screen for {(b0 - a0) / 1000:.1f}s "
                           f"(limit {(limit + 1) / 1000:.1f}s" + ("" if pictured else " with only texts on the table, "
                           "as studio/watch.py") + "); add an action or a still")
+    if text_only_ms is not None:
+        for b, src in zip(beats, sb["beats"]):
+            ms = text_only_time(shown, cast, b["start_ms"], b["end_ms"])
+            if ms > text_only_ms and "text_only" not in src:
+                errors.append(f"beat '{b['id']}': {ms / 1000:.1f}s with only words on the table (labels, no picture, "
+                              f"no data; limit {text_only_ms / 1000:.1f}s a beat); show the thing the words name, "
+                              "or give the beat text_only: {why}")
     for t0 in sorted({a0 for a0, _, _ in texts}):
         now = [w for a0, b0, w in texts if a0 <= t0 < b0]
         if len(now) > MAX_TEXTS:

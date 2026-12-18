@@ -749,15 +749,16 @@ def draft(script: dict, words: list[Word], duration: int, world_id: str, fmt: st
         if not errors:
             try:
                 tl, _ = storyboard.compile_timeline(sb, wd, script, words, candidate_records(beats), duration,
-                                                    None, True, fmt, empty_limit_ms=None, bare_still_ms=None)
+                                                    None, True, fmt, empty_limit_ms=None, bare_still_ms=None,
+                                                    text_only_ms=None)
                 log(f"[draft] round {n}: 0 errors ({len(sb['beats'])} beats, {len(sb['cast'])} elements)")
                 # nor a change every 2.5 s where only texts are on the table (studio/watch.py's frozen limit)
                 try:
                     storyboard.compile_timeline(sb, wd, script, words, candidate_records(beats), duration,
-                                                None, True, fmt, empty_limit_ms=None)
+                                                None, True, fmt, empty_limit_ms=None)   # text_only at its limit
                 except storyboard.StoryboardError as strict:
                     for err in strict.errors:
-                        if "with only texts on the table" in err:
+                        if "with only texts on the table" in err or "with only words on the table" in err:
                             log(f"[draft] to fix before building: {err}")
                 # the planner does not yet keep the table full across cuts; the build will refuse these
                 for a0, b0 in storyboard.empty_stretches(tl["events"], duration):

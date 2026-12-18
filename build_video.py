@@ -115,6 +115,8 @@ def main() -> None:
         if not args.draft:
             gate += [f"{ch.id}: {p}" for p in verify.rows_not_ok(review)]
     gate += lint.lint_voice(ep.all_blocks())
+    for w in lint.voice_warnings(ep.all_blocks()):
+        print(f"[warn] {w}")
     print(f"[validate] domain {ep.domain['id']} ({ep.domain['verification']['mode']}), "
           f"{len(ep.chapters)} chapters, format {fmt}")
     if args.draft:
@@ -135,6 +137,7 @@ def main() -> None:
         except storyboard.StoryboardError as e:
             problems += [f"{ch.id}: {x}" for x in e.errors]
     problems += same_cast_sources(boards)
+    problems += storyboard.asset_repeats(boards)
     for cid, b in boards.items():   # pictures only from the domain's providers; stock only where allowed
         problems += [f"{cid}: {x}" for x in domain.check_visual_sources(b["cast"], ep.domain)]
         problems += [f"{cid}: {x}" for x in assets.required_keys(b["cast"])]
