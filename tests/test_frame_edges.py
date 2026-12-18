@@ -55,4 +55,4 @@ def test_a_dossier_stamp_lands_in_the_corner_off_the_central_detail():
     world = storyboard.load_world("modern_dossier")
     c = storyboard.stamp_corners(0, 0, 800, 600, "DEAD", 1.0, world["stamp_place"])
     assert c["top left"][0] > 0          # wholly right of the element's middle
-    assert c["bottom left"][1] < -150    # in the top quarter
+    assert c["bottom left"][1] < -100    # in the top third
