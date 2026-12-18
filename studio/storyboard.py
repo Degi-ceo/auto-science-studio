@@ -550,6 +550,34 @@ def _camera(cam: dict, rects: dict, geo: layout.Geometry, zoom: float = 1.0, fra
     return {"x": round(x, 1), "y": round(y, 1), "scale": round(s, 4)}
 
 
+LEAN_KINDS = ("label",)  # a push on these leans in on the table (zoom relative to the frame), it does not fill it
+LEAN_MARGIN = 0.0        # share of the frame every element box keeps clear of its edge during a lean-in
+                         # (a label's box is its zone width: the words sit well inside it)
+
+
+def _lean_in(cam: dict, rect: tuple, zoom: float, shown: list[tuple], geo: layout.Geometry) -> tuple[dict, bool]:
+    """Camera `zoom` times closer than `cam`, its centre moved as far towards `rect` as keeps every rect in
+    `shown` inside the frame (at most half way). Returns (camera, whether something still leaves the frame).
+    (longform_test_atlantic_cable: a push on a 2-up label filled the frame with one name and cut the other.)"""
+    W, H = geo.width, geo.height
+    s = round(cam["scale"] * zoom, 4)
+    mx, my = W * LEAN_MARGIN, H * LEAN_MARGIN
+
+    def inside(cx: float, cy: float) -> bool:
+        for x, y, w, h in shown:
+            l, r = (x - w / 2 - cx) * s + W / 2, (x + w / 2 - cx) * s + W / 2
+            t, b = (y - h / 2 - cy) * s + H / 2, (y + h / 2 - cy) * s + H / 2
+            if l < mx or r > W - mx or t < my or b > H - my:
+                return False
+        return True
+
+    for k in (0.5, 0.4, 0.3, 0.2, 0.1, 0.0):
+        cx, cy = cam["x"] + k * (rect[0] - cam["x"]), cam["y"] + k * (rect[1] - cam["y"])
+        if inside(cx, cy):
+            return {"x": round(cx, 1), "y": round(cy, 1), "scale": s}, False
+    return {"x": cam["x"], "y": cam["y"], "scale": s}, True
+
+
 def _subject_spans(events: list[dict], cast: dict, home_rects: dict, looks: dict, border: dict,
                    geo: layout.Geometry, end_ms: int, easing: str = "smooth_cubic") -> dict:
     """When each drawing, print or footage is on the table, and where: id -> [(from, to, rect_from, rect_to)].
@@ -1288,6 +1316,12 @@ def compile_timeline(sb: dict, world: dict, script: dict, words: list[Word], rec
                 s0 = camera[-1]["scale"] * zoom
                 target = {"x": target["x"], "y": round(target["y"] - (H / 2 - PICTURE_Y) / target["scale"]
                                                       + (H / 2 - PICTURE_Y) / s0, 1), "scale": round(s0, 4)}
+            elif cast[on]["kind"] in LEAN_KINDS:  # a text: lean in on the table, never fill the frame with it
+                target, cut_off = _lean_in(camera[-1], rects[on], zoom,
+                                           [rects[v] for v in visible | {on} if cast[v]["kind"] not in OVERLAY_KINDS], geo)
+                if cut_off:
+                    errors.append(f"beat '{beats[x.beat]['id']}': push on '{on}' at {t / 1000:.2f}s (zoom {zoom:g}) "
+                                  f"takes part of the table off the frame; use a smaller zoom")
             else:  # closer than where the camera already is, never further away
                 target = _camera({"on": on, "fit": "whole", "focus": a.get("focus")}, rects, geo, zoom)
                 if camera[-1]["scale"] * zoom > target["scale"]:

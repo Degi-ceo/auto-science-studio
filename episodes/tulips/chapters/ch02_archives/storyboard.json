@@ -490,11 +490,7 @@
           "do": "push",
           "on": "feb",
           "why": "the month it stopped",
-          "focus": {
-            "x": 0.5,
-            "y": 0.5
-          },
-          "zoom": 1.15,
+          "zoom": 1.08,
           "dur": 500
         },
         {

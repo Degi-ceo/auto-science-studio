@@ -240,9 +240,9 @@
       "at_ms": 3780,
       "dur_ms": 600,
       "cut": false,
-      "x": 528.0,
+      "x": 744.0,
       "y": 540.0,
-      "scale": 2.4417
+      "scale": 1.08
     },
     {
       "at_ms": 5060,
@@ -256,9 +256,9 @@
       "at_ms": 8240,
       "dur_ms": 600,
       "cut": false,
-      "x": 1392.0,
+      "x": 960.0,
       "y": 540.0,
-      "scale": 2.4417
+      "scale": 1.08
     },
     {
       "at_ms": 9650,
@@ -272,9 +272,9 @@
       "at_ms": 11820,
       "dur_ms": 600,
       "cut": false,
-      "x": 1392.0,
+      "x": 960.0,
       "y": 540.0,
-      "scale": 2.4417
+      "scale": 1.08
     },
     {
       "at_ms": 14060,
@@ -288,9 +288,9 @@
       "at_ms": 19580,
       "dur_ms": 600,
       "cut": false,
-      "x": 528.0,
+      "x": 960.0,
       "y": 540.0,
-      "scale": 2.5479
+      "scale": 1.08
     },
     {
       "at_ms": 21560,
@@ -304,9 +304,9 @@
       "at_ms": 28100,
       "dur_ms": 600,
       "cut": false,
-      "x": 1392.0,
+      "x": 960.0,
       "y": 540.0,
-      "scale": 2.4417
+      "scale": 1.08
     },
     {
       "at_ms": 29210,
@@ -354,7 +354,7 @@
       "cut": false,
       "x": 960.0,
       "y": 540.0,
-      "scale": 1.5697
+      "scale": 1.08
     },
     {
       "at_ms": 46360,
@@ -720,11 +720,7 @@
       "do": "push",
       "beat": "men",
       "on": "thomson",
-      "focus": {
-        "x": 0.5,
-        "y": 0.5
-      },
-      "zoom": 1.15,
+      "zoom": 1.08,
       "why": "the careful one"
     },
     {
@@ -748,11 +744,7 @@
       "do": "push",
       "beat": "men",
       "on": "white",
-      "focus": {
-        "x": 0.5,
-        "y": 0.5
-      },
-      "zoom": 1.15,
+      "zoom": 1.08,
       "why": "the man in charge"
     },
     {
@@ -784,11 +776,7 @@
       "do": "push",
       "beat": "thomson",
       "on": "detector",
-      "focus": {
-        "x": 0.5,
-        "y": 0.5
-      },
-      "zoom": 1.15,
+      "zoom": 1.08,
       "why": "the weak signal he wanted to read"
     },
     {
@@ -836,11 +824,7 @@
       "do": "push",
       "beat": "white",
       "on": "volts",
-      "focus": {
-        "x": 0.5,
-        "y": 0.5
-      },
-      "zoom": 1.2,
+      "zoom": 1.08,
       "why": "the number"
     },
     {
@@ -897,11 +881,7 @@
       "do": "push",
       "beat": "signs",
       "on": "hours",
-      "focus": {
-        "x": 0.5,
-        "y": 0.5
-      },
-      "zoom": 1.15,
+      "zoom": 1.08,
       "why": "sixteen hours"
     },
     {
@@ -1008,11 +988,7 @@
       "do": "push",
       "beat": "count",
       "on": "msgs",
-      "focus": {
-        "x": 0.5,
-        "y": 0.5
-      },
-      "zoom": 1.2,
+      "zoom": 1.08,
       "why": "the number"
     },
     {
@@ -2512,5 +2488,5 @@
       ]
     }
   ],
-  "input_hash": "5a1c40ec66fe485f54936548101559ff6bd39fb22dfc0d3a6ab3613c56f830a7"
+  "input_hash": "d47442b33b6474ab6411422912c4c4a7396e2dc49ac106e8f780cfb67e75ae87"
 }

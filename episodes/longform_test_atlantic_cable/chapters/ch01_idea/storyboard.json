@@ -338,11 +338,7 @@
           "do": "push",
           "why": "lean in on the name",
           "on": "thomson",
-          "focus": {
-            "x": 0.5,
-            "y": 0.5
-          },
-          "zoom": 1.15,
+          "zoom": 1.08,
           "dur": 600
         },
         {
@@ -362,11 +358,7 @@
           "do": "push",
           "why": "the long cable in the maths",
           "on": "signal",
-          "focus": {
-            "x": 0.5,
-            "y": 0.5
-          },
-          "zoom": 1.15,
+          "zoom": 1.08,
           "dur": 600
         }
       ]

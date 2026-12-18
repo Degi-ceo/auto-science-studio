@@ -241,7 +241,7 @@
       "cut": false,
       "x": 960.0,
       "y": 540.0,
-      "scale": 1.5043
+      "scale": 1.08
     },
     {
       "at_ms": 7030,
@@ -558,12 +558,12 @@
       "job": "identify",
       "question": "What happened first?",
       "camera_drift": "glide",
-      "end_ms": 3890,
+      "end_ms": 2880,
       "cut": null
     },
     {
       "id": "lost",
-      "start_ms": 3890,
+      "start_ms": 2880,
       "job": "prove",
       "question": "How bad was it?",
       "camera_drift": "glide",
@@ -671,7 +671,7 @@
       "why": "chapter card, built slowly under the first line"
     },
     {
-      "at_ms": 3890,
+      "at_ms": 2880,
       "dur_ms": 0,
       "do": "exit",
       "beat": "lost",
@@ -679,12 +679,12 @@
       "why": "the card has done its job"
     },
     {
-      "at_ms": 3890,
+      "at_ms": 2880,
       "dur_ms": 0,
       "do": "enter",
       "beat": "lost",
       "on": "lost",
-      "why": "the loss, in miles"
+      "why": "the failure: cable lost"
     },
     {
       "at_ms": 5360,
@@ -692,11 +692,7 @@
       "do": "push",
       "beat": "lost",
       "on": "lost",
-      "focus": {
-        "x": 0.5,
-        "y": 0.5
-      },
-      "zoom": 1.15,
+      "zoom": 1.08,
       "why": "the loss sinks in"
     },
     {
@@ -1050,7 +1046,7 @@
   ],
   "focus": [
     {
-      "at_ms": 3890,
+      "at_ms": 2880,
       "on": "lost",
       "state": "active"
     },
@@ -2450,5 +2446,5 @@
       ]
     }
   ],
-  "input_hash": "c4743465e4819591bea859edd99100db06b56c93b043b1bbe5286d4c05e1a1a6"
+  "input_hash": "53ddd9e08e6a9da24929153abac70cdfb54956725b8f70882df6e6dc1f80e1b2"
 }

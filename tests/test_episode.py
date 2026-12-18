@@ -346,3 +346,13 @@ def test_subtitles_do_not_overlap_at_a_crossfade():
     assert cues[1][1] == 62767 - assemble.SRT_GAP_MS
     assert all(cues[i][1] <= cues[i + 1][0] for i in range(len(cues) - 1))
     assert "00:01:02,737 --> " not in assemble.srt(parts) and "--> 00:01:02,737" in assemble.srt(parts)
+
+
+def test_subtitles_do_not_overlap_inside_a_chapter():
+    """ch04 of the Atlantic test: Whisper gave 'perfect' an end 20 ms after 'communication' starts."""
+    tl = {"audio": {}, "captions": [{"start_ms": 15020, "end_ms": 15300, "words": [{"text": "perfect"}]},
+                                    {"start_ms": 15280, "end_ms": 15900, "words": [{"text": "communication"}]}]}
+    parts = [_part(_ch("a"), 20.0, tl)]
+    assemble.place(parts)
+    cues = assemble.srt_cues(parts)
+    assert cues[0][1] == 15280 - assemble.SRT_GAP_MS and cues[1][0] == 15280

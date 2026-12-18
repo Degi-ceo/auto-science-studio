@@ -359,9 +359,9 @@
       "at_ms": 53240,
       "dur_ms": 500,
       "cut": false,
-      "x": 1392.0,
+      "x": 960.0,
       "y": 540.0,
-      "scale": 2.4417
+      "scale": 1.08
     },
     {
       "at_ms": 54660,
@@ -973,11 +973,7 @@
       "do": "push",
       "beat": "real",
       "on": "feb",
-      "focus": {
-        "x": 0.5,
-        "y": 0.5
-      },
-      "zoom": 1.15,
+      "zoom": 1.08,
       "why": "the month it stopped"
     },
     {
@@ -2935,5 +2931,5 @@
       ]
     }
   ],
-  "input_hash": "74646b68a1754978b0f3e136e91b66e900358061e7ddc74558eb116c546acb2b"
+  "input_hash": "5c74e74705284fae9226cc70fe4e6eda67663349511ff262b947b58e392e2e24"
 }

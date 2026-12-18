@@ -107,7 +107,7 @@
     ],
     "altered_content": false,
     "before_public": [
-      "TEST AUDIO: music.mp3 and archives.mp3 are placeholders copied from the tulips episode; there is no narration voice (draft build). Do not upload."
+      "TEST AUDIO: music.mp3 and archives.mp3 are placeholders copied from the tulips episode; narration is an ElevenLabs voice (Will, eleven_v4) generated for this test. Do not upload."
     ]
   }
 }

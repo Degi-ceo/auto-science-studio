@@ -243,9 +243,9 @@
       "at_ms": 31300,
       "dur_ms": 600,
       "cut": false,
-      "x": 528.0,
+      "x": 744.0,
       "y": 540.0,
-      "scale": 2.4417
+      "scale": 1.08
     },
     {
       "at_ms": 32680,
@@ -259,9 +259,9 @@
       "at_ms": 35360,
       "dur_ms": 600,
       "cut": false,
-      "x": 1392.0,
+      "x": 960.0,
       "y": 540.0,
-      "scale": 2.4417
+      "scale": 1.08
     },
     {
       "at_ms": 38390,
@@ -753,11 +753,7 @@
       "do": "push",
       "beat": "thomson",
       "on": "thomson",
-      "focus": {
-        "x": 0.5,
-        "y": 0.5
-      },
-      "zoom": 1.15,
+      "zoom": 1.08,
       "why": "lean in on the name"
     },
     {
@@ -781,11 +777,7 @@
       "do": "push",
       "beat": "thomson",
       "on": "signal",
-      "focus": {
-        "x": 0.5,
-        "y": 0.5
-      },
-      "zoom": 1.15,
+      "zoom": 1.08,
       "why": "the long cable in the maths"
     },
     {
@@ -2382,5 +2374,5 @@
       ]
     }
   ],
-  "input_hash": "7280b4c49dfa8a5ec161764b0f6f31ab872b02279f096f68de7bb879a3abba32"
+  "input_hash": "0ad3546e3c07e9c23bd6078690ce3a1df914cd96c15f9ac20123b421aa2380b8"
 }

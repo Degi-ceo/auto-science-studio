@@ -92,7 +92,8 @@ LENGTH_TOLERANCE_S = 0.25  # the joined film's video and audio streams against t
 def srt_cues(parts: list[Part]) -> list[tuple[int, int, str]]:
     """Caption pages of every chapter in film time, (start ms, end ms, text). Where a crossfade lays one
     chapter over the next, a page of the first that runs into the second's first page is cut short
-    SRT_GAP_MS before it: subtitles never overlap."""
+    SRT_GAP_MS before it; inside a chapter any page that runs into the next is cut the same way:
+    subtitles never overlap."""
     cues: list[list] = []
     for p in parts:
         off = round(p.start_s * 1000)
@@ -108,6 +109,10 @@ def srt_cues(parts: list[Part]) -> list[tuple[int, int, str]]:
                     if c[0] >= nxt:
                         raise AudioError(f"chapter {p.chapter.id}: a caption page of the chapter before starts "
                                          f"after this chapter's first page ({c[2]!r}); the crossfade is too long")
+    # inside a chapter, word times from alignment can overlap by a few ms (a page ends after the next starts)
+    for c, n in zip(cues, cues[1:]):
+        if c[0] < n[0] and c[1] > n[0] - SRT_GAP_MS:
+            c[1] = max(c[0] + 1, n[0] - SRT_GAP_MS)
     return [(a, b, t) for a, b, t in cues]
 
 

@@ -343,9 +343,9 @@
       "at_ms": 68020,
       "dur_ms": 600,
       "cut": false,
-      "x": 1392.0,
+      "x": 960.0,
       "y": 540.0,
-      "scale": 2.4417
+      "scale": 1.08
     },
     {
       "at_ms": 69840,
@@ -991,11 +991,7 @@
       "do": "push",
       "beat": "prices",
       "on": "total",
-      "focus": {
-        "x": 0.5,
-        "y": 0.5
-      },
-      "zoom": 1.15,
+      "zoom": 1.08,
       "why": "all that for one bulb"
     },
     {
@@ -3115,5 +3111,5 @@
       ]
     }
   ],
-  "input_hash": "33096ab979817c0e81545d190cdbcf8f26d6e80688ef2c0cdcd4b61ba9e18ba6"
+  "input_hash": "e1e1b304802ccef7c137b8226918a86e3d9de7441b3361512afa758d9a8835df"
 }

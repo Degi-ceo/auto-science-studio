@@ -186,11 +186,7 @@
           "do": "push",
           "why": "the careful one",
           "on": "thomson",
-          "focus": {
-            "x": 0.5,
-            "y": 0.5
-          },
-          "zoom": 1.15,
+          "zoom": 1.08,
           "dur": 600
         },
         {
@@ -210,11 +206,7 @@
           "do": "push",
           "why": "the man in charge",
           "on": "white",
-          "focus": {
-            "x": 0.5,
-            "y": 0.5
-          },
-          "zoom": 1.15,
+          "zoom": 1.08,
           "dur": 600
         }
       ]
@@ -249,11 +241,7 @@
           "do": "push",
           "why": "the weak signal he wanted to read",
           "on": "detector",
-          "focus": {
-            "x": 0.5,
-            "y": 0.5
-          },
-          "zoom": 1.15,
+          "zoom": 1.08,
           "dur": 600
         },
         {
@@ -302,11 +290,7 @@
           "do": "push",
           "why": "the number",
           "on": "volts",
-          "focus": {
-            "x": 0.5,
-            "y": 0.5
-          },
-          "zoom": 1.2,
+          "zoom": 1.08,
           "dur": 600
         }
       ]
@@ -367,11 +351,7 @@
           "do": "push",
           "why": "sixteen hours",
           "on": "hours",
-          "focus": {
-            "x": 0.5,
-            "y": 0.5
-          },
-          "zoom": 1.15,
+          "zoom": 1.08,
           "dur": 600
         }
       ]
@@ -503,11 +483,7 @@
           "do": "push",
           "why": "the number",
           "on": "msgs",
-          "focus": {
-            "x": 0.5,
-            "y": 0.5
-          },
-          "zoom": 1.2,
+          "zoom": 1.08,
           "dur": 800
         },
         {

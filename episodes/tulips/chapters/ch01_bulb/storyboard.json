@@ -499,11 +499,7 @@
           "do": "push",
           "on": "total",
           "why": "all that for one bulb",
-          "focus": {
-            "x": 0.5,
-            "y": 0.5
-          },
-          "zoom": 1.15,
+          "zoom": 1.08,
           "dur": 600
         }
       ],

@@ -275,9 +275,9 @@
       "at_ms": 19720,
       "dur_ms": 600,
       "cut": false,
-      "x": 528.0,
+      "x": 744.0,
       "y": 540.0,
-      "scale": 2.4417
+      "scale": 1.08
     },
     {
       "at_ms": 21120,
@@ -304,12 +304,20 @@
       "scale": 1.0
     },
     {
-      "at_ms": 48360,
-      "dur_ms": 700,
+      "at_ms": 40360,
+      "dur_ms": 900,
       "cut": false,
-      "x": 694.4,
+      "x": 528.0,
       "y": 540.0,
-      "scale": 2.3886
+      "scale": 1.9905
+    },
+    {
+      "at_ms": 43020,
+      "dur_ms": 600,
+      "cut": false,
+      "x": 528.0,
+      "y": 565.0,
+      "scale": 2.0901
     },
     {
       "at_ms": 49400,
@@ -323,9 +331,9 @@
       "at_ms": 56880,
       "dur_ms": 500,
       "cut": false,
-      "x": 1392.0,
+      "x": 960.0,
       "y": 540.0,
-      "scale": 2.4417
+      "scale": 1.08
     },
     {
       "at_ms": 58250,
@@ -862,11 +870,7 @@
       "do": "push",
       "beat": "depth",
       "on": "lost65",
-      "focus": {
-        "x": 0.5,
-        "y": 0.5
-      },
-      "zoom": 1.15,
+      "zoom": 1.08,
       "why": "the cable they had lost"
     },
     {
@@ -1002,25 +1006,38 @@
       "why": "the two speeds"
     },
     {
-      "at_ms": 41580,
-      "dur_ms": 5500,
-      "do": "draw",
-      "beat": "speed",
-      "on": "speed",
-      "why": "the bars grow as the speeds are said"
-    },
-    {
-      "at_ms": 48360,
-      "dur_ms": 700,
+      "at_ms": 40360,
+      "dur_ms": 900,
       "do": "push",
       "beat": "speed",
       "on": "speed",
       "focus": {
-        "x": 0.7,
+        "x": 0.5,
         "y": 0.5
       },
-      "zoom": 1.2,
-      "why": "the 1866 bar"
+      "zoom": 1.0,
+      "why": "the chart fills the frame for the numbers"
+    },
+    {
+      "at_ms": 43020,
+      "dur_ms": 600,
+      "do": "push",
+      "beat": "speed",
+      "on": "speed",
+      "focus": {
+        "x": 0.5,
+        "y": 0.55
+      },
+      "zoom": 1.05,
+      "why": "lean in: one letter"
+    },
+    {
+      "at_ms": 44100,
+      "dur_ms": 3000,
+      "do": "draw",
+      "beat": "speed",
+      "on": "speed",
+      "why": "0.1 lands as it is said, then 1866 rises"
     },
     {
       "at_ms": 49400,
@@ -1066,11 +1083,7 @@
       "do": "push",
       "beat": "faster",
       "on": "later",
-      "focus": {
-        "x": 0.5,
-        "y": 0.5
-      },
-      "zoom": 1.15,
+      "zoom": 1.08,
       "why": "the later speed"
     },
     {
@@ -2732,5 +2745,5 @@
       ]
     }
   ],
-  "input_hash": "29376b71186fe2492b0dc251065412237cbe41ec736ac8179a5ec67885e2afa7"
+  "input_hash": "3da3b4654ea8047c1ccd3fb08c6e82bc9aa307e75e01cbd40f3e3cbe81918cee"
 }

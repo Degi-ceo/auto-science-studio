@@ -156,7 +156,7 @@
     },
     {
       "id": "lost",
-      "at": "1:Three",
+      "at": "1:failure",
       "question": "How bad was it?",
       "job": "prove",
       "cut": {
@@ -165,16 +165,16 @@
       },
       "actions": [
         {
-          "at": "1:Three",
+          "at": "1:failure",
           "do": "exit",
           "why": "the card has done its job",
           "on": "card",
           "dur": 0
         },
         {
-          "at": "1:Three",
+          "at": "1:failure",
           "do": "enter",
-          "why": "the loss, in miles",
+          "why": "the failure: cable lost",
           "on": "lost",
           "dur": 0
         },
@@ -183,11 +183,7 @@
           "do": "push",
           "why": "the loss sinks in",
           "on": "lost",
-          "focus": {
-            "x": 0.5,
-            "y": 0.5
-          },
-          "zoom": 1.15,
+          "zoom": 1.08,
           "dur": 600
         }
       ]

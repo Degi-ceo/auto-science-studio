@@ -664,3 +664,26 @@ def test_a_still_is_not_a_change_on_screen():
     board["cast"][0] = {**board["cast"][0], "kind": "label", "text": "AXOLOTL"}
     board["cast"][0].pop("source"); board["cast"][0].pop("caption")
     assert any("nothing changes" in e for e in _compile_or_errors(board))
+
+
+def _label_push(zoom: float) -> dict:
+    board = copy.deepcopy(BOARD)
+    board["opening"]["camera"] = {"on": "table"}
+    board["cast"][0] = {**board["cast"][0], "kind": "label", "text": "AXOLOTL"}
+    board["cast"][0].pop("source"); board["cast"][0].pop("caption")
+    board["beats"][0]["actions"] = [{"at": "1:Can", "do": "enter", "on": "photo", "dur": 0},
+                                    {"at": "1:baby", "do": "push", "on": "photo", "zoom": zoom, "dur": 300}]
+    return board
+
+
+def test_a_push_on_a_label_leans_in_on_the_table_instead_of_filling_the_frame():
+    """longform_test_atlantic_cable: push zoom 1.15 on a name filled the frame with it and cut the other name."""
+    board = _why(_label_push(1.08))
+    world, errors = storyboard.check(board, SCRIPT)
+    assert errors == []
+    words = align.script_words(SCRIPT)
+    tl = storyboard.compile_timeline(board, world, SCRIPT, words, {"photo": PHOTO}, align.estimate_words(words),
+                                     None, True, None, bare_still_ms=None)[0]
+    push = [c for c in tl["camera"] if not c["cut"]][0]
+    assert push["scale"] == pytest.approx(1.08)
+    assert any("push on 'photo'" in e and "off the frame" in e for e in _compile_or_errors(_label_push(4)))

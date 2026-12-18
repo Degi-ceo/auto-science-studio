@@ -388,11 +388,7 @@
           "do": "push",
           "why": "the cable they had lost",
           "on": "lost65",
-          "focus": {
-            "x": 0.5,
-            "y": 0.5
-          },
-          "zoom": 1.15,
+          "zoom": 1.08,
           "dur": 600
         },
         {
@@ -544,23 +540,35 @@
           "dur": 0
         },
         {
-          "at": "7:needed",
-          "do": "draw",
-          "why": "the bars grow as the speeds are said",
-          "on": "speed",
-          "dur": 5500
-        },
-        {
-          "at": "8:sent",
+          "at": "7:1858",
           "do": "push",
-          "why": "the 1866 bar",
+          "why": "the chart fills the frame for the numbers",
           "on": "speed",
           "focus": {
-            "x": 0.7,
+            "x": 0.5,
             "y": 0.5
           },
-          "zoom": 1.2,
-          "dur": 700
+          "zoom": 1.0,
+          "dur": 900
+        },
+        {
+          "at": "7:single",
+          "do": "push",
+          "why": "lean in: one letter",
+          "on": "speed",
+          "focus": {
+            "x": 0.5,
+            "y": 0.55
+          },
+          "zoom": 1.05,
+          "dur": 600
+        },
+        {
+          "at": "7:about",
+          "do": "draw",
+          "why": "0.1 lands as it is said, then 1866 rises",
+          "on": "speed",
+          "dur": 3000
         },
         {
           "at": "8:a",
@@ -607,11 +615,7 @@
           "do": "push",
           "why": "the later speed",
           "on": "later",
-          "focus": {
-            "x": 0.5,
-            "y": 0.5
-          },
-          "zoom": 1.15,
+          "zoom": 1.08,
           "dur": 500
         }
       ]
