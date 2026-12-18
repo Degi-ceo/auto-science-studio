@@ -1311,6 +1311,37 @@ Plan v5 zamknięty. Dalej punkty z §12/§13, które nie wymagają kredytów ani
     lub danymi domyślnie `camera_drift: glide` i `MAX_STILL_MS` zrównane z `FROZEN_MIN_S`, a rysowanie wykresu/mapy
     rozciągnięte na całą frazę.
 
+- **2026-12-18 — PR #6: lektor, glide i limit bezruchu równy `watch` (`longform_test_atlantic_cable`).**
+  - Lektor: ElevenLabs, głos Will (`bIHbv24MWmeRgasZH58o`), model `eleven_v4`, 4 rozdziały (66,8 / 70,6 / 70,0 /
+    75,5 s) za zgodą Kamila; koszt 1 931 kredytów (0,5 kredytu za znak, nie 1 jak w moim szacunku). Pliki
+    `chapters/*/voiceover.mp3` są poza repo (`.gitignore`). Wyrównanie Whispera 95–97% słów.
+  - Pomiar przed zmianą: na beacie z samą etykietą średnia różnica miniatur `watch` w 0,5 s to 0,20 przy `subtle`
+    i 0,28 przy `glide`; próg zamrożenia to 0,6. Sam `glide` nie wystarcza — bramką jest limit bezruchu.
+  - `config.FROZEN_MIN_S = 2.5` wspólne dla `watch.py` i kompilatora. Gdy na stole są tylko teksty lub dane (bez
+    `print`/`footage`/`cutout`/`drawing`), przerwa bez zmiany musi być < 2,5 s (`MAX_BARE_STILL_MS`); z obrazem
+    zostaje 4 s (`MAX_STILL_MS`), bo szczegółowe ryciny `south_sea` przeszły `watch` z przerwami 2,6–3,6 s.
+    `still` liczy się jako zmiana tylko w chwili startu (wcześniej cały czas trwania). `draft_storyboard` kompiluje
+    luźno (`bare_still_ms=None`, jak `empty_limit_ms=None`) i wypisuje przerwy do poprawienia jako `[draft]`.
+  - `glide` domyślny w kadrze poziomym dla beatów bez obrazu i bez własnego `camera_drift`; w 9:16 bez zmian.
+  - Najazd (`push`) na etykietę wypełniał kadr jednym napisem (zoom liczony od dopasowania elementu do kadru)
+    i ucinał drugi napis w siatce 2×1 — w arkuszach wyglądało to jak mechaniczne pompowanie. Teraz `push` na
+    `label` (`LEAN_KINDS`) to przybliżenie bieżącego kadru o `zoom` (zalecane 1,08), środek przesunięty
+    najwyżej w pół drogi do etykiety, o ile wszystkie elementy zostają w kadrze; inaczej błąd. Szkic
+    `draft_storyboard` (mikro-push 1,15) dostaje to samo zachowanie. Zmiana znaczenia pola `zoom` dla etykiet.
+  - Plansza tytułowa: tylko `enter`/`exit`; długie wejście (`dur` 2000) wypełnia limit w kompilatorze, ale
+    animacja wygasa wcześniej — w ch02 `watch` zgłosił 2,5 s. Plansza schodzi teraz wcześniej (na „failure”).
+    Kompilator liczy zmianę przez cały `dur` akcji, a obraz zmienia się głównie na początku krzywej; tak samo
+    rysowanie wykresu: słupek 0,1 obok 8 przez połowę `draw` jest niewidoczny. Wykres w ch04 wypełnia kadr
+    (`push` zoom 1,0), słupki rosną od „about 0.1” do „1866”.
+  - Napisy: Whisper daje nakładające się o kilka ms słowa wewnątrz rozdziału; `srt_cues` obcina każdą stronę
+    `SRT_GAP_MS` przed następną (wcześniej tylko na granicy rozdziałów).
+  - Storyboardy `longform_test` przepisane pod prawdziwe czasy głosu, `tulips` poprawione w 5 miejscach
+    (przerwy 2,7–3,7 s z samymi tekstami).
+  - Wynik: film 282,1 s (z głosem; szkic bez głosu 258,6 s), −14,0 LUFS, true peak −2,0 dBTP, 289 stron napisów bez
+    nakładania, rozdziały 0:00 / 1:06 / 2:17 / 3:27. `watch --continuous`: 0 zamrożeń (szkic bez zmian: 16; po
+    pierwszym przepisaniu storyboardów: 3 — plansza ch02, wykres ch04 dwa razy; potem 1 — sama etykieta
+    „732 messages” w ch03, teraz etykieta pod wycinanką kabla z najazdem). Muzyka nadal tymczasowa (z `tulips`).
+
 ## 11. Kiedy wrócić do mocniejszego modelu
 
 Sonnet powinien wystarczyć do M0–M7. Przełączenie ma sens tylko dla:

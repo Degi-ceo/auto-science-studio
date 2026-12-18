@@ -341,20 +341,12 @@
       "scale": 1.0
     },
     {
-      "at_ms": 40460,
-      "dur_ms": 0,
+      "at_ms": 43140,
+      "dur_ms": 1200,
       "cut": false,
       "x": 960.0,
-      "y": 540.0,
-      "scale": 1.0
-    },
-    {
-      "at_ms": 41240,
-      "dur_ms": 800,
-      "cut": false,
-      "x": 960.0,
-      "y": 540.0,
-      "scale": 1.08
+      "y": 476.5,
+      "scale": 1.4647
     },
     {
       "at_ms": 46360,
@@ -525,18 +517,6 @@
       "credit": "CC0"
     },
     {
-      "id": "msgs",
-      "kind": "label",
-      "text": "732 messages",
-      "style": "name",
-      "home": {
-        "x": 0.5,
-        "y": 0.5,
-        "w": 0.7033
-      },
-      "aspect": 0.14
-    },
-    {
       "id": "years",
       "kind": "timeline_bar",
       "dates": [
@@ -648,9 +628,9 @@
       "start_ms": 40460,
       "job": "prove",
       "question": "How much did it carry?",
-      "camera_drift": "glide",
+      "camera_drift": "subtle",
       "end_ms": 46360,
-      "cut": "question_changes"
+      "cut": null
     },
     {
       "id": "years",
@@ -960,36 +940,26 @@
       "why": "the verdict"
     },
     {
-      "at_ms": 40460,
-      "dur_ms": 0,
-      "do": "exit",
+      "at_ms": 41240,
+      "dur_ms": 350,
+      "do": "label",
       "beat": "count",
       "on": "cable",
-      "why": "the count"
+      "text": "732 messages",
+      "why": "the whole life of the cable, under it"
     },
     {
-      "at_ms": 40460,
-      "dur_ms": 0,
-      "do": "pull",
-      "beat": "count",
-      "why": "reset"
-    },
-    {
-      "at_ms": 40460,
-      "dur_ms": 0,
-      "do": "enter",
-      "beat": "count",
-      "on": "msgs",
-      "why": "the total"
-    },
-    {
-      "at_ms": 41240,
-      "dur_ms": 800,
+      "at_ms": 43140,
+      "dur_ms": 1200,
       "do": "push",
       "beat": "count",
-      "on": "msgs",
-      "zoom": 1.08,
-      "why": "the number"
+      "on": "cable",
+      "focus": {
+        "x": 0.5,
+        "y": 0.45
+      },
+      "zoom": 1.15,
+      "why": "closer, as the line falls quiet"
     },
     {
       "at_ms": 44270,
@@ -1003,7 +973,7 @@
       "dur_ms": 0,
       "do": "exit",
       "beat": "years",
-      "on": "msgs",
+      "on": "cable",
       "why": "time line"
     },
     {
@@ -1216,13 +1186,8 @@
       "state": "active"
     },
     {
-      "at_ms": 40460,
-      "on": "msgs",
-      "state": "active"
-    },
-    {
       "at_ms": 44270,
-      "on": "msgs",
+      "on": "cable",
       "state": "normal"
     },
     {
@@ -2488,5 +2453,5 @@
       ]
     }
   ],
-  "input_hash": "d47442b33b6474ab6411422912c4c4a7396e2dc49ac106e8f780cfb67e75ae87"
+  "input_hash": "50ae0e274d390cc8aafc666952364d7309c980202c246799d29271252f1e8805"
 }

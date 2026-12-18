@@ -99,15 +99,6 @@
       }
     },
     {
-      "id": "msgs",
-      "kind": "label",
-      "text": "732 messages",
-      "style": "name",
-      "layout": {
-        "zone": "center"
-      }
-    },
-    {
       "id": "years",
       "kind": "timeline_bar",
       "layout": {
@@ -453,38 +444,25 @@
       "at": "7:In",
       "question": "How much did it carry?",
       "job": "prove",
-      "cut": {
-        "why": "question_changes",
-        "note": "the count"
-      },
       "actions": [
         {
-          "at": "7:In",
-          "do": "exit",
-          "why": "the count",
-          "on": "cable",
-          "dur": 0
-        },
-        {
-          "at": "7:In",
-          "do": "pull",
-          "why": "reset",
-          "dur": 0
-        },
-        {
-          "at": "7:In",
-          "do": "enter",
-          "why": "the total",
-          "on": "msgs",
-          "dur": 0
-        },
-        {
           "at": "7:732",
+          "do": "label",
+          "why": "the whole life of the cable, under it",
+          "on": "cable",
+          "text": "732 messages"
+        },
+        {
+          "at": "7:passed",
           "do": "push",
-          "why": "the number",
-          "on": "msgs",
-          "zoom": 1.08,
-          "dur": 800
+          "why": "closer, as the line falls quiet",
+          "on": "cable",
+          "focus": {
+            "x": 0.5,
+            "y": 0.45
+          },
+          "zoom": 1.15,
+          "dur": 1200
         },
         {
           "at": "7:Then",
@@ -508,7 +486,7 @@
           "at": "8:The",
           "do": "exit",
           "why": "time line",
-          "on": "msgs",
+          "on": "cable",
           "dur": 0
         },
         {

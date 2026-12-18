@@ -308,7 +308,7 @@
       "dur_ms": 900,
       "cut": false,
       "x": 528.0,
-      "y": 540.0,
+      "y": 490.1,
       "scale": 1.9905
     },
     {
@@ -316,7 +316,7 @@
       "dur_ms": 600,
       "cut": false,
       "x": 528.0,
-      "y": 565.0,
+      "y": 500.1,
       "scale": 2.0901
     },
     {
@@ -1013,7 +1013,7 @@
       "on": "speed",
       "focus": {
         "x": 0.5,
-        "y": 0.5
+        "y": 0.4
       },
       "zoom": 1.0,
       "why": "the chart fills the frame for the numbers"
@@ -1026,7 +1026,7 @@
       "on": "speed",
       "focus": {
         "x": 0.5,
-        "y": 0.55
+        "y": 0.42
       },
       "zoom": 1.05,
       "why": "lean in: one letter"
@@ -2745,5 +2745,5 @@
       ]
     }
   ],
-  "input_hash": "3da3b4654ea8047c1ccd3fb08c6e82bc9aa307e75e01cbd40f3e3cbe81918cee"
+  "input_hash": "2d7fe919dbfdd174754e2bf1c715d421666f2a1172f4324848969ac4962b1ac3"
 }
