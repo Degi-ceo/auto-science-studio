@@ -107,7 +107,7 @@ def main() -> None:
         lint_problems = lint.lint_blocks(ch.view)
         rows, problems = verify.verify_script(ch.view, ep.domain, offline=args.offline, ep_dir=ep_dir,
                                               review=ch.dir / "review.md")
-        review = verify.write_review(rows, lint_problems, problems, ch.dir)
+        review = verify.write_review(rows, lint_problems, problems, ch.dir, ep.sources())
         unverified = sum(r["check"] == verify.NEEDS_HUMAN for r in rows)
         print(f"[validate] {ch.id}: {len(ch.view['blocks'])} blocks, {len(rows)} claims, "
               f"{len(rows) - unverified} {verify.AUTO_OK}, {unverified} {verify.NEEDS_HUMAN} -> {rel(review)}")

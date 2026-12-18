@@ -145,6 +145,12 @@
               "secondary"
             ],
             "description": "Rank of the source: primary (a paper, a book, an archive, a museum record) or secondary (Wikipedia, a summary of other sources). Inferred when absent: wikipedia -> secondary, else primary. A Wikipedia source cannot be primary."
+          },
+          "display_source": {
+            "type": "string",
+            "minLength": 2,
+            "maxLength": 80,
+            "description": "The credit the viewer sees (author or title, date), e.g. 'James Buchanan, 1858'. Without it the screen shows the citation with its checking metadata (revision, accession number, tier) taken out (studio/citation.py). The full citation goes to review.md, description and upload.md only."
           }
         }
       }

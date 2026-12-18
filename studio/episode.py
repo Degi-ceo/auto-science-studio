@@ -170,7 +170,8 @@ def _hash_files(h: "hashlib._Hash", paths: list[Path]) -> None:
 
 # The studio modules a chapter's frames depend on. Tools around the render (watch, package, lint, find_assets...)
 # are left out, so editing them does not throw away every rendered chapter.
-RENDER_MODULES = ("storyboard.py", "layout.py", "geo.py", "captions.py", "config.py", "episode.py", "domain.py")
+RENDER_MODULES = ("storyboard.py", "layout.py", "geo.py", "captions.py", "config.py", "episode.py", "domain.py",
+                  "citation.py")
 
 
 def code_hash() -> str:

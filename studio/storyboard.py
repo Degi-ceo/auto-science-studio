@@ -14,7 +14,7 @@ from pathlib import Path
 
 from jsonschema import Draft7Validator
 
-from studio import config, geo, layout
+from studio import citation, config, geo, layout
 from studio.align import Word, norm, script_words
 from studio.captions import FILLER, caption_pages, on_a_stamp, speech_spans
 
@@ -550,6 +550,29 @@ def _camera(cam: dict, rects: dict, geo: layout.Geometry, zoom: float = 1.0, fra
     return {"x": round(x, 1), "y": round(y, 1), "scale": round(s, 4)}
 
 
+# The text area of a quote card inside its box, as Stage.tsx pads it (QuoteCard: padding h*0.1, w*0.08).
+CARD_TEXT_W, CARD_TEXT_H = 0.84, 0.8
+
+
+def card_text_off_safe(rect: tuple, cam: dict, geo: layout.Geometry) -> tuple[str, float] | None:
+    """(edge, largest camera scale that keeps it in) when a camera at `cam` puts a quote card's text outside the safe
+    frame, else None. A push on a card must never cut its words (longform_test_atlantic_cable: the Gooch card
+    at zoom 1.3 lost the start of every line at the left edge)."""
+    W, H = geo.width, geo.height
+    l, t, r, b = geo.safe
+    x, y, w, h = rect
+    s = cam["scale"]
+    tw, th = w * CARD_TEXT_W / 2, h * CARD_TEXT_H / 2
+    edges = {"left": (x - tw - cam["x"]) * s + W / 2 - l, "right": r - ((x + tw - cam["x"]) * s + W / 2),
+             "top": (y - th - cam["y"]) * s + H / 2 - t, "bottom": b - ((y + th - cam["y"]) * s + H / 2)}
+    edge = min(edges, key=edges.get)
+    if edges[edge] >= -0.5:
+        return None
+    # the largest scale at which the text fits the safe frame, centred on the card: what the author can ask for
+    fit = min((r - l) / (2 * tw), (b - t) / (2 * th))
+    return edge, fit
+
+
 LEAN_KINDS = ("label",)  # a push on these leans in on the table (zoom relative to the frame), it does not fill it
 LEAN_MARGIN = 0.0        # share of the frame every element box keeps clear of its edge during a lean-in
                          # (a label's box is its zone width: the words sit well inside it)
@@ -909,6 +932,88 @@ def _rect_at(parts: list[tuple], ms: int, easing: str) -> tuple | None:
     return None
 
 
+STAMP_SCREEN_MAX = 110  # Stage.tsx StampMark: a stamp is never more than this many px tall on screen
+
+
+def stamp_corners(x: float, y: float, w: float, h: float, text: str, scale: float) -> dict:
+    """The corners of a stamp drawn on an element at (x, y, w, h) in table px, as Stage.tsx StampMark sizes it
+    (upright box; its -7 degree tilt is inside the 6% slack)."""
+    n = max(1, len(text))
+    size = min(120, (w * 0.62) / (0.62 * n + 0.7), STAMP_SCREEN_MAX / scale)
+    bw, bh = size * (0.62 * n + 0.7) * 1.06, size * 1.4
+    top = y - h / 2 + h * STAMP_TOP
+    return {"top left": (x - bw / 2, top), "top right": (x + bw / 2, top),
+            "bottom left": (x - bw / 2, top + bh), "bottom right": (x + bw / 2, top + bh)}
+
+
+MAP_NAME_EM = 1 / 24      # Stage.tsx MapRoute: names are w/24 px tall
+MAP_NAME_CHAR = 0.56      # width of a letter in em (body font)
+
+
+def map_name_boxes(fig: dict, rect: tuple) -> list[tuple[str, tuple[float, float, float, float]]]:
+    """(place, box in table px) for each stop name of a map_route figure at `rect`, as Stage.tsx places it."""
+    x0, y0, w, h = rect[0] - rect[2] / 2, rect[1] - rect[3] / 2, rect[2], rect[3]
+    size = w * MAP_NAME_EM
+    gap = size * 0.6
+    vh = 1000 * (h / w)
+    out = []
+    for st in fig["stops"]:
+        sx, sy = x0 + st["x"] / 1000 * w, y0 + st["y"] / vh * h
+        tw = len(st["place"]) * size * MAP_NAME_CHAR
+        side = st.get("side", "right")
+        if side == "above":
+            box = (sx - tw / 2, sy - gap - size * 1.2, sx + tw / 2, sy - gap)
+        elif side == "below":
+            box = (sx - tw / 2, sy + gap, sx + tw / 2, sy + gap + size * 1.2)
+        elif side == "right":
+            box = (sx + gap, sy - size * 0.6, sx + gap + tw, sy + size * 0.6)
+        else:
+            box = (sx - gap - tw, sy - size * 0.6, sx - gap, sy + size * 0.6)
+        out.append((st["place"], box))
+    return out
+
+
+def map_names_off_frame(events: list[dict], camera: list[dict], maps: dict, duration_ms: int,
+                        geo: layout.Geometry, easing: str = "smooth_cubic") -> list[str]:
+    """A map's stop name is never sliced by the frame edge while the map is on the table (wholly in or wholly out): checked at the end of every
+    camera move and when each name is written (`maps`: id -> (figure, rect))."""
+    W, H = geo.width, geo.height
+    errors = []
+    for on, a, z in shown_spans(events, duration_ms):
+        if on not in maps:
+            continue
+        fig, rect = maps[on]
+        names = map_name_boxes(fig, rect)
+        n = len(names)
+        draws = [e for e in events if e["do"] == "draw" and e.get("on") == on]
+
+        def drawn(t: int) -> float:
+            p = 0.0
+            for d in draws:
+                if t >= d["at_ms"]:
+                    p = max(p, min(1.0, (t - d["at_ms"]) / max(1, d["dur_ms"])))
+            return p
+
+        times = {k["at_ms"] + k.get("dur_ms", 0) for k in camera if a <= k["at_ms"] + k.get("dur_ms", 0) < z}
+        times |= {d["at_ms"] + d["dur_ms"] for d in draws if a <= d["at_ms"] + d["dur_ms"] < z}
+        times.add(a)
+        seen = set()
+        for t in sorted(times):
+            cx, cy, s = camera_at(camera, t, easing)
+            p = drawn(t)
+            for i, (place, (l, tp, r, b)) in enumerate(names):
+                if place in seen or not (i == 0 or p * (n - 1) > i - 1):
+                    continue
+                fl, ft = (l - cx) * s + W / 2, (tp - cy) * s + H / 2
+                fr, fb = (r - cx) * s + W / 2, (b - cy) * s + H / 2
+                outside = fr <= 0 or fb <= 0 or fl >= W or ft >= H   # wholly off: a push chose not to show it
+                if not outside and (fl < 0 or ft < 0 or fr > W or fb > H):
+                    seen.add(place)
+                    errors.append(f"map '{on}': the name '{place}' is cut by the frame edge at {t / 1000:.2f}s "
+                                  "(the camera is too close or off to one side); push less, or on another stop")
+    return errors
+
+
 def texts_off_frame(events: list[dict], camera: list[dict], spans: dict, looks: dict, geo: layout.Geometry,
                     easing: str = "smooth_cubic") -> list[str]:
     """A label or stamp written where the camera is not looking: under an element that fills the frame, or on
@@ -925,6 +1030,15 @@ def texts_off_frame(events: list[dict], camera: list[dict], spans: dict, looks: 
         x, y, w, h = rect
         if ev["do"] == "stamp":
             tx, ty = x, y - h / 2 + h * STAMP_TOP
+            # the whole stamp, not only its anchor: a stamp half off the frame reads as a mistake
+            cx, cy, s = camera_at(camera, t, easing)
+            for edge, (bx, by) in stamp_corners(x, y, w, h, ev["text"], s).items():
+                fx, fy = (bx - cx) * s + W / 2, (by - cy) * s + H / 2
+                if not (0 <= fx <= W and 0 <= fy <= H):
+                    errors.append(f"beat '{ev['beat']}': stamp '{ev['text']}' on '{ev['on']}' at "
+                                  f"{ev['at_ms'] / 1000:.2f}s runs off the frame at its {edge} corner; "
+                                  "the camera is too close: pull back or stamp before the push")
+                    break
         else:
             box = layout.boxes({"x": x / W, "y": y / H, "w": w / W}, looks[ev["on"]], ev["text"], geo)[-1]
             # the label is the last line of the text block under the element: its middle
@@ -1056,7 +1170,7 @@ def _figure(el: dict, aspect: float, script: dict) -> dict:
         return {"dates": [{**d, "at": a} for d, a in zip(el["dates"], date_positions([d["year"] for d in el["dates"]]))]}
     if k == "quote_card":
         src = next(s for s in script["sources"] if s["id"] == el["source_id"])
-        return {"citation": src.get("citation") or el["source_id"]}
+        return {"citation": citation.display_source(src) or el["source_id"]}  # on screen: the clean credit
     if k == "chart":
         top = max(p["value"] for p in el["chart"]["points"]) or 1
         return {"chart": {**el["chart"], "points": [{**p, "share": round(p["value"] / top, 4)}
@@ -1327,6 +1441,10 @@ def compile_timeline(sb: dict, world: dict, script: dict, words: list[Word], rec
                 if camera[-1]["scale"] * zoom > target["scale"]:
                     target = _camera({"on": on, "fit": "cover", "focus": a.get("focus")}, rects, geo, frame=frame)
                     target["scale"] = round(camera[-1]["scale"] * zoom, 4)
+                if cast[on]["kind"] == "quote_card" and (off := card_text_off_safe(rects[on], target, geo)):
+                    errors.append(f"beat '{beats[x.beat]['id']}': push on quote card '{on}' at {t / 1000:.2f}s "
+                                  f"(zoom {zoom:g}) cuts its text at the {off[0]} edge of the safe frame; "
+                                  f"zoom {zoom * off[1] / target['scale']:.2f} at most, or push on another element")
             camera.append({"at_ms": t, "dur_ms": x.dur, "cut": False, **target})
             shot.update(on=on, left=None)
         elif do == "pull":
@@ -1351,6 +1469,9 @@ def compile_timeline(sb: dict, world: dict, script: dict, words: list[Word], rec
     captions = [p for p in caption_pages(words) if not on_a_stamp(p, stamps)]
     spans = _subject_spans(events, cast, home_rects, looks, border, geo, duration_ms, easing)
     off = texts_off_frame(events, camera, spans, looks, geo, easing)
+    maps = {cid: (_figure(el, looks[cid].aspect, script), rects[cid]) for cid, el in cast.items()
+            if el["kind"] == "map_route"}
+    off += map_names_off_frame(events, camera, maps, duration_ms, geo, easing)
     if off:
         raise StoryboardError(off)
     if geo.captions == "burned":
