@@ -31,8 +31,8 @@ VOCAB: dict[str, dict] = {
     "draw": {"means": "a journey, a span of time, a chain of reasoning or the data drawn out",
              "kinds": ["route", "chain", "map_route", "timeline_bar", "chart", "quote_card"], "sound": True},
     "stamp": {"means": "fixed fact: place and date", "kinds": ["print", "cutout"], "sound": True, "need": ["text"]},
-    "mark": {"means": "this mark is the evidence", "kinds": ["print", "footage", "drawing", "cutout"],
-             "need": ["shape", "point"]},
+    "mark": {"means": "this mark is the evidence (on a label: an underline, the word said again)",
+             "kinds": ["print", "footage", "drawing", "cutout", "label"], "need": ["shape", "point"]},
     "label": {"means": "a name, date or number", "kinds": ["print", "footage", "drawing", "tally", "cutout"],
               "need": ["text"]},
     "count": {"means": "a number to keep", "kinds": ["tally"], "sound": True, "need": ["to"]},
@@ -455,6 +455,8 @@ def check(sb: dict, script: dict) -> tuple[dict, list[str]]:
                     errors.append(f"{aw}: 'size' only applies to a mark")
                 if "freeze_frame" in a and not (a["do"] == "mark" and el["kind"] == "footage"):
                     errors.append(f"{aw}: freeze_frame only applies to a mark on footage")
+                if a["do"] == "mark" and el["kind"] == "label" and a.get("shape") != "underline":
+                    errors.append(f"{aw}: a label is only underlined (shape underline), never circled or crossed")
                 if a["do"] == "mark" and el["kind"] == "drawing" and not el.get("hero"):
                     errors.append(f"{aw}: evidence marks go on real material or on the hero only")
             if a["do"] == "stamp" and len(a.get("text", "")) > config.STAMP_MAX_CHARS:

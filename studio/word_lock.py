@@ -147,47 +147,159 @@ def moves(cast: dict, on: list[str], camera: list[dict], t: int) -> list[dict]:
     push = [{"do": "push", "on": x, "zoom": z, "dur": 600} for x in ([main] if main else []) + others
             for z in (PUSH_ZOOM, 1.06, 1.2)]
     pull = [{"do": "pull", "dur": 600}]
-    return pull + push if _closer(camera, t) else push + pull
+    # a name or number on the table underlined as the voice goes on about it (a hand-drawn stroke under the words)
+    under = [{"do": "mark", "on": x, "shape": "underline", "point": {"x": 0.5, "y": 0.92}, "size": 0.8}
+             for x in on if cast[x]["kind"] == "label" and cast[x].get("style") != "source"]
+    return (pull + push if _closer(camera, t) else push + pull) + under
+
+
+def faces(sb: dict, script: dict, args: tuple, pool: dict, fetch, known: set[str], log=print) -> list[str]:
+    """A name on a label becomes the person's picture: each label with style 'name' whose text a portrait in
+    the cast pool names (cast_pool.portraits: the whole name, nobody else of that name) turns into a print of
+    it, same id, same place, same actions. Kept only when the storyboard still compiles with no new error
+    (often with fewer: a beat of bare words now has a picture)."""
+    records = args[2]
+    done = []
+    for n, el in enumerate(sb["cast"]):
+        if el["kind"] != "label" or el.get("style") != "name":
+            continue
+        for c in portraits_for(pool, el["text"])[:3]:
+            face = {"id": el["id"], "kind": "print", "source": dict(c["source"]), "caption": el["text"],
+                    "layout": copy.deepcopy(el.get("layout", {"zone": "center"}))}
+            try:
+                records.update(fetch([face]))
+            except Exception as e:   # licence, download: try the next candidate, say why
+                log(f"[word_lock] {el['text']}: {c['source']['target']} not usable ({e})")
+                continue
+            sb["cast"][n] = face
+            errs, tl = errors_of(sb, script, args)
+            if tl is not None and set(errs) <= known:
+                known.intersection_update(errs)
+                done.append(f"face   {el['id']:14s} '{el['text']}' -> {c['source']['target']}")
+                break
+            sb["cast"][n] = el
+            log(f"[word_lock] {el['text']}: {c['source']['target']} does not fit: "
+                + "; ".join(e for e in errs if e not in known)[:300])
+    return done
+
+
+INSERT_MS = 2200          # a cut-in shows for about this long before the picture before it comes back
+
+
+def _source_key(el: dict) -> tuple:
+    src = el.get("source", {})
+    return (src.get("type"), str(src.get("target")))
+
+
+def _caption(c: dict) -> str:
+    t = re.sub(r"^File:", "", c.get("title", ""))
+    t = re.sub(r"\.(jpe?g|png|tiff?|gif|webp)$", "", t, flags=re.I)
+    t = re.sub(r"\s*\((IA|LCCN)[^)]*\)|\s+(RMG|MET|LCCN)\s*\S+$", "", t)
+    return (t[:77] + "...") if len(t) > 80 else t
+
+
+def inserts(text: str, i: int, words: list[Word], tl: dict, sb: dict, cast: dict, on: list[str], pool: dict,
+            fetch, used: set, log=print) -> list[dict]:
+    """Cut-ins for a name the voice says: a picture from the cast pool whose title names it (cast_pool.
+    pictures_of) takes the main picture's place on the word, and the main picture comes back about INSERT_MS
+    later, on a word of the same beat. Each pool picture is used once."""
+    from studio import cast_pool
+
+    main = _main(cast, on)
+    if not main or cast[main]["kind"] not in ("print", "footage", "cutout", "drawing"):
+        return []
+    t = words[i].start_ms
+    beat_end = next((b["end_ms"] for b in tl["beats"] if b["start_ms"] <= t < b["end_ms"]), t)
+    back = next((j for j, w in enumerate(words) if t + INSERT_MS <= w.start_ms < beat_end - 300), None)
+    out = []
+    for c in cast_pool.pictures_of(pool, text):
+        key = (c["source"]["type"], str(c["source"]["target"]))
+        if key in used or len(out) >= 2:
+            continue
+        eid = "ins_" + re.sub(r"[^a-z0-9]+", "_", _caption(c).lower())[:24].strip("_")
+        new = {"id": eid, "kind": "print", "source": dict(c["source"]), "caption": _caption(c),
+               "layout": copy.deepcopy(cast[main].get("layout", {"zone": "center"}))}
+        try:
+            recs = fetch([new])
+        except Exception as e:
+            log(f"[word_lock] {text}: {c['source']['target']} not usable ({e})")
+            continue
+        steps = [(i, {"do": "exit", "on": main, "dur": 0}), (i, {"do": "enter", "on": eid, "dur": 0})]
+        if back is not None:
+            steps += [(back, {"do": "exit", "on": eid, "dur": 0}), (back, {"do": "enter", "on": main, "dur": 0})]
+        out.append({"steps": steps, "_new": new, "_records": recs})
+    return out
+
+
+def portraits_for(pool: dict, name: str) -> list[dict]:
+    from studio import cast_pool
+    return cast_pool.portraits(pool, name)
 
 
 def lock(sb: dict, script: dict, world: dict, words: list[Word], records: dict, duration: int, fmt: str,
-         names: list[str] | None = None, log=print) -> tuple[dict, list[str], dict, dict]:
-    """A copy of the storyboard with word-locked actions added; what was added; reaction before and after."""
+         names: list[str] | None = None, log=print, pool: dict | None = None,
+         fetch=None) -> tuple[dict, list[str], dict, dict]:
+    """A copy of the storyboard with word-locked actions added; what was added; reaction before and after.
+    With a cast pool (cast_pool.json) and a `fetch` for new elements' records, names on labels become faces
+    first (faces())."""
+    records = dict(records)
     args = (world, words, records, duration, fmt)
     sb = copy.deepcopy(sb)
-    cast = {el["id"]: el for el in sb["cast"]}
     base, tl = errors_of(sb, script, args)
+    before = reaction.measure(tl, words, names) if tl is not None else None
+    known = set(base)
+    added: list[str] = []
+    if pool and fetch and tl is not None:
+        added += faces(sb, script, args, pool, fetch, known, log)
+        base, tl = errors_of(sb, script, args)
+    cast = {el["id"]: el for el in sb["cast"]}
+    used_sources = {_source_key(el) for el in sb["cast"] if el.get("source")}
     if tl is None:
         raise storyboard.StoryboardError(base + ["word lock needs a storyboard that compiles; fix the errors above "
                                                  "first (or run it from draft_storyboard, which repairs them)"])
     known = set(base)
-    before = reaction.measure(tl, words, names)
-    added: list[str] = []
     timed = [(i, w) for i, w in enumerate(words) if w.start_ms >= 0]
 
     def word_index(t0: int) -> int | None:
         return next((i for i, w in timed if w.start_ms >= t0), None)
 
-    def attempt(i: int, opts: list[dict], what: str, lo: int, hi: int) -> bool:
-        """Add the first option that breaks no new rule and really changes the frame in [lo, hi]."""
+    def attempt(i: int, opts: list, what: str, lo: int, hi: int) -> bool:
+        """Add the first option that breaks no new rule and really changes the frame in [lo, hi]. An option is
+        one action (on word i) or a list of (word index, action) for an insert; an insert may bring a new
+        element ('_new': the cast element, '_records': its asset records)."""
         nonlocal tl
-        anchor = anchor_for(words, i)
-        if not anchor:
-            return False
-        beat = _beat_of(sb, tl["beats"], words[i].start_ms)
-        if beat is None:
-            return False
         for o in opts:
-            a = {"at": anchor, **o, "why": f"{WHY}: {what}"}
-            beat["actions"].append(a)
-            errs, new_tl = errors_of(sb, script, args)
-            seen = set(reaction.visual_times(tl))
-            if (new_tl is not None and set(errs) <= known
-                    and any(lo <= v <= hi and v not in seen for v in reaction.visual_times(new_tl))):
-                tl = new_tl
-                added.append(f"{words[i].start_ms / 1000:6.2f}s  {a['do']:6s} {a.get('on', ''):14s} {what}")
-                return True
-            beat["actions"].pop()
+            steps = o["steps"] if "steps" in o else [(i, o)]
+            placed, ok = [], True
+            if "_new" in o:
+                sb["cast"].append(o["_new"])
+                cast[o["_new"]["id"]] = o["_new"]
+                records.update(o["_records"])
+            for j, act in steps:
+                anchor = anchor_for(words, j)
+                beat = _beat_of(sb, tl["beats"], words[j].start_ms) if anchor else None
+                if beat is None:
+                    ok = False
+                    break
+                a = {"at": anchor, **act, "why": f"{WHY}: {what}"}
+                beat["actions"].append(a)
+                placed.append((beat, a))
+            if ok:
+                errs, new_tl = errors_of(sb, script, args)
+                seen = set(reaction.visual_times(tl))
+                if (new_tl is not None and set(errs) <= known
+                        and any(lo <= v <= hi and v not in seen for v in reaction.visual_times(new_tl))):
+                    tl = new_tl
+                    for beat, a in placed:
+                        added.append(f"{words[i].start_ms / 1000:6.2f}s  {a['do']:6s} {a.get('on', ''):14s} {what}")
+                    if "_new" in o:
+                        used_sources.add(_source_key(o["_new"]))
+                    return True
+            for beat, a in placed:
+                beat["actions"].remove(a)
+            if "_new" in o:
+                sb["cast"].remove(o["_new"])
+                cast.pop(o["_new"]["id"], None)
         return False
 
     # 1. every key phrase the picture does not answer
@@ -200,8 +312,12 @@ def lock(sb: dict, script: dict, world: dict, words: list[Word], records: dict, 
         on = _visible(tl["events"], t)
         kind = miss["kind"]
         lo, hi = t - reaction.REACT_BEFORE_MS, t + reaction.REACT_AFTER_MS
-        if not attempt(i, options(kind, miss["text"], cast, on, tl["camera"], t), f"'{miss['text']}' ({kind})",
-                       lo, hi):
+        opts = options(kind, miss["text"], cast, on, tl["camera"], t)
+        if pool and fetch and kind in ("name", "topic"):   # cut to a picture of the place or thing, and back
+            n_carriers = sum(1 for o in opts if o.get("on") in cast and _carries(cast[o["on"]], miss["text"]))
+            opts[n_carriers:n_carriers] = inserts(miss["text"], i, words, tl, sb, cast, on, pool, fetch,
+                                                  used_sources, log)
+        if not attempt(i, opts, f"'{miss['text']}' ({kind})", lo, hi):
             log(f"[word_lock] nothing fits '{miss['text']}' at {miss['at_s']:.1f}s")
     # 2. every stretch without change: a move on a word near the middle, until none is left or none fits
     for _ in range(40):
@@ -251,9 +367,15 @@ def main(argv: list[str] | None = None) -> None:
         words = align.script_words(ch.view)
         duration = align.estimate_words(words)
     records = assets.fetch_cast(sb["cast"], ep.dir, fmt=ep.format, allow_share_alike=True)
+    pool_path = ch.dir / "cast_pool.json"
+    pool = json.loads(pool_path.read_text(encoding="utf-8")) if pool_path.exists() else None
+    if pool is None:
+        print(f"[word_lock] no {pool_path.name}: names stay words (python -m studio.cast_pool --episode "
+              f"{args.episode} --chapter {ch.id})")
+    fetch = lambda els: assets.fetch_cast(els, ep.dir, fmt=ep.format, allow_share_alike=True)
     try:
         locked, added, before, after = lock(sb, ch.view, world, words, records, duration, ep.format,
-                                            cast_pool.named_people(ch))
+                                            cast_pool.named_people(ch), pool=pool, fetch=fetch)
     except storyboard.StoryboardError as e:
         sys.exit("[word_lock] " + "\n  - ".join(e.errors))
     print("\n".join(added) or "[word_lock] nothing to add")

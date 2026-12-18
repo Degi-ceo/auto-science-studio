@@ -44,3 +44,15 @@ def test_a_person_named_again_and_again_and_never_shown():
     board["cast"].append({"id": "field", "kind": "cutout", "caption": "Cyrus Field",
                           "source": {"type": "commons_photo", "target": "File:Cyrus West Field.jpg"}})
     assert cast_pool.unshown(BLOCKS, board) == []
+
+
+def test_a_title_names_a_person_only_with_the_whole_name_and_no_other_given_name():
+    assert cast_pool.names_person("File:Sir William Thomson, Baron Kelvin.jpg", "William Thomson")
+    assert not cast_pool.names_person("File:Robert William Thomson - ILN 1873.png", "William Thomson")
+    assert cast_pool.names_thing("The Cable Fleet Leaving Ireland, July 1858", "Ireland")
+    assert not cast_pool.names_thing("Specimen of the Atlantic Cable", "Ireland")
+
+
+def test_one_word_names_skip_months_and_names_already_covered():
+    blocks = [{"narration": "In August the ship left Valentia. Near Valentia, William Thomson waited."}]
+    assert cast_pool.single_names(blocks, ["William Thomson"]) == ["Valentia"]
