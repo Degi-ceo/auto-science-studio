@@ -1,0 +1,198 @@
+"""Before any Blender render: every thing on screen has a source, a licence and a link.
+
+    python -m studio.blender.audit_scene --episode blackfiles_pilot_cable
+
+`audit` returns the problems (any problem stops the build: no silent fallback) and the credits manifest:
+one row per external asset (archive prints, fonts, map data) and one row naming the procedural models,
+which are code and have no outside source. `write_credits` turns the manifest into CREDITS.md and
+credits_manifest.json next to the film.
+
+`number_conflicts` finds claims from two different sources that say the same thing with different
+numbers. They go into review.md as a decision for the owner; the pipeline never picks one.
+"""
+from __future__ import annotations
+
+import argparse
+import json
+import re
+import sys
+from pathlib import Path
+
+from studio.script import numbers
+
+PROCEDURAL = {
+    "map": "map plate, land relief, route tube, place markers (bpy code)",
+    "document": "spotlit floor, red frame mark (bpy code)",
+    "hero": "plinth, title lettering (bpy code)",
+    "cutaway": "stripped cross-section layers and strands (bpy code)",
+}
+MAP_DATA = {
+    "what": "land outlines (studio/data/land-50m.json)",
+    "author": "Natural Earth; TopoJSON by world-atlas (Mike Bostock)",
+    "license": "Public domain (Natural Earth); ISC (world-atlas packaging)",
+    "url": "https://www.naturalearthdata.com/ ; https://github.com/topojson/world-atlas",
+}
+RECORD_FIELDS = ("license", "source_url", "author")
+
+
+def _screen_texts(shot: dict) -> list[str]:
+    """Every piece of text a shot puts on screen."""
+    out = []
+    hud = shot.get("hud") or {}
+    out += [hud.get("title", ""), hud.get("sub", "")]
+    if shot["type"] == "hero":
+        out.append(shot.get("title", ""))
+    if shot["type"] == "map":
+        out += [p["name"] for p in shot["map"]["places"]]
+    if shot["type"] == "cutaway":
+        out += [ly.get("label", "") for ly in shot["layers"]]
+    return [t for t in out if t]
+
+
+def _backed_numbers(view: dict) -> set[str]:
+    backed: set[str] = set()
+    for b in view["blocks"]:
+        for c in b["claims"]:
+            backed |= numbers(c.get("quote", "")) | numbers(c["text"])
+    return backed
+
+
+def audit(scenes: dict, records: dict[str, dict], world: dict, view: dict) -> tuple[list[str], list[dict]]:
+    """Problems and the credits manifest. `records` are the fetched assets by cast id (assets._meta rows)."""
+    problems: list[str] = []
+    manifest: list[dict] = []
+    cast = {c["id"]: c for c in scenes["cast"]}
+    used = set()
+    for sh in scenes["shots"]:
+        ref = sh.get("cast")
+        if ref:
+            used.add(ref)
+            if ref not in cast:
+                problems.append(f"shot '{sh['id']}' uses cast '{ref}', which scenes.json does not list")
+    for cid in sorted(used & set(cast)):
+        rec = records.get(cid)
+        if not rec:
+            problems.append(f"cast '{cid}' has no fetched asset (run the assets stage)")
+            continue
+        missing = [f for f in RECORD_FIELDS if not str(rec.get(f, "")).strip()]
+        if missing:
+            problems.append(f"cast '{cid}' ({rec.get('path', '?')}) has no {', '.join(missing)}")
+            continue
+        if not Path(rec["abs_path"]).exists():
+            problems.append(f"cast '{cid}': file {rec['path']} is missing")
+            continue
+        manifest.append({"what": f"archive image '{cid}' ({rec['path']})", "author": rec["author"],
+                         "license": rec["license"], "url": rec["source_url"]})
+    for cid in sorted(set(cast) - used):
+        problems.append(f"cast '{cid}' is listed but no shot uses it (drop it, so the credits stay true)")
+
+    ty = world["type"]
+    for key in ("title_font", "label_font", "small_font"):
+        if not Path(ty[key]).exists():
+            problems.append(f"font {ty[key]} ({key} in worlds/{world['id']}.json) is not installed")
+    manifest.append({"what": "typeface Inter", "author": "Rasmus Andersson", "license": ty["font_license"],
+                     "url": ty["font_url"]})
+    types = sorted({sh["type"] for sh in scenes["shots"]})
+    if "map" in types:
+        manifest.append(dict(MAP_DATA))
+    manifest.append({"what": "3D models: " + "; ".join(PROCEDURAL[t] for t in types),
+                     "author": "procedural, studio/blender/scene_builder.py", "license": "project code",
+                     "url": "(no external asset)"})
+    manifest.append({"what": "music, ambience and hits", "author": "procedural, studio/sound_gen.py",
+                     "license": "project code", "url": "(no external asset)"})
+
+    backed = _backed_numbers(view)
+    for sh in scenes["shots"]:
+        for txt in _screen_texts(sh):
+            loose = sorted(numbers(txt) - backed)
+            if loose:
+                problems.append(f"shot '{sh['id']}' shows {', '.join(loose)} ('{txt}') but no claim in the "
+                                "script carries that number")
+    return problems, manifest
+
+
+def write_credits(manifest: list[dict], out_dir: Path, title: str) -> Path:
+    out_dir.mkdir(parents=True, exist_ok=True)
+    (out_dir / "credits_manifest.json").write_text(json.dumps(manifest, indent=2, ensure_ascii=False) + "\n",
+                                                   encoding="utf-8")
+    lines = [f"# Credits — {title}", "", "| What | Author | Licence | Link |", "|---|---|---|---|"]
+    lines += [f"| {m['what']} | {m['author']} | {m['license']} | {m['url']} |" for m in manifest]
+    path = out_dir / "CREDITS.md"
+    path.write_text("\n".join(lines) + "\n", encoding="utf-8")
+    return path
+
+
+# --- two sources, two numbers -----------------------------------------------------------------------
+
+STOP = set("a an the of in on at to for and or but is was were be been by with from as that this it its "
+           "their there than then into after before about over under some".split())
+
+
+def _words(text: str) -> set[str]:
+    return {w for w in re.findall(r"[a-z]+", text.lower()) if w not in STOP and len(w) > 2}
+
+
+def number_conflicts(view: dict, min_overlap: float = 0.6) -> list[dict]:
+    """Pairs of claims from different sources about the same thing (most of their words shared) whose
+    numbers differ. Each item: {"a": claim, "b": claim, "numbers_a", "numbers_b"}."""
+    claims = [(b["id"], c) for b in view["blocks"] for c in b["claims"]]
+    out = []
+    for i, (bi, a) in enumerate(claims):
+        na = numbers(a.get("quote", "")) | numbers(a["text"])
+        if not na:
+            continue
+        wa = _words(a["text"])
+        for bj, b in claims[i + 1:]:
+            if b["source_id"] == a["source_id"]:
+                continue
+            nb = numbers(b.get("quote", "")) | numbers(b["text"])
+            if not nb or na == nb:
+                continue
+            wb = _words(b["text"])
+            if not wa or not wb or len(wa & wb) / min(len(wa), len(wb)) < min_overlap:
+                continue
+            out.append({"a": {**a, "block": bi}, "b": {**b, "block": bj},
+                        "numbers_a": sorted(na), "numbers_b": sorted(nb)})
+    return out
+
+
+DECIDE = "DECIDE"
+
+
+def conflicts_section(conflicts: list[dict]) -> list[str]:
+    """Markdown for review.md. Each row waits for the owner's choice; the build gate counts open rows."""
+    lines = ["", "## Sources disagree (decide, do not guess)", ""]
+    if not conflicts:
+        return lines + ["- none"]
+    lines += ["| Block | Source A says | Source B says | Decision |", "|---|---|---|---|"]
+    for c in conflicts:
+        a, b = c["a"], c["b"]
+        lines.append(f"| {a['block']}/{b['block']} | {a['source_id']}: {a['text']} ({', '.join(c['numbers_a'])}) "
+                     f"| {b['source_id']}: {b['text']} ({', '.join(c['numbers_b'])}) | {DECIDE} |")
+    return lines
+
+
+def open_conflicts(review_md: str) -> int:
+    """Rows of the 'Sources disagree' table still marked DECIDE."""
+    if "## Sources disagree" not in review_md:
+        return 0
+    part = review_md.split("## Sources disagree", 1)[1]
+    return sum(1 for line in part.splitlines() if line.startswith("|") and line.rstrip().endswith(f"| {DECIDE} |"))
+
+
+def main() -> None:
+    from studio.blender import pipeline
+    ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    ap.add_argument("--episode", required=True)
+    args = ap.parse_args()
+    problems = pipeline.audit_only(args.episode)
+    if problems:
+        print("[audit_scene] problems:")
+        for p in problems:
+            print(f"  - {p}")
+        sys.exit(1)
+    print("[audit_scene] every asset has a source and a licence")
+
+
+if __name__ == "__main__":
+    main()

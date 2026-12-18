@@ -1,0 +1,330 @@
+"""The blackfiles Blender backend: geometry, scenes contract, plan, audit, sound and grading."""
+import copy
+import json
+import math
+import shutil
+
+import numpy as np
+import pytest
+from PIL import Image
+
+from studio import align, config, episode, mix, sound_gen
+from studio.audio import SR
+from studio.blender import audit_scene, geom, pipeline
+
+PILOT = config.ROOT_DIR / "episodes" / "blackfiles_pilot_cable"
+WORLD = pipeline.load_world("blackfiles")
+
+
+@pytest.fixture(scope="module")
+def pilot():
+    ep = episode.load_episode(PILOT, draft=True)
+    ch = ep.chapters[0]
+    return ep, ch, pipeline.load_scenes(ch)
+
+
+@pytest.fixture(autouse=True)
+def sfx_cache(tmp_path, monkeypatch):
+    monkeypatch.setattr(sound_gen, "CACHE", tmp_path / "sfx")
+
+
+def timed_words(view: dict, step_ms: int = 400) -> list:
+    words = align.script_words(view)
+    for i, w in enumerate(words):
+        w.start_ms, w.end_ms = i * step_ms, i * step_ms + step_ms - 50
+    return words
+
+
+# --- geometry ---------------------------------------------------------------------------------------
+
+def test_smooth_is_clamped_and_symmetric():
+    assert geom.smooth(-1) == 0 and geom.smooth(2) == 1
+    assert geom.smooth(0.5) == pytest.approx(0.5)
+
+
+def test_push_moves_the_camera_closer_and_hold_does_not_move():
+    base = {"eye": (0, -10, 5), "target": (0, 0, 0)}
+    dist = lambda e: math.dist(e, base["target"])  # noqa: E731
+    e0, _ = geom.camera_pose("push", 0.3, 0.0, base)
+    e1, _ = geom.camera_pose("push", 0.3, 1.0, base)
+    assert dist(e1) == pytest.approx(dist(e0) * 0.7)
+    assert geom.camera_pose("hold", 1, 0.7, base)[0] == (0, -10, 5)
+    with pytest.raises(ValueError):
+        geom.camera_pose("zoom", 0.1, 0.5, base)
+
+
+def test_look_rotation_points_a_level_camera_along_plus_y():
+    pitch, _, yaw = geom.look_rotation((0, 0, 1), (0, 5, 1))
+    assert pitch == pytest.approx(math.pi / 2) and yaw == pytest.approx(0)
+
+
+def test_clip_ring_keeps_land_on_the_plate():
+    ring = [(-50, -50), (500, -50), (500, 300), (-50, 300)]
+    out = geom.clip_ring(ring, 0, 0, 1000, 620)
+    assert all(0 <= x <= 1000 and 0 <= y <= 620 for x, y in out)
+    assert geom.clip_ring([(2000, 2000), (2100, 2000), (2100, 2100)], 0, 0, 1000, 620) == []
+
+
+def test_map_geometry_projects_places_inside_the_box():
+    g = pipeline.map_geometry([{"name": "A", "lon": -10.3, "lat": 51.9, "target": True},
+                               {"name": "B", "lon": -53.6, "lat": 47.9}])
+    assert g["rings"] and len(g["route"]) == 2
+    for p in g["places"]:
+        assert 0 <= p["x"] <= 1000 and 0 <= p["y"] <= g["box_h"]
+    assert all(0 <= x <= 1000 for r in g["rings"] for x, _ in r)
+
+
+# --- the scenes contract ----------------------------------------------------------------------------
+
+def test_the_pilot_scenes_are_valid(pilot):
+    _, ch, scenes = pilot
+    assert pipeline.check_scenes(scenes, ch.view) == []
+
+
+@pytest.mark.parametrize("change, expect", [
+    (lambda s: s["shots"][0].update(at="1:Valentia"), "first shot starts with the film"),
+    (lambda s: s["shots"][1].pop("at"), "needs 'at'"),
+    (lambda s: s["shots"][1].update(at="2:Titanic"), "is not a word of block 2"),
+    (lambda s: s["shots"][2]["layers"][1].update(accent=True), "exactly one layer carries the red accent"),
+    (lambda s: s["shots"][1].update(cast="cable"), "shows a print"),
+    (lambda s: s["shots"][3].pop("title"), "a hero shot needs 'title'"),
+    (lambda s: s["shots"][0].update(type="tunnel"), "scenes.json shots/0/type"),
+    (lambda s: s["shots"].reverse(), "not after the shot before it"),
+])
+def test_bad_scenes_are_refused(pilot, change, expect):
+    _, ch, scenes = pilot
+    s = copy.deepcopy(scenes)
+    change(s)
+    errs = pipeline.check_scenes(s, ch.view)
+    assert any(expect in e for e in errs), errs
+
+
+def test_cold_open_profile_holds_back_the_answer(pilot):
+    _, ch, scenes = pilot
+    s = copy.deepcopy(scenes)
+    s["cold_open"]["withheld"] = ["minutes"]
+    s["cold_open"]["date"] = "12 August 1858"
+    errs = pipeline.cold_open_problems(s, ch.view)
+    assert any("gives away 'minutes'" in e for e in errs)
+    assert any("does not name the date" in e for e in errs)
+
+
+def test_test_clip_is_built_only_as_a_draft():
+    with pytest.raises(episode.EpisodeError) as e:
+        episode.load_episode(PILOT, draft=False)
+    assert any("test_clip" in x for x in e.value.errors)
+
+
+# --- plan -------------------------------------------------------------------------------------------
+
+def test_plan_starts_shots_on_their_words_and_overlaps_for_transitions(pilot):
+    _, ch, scenes = pilot
+    words = timed_words(ch.view)
+    voice_ms = words[-1].end_ms
+    pl = pipeline.plan(scenes, ch.view, words, voice_ms, WORLD)
+    shots = pl["shots"]
+    assert shots[0]["start_s"] == 0
+    agamemnon = next(w for w in words if w.block_id == 2 and w.text.startswith("Agamemnon"))
+    assert shots[1]["start_s"] == pytest.approx(agamemnon.start_ms / 1000 - pipeline.LEAD_S)
+    assert shots[-1]["end_s"] == pytest.approx(voice_ms / 1000 + pipeline.TAIL_S)
+    assert shots[0]["overlap_s"] == WORLD["transition"]["ms"] / 1000 and shots[-1]["overlap_s"] == 0
+    assert shots[0]["frames"] == geom.frames_for(shots[0]["end_s"] + shots[0]["overlap_s"], 24)
+    times = [h["at_s"] for h in pl["hits"]]
+    assert times == sorted(times) and all(b - a >= 0.25 for a, b in zip(times, times[1:]))
+    assert {"boom", "whoosh", "click"} <= {h["kind"] for h in pl["hits"]}
+
+
+def test_plan_refuses_a_shot_under_one_second(pilot):
+    _, ch, scenes = pilot
+    s = copy.deepcopy(scenes)
+    s["shots"][1]["at"] = "1:Island"
+    words = timed_words(ch.view, step_ms=200)
+    with pytest.raises(pipeline.PipelineError):
+        pipeline.plan(s, ch.view, words, words[-1].end_ms, WORLD)
+
+
+# --- audit ------------------------------------------------------------------------------------------
+
+def record(tmp_path, **over):
+    p = tmp_path / "cast_x.jpg"
+    Image.new("RGB", (40, 30)).save(p)
+    r = {"path": "assets/cast_x.jpg", "abs_path": str(p), "license": "Public domain", "author": "RMG",
+         "source_url": "https://commons.wikimedia.org/wiki/File:X.tiff", "width": 40, "height": 30}
+    r.update(over)
+    return r
+
+
+def test_audit_passes_a_sourced_scene_and_lists_every_credit(pilot, tmp_path):
+    _, ch, scenes = pilot
+    recs = {"ships": record(tmp_path), "cable": record(tmp_path, license="CC0", author="The Met")}
+    problems, manifest = audit_scene.audit(scenes, recs, WORLD, ch.view)
+    assert problems == []
+    whats = " ".join(m["what"] for m in manifest)
+    assert "ships" in whats and "cable" in whats and "Inter" in whats and "land outlines" in whats
+    assert "procedural" in " ".join(m["author"] for m in manifest)
+    out = audit_scene.write_credits(manifest, tmp_path / "out", "Pilot")
+    assert "| typeface Inter |" in out.read_text()
+    assert json.loads((tmp_path / "out" / "credits_manifest.json").read_text()) == manifest
+
+
+def test_audit_stops_on_a_missing_licence_an_unused_asset_and_an_unsourced_number(pilot, tmp_path):
+    _, ch, scenes = pilot
+    s = copy.deepcopy(scenes)
+    s["cast"].append({"id": "spare", "kind": "print", "source": {"type": "met_object", "target": "1"}})
+    s["shots"][0]["hud"]["sub"] = "3 September 1858"
+    recs = {"ships": record(tmp_path, license=""), "cable": record(tmp_path)}
+    problems, _ = audit_scene.audit(s, recs, WORLD, ch.view)
+    text = "\n".join(problems)
+    assert "cast 'ships'" in text and "no license" in text
+    assert "cast 'spare' is listed but no shot uses it" in text
+    assert "shows 3" in text
+
+
+def test_audit_stops_when_a_shot_asset_was_never_fetched(pilot):
+    _, ch, scenes = pilot
+    problems, _ = audit_scene.audit(scenes, {}, WORLD, ch.view)
+    assert any("has no fetched asset" in p for p in problems)
+
+
+def test_two_sources_with_two_numbers_are_flagged_for_a_decision():
+    view = {"blocks": [
+        {"id": 1, "narration": "", "claims": [
+            {"text": "The Queen's message took 67 minutes to send.", "source_id": "wiki", "quote": "took 67 minutes"},
+            {"text": "The cable failed in September 1858.", "source_id": "wiki"}]},
+        {"id": 2, "narration": "", "claims": [
+            {"text": "The Queen's message took 16 hours to send.", "source_id": "times", "quote": "took 16 hours"},
+            {"text": "The Queen's message took 67 minutes to send.", "source_id": "book", "quote": "67 minutes"}]}]}
+    conflicts = audit_scene.number_conflicts(view)
+    assert len(conflicts) == 2   # wiki vs times, times vs book; wiki and book agree
+    assert all("16" in c["numbers_b"] or "16" in c["numbers_a"] for c in conflicts)
+    md = "\n".join(audit_scene.conflicts_section(conflicts))
+    assert audit_scene.open_conflicts(md) == 2
+    assert audit_scene.open_conflicts(md.replace("| DECIDE |", "| times (owner) |")) == 0
+    assert audit_scene.open_conflicts("\n".join(audit_scene.conflicts_section([]))) == 0
+
+
+# --- sound ------------------------------------------------------------------------------------------
+
+def rms(x):
+    return float(np.sqrt(np.mean(np.square(x))))
+
+
+@pytest.mark.parametrize("make", [
+    lambda: sound_gen.music(4.0),
+    *[(lambda k=k: sound_gen.ambience(k, 3.0)) for k in sound_gen.AMBIENCES],
+    *[(lambda k=k: sound_gen.hit(k)) for k in sound_gen.HITS],
+])
+def test_every_layer_has_sound_and_no_clipping(make):
+    x = make()
+    assert x.ndim == 2 and x.shape[1] == 2
+    assert rms(x) > 0.005
+    assert np.max(np.abs(x)) < 0.99
+    # no stretch of more than half a second of silence inside a bed
+    if len(x) > SR:
+        win = SR // 2
+        quiet = [rms(x[i:i + win]) < 1e-4 for i in range(SR // 2, len(x) - SR, win)]
+        assert not any(quiet)
+
+
+def test_layers_are_deterministic_and_cached():
+    a = sound_gen.ambience("ocean", 2.0)
+    assert list(sound_gen.CACHE.glob("amb_ocean_*.wav"))
+    assert np.array_equal(a, sound_gen.ambience("ocean", 2.0))
+
+
+def test_unknown_layers_are_errors():
+    with pytest.raises(sound_gen.SoundGenError):
+        sound_gen.ambience("jungle", 1.0)
+    with pytest.raises(sound_gen.SoundGenError):
+        sound_gen.hit("laser")
+
+
+def test_layers_for_film_and_ducking_pull_the_beds_under_the_voice():
+    dur = 6.0
+    beds = sound_gen.layers_for_film(dur, [{"start_s": 0, "end_s": 2, "ambience": "ocean"},
+                                           {"start_s": 2, "end_s": 6, "ambience": "hall"}],
+                                     [{"at_s": 1.0, "kind": "click"}], WORLD["sound"])
+    n = int(dur * SR)
+    assert set(beds) == {"music", "ambience", "hits"} and all(len(b) == n for b in beds.values())
+    voice = np.zeros((n, 2), np.float32)
+    t = np.arange(SR) / SR
+    voice[2 * SR:3 * SR] = (0.3 * np.sin(2 * np.pi * 220 * t))[:, None]   # speech from 2 s to 3 s
+    out = mix.duck_layers(voice, beds, duck_db=10)
+    bg = sum(beds.values())
+    under = out[int(2.4 * SR):int(2.9 * SR)] - voice[int(2.4 * SR):int(2.9 * SR)]
+    free = out[int(5.0 * SR):int(5.4 * SR)]   # after the release
+    assert rms(under) / rms(bg[int(2.4 * SR):int(2.9 * SR)]) == pytest.approx(10 ** (-10 / 20), rel=0.15)
+    assert rms(free) / rms(bg[int(5.0 * SR):int(5.4 * SR)]) == pytest.approx(1.0, rel=0.05)
+    assert np.isfinite(out).all()
+
+
+# --- picture post -----------------------------------------------------------------------------------
+
+def test_dossier_label_sits_bottom_left():
+    img = pipeline.hud_layer((640, 360), WORLD, {"title": "Valentia", "sub": "5 August 1858"})
+    a = np.asarray(img.getchannel("A"))
+    ys, xs = np.nonzero(a)
+    assert xs.max() < 640 * 0.6 and ys.min() > 360 * 0.6
+    red = np.asarray(img)[..., :3][a > 0]
+    assert ((red[:, 0] > 200) & (red[:, 1] < 90)).any()   # the thin red line
+    assert pipeline.hud_layer((640, 360), WORLD, None) is None
+
+
+def test_grade_is_deterministic_and_darkens_the_corners():
+    frame = Image.new("RGB", (320, 180), (128, 128, 128))
+    vig = pipeline._vignette((320, 180), WORLD["post"]["vignette"])
+    a = np.asarray(pipeline.grade(frame, WORLD, 7, vig, None, 0, None), dtype=float)
+    b = np.asarray(pipeline.grade(frame, WORLD, 7, vig, None, 0, None), dtype=float)
+    assert np.array_equal(a, b)
+    assert a[:10, :10].mean() < a[85:95, 155:165].mean() - 20
+    assert pipeline.hud_alpha(0.0) == 0 and pipeline.hud_alpha(2.0) == 1
+
+
+def test_thumbnails_take_one_frame_per_shot_first(tmp_path):
+    cands = []
+    for sid in ("a", "b", "c"):
+        for f in range(0, 120, 12):
+            p = tmp_path / f"{sid}{f}.png"
+            img = Image.new("RGB", (320, 180), (10, 10, 10))
+            if sid == "a":
+                img.paste((229, 57, 53), (100, 60, 100 + f, 120))
+            img.save(p)
+            cands.append((sid, f, p))
+    picked = pipeline.pick_thumbnails(cands, 4)
+    assert len(picked) == 4
+    assert {s for s, _, _ in picked} == {"a", "b", "c"}
+    for sid in ("a", "b", "c"):
+        same = sorted(f for s, f, _ in picked if s == sid)
+        assert all(b - a >= 24 for a, b in zip(same, same[1:]))
+    shots = {"a": {"type": "hero"}, "b": {"type": "map"}, "c": {"type": "document"}}
+    paths = pipeline.write_thumbnails(cands, shots, "Atlantic", WORLD, tmp_path)
+    assert len(paths) == 4 and all(Image.open(p).size == (1280, 720) for p in paths)
+    hero = next(p for p in paths if "_a_" in p.name)
+    raw = next(c[2] for c in cands if f"_a_{c[1]:05d}" in hero.name)
+    # the hero frame keeps its picture: no title laid over it
+    assert np.abs(np.asarray(Image.open(hero), dtype=int)
+                  - np.asarray(Image.open(raw).convert("RGB").resize((1280, 720)), dtype=int)).mean() < 4
+
+
+# --- Blender itself (skipped where it is not installed) ---------------------------------------------
+
+@pytest.mark.skipif(not shutil.which("blender"), reason="Blender is not installed")
+def test_scene_builder_renders_a_still(tmp_path):
+    shot = {"id": "t", "type": "cutaway", "camera": {"move": "orbit", "amount": 0.3},
+            "layers": [{"name": "core", "r": 0.2, "accent": True}, {"name": "jacket", "r": 0.4}]}
+    job = {"world": WORLD, "shot": shot, "assets": {},
+           "render": {"width": 160, "height": 90, "fps": 24, "samples": 1, "frames": 10, "only": [5],
+                      "out": str(tmp_path / "f")}}
+    spf = pipeline.run_blender(job, tmp_path / "job.json")
+    img = Image.open(tmp_path / "f" / "00005.png")
+    assert img.size == (160, 90) and spf > 0
+    a = np.asarray(img.convert("RGB"), dtype=int)
+    assert ((a[..., 0] - a[..., 1] > 60) & (a[..., 0] > 120)).any()   # the red core
+
+
+@pytest.mark.skipif(not shutil.which("blender"), reason="Blender is not installed")
+def test_scene_builder_refuses_an_unknown_shot_type(tmp_path):
+    job = {"world": WORLD, "shot": {"id": "t", "type": "tunnel"}, "assets": {},
+           "render": {"width": 64, "height": 36, "fps": 24, "samples": 1, "frames": 1, "out": str(tmp_path)}}
+    with pytest.raises(pipeline.PipelineError):
+        pipeline.run_blender(job, tmp_path / "job.json")

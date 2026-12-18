@@ -1342,6 +1342,34 @@ Plan v5 zamknięty. Dalej punkty z §12/§13, które nie wymagają kredytów ani
     pierwszym przepisaniu storyboardów: 3 — plansza ch02, wykres ch04 dwa razy; potem 1 — sama etykieta
     „732 messages” w ch03, teraz etykieta pod wycinanką kabla z najazdem). Muzyka nadal tymczasowa (z `tulips`).
 
+### 2026-12-18 — Preset `blackfiles`: opcjonalny backend 3D w Blenderze (gałąź `feat/blackfiles-blender`)
+- Prośba Kamila: styl „3D documentary” z filmu referencyjnego (archiwum w ciemnej przestrzeni 3D, jeden czerwony
+  akcent, lektor, 4 warstwy dźwięku, `audit_scene` przed renderem, arkusz stillsów, 4 miniatury). Gałąź od końca
+  PR #6 (`test/longform-16x9`, b40959d), bo PR #6 nie jest zmergowany.
+- Środowisko: 4 CPU, 15 GB RAM, bez GPU. Blender 4.0.2 z apt (`blender`, `libegl1`, `libgl1-mesa-dri`,
+  `libglx-mesa0`, `libegl-mesa0`) i `espeak-ng` (szkicowy głos, lokalnie). Bez nowych hostów w §5: wszystko z
+  repozytoriów apt. Poly Haven / blender.org niepotrzebne (modele proceduralne, Blender z apt).
+- Benchmark (1 klatka, prosta scena): Workbench 0,87 s (720p) / 1,42 s (1080p); EEVEE 2,95 / 4,77 s (z kompilacją
+  shaderów); Cycles 16 spp 10,1 / 21,6 s (bez OIDN w tej kompilacji). Animacja 24 kl.: EEVEE 720p 1,84 s/kl.,
+  1080p 3,74 s/kl.; Cycles 720p 9,76 s/kl. Wybór: **EEVEE** (przez EGL/Mesa, bez xvfb), szkic 1280×720 24 kl./s,
+  pilot ≤ 20 s. Prawdziwe sceny pilota: ok. 4,4 s/kl. (720p, osobne wywołanie renderu na klatkę).
+- Kontrakt (nowy, Remotion bez zmian): `meta.renderer` (`remotion`|`blender`, domyślnie remotion), `meta.world`,
+  `meta.test_clip` (krótki test silnika: limity długości formatu tylko ostrzegają, build tylko z `--draft`) w
+  `episode.schema.json`; rozdział Blendera ma `scenes.json` (`schemas/scenes.schema.json`) zamiast
+  `storyboard.json`: obsada (print/cutout, te same źródła i licencje co Remotion), ujęcia `map` | `document` |
+  `hero` | `cutaway` z kotwicą `at` (słowo lektora), kamerą (push/pull/orbit/truck/rise/hold), etykietą `hud`,
+  ambientem i trafieniami; opcjonalny profil `cold_open` (miejsce, data, stawka, `withheld`).
+- Moduły: `studio/blender/scene_builder.py` (w Blenderze: podłoga z siatką, jedno zimne światło, glina, akcent
+  `#E53935` tylko na kluczowym elemencie, 4 typy ujęć z kodu), `geom.py` (czysta matematyka, testowana bez bpy),
+  `pipeline.py` (scenes → assets → audit → głos → plan → arkusz stillsów → klipy → xfade → dźwięk → miniatury),
+  `audit_scene.py` (CREDITS.md + manifest; brak licencji/źródła/liczby bez twierdzenia = błąd),
+  `studio/sound_gen.py` (muzyka, ambient ×5, trafienia ×3, deterministycznie, cache `.cache/sfx/`),
+  `mix.duck_layers` (3 warstwy tła −10 dB pod głosem) + `mix.finish` (−14 LUFS), `prompts/cold_open.md`.
+- Rozbieżności liczb: twierdzenia z dwóch różnych źródeł o tym samym (≥ 60% wspólnych słów) z różnymi liczbami
+  trafiają do `review.md` („Sources disagree”, werdykt `DECIDE`); build bez `--draft` staje, dopóki są otwarte.
+- Grain, winieta i etykieta dossier są nakładane w Pythonie na klatki (deterministycznie), nie w Remotion:
+  jeden backend na film, bez drugiego renderu przeglądarką.
+
 ## 11. Kiedy wrócić do mocniejszego modelu
 
 Sonnet powinien wystarczyć do M0–M7. Przełączenie ma sens tylko dla:

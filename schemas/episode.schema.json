@@ -56,6 +56,22 @@
         "allow_share_alike": {
           "type": "boolean",
           "description": "Override the domain's share-alike default for this episode (CC BY-SA is a risk in monetised videos)."
+        },
+        "renderer": {
+          "enum": [
+            "remotion",
+            "blender"
+          ],
+          "description": "Which engine draws the chapters (default remotion). 'blender': each chapter has scenes.json instead of storyboard.json and is built by studio/blender/pipeline.py (PLAN.md §10 2026-12-18)."
+        },
+        "world": {
+          "type": "string",
+          "pattern": "^[a-z0-9_]+$",
+          "description": "With renderer 'blender': the Blender world in worlds/<id>.json (blackfiles). Remotion episodes name their world in each storyboard."
+        },
+        "test_clip": {
+          "type": "boolean",
+          "description": "A short engine test (a pilot clip): the format's length limits only warn, and the episode is built only with --draft."
         }
       }
     },

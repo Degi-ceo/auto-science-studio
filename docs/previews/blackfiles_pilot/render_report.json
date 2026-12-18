@@ -1,0 +1,116 @@
+{
+  "film": "episodes/blackfiles_pilot_cable/chapters/ch01_cold_open/output/film_draft.mp4",
+  "plan": {
+    "fps": 24,
+    "duration_s": 19.44,
+    "shots": [
+      {
+        "id": "route",
+        "type": "map",
+        "start_s": 0.0,
+        "end_s": 5.73,
+        "transition_in": "cut",
+        "overlap_s": 0.4,
+        "frames": 148,
+        "ambience": "ocean"
+      },
+      {
+        "id": "print",
+        "type": "document",
+        "start_s": 5.73,
+        "end_s": 11.53,
+        "transition_in": "fade",
+        "overlap_s": 0.4,
+        "frames": 149,
+        "ambience": "vault_hum"
+      },
+      {
+        "id": "core",
+        "type": "cutaway",
+        "start_s": 11.53,
+        "end_s": 13.77,
+        "transition_in": "fade",
+        "overlap_s": 0.4,
+        "frames": 64,
+        "ambience": "tunnel"
+      },
+      {
+        "id": "specimen",
+        "type": "hero",
+        "start_s": 13.77,
+        "end_s": 19.44,
+        "transition_in": "fade",
+        "overlap_s": 0.0,
+        "frames": 137,
+        "ambience": "hall"
+      }
+    ],
+    "hits": [
+      {
+        "at_s": 0.0,
+        "kind": "boom",
+        "why": "route: 1:Valentia"
+      },
+      {
+        "at_s": 3.678,
+        "kind": "click",
+        "why": "route: target"
+      },
+      {
+        "at_s": 5.48,
+        "kind": "whoosh",
+        "why": "print: cut"
+      },
+      {
+        "at_s": 7.9,
+        "kind": "click",
+        "why": "print: mark"
+      },
+      {
+        "at_s": 11.28,
+        "kind": "whoosh",
+        "why": "core: cut"
+      },
+      {
+        "at_s": 11.794,
+        "kind": "whoosh",
+        "why": "core: reveal"
+      },
+      {
+        "at_s": 13.52,
+        "kind": "whoosh",
+        "why": "specimen: cut"
+      },
+      {
+        "at_s": 13.82,
+        "kind": "boom",
+        "why": "specimen: reveal"
+      },
+      {
+        "at_s": 17.76,
+        "kind": "boom",
+        "why": "specimen: 4:Will"
+      }
+    ]
+  },
+  "levels": {
+    "premix": {
+      "i": -16.2,
+      "tp": -3.1
+    },
+    "final": {
+      "i": -14.1,
+      "tp": -1.9
+    },
+    "gain_db": 2.2,
+    "normalized": true
+  },
+  "seconds_per_frame": 4.0,
+  "engine": "BLENDER_EEVEE",
+  "size": [
+    1280,
+    720
+  ],
+  "draft_voice": true,
+  "conflicts": 0
+}

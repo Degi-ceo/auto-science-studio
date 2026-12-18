@@ -8,6 +8,9 @@
 
 A chapter whose inputs have not changed since its last render (episode.input_hash) is not rendered again;
 the film is joined from the chapters' renders (studio/assemble.py).
+
+An episode with `meta.renderer: "blender"` (world blackfiles) is built by studio/blender/pipeline.py after
+the validate stage: there `--stills <anything>` renders only the stills sheet of every shot.
 """
 import argparse
 from concurrent.futures import ThreadPoolExecutor
@@ -70,6 +73,18 @@ def same_cast_sources(boards: dict[str, dict]) -> list[str]:
     return errors
 
 
+def blender_build(ep: episode.Episode, chosen: list, args) -> None:
+    from studio.blender import pipeline
+    if args.stage in ("validate",):
+        return
+    if args.format and args.format != ep.format or args.animatic:
+        fail("not for a Blender episode", ["--format and --animatic are Remotion options"])
+    try:
+        pipeline.build(ep, chosen, draft=args.draft, stills_only=bool(args.stills))
+    except pipeline.PipelineError as e:
+        fail("the Blender build stopped", e.problems)
+
+
 def main() -> None:
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("--episode", required=True, help="folder name under episodes/")
@@ -124,6 +139,9 @@ def main() -> None:
             gate.append("meta.reviewed is false: read each chapter's review.md, then set it to true yourself")
         if gate:
             fail("the episode does not pass the review gate (use --draft for a preview)", gate)
+    if ep.meta.get("renderer") == "blender":   # 3D shots from scenes.json, not Remotion (studio/blender)
+        blender_build(ep, chosen, args)
+        return
     boards: dict[str, dict] = {}
     worlds: dict[str, dict] = {}
     problems = []

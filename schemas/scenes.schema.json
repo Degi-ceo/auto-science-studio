@@ -1,0 +1,83 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "title": "A blackfiles chapter's 3D shots (renderer 'blender', PLAN.md §10 2026-12-18)",
+  "type": "object",
+  "required": ["world", "cast", "shots"],
+  "additionalProperties": false,
+  "definitions": {
+    "anchor": {"type": "string", "pattern": "^[0-9]+:[^\\s]+$",
+               "description": "<block id>:<word> of the narration; the shot starts on that word"},
+    "camera": {"type": "object", "required": ["move"], "additionalProperties": false,
+               "properties": {"move": {"enum": ["push", "pull", "orbit", "truck", "rise", "hold"]},
+                              "amount": {"type": "number", "minimum": 0, "maximum": 3}}},
+    "hud": {"type": "object", "required": ["title"], "additionalProperties": false,
+            "properties": {"title": {"type": "string", "minLength": 1, "maxLength": 40},
+                           "sub": {"type": "string", "maxLength": 60}}},
+    "hit": {"type": "object", "required": ["at", "kind"], "additionalProperties": false,
+            "properties": {"at": {"$ref": "#/definitions/anchor"}, "kind": {"enum": ["boom", "whoosh", "click"]}}},
+    "box": {"type": "object", "required": ["x", "y", "w", "h"], "additionalProperties": false,
+            "properties": {"x": {"type": "number", "minimum": 0, "maximum": 1}, "y": {"type": "number", "minimum": 0, "maximum": 1},
+                           "w": {"type": "number", "exclusiveMinimum": 0, "maximum": 1}, "h": {"type": "number", "exclusiveMinimum": 0, "maximum": 1},
+                           "kind": {"enum": ["box", "underline"]}}}
+  },
+  "properties": {
+    "world": {"const": "blackfiles"},
+    "cold_open": {
+      "type": "object", "required": ["place", "date", "stakes", "withheld"], "additionalProperties": false,
+      "description": "Profile of a cold open (prompts/cold_open.md): the first block names the place and the date and says what is at stake; the answer ('withheld') is not said.",
+      "properties": {"place": {"type": "string"}, "date": {"type": "string"}, "stakes": {"type": "string"},
+                     "withheld": {"type": "array", "items": {"type": "string"}, "minItems": 1}}
+    },
+    "cast": {
+      "type": "array",
+      "items": {"type": "object", "required": ["id", "kind", "source"], "additionalProperties": false,
+                "properties": {"id": {"type": "string", "pattern": "^[a-z0-9_]+$"},
+                               "kind": {"enum": ["print", "cutout"]},
+                               "source": {"type": "object", "required": ["type", "target"]}}}
+    },
+    "shots": {
+      "type": "array", "minItems": 1,
+      "items": {
+        "type": "object",
+        "required": ["id", "type"],
+        "properties": {
+          "id": {"type": "string", "pattern": "^[a-z0-9_]+$"},
+          "type": {"enum": ["map", "document", "hero", "cutaway"]},
+          "at": {"$ref": "#/definitions/anchor"},
+          "camera": {"$ref": "#/definitions/camera"},
+          "lens": {"type": "number", "minimum": 14, "maximum": 135},
+          "transition_in": {"enum": ["fade", "wipe", "cut"]},
+          "hud": {"$ref": "#/definitions/hud"},
+          "ambience": {"enum": ["street_rain", "tunnel", "vault_hum", "ocean", "hall"]},
+          "hits": {"type": "array", "items": {"$ref": "#/definitions/hit"}},
+          "map": {"type": "object", "required": ["places"], "additionalProperties": false,
+                  "properties": {"places": {"type": "array", "minItems": 2, "items": {
+                      "type": "object", "required": ["name", "lon", "lat"], "additionalProperties": false,
+                      "properties": {"name": {"type": "string"}, "lon": {"type": "number"}, "lat": {"type": "number"},
+                                     "target": {"type": "boolean"}, "label_side": {"enum": ["above", "below"]}}}}}},
+          "route_draw": {"type": "array", "items": {"type": "number"}, "minItems": 2, "maxItems": 2},
+          "map_turn_deg": {"type": "number"},
+          "cast": {"type": "string"},
+          "mark": {"$ref": "#/definitions/box"},
+          "mark_at": {"type": "number", "minimum": 0, "maximum": 1},
+          "width_m": {"type": "number"},
+          "turn_deg": {"type": "number"},
+          "title": {"type": "string", "maxLength": 18},
+          "title_size": {"type": "number"},
+          "height_m": {"type": "number"},
+          "accent": {"enum": ["plinth_edge", "none"]},
+          "layers": {"type": "array", "minItems": 2, "items": {
+              "type": "object", "required": ["name", "r"], "additionalProperties": false,
+              "properties": {"name": {"type": "string"}, "r": {"type": "number", "exclusiveMinimum": 0},
+                             "accent": {"type": "boolean"}, "label": {"type": "string"},
+                             "strands": {"type": "object", "required": ["count"], "additionalProperties": false,
+                                         "properties": {"count": {"type": "integer", "minimum": 1}, "centre": {"type": "boolean"}}}}}},
+          "length_m": {"type": "number"},
+          "step_m": {"type": "number"},
+          "reveal": {"type": "array", "items": {"type": "number"}, "minItems": 2, "maxItems": 2}
+        },
+        "additionalProperties": false
+      }
+    }
+  }
+}

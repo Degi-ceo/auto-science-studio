@@ -1,0 +1,67 @@
+{
+  "version": 5,
+  "meta": {
+    "slug": "blackfiles_pilot_cable",
+    "title": "The wire under the Atlantic (blackfiles pilot)",
+    "format": "long_16x9",
+    "domain": "history",
+    "language": "en",
+    "reviewed": false,
+    "renderer": "blender",
+    "world": "blackfiles",
+    "test_clip": true
+  },
+  "audio": {
+    "target_lufs": -14.0,
+    "music_tracks": {}
+  },
+  "sources": {
+    "wiki_cable": {
+      "citation": "Transatlantic telegraph cable, English Wikipedia (revision 1389817533), a secondary source",
+      "url": "https://en.wikipedia.org/wiki/Transatlantic_telegraph_cable",
+      "type": "wikipedia",
+      "tier": "secondary"
+    },
+    "met_7708": {
+      "citation": "Specimen of the Atlantic Cable (1856–65), The Metropolitan Museum of Art, 7708",
+      "url": "https://www.metmuseum.org/art/collection/search/7708",
+      "type": "url"
+    },
+    "commons_mid_ocean": {
+      "citation": "The Niagara, Valorous, Gordon and Agamemnon laying the cable at mid-ocean, Royal Museums Greenwich PU6212 (Wikimedia Commons, public domain)",
+      "url": "https://commons.wikimedia.org/wiki/File:The_Niagara,_Valorous,_Gordon_and_Agamemnon_laying_the_cable_at_mid-ocean_RMG_PU6212.tiff",
+      "type": "url"
+    }
+  },
+  "chapters": [
+    {
+      "id": "ch01_cold_open",
+      "title": "Cold open",
+      "transition_in": "none"
+    }
+  ],
+  "publish": {
+    "summary": "TEST EPISODE (blackfiles / Blender pilot, draft espeak voice, procedural sound). A 15-second cold open: Valentia Island, August 1858, the first Atlantic telegraph cable comes ashore.",
+    "tags": [
+      "Atlantic cable",
+      "telegraph",
+      "Valentia",
+      "1858",
+      "history of technology"
+    ],
+    "synthetic": [
+      {
+        "what": "3D scenes rendered from code (Blender), archive prints placed in them",
+        "tool": "Blender"
+      },
+      {
+        "what": "draft narration voice (espeak-ng, local) and procedural music, ambience and hits",
+        "tool": "espeak-ng, numpy"
+      }
+    ],
+    "altered_content": false,
+    "before_public": [
+      "TEST: draft espeak voice; record a real voiceover before anything is published."
+    ]
+  }
+}
