@@ -24,7 +24,7 @@ def hex_rgb(color: str) -> tuple[float, float, float]:
     return tuple(x / 12.92 if x <= 0.04045 else ((x + 0.055) / 1.055) ** 2.4 for x in srgb)  # type: ignore[return-value]
 
 
-MOVES = ("push", "pull", "orbit", "truck", "rise", "hold")
+MOVES = ("push", "pull", "orbit", "truck", "rise", "hold", "fly")
 
 
 def camera_pose(move: str, amount: float, t: float, base: dict) -> tuple[tuple[float, float, float], tuple[float, float, float]]:
@@ -32,7 +32,9 @@ def camera_pose(move: str, amount: float, t: float, base: dict) -> tuple[tuple[f
 
     `base` holds 'eye' and 'target' (x, y, z). push/pull dolly along the line of sight by `amount` of the
     distance; orbit turns round the target's vertical axis by `amount` radians; truck slides sideways by
-    `amount` metres; rise lifts the eye by `amount` metres; hold does not move."""
+    `amount` metres; rise lifts the eye by `amount` metres; hold does not move; fly travels from 'eye'/'target'
+    to the builder's close-up 'eye2'/'target2' (amount = how far along, 1 = all the way), easing in late so
+    the wide view holds first."""
     if move not in MOVES:
         raise ValueError(f"unknown camera move '{move}' (known: {', '.join(MOVES)})")
     s = smooth(t)
@@ -56,6 +58,12 @@ def camera_pose(move: str, amount: float, t: float, base: dict) -> tuple[tuple[f
         return (ex + sx * o, ey + sy * o, ez), (tx + sx * o, ty + sy * o, tz)
     if move == "rise":
         return (ex, ey, ez + amount * s), (tx, ty, tz)
+    if move == "fly":
+        if "eye2" not in base:
+            raise ValueError("camera move 'fly' needs a close-up pose (eye2/target2) from the shot type")
+        k = amount * smooth((t - 0.15) / 0.85)
+        lerp = lambda a, b: tuple(a[i] + (b[i] - a[i]) * k for i in range(3))  # noqa: E731
+        return lerp(base["eye"], base["eye2"]), lerp(base["target"], base["target2"])
     return (ex, ey, ez), (tx, ty, tz)
 
 
@@ -120,3 +128,28 @@ def clip_ring(ring: list[tuple[float, float]], x0: float, y0: float, x1: float, 
             break
         pts = clip(pts, inside, cross)
     return pts
+
+
+def open_paths(ring: list, w: float, h: float, eps: float = 0.5) -> list[list]:
+    """The parts of a clipped ring that are real coastline: edges lying on the clip box's border are
+    dropped, so an outline does not draw a straight line where the map was cut."""
+    def on_edge(a, b) -> bool:
+        return any(abs(a[i] - v) < eps and abs(b[i] - v) < eps for i, v in ((0, 0), (0, w), (1, 0), (1, h)))
+    n = len(ring)
+    keep = [not on_edge(ring[i], ring[(i + 1) % n]) for i in range(n)]
+    if all(keep):
+        return [list(ring) + [ring[0]]]
+    start = keep.index(False)
+    paths, cur = [], []
+    for k in range(1, n + 1):
+        i = (start + k) % n
+        if keep[i]:
+            if not cur:
+                cur = [ring[i]]
+            cur.append(ring[(i + 1) % n])
+        elif cur:
+            paths.append(cur)
+            cur = []
+    if cur:
+        paths.append(cur)
+    return [p for p in paths if len(p) >= 2]

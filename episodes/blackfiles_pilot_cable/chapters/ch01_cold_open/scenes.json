@@ -4,51 +4,187 @@
     "place": "Valentia Island",
     "date": "5 August 1858",
     "stakes": "Europe and America can talk in minutes",
-    "withheld": ["failed", "fails", "dead", "September", "Queen Victoria"]
+    "withheld": [
+      "failed",
+      "fails",
+      "dead",
+      "September",
+      "Queen Victoria"
+    ]
   },
   "cast": [
-    {"id": "ships", "kind": "print",
-     "source": {"type": "commons_photo", "target": "File:The Niagara, Valorous, Gordon and Agamemnon laying the cable at mid-ocean RMG PU6212.tiff"}},
-    {"id": "cable", "kind": "cutout",
-     "source": {"type": "met_object", "target": "7708", "crop": {"x": 0.1, "y": 0.16, "w": 0.85, "h": 0.72}}}
+    {
+      "id": "ships",
+      "kind": "print",
+      "source": {
+        "type": "commons_photo",
+        "target": "File:The Niagara, Valorous, Gordon and Agamemnon laying the cable at mid-ocean RMG PU6212.tiff"
+      }
+    },
+    {
+      "id": "cable",
+      "kind": "cutout",
+      "source": {
+        "type": "met_object",
+        "target": "7708",
+        "crop": {
+          "x": 0.1,
+          "y": 0.16,
+          "w": 0.85,
+          "h": 0.72
+        }
+      }
+    }
   ],
   "shots": [
     {
       "id": "route",
       "type": "map",
-      "camera": {"move": "push", "amount": 0.22},
-      "map": {"places": [
-        {"name": "VALENTIA", "lon": -10.3, "lat": 51.93, "target": true},
-        {"name": "NEWFOUNDLAND", "lon": -53.6, "lat": 47.9}
-      ]},
-      "hud": {"title": "Valentia Island, Ireland", "sub": "5 August 1858"},
+      "camera": {
+        "move": "fly",
+        "amount": 1.0
+      },
+      "map": {
+        "places": [
+          {
+            "name": "VALENTIA",
+            "lon": -10.3,
+            "lat": 51.93,
+            "target": true,
+            "label_rot_deg": 28
+          },
+          {
+            "name": "NEWFOUNDLAND",
+            "lon": -53.6,
+            "lat": 47.9
+          }
+        ],
+        "labels": [
+          {
+            "name": "Ireland",
+            "lon": -7.4,
+            "lat": 53.9,
+            "size": 0.3,
+            "rot_deg": 20
+          },
+          {
+            "name": "Atlantic Ocean",
+            "lon": -30.0,
+            "lat": 46.0,
+            "size": 0.85,
+            "rot_deg": 0
+          }
+        ]
+      },
+      "hud": {
+        "title": "Valentia Island, Ireland",
+        "sub": "5 August 1858"
+      },
       "ambience": "ocean",
-      "hits": [{"at": "1:Valentia", "kind": "boom"}]
+      "hits": [
+        {
+          "at": "1:Valentia",
+          "kind": "boom"
+        }
+      ],
+      "route_draw": [
+        0.05,
+        0.4
+      ]
+    },
+    {
+      "id": "shore",
+      "type": "place",
+      "at": "2:The",
+      "title": "Valentia",
+      "camera": {
+        "move": "push",
+        "amount": 0.25
+      },
+      "hud": {
+        "title": "Knightstown, Valentia",
+        "sub": "Shore end laid to the cable house · reconstruction"
+      },
+      "ambience": "ocean",
+      "lens": 24,
+      "figures": 4,
+      "title_x": -16.0
     },
     {
       "id": "print",
       "type": "document",
-      "at": "2:Agamemnon",
+      "at": "2:crosses",
       "cast": "ships",
-      "mark": {"x": 0.432, "y": 0.955, "w": 0.125, "h": 0.032, "kind": "underline"},
+      "mark": {
+        "x": 0.565,
+        "y": 0.955,
+        "w": 0.335,
+        "h": 0.032,
+        "kind": "underline"
+      },
       "mark_at": 0.35,
-      "camera": {"move": "push", "amount": 0.18},
-      "hud": {"title": "HMS Agamemnon", "sub": "Laying the cable at mid-ocean · RMG print"},
+      "camera": {
+        "move": "push",
+        "amount": 0.18
+      },
+      "hud": {
+        "title": "Laying the cable at mid-ocean",
+        "sub": "Niagara and Agamemnon · RMG print"
+      },
       "ambience": "vault_hum"
     },
     {
       "id": "core",
       "type": "cutaway",
       "at": "3:Inside",
-      "camera": {"move": "orbit", "amount": 0.45},
+      "camera": {
+        "move": "orbit",
+        "amount": 0.45
+      },
       "layers": [
-        {"name": "copper core", "r": 0.18, "accent": true, "strands": {"count": 7, "centre": true}},
-        {"name": "gutta-percha", "r": 0.36},
-        {"name": "tarred hemp", "r": 0.48},
-        {"name": "steel wires", "r": 0.64, "strands": {"count": 10}}
+        {
+          "name": "copper core",
+          "r": 0.18,
+          "accent": true,
+          "strands": {
+            "count": 7,
+            "centre": true
+          }
+        },
+        {
+          "name": "gutta-percha 1",
+          "r": 0.225
+        },
+        {
+          "name": "gutta-percha 2",
+          "r": 0.27
+        },
+        {
+          "name": "gutta-percha 3",
+          "r": 0.315
+        },
+        {
+          "name": "gutta-percha 4",
+          "r": 0.36
+        },
+        {
+          "name": "tarred hemp",
+          "r": 0.48
+        },
+        {
+          "name": "steel wires",
+          "r": 0.64,
+          "strands": {
+            "count": 10
+          }
+        }
       ],
-      "hud": {"title": "The core", "sub": "Seven copper strands · schematic"},
-      "ambience": "tunnel"
+      "hud": {
+        "title": "The core",
+        "sub": "Seven copper strands, four coats of gutta-percha"
+      },
+      "ambience": "tunnel",
+      "step_m": 0.6
     },
     {
       "id": "specimen",
@@ -56,10 +192,21 @@
       "at": "4:If",
       "cast": "cable",
       "title": "Atlantic",
-      "camera": {"move": "orbit", "amount": 0.2},
-      "hud": {"title": "Specimen of the Atlantic cable", "sub": "The Met, 7708"},
+      "camera": {
+        "move": "orbit",
+        "amount": 0.2
+      },
+      "hud": {
+        "title": "Specimen of the Atlantic cable",
+        "sub": "The Met · gift of Cyrus W. Field"
+      },
       "ambience": "hall",
-      "hits": [{"at": "4:Will", "kind": "boom"}]
+      "hits": [
+        {
+          "at": "4:Will",
+          "kind": "boom"
+        }
+      ]
     }
   ]
 }

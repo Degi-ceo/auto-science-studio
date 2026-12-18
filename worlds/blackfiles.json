@@ -1,14 +1,47 @@
 {
   "id": "blackfiles",
   "renderer": "blender",
-  "description": "A case file staged in 3D: a near-black floor with a faint perspective grid, one cool hard light, grey clay objects and archive prints, and one red accent that only the key element carries. Rendered by Blender (studio/blender), not by Remotion.",
-  "floor": {"color": "#0B0C0E", "roughness": 0.55, "size_m": 60},
-  "grid": {"color": "#2A2E35", "step_m": 1.0, "line_m": 0.012, "strength": 0.6, "fade_m": 22},
-  "clay": {"color": "#7C8087", "roughness": 0.62},
-  "accent": {"color": "#E53935", "emission": 6.0},
-  "light": {"color": "#CFE0FF", "power_w": 900, "size_m": 2.5, "angle_deg": 52, "fill": 0.04},
-  "world_color": "#030405",
-  "post": {"grain": 7, "vignette": 0.55, "contrast": 1.08},
+  "description": "A case file staged in 3D: a dark slate floor with a diagonal crosshatch grid, one cool hard light, pale grey clay models and mannequin figures, archive prints, rain and haze in the street shots, and one red accent that only the key element carries. Rendered by Blender (studio/blender), not by Remotion.",
+  "floor": {
+    "color": "#141619",
+    "roughness": 0.5,
+    "size_m": 80
+  },
+  "grid": {
+    "color": "#4A505A",
+    "step_m": 1.4,
+    "line_m": 0.018,
+    "strength": 0.75,
+    "fade_m": 30,
+    "angle_deg": 45
+  },
+  "clay": {
+    "color": "#A4A9B0",
+    "roughness": 0.58
+  },
+  "accent": {
+    "color": "#E53935",
+    "emission": 6.0
+  },
+  "light": {
+    "color": "#D6E4FF",
+    "power_w": 1100,
+    "size_m": 2.5,
+    "angle_deg": 52,
+    "fill": 0.09
+  },
+  "world_color": "#0B0D10",
+  "post": {
+    "grain": 6,
+    "vignette": 0.5,
+    "contrast": 1.06,
+    "rain": {
+      "drops": 260,
+      "length": 0.07,
+      "alpha": 0.22,
+      "slant": 0.18
+    }
+  },
   "type": {
     "title_font": "/usr/share/fonts/opentype/inter/Inter-Black.otf",
     "label_font": "/usr/share/fonts/opentype/inter/Inter-Bold.otf",
@@ -18,21 +51,54 @@
     "title_color": "#F2F3F5",
     "small_color": "#9AA1AB"
   },
-  "hud": {"line_color": "#E53935", "line_w": 64, "line_h": 3, "margin": 0.055, "title_size": 0.036, "sub_size": 0.024},
+  "hud": {
+    "line_color": "#E53935",
+    "line_w": 64,
+    "line_h": 3,
+    "margin": 0.055,
+    "title_size": 0.036,
+    "sub_size": 0.024
+  },
   "render": {
     "engine": "BLENDER_EEVEE",
     "fps": 24,
-    "draft": {"width": 1280, "height": 720, "samples": 16},
-    "final": {"width": 1920, "height": 1080, "samples": 32},
+    "draft": {
+      "width": 1280,
+      "height": 720,
+      "samples": 16
+    },
+    "final": {
+      "width": 1920,
+      "height": 1080,
+      "samples": 32
+    },
     "bloom": true,
     "max_s_per_frame": 6.0
   },
-  "transition": {"kind": "fade", "ms": 400},
+  "transition": {
+    "kind": "fade",
+    "ms": 400
+  },
   "sound": {
     "music_db": -24,
     "ambience_db": -30,
     "hit_db": -14,
     "duck_db": 10,
     "target_lufs": -14.0
+  },
+  "figure": {
+    "color": "#E4E6E9",
+    "roughness": 0.42
+  },
+  "camera": {
+    "dof": true,
+    "fstop": 2.8
+  },
+  "voice": {
+    "engine": "kokoro",
+    "voice": "am_michael",
+    "lang": "en-us",
+    "speed": 0.94,
+    "gap_s": 0.35
   }
 }

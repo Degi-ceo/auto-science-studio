@@ -6,7 +6,7 @@ build_video.py hands an episode here after its validate stage when `meta.rendere
     2. assets   the archive prints (assets.fetch_cast, the same providers and licence policy as Remotion)
     3. audit    audit_scene.audit: every asset has a source and licence, every number on screen a claim;
                 CREDITS.md + credits_manifest.json. Any problem stops here, before Blender starts.
-    4. voice    voiceover.* in the chapter; in --draft without one, a local espeak-ng voice (marked DRAFT)
+    4. voice    voiceover.* in the chapter; in --draft without one, the local Kokoro voice (marked DRAFT)
     5. plan     shot spans from the aligned words, transitions, hit times
     6. stills   one frame of every shot, with its dossier label, on one sheet (output/stills_sheet.jpg)
     7. clips    every shot rendered by Blender (scene_builder.py), graded (grain, vignette), labelled
@@ -39,8 +39,10 @@ TAIL_S = 1.2            # the film runs on after the last word
 LEAD_S = 0.15           # a shot starts this much before its word
 STILL_AT = 0.6          # where in a shot the stills sheet samples it
 MAP_ASPECT = 0.62
-ESPEAK = ["espeak-ng", "-v", "en-gb", "-s", "148", "-p", "38"]
-TYPE_FIELDS = {"map": ["map"], "document": ["cast"], "hero": ["title"], "cutaway": ["layers"]}
+KOKORO_DIR = config.CACHE_DIR / "kokoro"
+KOKORO_FILES = {"model": "kokoro-v1.0.int8.onnx", "voices": "voices-v1.0.bin"}
+KOKORO_URL = "https://github.com/thewh1teagle/kokoro-onnx/releases/download/model-files-v1.0/"
+TYPE_FIELDS = {"map": ["map"], "document": ["cast"], "hero": ["title"], "cutaway": ["layers"], "place": ["title"]}
 
 
 class PipelineError(Exception):
@@ -141,14 +143,32 @@ def cold_open_problems(scenes: dict, view: dict) -> list[str]:
 
 # --- 4. voice ---------------------------------------------------------------------------------------
 
-def draft_voice(view: dict, dest: Path) -> Path:
-    """A local, free stand-in voice (espeak-ng) so a draft has real timing. Never used outside --draft."""
-    if not shutil.which(ESPEAK[0]):
-        raise PipelineError(["espeak-ng is not installed (apt-get install espeak-ng), and the chapter has no "
-                             "voiceover file"])
+def draft_voice(view: dict, dest: Path, spec: dict) -> Path:
+    """A local, free voice (Kokoro-82M, Apache 2.0, ONNX on the CPU) so a draft has a natural read and real
+    timing: one take per block, a short breath between blocks. 0 credits. Missing model = error."""
+    paths = {k: KOKORO_DIR / v for k, v in KOKORO_FILES.items()}
+    missing = [p.name for p in paths.values() if not p.exists()]
+    if missing:
+        raise PipelineError([f"the Kokoro voice model is missing ({', '.join(missing)}): download "
+                             + " and ".join(KOKORO_URL + f for f in KOKORO_FILES.values()) + f" into {KOKORO_DIR}, "
+                             "or add a voiceover file to the chapter"])
+    try:
+        from kokoro_onnx import Kokoro
+    except ImportError:
+        raise PipelineError(["kokoro-onnx is not installed (.venv/bin/pip install -r requirements.txt)"])
+    k = Kokoro(str(paths["model"]), str(paths["voices"]))
+    parts, sr = [], 24000
+    for b in view["blocks"]:
+        x, sr = k.create(b["narration"], voice=spec["voice"], speed=spec.get("speed", 1.0), lang=spec.get("lang", "en-us"))
+        parts += [np.asarray(x, np.float32), np.zeros(int(spec.get("gap_s", 0.3) * sr), np.float32)]
+    pcm = (np.clip(np.concatenate(parts), -1, 32767 / 32768) * 32768).astype("<i2")
     dest.parent.mkdir(parents=True, exist_ok=True)
-    text = " ".join(b["narration"] for b in view["blocks"])
-    subprocess.run([*ESPEAK, "-w", str(dest), text], check=True, capture_output=True)
+    import wave
+    with wave.open(str(dest), "wb") as w:
+        w.setnchannels(1)
+        w.setsampwidth(2)
+        w.setframerate(sr)
+        w.writeframes(pcm.tobytes())
     return dest
 
 
@@ -199,6 +219,8 @@ def plan(scenes: dict, view: dict, words: list, voice_ms: int, world: dict) -> d
                          "why": f"{sh['id']}: target"})
         if sh["type"] == "hero":
             hits.append({"at_s": sp["start_s"] + 0.05, "kind": "boom", "why": f"{sh['id']}: reveal"})
+        if sh["type"] == "place":
+            hits.append({"at_s": sp["start_s"] + 0.05, "kind": "whoosh", "why": f"{sh['id']}: arrival"})
         if sh["type"] == "cutaway":
             hits.append({"at_s": sp["start_s"] + span * sh.get("reveal", [0.1, 0.55])[0], "kind": "whoosh",
                          "why": f"{sh['id']}: reveal"})
@@ -214,8 +236,9 @@ def plan(scenes: dict, view: dict, words: list, voice_ms: int, world: dict) -> d
 
 # --- map geometry -----------------------------------------------------------------------------------
 
-def map_geometry(places: list[dict], aspect: float = MAP_ASPECT) -> dict:
-    """Land rings (clipped to the plate), the route and the places, in geo.py box units."""
+def map_geometry(places: list[dict], aspect: float = MAP_ASPECT, labels: list[dict] | None = None) -> dict:
+    """Land rings (clipped to the plate), the route, the places and the big country labels, in geo.py box
+    units. Labels do not widen the region: it is fitted to the places only."""
     from studio import geo
     reg = geo.fit_region([(p["lon"], p["lat"]) for p in places], aspect)
     box_h = geo.BOX_W * aspect
@@ -235,7 +258,9 @@ def map_geometry(places: list[dict], aspect: float = MAP_ASPECT) -> dict:
             rings.append([[round(x, 1), round(y, 1)] for x, y in pts])
     pp = [{**{k: v for k, v in p.items() if k not in ("lon", "lat")},
            "x": geo.project(reg, p["lon"], p["lat"])[0], "y": geo.project(reg, p["lon"], p["lat"])[1]} for p in places]
-    return {"box_h": box_h, "rings": rings, "route": [[p["x"], p["y"]] for p in pp], "places": pp}
+    lb = [{**{k: v for k, v in x.items() if k not in ("lon", "lat")},
+           "x": geo.project(reg, x["lon"], x["lat"])[0], "y": geo.project(reg, x["lon"], x["lat"])[1]} for x in labels or []]
+    return {"box_h": box_h, "rings": rings, "route": [[p["x"], p["y"]] for p in pp], "places": pp, "labels": lb}
 
 
 # --- 6/7. Blender -----------------------------------------------------------------------------------
@@ -290,10 +315,31 @@ def _vignette(size: tuple[int, int], amount: float) -> np.ndarray:
     return (1 - amount * np.clip((r - 0.35) / 0.65, 0, 1) ** 1.6)[..., None].astype(np.float32)
 
 
+def rain_layer(size: tuple[int, int], spec: dict, seed: int) -> Image.Image:
+    """Falling rain as thin bright slanted streaks, new positions every frame (rain moves faster than a
+    frame), drawn at two depths: long faint ones near the lens, short ones further off."""
+    w, h = size
+    rng = np.random.default_rng(seed)
+    img = Image.new("RGBA", size, (0, 0, 0, 0))
+    d = ImageDraw.Draw(img)
+    for near in (False, True):
+        n = spec["drops"] // (3 if near else 1)
+        ln = spec["length"] * h * (2.2 if near else 1.0)
+        a = int(255 * spec["alpha"] * (0.55 if near else 1.0))
+        width = max(1, round(h / 720 * (2 if near else 1)))
+        for x, y, j in zip(rng.uniform(-0.1 * w, w, n), rng.uniform(-ln, h, n), rng.uniform(0.6, 1.0, n)):
+            d.line([(x, y), (x + spec["slant"] * ln * j, y + ln * j)], fill=(215, 225, 240, int(a * j)), width=width)
+    return img
+
+
 def grade(frame: Image.Image, world: dict, seed: int, vig: np.ndarray, hud: Image.Image | None,
-          hud_alpha: float, stamp: Image.Image | None) -> Image.Image:
-    """Contrast, vignette and film grain (seeded per frame), then the label and the draft stamp on top."""
+          hud_alpha: float, stamp: Image.Image | None, rain: bool = False) -> Image.Image:
+    """Rain (if the shot has it), contrast, vignette and film grain (seeded per frame), then the label and
+    the draft stamp on top."""
     post = world["post"]
+    if rain:
+        frame = frame.convert("RGBA")
+        frame.alpha_composite(rain_layer(frame.size, post["rain"], seed))
     a = np.asarray(frame.convert("RGB"), dtype=np.float32) / 255
     a = np.clip((a - 0.5) * post["contrast"] + 0.5, 0, 1) * vig
     g = np.random.default_rng(seed).normal(0, post["grain"] / 255, a.shape[:2])[..., None]
@@ -481,8 +527,8 @@ def build_chapter(ep, ch, draft: bool, stills_only: bool = False, log=print) -> 
     draft_voice_used = False
     if src is None:
         if not draft:
-            raise PipelineError([f"{ch.id}: no voiceover file; add one, or build with --draft (local espeak voice)"])
-        src = draft_voice(ch.view, ch.dir / "audio" / "voice_espeak.wav")
+            raise PipelineError([f"{ch.id}: no voiceover file; add one, or build with --draft (local Kokoro voice)"])
+        src = draft_voice(ch.view, ch.dir / "audio" / "voice_kokoro.wav", world["voice"])
         draft_voice_used = True
     wav = ch.dir / "audio" / "voice.wav"
     try:
@@ -494,13 +540,13 @@ def build_chapter(ep, ch, draft: bool, stills_only: bool = False, log=print) -> 
     voice_ms = max(w.end_ms for w in words if w.end_ms >= 0)
     pl = plan(scenes, ch.view, words, voice_ms, world)
     (out / "plan.json").write_text(json.dumps(pl, indent=2), encoding="utf-8")
-    log(f"[{ch.id}] voice: {'espeak-ng DRAFT' if draft_voice_used else src.name}, {coverage:.0%} aligned, "
+    log(f"[{ch.id}] voice: {'Kokoro ' + world['voice']['voice'] + ' DRAFT' if draft_voice_used else src.name}, {coverage:.0%} aligned, "
         f"film {pl['duration_s']:.1f}s, {len(pl['shots'])} shots, {len(pl['hits'])} hits")
 
     rs = render_settings(world, draft)
     size = (rs["width"], rs["height"])
     vig = _vignette(size, world["post"]["vignette"])
-    stamp = draft_stamp(size, "DRAFT · espeak voice" if draft_voice_used else "DRAFT") if draft else None
+    stamp = draft_stamp(size, "DRAFT · Kokoro voice" if draft_voice_used else "DRAFT") if draft else None
     by_id = {s["id"]: s for s in scenes["shots"]}
     work = config.CACHE_DIR / "blender" / ep.meta["slug"] / ch.id
 
@@ -509,7 +555,7 @@ def build_chapter(ep, ch, draft: bool, stills_only: bool = False, log=print) -> 
                                                      for k, v in recs.items()},
              "render": {**rs, "frames": frames, "only": only, "out": str(dest)}}
         if sh["type"] == "map":
-            j["map"] = map_geometry(sh["map"]["places"])
+            j["map"] = map_geometry(sh["map"]["places"], labels=sh["map"].get("labels"))
         return j
 
     # 6. stills sheet
@@ -521,7 +567,8 @@ def build_chapter(ep, ch, draft: bool, stills_only: bool = False, log=print) -> 
         d = work / "stills" / sp["id"]
         shutil.rmtree(d, ignore_errors=True)
         timing[sp["id"]] = run_blender(job(sh, sp["frames"], [f], d), work / f"job_still_{sp['id']}.json")
-        img = grade(Image.open(d / f"{f:05d}.png"), world, f, vig, hud_layer(size, world, sh.get("hud")), 1.0, stamp)
+        img = grade(Image.open(d / f"{f:05d}.png"), world, f, vig, hud_layer(size, world, sh.get("hud")), 1.0, stamp,
+                    rain=bool(sh.get("rain")))
         tiles.append((sp, img))
     sheet = stills_sheet(tiles, world)
     sheet_path = out / "stills_sheet.jpg"
@@ -544,7 +591,7 @@ def build_chapter(ep, ch, draft: bool, stills_only: bool = False, log=print) -> 
         hud = hud_layer(size, world, sh.get("hud"))
         for f in range(sp["frames"]):
             img = grade(Image.open(raw / f"{f:05d}.png"), world, zlib.crc32(f"{sp['id']}:{f}".encode()), vig, hud,
-                        hud_alpha(f / pl["fps"]), stamp)
+                        hud_alpha(f / pl["fps"]), stamp, rain=bool(sh.get("rain")))
             img.save(graded / f"{f:05d}.png", compress_level=1)
             if f % 6 == 0 and f > 0.3 * sp["frames"]:
                 candidates.append((sp["id"], f, raw / f"{f:05d}.png"))

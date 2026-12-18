@@ -58,6 +58,31 @@ def test_look_rotation_points_a_level_camera_along_plus_y():
     assert pitch == pytest.approx(math.pi / 2) and yaw == pytest.approx(0)
 
 
+def test_fly_goes_from_the_wide_view_to_the_close_up():
+    base = {"eye": (0, -20, 12), "target": (0, 0, 0), "eye2": (3, -2, 2), "target2": (3, 0, 0)}
+    assert geom.camera_pose("fly", 1.0, 0.0, base) == ((0, -20, 12), (0, 0, 0))
+    eye, tgt = geom.camera_pose("fly", 1.0, 1.0, base)
+    assert eye == pytest.approx((3, -2, 2)) and tgt == pytest.approx((3, 0, 0))
+    with pytest.raises(ValueError):
+        geom.camera_pose("fly", 1.0, 0.5, {"eye": (0, -1, 1), "target": (0, 0, 0)})
+
+
+def test_open_paths_drop_the_edges_the_clip_made():
+    # a square of land cut by the box's left edge: the cut (x = 0) must not become coastline
+    ring = [(0, 10), (50, 10), (50, 60), (0, 60)]
+    assert geom.open_paths(ring, 1000, 620) == [[(0, 10), (50, 10), (50, 60), (0, 60)]]
+    whole = [(10, 10), (50, 10), (50, 60)]
+    assert geom.open_paths(whole, 1000, 620) == [[(10, 10), (50, 10), (50, 60), (10, 10)]]
+
+
+def test_map_labels_are_projected_without_widening_the_map():
+    places = [{"name": "A", "lon": -10.3, "lat": 51.9, "target": True}, {"name": "B", "lon": -53.6, "lat": 47.9}]
+    plain = pipeline.map_geometry(places)
+    lab = pipeline.map_geometry(places, labels=[{"name": "Ireland", "lon": -7.4, "lat": 53.9}])
+    assert plain["route"] == lab["route"] and plain["labels"] == []
+    assert lab["labels"][0]["name"] == "Ireland" and "lon" not in lab["labels"][0]
+
+
 def test_clip_ring_keeps_land_on_the_plate():
     ring = [(-50, -50), (500, -50), (500, 300), (-50, 300)]
     out = geom.clip_ring(ring, 0, 0, 1000, 620)
@@ -85,9 +110,9 @@ def test_the_pilot_scenes_are_valid(pilot):
     (lambda s: s["shots"][0].update(at="1:Valentia"), "first shot starts with the film"),
     (lambda s: s["shots"][1].pop("at"), "needs 'at'"),
     (lambda s: s["shots"][1].update(at="2:Titanic"), "is not a word of block 2"),
-    (lambda s: s["shots"][2]["layers"][1].update(accent=True), "exactly one layer carries the red accent"),
-    (lambda s: s["shots"][1].update(cast="cable"), "shows a print"),
-    (lambda s: s["shots"][3].pop("title"), "a hero shot needs 'title'"),
+    (lambda s: s["shots"][3]["layers"][1].update(accent=True), "exactly one layer carries the red accent"),
+    (lambda s: s["shots"][2].update(cast="cable"), "shows a print"),
+    (lambda s: s["shots"][4].pop("title"), "a hero shot needs 'title'"),
     (lambda s: s["shots"][0].update(type="tunnel"), "scenes.json shots/0/type"),
     (lambda s: s["shots"].reverse(), "not after the shot before it"),
 ])
@@ -124,8 +149,8 @@ def test_plan_starts_shots_on_their_words_and_overlaps_for_transitions(pilot):
     pl = pipeline.plan(scenes, ch.view, words, voice_ms, WORLD)
     shots = pl["shots"]
     assert shots[0]["start_s"] == 0
-    agamemnon = next(w for w in words if w.block_id == 2 and w.text.startswith("Agamemnon"))
-    assert shots[1]["start_s"] == pytest.approx(agamemnon.start_ms / 1000 - pipeline.LEAD_S)
+    first = next(w for w in words if w.block_id == 2 and w.text == "The")
+    assert shots[1]["start_s"] == pytest.approx(first.start_ms / 1000 - pipeline.LEAD_S)
     assert shots[-1]["end_s"] == pytest.approx(voice_ms / 1000 + pipeline.TAIL_S)
     assert shots[0]["overlap_s"] == WORLD["transition"]["ms"] / 1000 and shots[-1]["overlap_s"] == 0
     assert shots[0]["frames"] == geom.frames_for(shots[0]["end_s"] + shots[0]["overlap_s"], 24)
@@ -328,3 +353,45 @@ def test_scene_builder_refuses_an_unknown_shot_type(tmp_path):
            "render": {"width": 64, "height": 36, "fps": 24, "samples": 1, "frames": 1, "out": str(tmp_path)}}
     with pytest.raises(pipeline.PipelineError):
         pipeline.run_blender(job, tmp_path / "job.json")
+
+
+# --- round 2: voice, rain, place --------------------------------------------------------------------
+
+def test_the_draft_voice_is_kokoro_and_a_missing_model_is_an_error(pilot, tmp_path, monkeypatch):
+    assert WORLD["voice"]["engine"] == "kokoro"
+    monkeypatch.setattr(pipeline, "KOKORO_DIR", tmp_path / "none")
+    with pytest.raises(pipeline.PipelineError, match="Kokoro voice model is missing"):
+        pipeline.draft_voice(pilot[1].view, tmp_path / "v.wav", WORLD["voice"])
+
+
+def test_rain_is_seeded_and_only_where_the_shot_asks():
+    img = Image.new("RGB", (320, 180), (40, 40, 40))
+    vig = pipeline._vignette((320, 180), 0.0)
+    dry = pipeline.grade(img, WORLD, 3, vig, None, 0, None)
+    wet = pipeline.grade(img, WORLD, 3, vig, None, 0, None, rain=True)
+    again = pipeline.grade(img, WORLD, 3, vig, None, 0, None, rain=True)
+    assert np.asarray(wet).mean() > np.asarray(dry).mean()
+    assert np.array_equal(np.asarray(wet), np.asarray(again))
+
+
+def test_place_shot_needs_a_title_and_gets_an_arrival_hit(pilot):
+    ep, ch, scenes = pilot
+    bad = copy.deepcopy(scenes)
+    shore = next(s for s in bad["shots"] if s["type"] == "place")
+    del shore["title"]
+    assert any("needs 'title'" in e for e in pipeline.check_scenes(bad, ch.view))
+    pl = pipeline.plan(scenes, ch.view, timed_words(ch.view), 30000, WORLD)
+    sp = next(s for s in pl["shots"] if s["type"] == "place")
+    assert any(h["kind"] == "whoosh" and abs(h["at_s"] - sp["start_s"] - 0.05) < 1e-3 for h in pl["hits"])
+
+
+@pytest.mark.skipif(not shutil.which("blender"), reason="Blender is not installed")
+def test_scene_builder_renders_a_place_with_its_red_key_building(tmp_path):
+    shot = {"id": "p", "type": "place", "title": "Test", "figures": 2, "haze": 0.0,
+            "camera": {"move": "hold"}}
+    job = {"world": WORLD, "shot": shot, "assets": {},
+           "render": {"width": 192, "height": 108, "fps": 24, "samples": 1, "frames": 10, "only": [5],
+                      "out": str(tmp_path / "f")}}
+    pipeline.run_blender(job, tmp_path / "job.json")
+    a = np.asarray(Image.open(tmp_path / "f" / "00005.png").convert("RGB"), dtype=int)
+    assert ((a[..., 0] - a[..., 1] > 60) & (a[..., 0] > 120)).any()   # the outline and the cable

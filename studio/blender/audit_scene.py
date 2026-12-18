@@ -25,6 +25,7 @@ PROCEDURAL = {
     "document": "spotlit floor, red frame mark (bpy code)",
     "hero": "plinth, title lettering (bpy code)",
     "cutaway": "stripped cross-section layers and strands (bpy code)",
+    "place": "harbour buildings, ship, pier, mannequin figures, title lettering (bpy code)",
 }
 MAP_DATA = {
     "what": "land outlines (studio/data/land-50m.json)",
@@ -40,10 +41,11 @@ def _screen_texts(shot: dict) -> list[str]:
     out = []
     hud = shot.get("hud") or {}
     out += [hud.get("title", ""), hud.get("sub", "")]
-    if shot["type"] == "hero":
+    if shot["type"] in ("hero", "place"):
         out.append(shot.get("title", ""))
     if shot["type"] == "map":
         out += [p["name"] for p in shot["map"]["places"]]
+        out += [lb["name"] for lb in shot["map"].get("labels", [])]
     if shot["type"] == "cutaway":
         out += [ly.get("label", "") for ly in shot["layers"]]
     return [t for t in out if t]
@@ -98,6 +100,10 @@ def audit(scenes: dict, records: dict[str, dict], world: dict, view: dict) -> tu
     manifest.append({"what": "3D models: " + "; ".join(PROCEDURAL[t] for t in types),
                      "author": "procedural, studio/blender/scene_builder.py", "license": "project code",
                      "url": "(no external asset)"})
+    if world.get("voice", {}).get("engine") == "kokoro":
+        manifest.append({"what": f"draft voice {world['voice']['voice']} (only when the chapter has no voiceover file)",
+                         "author": "Kokoro-82M (hexgrad); ONNX runtime by thewh1teagle", "license": "Apache-2.0",
+                         "url": "https://huggingface.co/hexgrad/Kokoro-82M ; https://github.com/thewh1teagle/kokoro-onnx"})
     manifest.append({"what": "music, ambience and hits", "author": "procedural, studio/sound_gen.py",
                      "license": "project code", "url": "(no external asset)"})
 

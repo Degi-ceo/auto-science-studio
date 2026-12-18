@@ -403,6 +403,7 @@ reguły i kompilator: `studio/storyboard.py`, testy: `tests/test_storyboard.py`.
 | Europe PMC pliki rycin | działa | `.../rest/{PMCID}/supplementaryFiles?includeInlineImage=true` zwraca ZIP z plikami `.jpg` rycin (ok. 3 MB, odpowiedź trwa do ~60 s → `timeout=180`) |
 | Model Whisper | działa | `huggingface.co` przekierowuje na `us.aws.cdn.hf.co` (oba dozwolone) |
 | Model `rembg` (u2net, 176 MB) | działa | pobierany z `github.com` |
+| Głos Kokoro (`kokoro-v1.0.int8.onnx` 92 MB, `voices-v1.0.bin` 28 MB) | działa (2026-12-18) | wydanie `model-files-v1.0` w `github.com/thewh1teagle/kokoro-onnx`, pakiet `kokoro-onnx` z PyPI; do `.cache/kokoro/` |
 | npm, PyPI | działa | |
 | The Met (`collectionapi.metmuseum.org`, `images.metmuseum.org`) | dozwolone (zgoda użytkownika 2026-12-16, PR 3) | `studio/sources/met.py` (wyszukiwanie `/v1.1/search`, bo `/v1/search` = 410 od 2026-10-01): tylko obiekty `isPublicDomain: true` z `primaryImage` (CC0). Zawsze oryginał `primaryImage`, skalowany lokalnie do 2400 px (Pillow) przed zapisem w cache. Cache `.cache/met/` |
 | Pexels (`api.pexels.com`, `images.pexels.com`, `videos.pexels.com`) | dozwolone, opcjonalnie (zgoda użytkownika 2026-12-16, PR 3) | tylko gdy `PEXELS_API_KEY` jest w `.env` (nagłówek `Authorization`, nigdy w URL ani w logach). `studio/sources/pexels.py`, cache `.cache/pexels/`. Licencja „Pexels License” (klasa „Pexels”), wyłącznie w domenach z `allow_stock_broll: true` (essay). Hosty mogą jeszcze nie być w allowliście środowiska: zablokowany = pytaj użytkownika |
@@ -1369,6 +1370,37 @@ Plan v5 zamknięty. Dalej punkty z §12/§13, które nie wymagają kredytów ani
   trafiają do `review.md` („Sources disagree”, werdykt `DECIDE`); build bez `--draft` staje, dopóki są otwarte.
 - Grain, winieta i etykieta dossier są nakładane w Pythonie na klatki (deterministycznie), nie w Remotion:
   jeden backend na film, bez drugiego renderu przeglądarką.
+
+### 2026-12-18 — `blackfiles` runda 2: bliżej filmu wzorcowego (uwaga Kamila „not that good as on attached video”)
+- Porównanie klatek wzorca (31–55 s) z pilotem: wzorzec ma jaśniejszą glinę i świat, ukośną siatkę, ciemny ląd z
+  białą linią brzegu, nazwę kraju na lądzie, koncentryczne pierścienie na celu, przelot kamery z planu ogólnego na
+  miasto, proceduralne miasto w deszczu z wielkim tytułem za nim, manekiny w pozach, czerwony obrys budynku,
+  naturalny głos. Pilot miał prawie czarny świat, cztery ujęcia „obiekt na podłodze” i robotyczny espeak.
+- Głos szkicu: **Kokoro-82M** (`kokoro-onnx` 0.6.1, Apache-2.0, ONNX na CPU, ok. 0,3 s liczenia na 1 s mowy) zamiast
+  espeak-ng. Model `kokoro-v1.0.int8.onnx` i `voices-v1.0.bin` z wydania `model-files-v1.0` repozytorium
+  `thewh1teagle/kokoro-onnx` na `github.com` (host z §5) do `.cache/kokoro/`; pakiet z PyPI. Brak modelu = błąd z
+  instrukcją pobrania, bez cichego powrotu do espeak. Głos i tempo w `worlds/blackfiles.json` (`voice`: `am_michael`,
+  0,94, oddech 0,35 s między blokami). 0 kredytów ElevenLabs. Wiersz w CREDITS.md. Nadal tylko `--draft`.
+- Kontrakt `scenes.json` (rozszerzenie, stare pliki ważne): typ ujęcia `place` (wymaga `title`; pola `rain`, `haze`,
+  `seed`, `key`, `figures`, `ship_x`, `ship_y`, `pier`, `pier_x`, `night`, `rows`, `max_storeys`, `title_x`, `camera_eye`, `cable_draw`), ruch kamery `fly`
+  (z planu ogólnego na zbliżenie, które podaje typ ujęcia; dziś `map`), `fstop`, w mapie `labels` (nazwy na lądzie,
+  nie poszerzają kadru mapy) oraz `label_rot_deg` / `label_offset` miejsc. Ujęcie `place` dostaje auto-trafienie
+  `whoosh` na wejściu.
+- Wygląd: podłoga #141619 z siatką obróconą o 45°, glina #A4A9B0, manekiny #E4E6E9, mocniejsze wypełnienie świata,
+  głębia ostrości EEVEE we wszystkich ujęciach (ostrość na celu kamery albo na punkcie `focus` z typu ujęcia),
+  mgła wolumetryczna w `place`, deszcz (gdy ujęcie go ma) dorysowywany w gradingu (dwie warstwy smug, ziarno per klatka), linia brzegu
+  bez krawędzi przycięcia (`geom.open_paths`).
+- Pilot: 5 ujęć (mapa z przelotem → Knightstown → odbitka RMG → przekrój → okaz z Met), ok. 20 s.
+- Zgodność obrazu z historią (uwaga Kamila: „make sure what is happening on screen corresponds to the actual
+  story”). Każde ujęcie sprawdzone z artykułem `wiki_cable` (rewizja w cache), metadanymi Met 7708 i opisem
+  odbitki RMG PU6212 na Commons. Poprawione: pierwsza wersja portu miała noc, deszcz, molo ze statkiem przy nabrzeżu
+  i miasto z kamienicami — tego nie ma w źródle (mówi tylko: Agamemnon dopłynął 5 sierpnia, koniec kabla wyładowano
+  w Knightstown i doprowadzono do domu kablowego). Teraz: szary dzień, mała wieś, statek na kotwicy przy brzegu,
+  kabel przez wodę do rąk ludzi i do drzwi domu kablowego; etykieta „reconstruction”. W `place` noc, deszcz, molo
+  i druga linia domów są domyślnie wyłączone (`night`, `rain`, `pier`, `rows`, `max_storeys`); włącza się je tylko,
+  gdy źródło to mówi. Odbitka (wyd. 1861, statki na środku oceanu) podkreśla teraz „laying the cable at mid-ocean”,
+  bo lektor mówi wtedy „crosses the Atlantic”. Przekrój ma cztery warstwy gutaperki (źródło: „four layers”), a nie
+  jedną. Okaz z Met jest datowany 1856–65, więc etykieta nie przypisuje go do 1858 („gift of Cyrus W. Field”).
 
 ## 11. Kiedy wrócić do mocniejszego modelu
 

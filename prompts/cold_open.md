@@ -40,3 +40,13 @@ any block.
 > ({date}), then what is at stake ({stakes}). Stop on a question before the outcome; do not say any of:
 > {withheld}. Use only these sourced facts, each one once: {claims}. Plain words, no superlatives, no
 > "imagine", no address to the viewer in the first sentence.
+
+## Rule for the shots (scenes.json)
+
+What is on screen says no more than the sources. For every shot, name the claim quote that each visible
+thing comes from: the place, the ship, the building, what people do, the time of day, the weather. A
+`place` shot starts plain (grey day, a few low houses, no pier, no rain, no night) and a detail goes in only
+when a quote has it. Built scenes say "reconstruction" or "schematic" in the label. A print or an object is
+labelled with what its record says (title, maker, date), never with the date of the story when the record
+gives another. The shot must show what the voice says at that moment: check each `at` word against the
+picture.
