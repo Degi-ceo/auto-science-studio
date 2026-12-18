@@ -212,6 +212,8 @@ def main() -> None:
         except storyboard.StoryboardError as e:
             fail(f"{ch.id}: the storyboard does not fit the recorded timing", e.errors)
         tl["input_hash"] = h
+        if tl["world"].get("slate"):   # case-file metadata in the corner: the chapter's number and title
+            tl["slate"] = f"{ep.chapters.index(ch) + 1:02d} · {ch.title}"
         storyboard.prepare_audio(tl, ep_dir)
         plan = shotplan.write(tl, words, f"{ep.meta['title']} — {ch.title}", ch.dir / "output")
         print(f"[{ch.id}] shot plan: {rel(plan)}")

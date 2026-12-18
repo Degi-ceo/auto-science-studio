@@ -922,6 +922,7 @@ def place_captions(pages: list[dict], camera: list[dict], spans: dict, geo: layo
 
 
 STAMP_TOP = 0.12   # Stage.tsx draws an element's stamp at the middle of its width, this far down its height
+STAMP_DEFAULT = {"x": 0.5, "y": STAMP_TOP, "w": 0.62}   # unless the world says where (world.stamp_place)
 
 
 def _rect_at(parts: list[tuple], ms: int, easing: str) -> tuple | None:
@@ -935,15 +936,17 @@ def _rect_at(parts: list[tuple], ms: int, easing: str) -> tuple | None:
 STAMP_SCREEN_MAX = 110  # Stage.tsx StampMark: a stamp is never more than this many px tall on screen
 
 
-def stamp_corners(x: float, y: float, w: float, h: float, text: str, scale: float) -> dict:
+def stamp_corners(x: float, y: float, w: float, h: float, text: str, scale: float,
+                  place: dict | None = None) -> dict:
     """The corners of a stamp drawn on an element at (x, y, w, h) in table px, as Stage.tsx StampMark sizes it
     (upright box; its -7 degree tilt is inside the 6% slack)."""
+    p = place or STAMP_DEFAULT
     n = max(1, len(text))
-    size = min(120, (w * 0.62) / (0.62 * n + 0.7), STAMP_SCREEN_MAX / scale)
+    size = min(120, (w * p["w"]) / (0.62 * n + 0.7), STAMP_SCREEN_MAX / scale)
     bw, bh = size * (0.62 * n + 0.7) * 1.06, size * 1.4
-    top = y - h / 2 + h * STAMP_TOP
-    return {"top left": (x - bw / 2, top), "top right": (x + bw / 2, top),
-            "bottom left": (x - bw / 2, top + bh), "bottom right": (x + bw / 2, top + bh)}
+    top, mid = y - h / 2 + h * p["y"], x - w / 2 + w * p["x"]
+    return {"top left": (mid - bw / 2, top), "top right": (mid + bw / 2, top),
+            "bottom left": (mid - bw / 2, top + bh), "bottom right": (mid + bw / 2, top + bh)}
 
 
 MAP_NAME_EM = 1 / 24      # Stage.tsx MapRoute: names are w/24 px tall
@@ -1015,7 +1018,7 @@ def map_names_off_frame(events: list[dict], camera: list[dict], maps: dict, dura
 
 
 def texts_off_frame(events: list[dict], camera: list[dict], spans: dict, looks: dict, geo: layout.Geometry,
-                    easing: str = "smooth_cubic") -> list[str]:
+                    easing: str = "smooth_cubic", stamp_place: dict | None = None) -> list[str]:
     """A label or stamp written where the camera is not looking: under an element that fills the frame, or on
     the part of a print that a push has left. It would be drawn and never seen; say so instead."""
     W, H = geo.width, geo.height
@@ -1029,10 +1032,11 @@ def texts_off_frame(events: list[dict], camera: list[dict], spans: dict, looks: 
             continue
         x, y, w, h = rect
         if ev["do"] == "stamp":
-            tx, ty = x, y - h / 2 + h * STAMP_TOP
+            p = stamp_place or STAMP_DEFAULT
+            tx, ty = x - w / 2 + w * p["x"], y - h / 2 + h * p["y"]
             # the whole stamp, not only its anchor: a stamp half off the frame reads as a mistake
             cx, cy, s = camera_at(camera, t, easing)
-            for edge, (bx, by) in stamp_corners(x, y, w, h, ev["text"], s).items():
+            for edge, (bx, by) in stamp_corners(x, y, w, h, ev["text"], s, stamp_place).items():
                 fx, fy = (bx - cx) * s + W / 2, (by - cy) * s + H / 2
                 if not (0 <= fx <= W and 0 <= fy <= H):
                     errors.append(f"beat '{ev['beat']}': stamp '{ev['text']}' on '{ev['on']}' at "
@@ -1468,7 +1472,7 @@ def compile_timeline(sb: dict, world: dict, script: dict, words: list[Word], rec
     easing = world["motion"]["easing"]
     captions = [p for p in caption_pages(words) if not on_a_stamp(p, stamps)]
     spans = _subject_spans(events, cast, home_rects, looks, border, geo, duration_ms, easing)
-    off = texts_off_frame(events, camera, spans, looks, geo, easing)
+    off = texts_off_frame(events, camera, spans, looks, geo, easing, world.get("stamp_place"))
     maps = {cid: (_figure(el, looks[cid].aspect, script), rects[cid]) for cid, el in cast.items()
             if el["kind"] == "map_route"}
     off += map_names_off_frame(events, camera, maps, duration_ms, geo, easing)
