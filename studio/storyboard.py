@@ -1622,6 +1622,8 @@ def prepare_audio(tl: dict, ep_dir: Path) -> None:
 
     sfx_dir = ep_dir / "audio" / "sfx"
     sfx_dir.mkdir(parents=True, exist_ok=True)
-    for rel in {Path(e["src"]).relative_to("audio/sfx") for e in tl["sfx"]}:
+    for rel in {Path(e["src"]).relative_to("audio/sfx") for e in tl["sfx"]} - {None}:
+        if rel.parts[0] == "library":   # the channel's library: studio/library.py copied it already
+            continue
         (sfx_dir / rel).parent.mkdir(parents=True, exist_ok=True)
         shutil.copyfile(config.SFX_DIR / rel, sfx_dir / rel)

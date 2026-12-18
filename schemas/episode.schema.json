@@ -188,6 +188,17 @@
             "pattern": "^(none|crossfade_[0-9]{2,4}ms)$",
             "default": "none",
             "description": "How this chapter joins the one before it (the first chapter's is ignored)."
+          },
+          "mood": {
+            "enum": [
+              "tension",
+              "wonder",
+              "triumph",
+              "melancholy",
+              "investigation",
+              "calm"
+            ],
+            "description": "The chapter's music by mood: without `music`, a track from library/music/<mood>/ (studio/library.py). An empty folder means no music and a line in output/library_needs.md."
           }
         }
       }

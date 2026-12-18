@@ -16,8 +16,8 @@ import subprocess
 import sys
 from pathlib import Path
 
-from studio import (align, animatic, assemble, assets, audio, config, credits, domain, episode, lint, mix,
-                    shotplan, storyboard, verify)
+from studio import (align, animatic, assemble, assets, audio, config, credits, domain, episode, library, lint,
+                    mix, shotplan, storyboard, verify)
 
 ANIMATIC_WORKERS = 4  # Remotion stills rendered at once
 STAGES = ["validate", "assets", "align", "timeline", "render"]
@@ -171,6 +171,7 @@ def main() -> None:
     # each chapter: align, timeline, render --------------------------------------
     code = episode.code_hash()
     timelines: dict[str, dict] = {}
+    sfx_needs: dict[str, list[str]] = {}   # library event -> chapters that had no sound for it
     for ch in chosen:
         paths = chapter_paths(ch, fmt, ep.format, args.draft)
         board = boards[ch.id]
@@ -214,6 +215,8 @@ def main() -> None:
                 str((ch.dir / "audio" / "voice.wav").relative_to(ep_dir)) if voice else None, args.draft, fmt)
         except storyboard.StoryboardError as e:
             fail(f"{ch.id}: the storyboard does not fit the recorded timing", e.errors)
+        for event in library.add_event_sfx(tl, ep_dir, f"{ep.meta['slug']}/{ch.id}"):
+            sfx_needs.setdefault(event, []).append(ch.id)
         tl["input_hash"] = h
         if tl["world"].get("slate"):   # case-file metadata in the corner: the chapter's number and title
             tl["slate"] = f"{ep.chapters.index(ch) + 1:02d} · {ch.title}"
@@ -239,6 +242,12 @@ def main() -> None:
         silent.unlink()
         hash_file.write_text(h)
         print(f"[{ch.id}] render: {rel(paths['video'])}")
+    if ep.music_needs or sfx_needs:   # the build goes on without them; the owner fills the library
+        needs = ep_dir / "output" / "library_needs.md"
+        needs.parent.mkdir(parents=True, exist_ok=True)
+        needs.write_text(library.needs_report(ep.music_needs, sfx_needs), encoding="utf-8")
+        print(f"[audio] sound library: {len(ep.music_needs)} mood folders and {len(sfx_needs)} effect folders "
+              f"empty -> {rel(needs)}")
     if args.stage in ("align", "timeline"):
         return
 
