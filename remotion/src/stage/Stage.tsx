@@ -525,7 +525,9 @@ const Slate: React.FC<{tl: StageTimeline; ms: number; set: WorldSet}> = ({tl, ms
     : style.corner === 'top_right' ? {right: tl.width - r, top: t * 0.5} : {left: l, bottom: (tl.height - b) * 0.5};
   return (
     <div style={{position: 'absolute', ...pos, fontFamily: font.body, fontWeight: 600, fontSize: style.size, letterSpacing: 3,
-      textTransform: 'uppercase', color: set.ink_soft, opacity: style.opacity, whiteSpace: 'nowrap'}}>
+      textTransform: 'uppercase', color: set.ink_soft, opacity: style.opacity, whiteSpace: 'nowrap',
+      // stays legible over a light quote card that fills the frame: difference turns it dark on paper
+      mixBlendMode: 'difference'}}>
       {text}
     </div>
   );
