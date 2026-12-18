@@ -1402,6 +1402,26 @@ Plan v5 zamknięty. Dalej punkty z §12/§13, które nie wymagają kredytów ani
   bo lektor mówi wtedy „crosses the Atlantic”. Przekrój ma cztery warstwy gutaperki (źródło: „four layers”), a nie
   jedną. Okaz z Met jest datowany 1856–65, więc etykieta nie przypisuje go do 1858 („gift of Cyrus W. Field”).
 
+### 2026-12-18 — `blackfiles` runda 3: czas renderu, wymowa Kokoro, rim light (uwagi Kamila do `video_1.mp4`)
+- Diagnoza renderu (47,6 min za 20 s 720p): silnik to **EEVEE** (nie Cycles) na programowym GPU Mesa llvmpipe
+  (4 rdzenie CPU, brak karty), 16 próbek TAA, miękkie cienie, GTAO, bloom, DOF, bez denoisera. Na ujęcie:
+  route 154 kl. 888 s (5,6 s/kl.), shore 72 kl. 407 s, print 110 kl. 630 s, core 66 kl. 359 s, specimen 122 kl. 504 s
+  (3,9 s/kl.). Koszt to próbki TAA i ok. 1,1 s narzutu na każde wywołanie `render.render` (klatka po klatce).
+- Zmiana: ciąg klatek renderuje się jednym `render(animation=True)` (ruch z handlera `frame_change_pre`; klatki
+  identyczne z renderem pojedynczym, test), próbki szkicu 16 → 4, finału 32 → 8. Pomiar: 1,0–1,4 s/kl. przy
+  720p ze wszystkimi efektami (porównanie 4 vs 16 próbek: różnica niewidoczna poza lekkim pasmowaniem cieni, które
+  ziarno przykrywa). 1080p: ok. 2,5–2,7 s/kl. Ustawienia EEVEE (`soft_shadows`, `gtao`, `bloom`, `shadow_cube`,
+  `shadow_cascade`, `dof`, `volumetrics`) można wyłączać w `render.eevee` świata lub zadania.
+- Wymowa lektora szkicu: nowy `studio/tts_text.py` przed Kokoro — lata jako pary („eighteen fifty-eight”), daty
+  („the fifth of August”, „August fifth”), dekady („the eighteen fifties”); liczby, które nie są latami, bez zmian.
+  Nowy plik odcinka (kontrakt) `episodes/<slug>/pronunciation.json`: `{"Słowo": "IPA"}`; słowa z niego idą do
+  Kokoro jako fonemy (`is_phonemes`). Słowo, którego narracja nie zawiera, albo zły wpis = błąd. Pilot: Valentia →
+  `vəlˈɛnʃə` (va-LEN-sha; do potwierdzenia uchem). `script.json` się nie zmienia: wyrównanie dalej po tekście skryptu.
+- Rim light w ujęciu `hero` (wycinanka): sylwetka świecąca chłodną bielą tuż za zdjęciem, przesunięta w górę i w
+  prawo (cienka krawędź od strony światła) + plama światła za cokołem. Pole `rim` w `scenes.json` (domyślnie tak).
+- Ujęcia z ludźmi i miejscami (`place`): Kamil — „nie budujemy ludzi, statków ani architektury z prostych brył bpy”.
+  Kod `place` zostaje do decyzji A/B (modele CC0 z nowych hostów albo archiwalne ryciny w głębi); pilot go jeszcze używa.
+
 ## 11. Kiedy wrócić do mocniejszego modelu
 
 Sonnet powinien wystarczyć do M0–M7. Przełączenie ma sens tylko dla:

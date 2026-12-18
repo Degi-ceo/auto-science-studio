@@ -21,6 +21,9 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[2]))
 from studio.blender import geom  # noqa: E402
 
 TYPES = ("map", "document", "hero", "cutaway", "place")
+# EEVEE switches that cost time on a software GPU (Mesa llvmpipe); worlds/<id>.json render.eevee overrides
+EEVEE_DEFAULTS = {"soft_shadows": True, "gtao": True, "bloom": True, "shadow_cube": 1024, "shadow_cascade": 2048,
+                  "dof": True, "volumetrics": True}
 
 
 # --- scene ------------------------------------------------------------------------------------------
@@ -37,14 +40,16 @@ def setup_render(world: dict, r: dict) -> bpy.types.Scene:
     sc.render.fps = r["fps"]
     sc.render.image_settings.file_format = "PNG"
     sc.render.image_settings.color_mode = "RGB"
+    ee = {**EEVEE_DEFAULTS, **world["render"].get("eevee", {}), **r.get("eevee", {})}
     sc.eevee.taa_render_samples = r["samples"]
-    sc.eevee.use_bloom = bool(world["render"].get("bloom"))
+    sc.eevee.use_bloom = bool(world["render"].get("bloom")) and ee["bloom"]
     sc.eevee.bloom_threshold = 1.2
     sc.eevee.bloom_intensity = 0.06
-    sc.eevee.use_soft_shadows = True
-    sc.eevee.shadow_cube_size = "1024"
-    sc.eevee.shadow_cascade_size = "2048"
-    sc.eevee.use_gtao = True
+    sc.eevee.use_soft_shadows = ee["soft_shadows"]
+    sc.eevee.shadow_cube_size = str(ee["shadow_cube"])
+    sc.eevee.shadow_cascade_size = str(ee["shadow_cascade"])
+    sc.eevee.use_gtao = ee["gtao"]
+    sc["bf_eevee"] = ee
     sc.view_settings.view_transform = "AgX"
     sc.view_settings.look = "AgX - Medium High Contrast"
     w = bpy.data.worlds.new("bf_world")
@@ -151,6 +156,8 @@ def grid_floor(world: dict) -> None:
 
 def haze(density: float) -> None:
     """Thin even fog in the world volume: far things go pale, lights get a soft halo."""
+    if not bpy.context.scene.get("bf_eevee", {}).get("volumetrics", True) or density <= 0:
+        return
     w = bpy.context.scene.world
     nt = w.node_tree
     vol = nt.nodes.new("ShaderNodeVolumePrincipled")
@@ -443,6 +450,8 @@ def build_hero(world: dict, shot: dict, job: dict):
         ob.scale = (w_m, obj_h, 1)
         ob.rotation_euler = (math.radians(90), 0, 0)
         ob.data.materials.append(image_material("bf_hero", a["path"], alpha=True, rough=0.55))
+        if shot.get("rim", True):
+            rim_light(world, a["path"], w_m, obj_h, 0.5 + obj_h / 2)
     else:
         bpy.ops.mesh.primitive_uv_sphere_add(radius=obj_h / 2, location=(0, 0, 0.5 + obj_h / 2))
         bpy.context.object.data.materials.append(cmat)
@@ -457,6 +466,52 @@ def build_hero(world: dict, shot: dict, job: dict):
         k = geom.smooth(t / 0.35)
         title.location = (0, 6.0 + (1 - k) * 2.0, 2.3)
     return base, update
+
+
+def rim_light(world: dict, path: str, w_m: float, h_m: float, z: float) -> None:
+    """A back light for a flat cut-out: a light can't reach the photo's edge from behind, so the edge it
+    would catch is drawn: the same silhouette, glowing, a hair behind and offset up and to the light's side;
+    the front cut-out covers all of it but a thin rim. A cool pool of light on the floor behind the plinth
+    separates the dark object from the dark set."""
+    r = world.get("rim", {})
+    color = r.get("color", "#CFDDF2")
+    off = r.get("offset", 0.006)
+    m = bpy.data.materials.new("bf_rim")
+    m.use_nodes = True
+    nt = m.node_tree
+    for n in list(nt.nodes):
+        nt.nodes.remove(n)
+    tex = nt.nodes.new("ShaderNodeTexImage")
+    tex.image = bpy.data.images.load(path, check_existing=True)
+    em = nt.nodes.new("ShaderNodeEmission")
+    em.inputs["Color"].default_value = (*geom.hex_rgb(color), 1)
+    em.inputs["Strength"].default_value = r.get("strength", 2.2)
+    tr = nt.nodes.new("ShaderNodeBsdfTransparent")
+    mix = nt.nodes.new("ShaderNodeMixShader")
+    out = nt.nodes.new("ShaderNodeOutputMaterial")
+    nt.links.new(tex.outputs["Alpha"], mix.inputs["Fac"])
+    nt.links.new(tr.outputs[0], mix.inputs[1])
+    nt.links.new(em.outputs[0], mix.inputs[2])
+    nt.links.new(mix.outputs[0], out.inputs["Surface"])
+    m.blend_method = "CLIP"
+    m.shadow_method = "NONE"
+    m.alpha_threshold = 0.5
+    bpy.ops.mesh.primitive_plane_add(size=1, location=(off * h_m, 0.04, z + off * h_m))
+    ob = bpy.context.object
+    ob.name = "bf_rim"
+    ob.scale = (w_m, h_m, 1)
+    ob.rotation_euler = (math.radians(90), 0, 0)
+    ob.data.materials.append(m)
+    data = bpy.data.lights.new("bf_rim_pool", "SPOT")
+    data.energy = r.get("pool_w", 1600)
+    data.spot_size = math.radians(48)
+    data.spot_blend = 0.8
+    data.shadow_soft_size = 1.0
+    data.color = geom.hex_rgb(color)
+    li = bpy.data.objects.new("bf_rim_pool", data)
+    bpy.context.collection.objects.link(li)
+    li.location = (1.2, 4.5, 6.5)
+    li.rotation_euler = geom.look_rotation(li.location, (0, 2.2, 0))
 
 
 def half_tube(name: str, r_in: float, r_out: float, length: float, mat, x0: float) -> bpy.types.Object:
@@ -796,6 +851,9 @@ BUILDERS = {"map": build_map, "document": build_document, "hero": build_hero, "c
             "place": build_place}
 
 
+T0 = __import__("time").time()
+
+
 def run(job: dict) -> int:
     world, shot, r = job["world"], job["shot"], job["render"]
     if shot["type"] not in BUILDERS:
@@ -807,7 +865,7 @@ def run(job: dict) -> int:
         grid_floor(world)
     base, update = BUILDERS[shot["type"]](world, shot, job)
     cam = camera(shot.get("lens", 35))
-    dof = world.get("camera", {}).get("dof", False)
+    dof = world.get("camera", {}).get("dof", False) and bool(sc["bf_eevee"]["dof"])
     cam.data.dof.use_dof = dof
     cam.data.dof.aperture_fstop = shot.get("fstop", base.get("fstop", world.get("camera", {}).get("fstop", 2.8)))
     cm = shot.get("camera", {"move": "push", "amount": 0.12})
@@ -815,20 +873,42 @@ def run(job: dict) -> int:
     out.mkdir(parents=True, exist_ok=True)
     n = r["frames"]
     frames = r.get("only") or list(range(n))
-    written = 0
-    for f in frames:
+    import time
+
+    def pose(f: int) -> None:
         t = f / max(1, n - 1)
         update(t, f / r["fps"])
         eye, tgt = geom.camera_pose(cm["move"], cm.get("amount", 0.12), t, base)
         cam.location = eye
         cam.rotation_euler = geom.look_rotation(eye, tgt)
         if dof:
-            fp = base.get("focus", tgt)
-            cam.data.dof.focus_distance = max(0.2, math.dist(eye, fp))
-        sc.frame_set(f)
-        sc.render.filepath = str(out / f"{f:05d}.png")
-        bpy.ops.render.render(write_still=True)
-        written += (out / f"{f:05d}.png").exists()
+            cam.data.dof.focus_distance = max(0.2, math.dist(eye, base.get("focus", tgt)))
+
+    clock = {"t": time.time()}
+    print(f"[scene_builder] setup {clock['t'] - T0:.2f}s", flush=True)
+
+    def tick(f: int) -> None:
+        now = time.time()
+        print(f"[scene_builder] frame {f} {now - clock['t']:.2f}s", flush=True)
+        clock["t"] = now
+
+    if len(frames) > 1 and frames == list(range(frames[0], frames[-1] + 1)):
+        # one animation render: EEVEE keeps its engine, shaders and shadow maps between frames, instead of
+        # starting a new render per frame; the motion is set by a frame handler, so frame N is the same
+        # picture as a still at frame N
+        bpy.app.handlers.frame_change_pre.append(lambda scene, *a: pose(scene.frame_current))
+        bpy.app.handlers.render_post.append(lambda scene, *a: tick(scene.frame_current))
+        sc.frame_start, sc.frame_end = frames[0], frames[-1]
+        sc.render.filepath = str(out / "#####")
+        bpy.ops.render.render(animation=True)
+    else:
+        for f in frames:
+            pose(f)
+            sc.frame_set(f)
+            sc.render.filepath = str(out / f"{f:05d}.png")
+            bpy.ops.render.render(write_still=True)
+            tick(f)
+    written = sum((out / f"{f:05d}.png").exists() for f in frames)
     if written != len(frames):
         print(f"[scene_builder] wrote {written} of {len(frames)} frames", file=sys.stderr)
         return 1

@@ -395,3 +395,22 @@ def test_scene_builder_renders_a_place_with_its_red_key_building(tmp_path):
     pipeline.run_blender(job, tmp_path / "job.json")
     a = np.asarray(Image.open(tmp_path / "f" / "00005.png").convert("RGB"), dtype=int)
     assert ((a[..., 0] - a[..., 1] > 60) & (a[..., 0] > 120)).any()   # the outline and the cable
+
+
+# --- round 3: render speed ---------------------------------------------------------------------------
+
+@pytest.mark.skipif(not shutil.which("blender"), reason="Blender is not installed")
+def test_a_run_of_frames_renders_as_one_animation_with_the_same_pictures(tmp_path):
+    """Contiguous frames go through one render(animation=True) call (about 4x faster on the CPU); the
+    pictures must match frames rendered one by one."""
+    shot = {"id": "t", "type": "cutaway", "camera": {"move": "orbit", "amount": 0.3},
+            "layers": [{"name": "core", "r": 0.2, "accent": True}, {"name": "jacket", "r": 0.4}]}
+    base = {"width": 160, "height": 90, "fps": 24, "samples": 1, "frames": 10}
+    run = {"world": WORLD, "shot": shot, "assets": {}, "render": {**base, "only": [3, 4, 5], "out": str(tmp_path / "a")}}
+    one = {"world": WORLD, "shot": shot, "assets": {}, "render": {**base, "only": [5], "out": str(tmp_path / "s")}}
+    pipeline.run_blender(run, tmp_path / "run.json")
+    pipeline.run_blender(one, tmp_path / "one.json")
+    assert all((tmp_path / "a" / f"{f:05d}.png").exists() for f in (3, 4, 5))
+    a = np.asarray(Image.open(tmp_path / "a" / "00005.png").convert("RGB"), dtype=int)
+    s = np.asarray(Image.open(tmp_path / "s" / "00005.png").convert("RGB"), dtype=int)
+    assert np.abs(a - s).mean() < 2

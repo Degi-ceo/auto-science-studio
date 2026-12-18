@@ -28,7 +28,7 @@ import numpy as np
 from jsonschema import Draft7Validator
 from PIL import Image, ImageDraw, ImageFont
 
-from studio import align, assets, audio, config, domain, mix, sound_gen
+from studio import align, assets, audio, config, domain, mix, sound_gen, tts_text
 from studio.blender import audit_scene, geom
 
 SCHEMA = config.ROOT_DIR / "schemas" / "scenes.schema.json"
@@ -143,9 +143,15 @@ def cold_open_problems(scenes: dict, view: dict) -> list[str]:
 
 # --- 4. voice ---------------------------------------------------------------------------------------
 
-def draft_voice(view: dict, dest: Path, spec: dict) -> Path:
+def draft_voice(view: dict, dest: Path, spec: dict, lexicon: dict | None = None) -> Path:
     """A local, free voice (Kokoro-82M, Apache 2.0, ONNX on the CPU) so a draft has a natural read and real
-    timing: one take per block, a short breath between blocks. 0 credits. Missing model = error."""
+    timing: one take per block, a short breath between blocks. 0 credits. Missing model = error.
+    Dates and years are spelled out first (tts_text.spoken); words in the episode's pronunciation.json are
+    spliced in as IPA."""
+    lexicon = lexicon or {}
+    unused = tts_text.unused_entries([b["narration"] for b in view["blocks"]], lexicon)
+    if unused:
+        raise PipelineError([f"pronunciation.json has words the narration never says: {', '.join(unused)}"])
     paths = {k: KOKORO_DIR / v for k, v in KOKORO_FILES.items()}
     missing = [p.name for p in paths.values() if not p.exists()]
     if missing:
@@ -158,8 +164,14 @@ def draft_voice(view: dict, dest: Path, spec: dict) -> Path:
         raise PipelineError(["kokoro-onnx is not installed (.venv/bin/pip install -r requirements.txt)"])
     k = Kokoro(str(paths["model"]), str(paths["voices"]))
     parts, sr = [], 24000
+    lang = spec.get("lang", "en-us")
     for b in view["blocks"]:
-        x, sr = k.create(b["narration"], voice=spec["voice"], speed=spec.get("speed", 1.0), lang=spec.get("lang", "en-us"))
+        text = tts_text.spoken(b["narration"])
+        if lexicon:
+            phon = tts_text.with_lexicon(text, lexicon, lambda s: k.tokenizer.phonemize(s, lang))
+            x, sr = k.create(phon, voice=spec["voice"], speed=spec.get("speed", 1.0), lang=lang, is_phonemes=True)
+        else:
+            x, sr = k.create(text, voice=spec["voice"], speed=spec.get("speed", 1.0), lang=lang)
         parts += [np.asarray(x, np.float32), np.zeros(int(spec.get("gap_s", 0.3) * sr), np.float32)]
     pcm = (np.clip(np.concatenate(parts), -1, 32767 / 32768) * 32768).astype("<i2")
     dest.parent.mkdir(parents=True, exist_ok=True)
@@ -528,7 +540,11 @@ def build_chapter(ep, ch, draft: bool, stills_only: bool = False, log=print) -> 
     if src is None:
         if not draft:
             raise PipelineError([f"{ch.id}: no voiceover file; add one, or build with --draft (local Kokoro voice)"])
-        src = draft_voice(ch.view, ch.dir / "audio" / "voice_kokoro.wav", world["voice"])
+        try:
+            lexicon = tts_text.load_lexicon(ep.dir / "pronunciation.json")
+        except tts_text.LexiconError as e:
+            raise PipelineError([str(e)])
+        src = draft_voice(ch.view, ch.dir / "audio" / "voice_kokoro.wav", world["voice"], lexicon)
         draft_voice_used = True
     wav = ch.dir / "audio" / "voice.wav"
     try:

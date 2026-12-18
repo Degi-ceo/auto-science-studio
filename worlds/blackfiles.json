@@ -65,12 +65,12 @@
     "draft": {
       "width": 1280,
       "height": 720,
-      "samples": 16
+      "samples": 4
     },
     "final": {
       "width": 1920,
       "height": 1080,
-      "samples": 32
+      "samples": 8
     },
     "bloom": true,
     "max_s_per_frame": 6.0
