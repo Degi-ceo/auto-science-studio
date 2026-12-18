@@ -21,7 +21,7 @@ Before choosing any picture, list who and what the chapter is about and let the 
 - It reads the script's `people` and `objects` (add them to script.json if missing; without them it
   guesses names from the narration and says so) and searches the domain's providers (Met, Commons,
   Archive) for each one.
-- Every person named three times or more gets a portrait on screen, or the build warns
+- Every person named twice or more in a chapter gets a portrait on screen (a label with the name is not one), or the build warns
   ("named N times and never shown"). Pick from the pool's `source` blocks; for an entity with no
   candidate, widen its `query`, then use `find_assets` below.
 - The same picture at most twice an episode: when a chapter needs the person again, take another

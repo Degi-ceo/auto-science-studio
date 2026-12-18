@@ -11,7 +11,7 @@
    list of entities with no candidate (a person named in the story and never shown is the commonest gap).
 
 The plan-storyboard skill reads cast_pool.json in its first step. `unshown()` is also the validate stage's
-check of a finished storyboard: someone the narration names three times or more who never appears.
+check of a finished storyboard: someone the narration names twice or more who never appears in a picture.
 Nothing here downloads a file or chooses a picture; the planner chooses, the build fetches and checks licences.
 """
 import argparse
@@ -27,7 +27,8 @@ from studio.sources.http import FetchError
 SENTENCE_START = re.compile(r"(?:^|[.!?]\s+|[—:]\s*)$")
 NAME_RUN = re.compile(r"\b(?:[A-Z][a-z]+|[A-Z]\.)(?:\s+(?:of|de|van|von|the)?\s*[A-Z][a-z]+)+\b")
 NOT_NAMES = {"The", "A", "An", "And", "But", "In", "On", "At", "By", "It", "This", "That", "Then", "So", "When"}
-MIN_MENTIONS_UNSHOWN = 3
+MIN_MENTIONS_UNSHOWN = 2
+PICTURE_KINDS = ("print", "cutout", "footage", "drawing")
 
 
 @dataclass
@@ -105,18 +106,25 @@ def search(ents: list[Entity], providers: list[str], limit: int, offline: bool) 
 
 def unshown(blocks: list[dict], board: dict, people: list[str] | None = None,
             min_mentions: int = MIN_MENTIONS_UNSHOWN) -> list[str]:
-    """People the narration names at least `min_mentions` times whom no cast element shows (by id, caption or
-    source target). A story about Cyrus Field that never shows Cyrus Field."""
+    """People with no picture in the cast (print, cutout, footage, drawing, matched by id, caption or source)
+    whom the chapter either names at least `min_mentions` times (full name or surname) or puts on screen as
+    words: a label or title card with their name standing in for their face (longform_test_atlantic_cable:
+    beats 'thomson' and 'white' showed only the names THOMSON and WHITEHOUSE)."""
     text = " ".join(b["narration"] for b in blocks)
     names = people if people is not None else guess_names(blocks)
-    shown = " ".join(" ".join(str(x) for x in (el["id"], el.get("caption", ""), el.get("text", ""),
-                                               el.get("source", {}).get("target", "")))
-                     for el in board["cast"]).lower()
+    pictured = " ".join(" ".join(str(x) for x in (el["id"], el.get("caption", ""), el.get("source", {}).get("target", "")))
+                        for el in board["cast"] if el["kind"] in PICTURE_KINDS).lower()
+    written = " ".join(str(el.get("text", "")) for el in board["cast"] if el["kind"] not in PICTURE_KINDS).lower()
     out = []
     for name in names:
-        n = len(re.findall(re.escape(name), text))
         surname = name.split()[-1].lower()
-        if n >= min_mentions and surname not in shown:
+        if surname in pictured:
+            continue
+        n = len(re.findall(rf"\b{re.escape(name.split()[-1])}\b", text))
+        if surname in written:
+            out.append(f"'{name}' is on screen only as words (a label or title with the name), never as a "
+                       "picture; find a portrait (python -m studio.cast_pool)")
+        elif n >= min_mentions:
             out.append(f"'{name}' is named {n} times and never shown; find a portrait (python -m studio.cast_pool)")
     return out
 

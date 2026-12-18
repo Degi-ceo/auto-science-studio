@@ -1513,8 +1513,8 @@ def compile_timeline(sb: dict, world: dict, script: dict, words: list[Word], rec
     maps = {cid: (_figure(el, looks[cid].aspect, script), rects[cid]) for cid, el in cast.items()
             if el["kind"] == "map_route"}
     off += map_names_off_frame(events, camera, maps, duration_ms, geo, easing)
-    if off:
-        raise StoryboardError(off)
+    if off:   # with the errors found so far: one run lists every problem, not the first kind of them
+        raise StoryboardError(errors + off)
     if geo.captions == "burned":
         ends = {b["id"]: b["end_ms"] for b in beats}
         captions = place_captions(captions, camera, spans, geo, caption_metrics(world["captions"]), easing,

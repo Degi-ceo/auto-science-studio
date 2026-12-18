@@ -38,7 +38,9 @@ def test_a_person_named_again_and_again_and_never_shown():
     board = {"cast": [{"id": "ship", "kind": "print", "caption": "Great Eastern, 1866",
                        "source": {"type": "commons_photo", "target": "File:Great Eastern.jpg"}}]}
     warns = cast_pool.unshown(BLOCKS, board)
-    assert any("'Cyrus Field' is named 4 times" in w for w in warns)
+    assert any("'Cyrus Field' is named 5 times" in w for w in warns)
+    board["cast"].append({"id": "name", "kind": "label", "text": "CYRUS FIELD"})   # a name is not a portrait
+    assert any("'Cyrus Field' is on screen only as words" in w for w in cast_pool.unshown(BLOCKS, board))
     board["cast"].append({"id": "field", "kind": "cutout", "caption": "Cyrus Field",
                           "source": {"type": "commons_photo", "target": "File:Cyrus West Field.jpg"}})
     assert cast_pool.unshown(BLOCKS, board) == []
