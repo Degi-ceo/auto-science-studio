@@ -14,14 +14,6 @@
   },
   "cast": [
     {
-      "id": "ships",
-      "kind": "print",
-      "source": {
-        "type": "commons_photo",
-        "target": "File:The Niagara, Valorous, Gordon and Agamemnon laying the cable at mid-ocean RMG PU6212.tiff"
-      }
-    },
-    {
       "id": "harbour",
       "kind": "print",
       "source": {
@@ -46,6 +38,20 @@
           "y": 0.16,
           "w": 0.85,
           "h": 0.72
+        }
+      }
+    },
+    {
+      "id": "agamemnon",
+      "kind": "print",
+      "source": {
+        "type": "met_object",
+        "target": "383810",
+        "crop": {
+          "x": 0.012,
+          "y": 0.015,
+          "w": 0.976,
+          "h": 0.97
         }
       }
     }
@@ -109,7 +115,7 @@
     {
       "id": "shore",
       "type": "parallax_scene",
-      "at": "2:The",
+      "at": "2:At",
       "cast": "harbour",
       "title": "Valentia",
       "title_y": 0.27,
@@ -139,27 +145,29 @@
       "ambience": "ocean"
     },
     {
-      "id": "print",
-      "type": "document",
-      "at": "2:crosses",
-      "cast": "ships",
-      "mark": {
-        "x": 0.565,
-        "y": 0.955,
-        "w": 0.335,
-        "h": 0.032,
-        "kind": "underline"
-      },
-      "mark_at": 0.35,
-      "camera": {
-        "move": "push",
-        "amount": 0.18
-      },
+      "id": "agamemnon",
+      "type": "print_move",
+      "at": "2:paid",
+      "cast": "agamemnon",
+      "keys": [
+        {
+          "x": 0.3,
+          "y": 0.1,
+          "w": 0.7
+        },
+        {
+          "at": "2:ocean",
+          "x": 0.08,
+          "y": 0.42,
+          "w": 0.6
+        }
+      ],
+      "drift": 0.06,
       "hud": {
-        "title": "Laying the cable at mid-ocean",
-        "sub": "Niagara and Agamemnon · RMG print"
+        "title": "H.M.S. Agamemnon laying the cable, 1858",
+        "sub": "R. C. Dudley, The Met"
       },
-      "ambience": "vault_hum"
+      "ambience": "ocean"
     },
     {
       "id": "core",

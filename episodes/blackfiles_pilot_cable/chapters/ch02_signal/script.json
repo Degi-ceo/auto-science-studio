@@ -3,16 +3,17 @@
     {
       "id": 1,
       "chapter": "The signal",
-      "narration": "Within a week, the wire speaks.",
+      "narration": "August the sixteenth. The first official message comes through.",
       "claims": [
         {
-          "text": "The first test message was read at Valentia on 12 August 1858, a week after the landing.",
+          "text": "The first official message went through the cable on 16 August 1858.",
           "source_id": "wiki_cable",
-          "quote": "The first was successfully read at Valentia on 12 August and in Newfoundland on 13 August."
+          "quote": "Further test and configuration messages followed until 16 August, when the first official message was sent via the cable:"
         },
         {
-          "text": "A Met watercolour shows the Telegraph House at Trinity Bay, Newfoundland, in 1857–58.",
-          "source_id": "met_383808"
+          "text": "The first official message read: Europe and America are united by telegraph.",
+          "source_id": "wiki_cable",
+          "quote": "Europe and America are united by telegraph. Glory to God in the highest; on earth peace, good will towards men."
         }
       ]
     },
@@ -52,12 +53,16 @@
     {
       "id": 4,
       "chapter": "The signal",
-      "narration": "At Valentia, Wildman Whitehouse drives up to two thousand volts down the line.",
+      "narration": "Wildman Whitehouse drives up to two thousand volts down the line.",
       "claims": [
         {
-          "text": "At Valentia, Whitehouse tried to drive up to 2,000 volts through the cable.",
+          "text": "Whitehouse tried to drive up to 2,000 volts through the cable.",
           "source_id": "wiki_cable",
           "quote": "The effects of the cable's poor handling and design, and Whitehouse's repeated attempts to drive up to 2,000 volts through the cable, compromised the cable's insulation."
+        },
+        {
+          "text": "The Met holds a mounted Specimen of the Atlantic Cable, object 7706.",
+          "source_id": "met_7706"
         }
       ]
     },
@@ -70,18 +75,13 @@
           "text": "The insulation deteriorated and the cable failed in September 1858.",
           "source_id": "wiki_cable",
           "quote": "In September 1858, after several days of progressive deterioration of the insulation, the cable failed altogether."
-        },
-        {
-          "text": "732 messages passed before the cable failed.",
-          "source_id": "wiki_cable",
-          "quote": "A total of 732 messages were passed before the cable failed."
         }
       ]
     },
     {
       "id": 6,
       "chapter": "The signal",
-      "narration": "In 1866, the Great Eastern lays a new cable. This time, it holds. Since then, the two continents have stayed connected.",
+      "narration": "In 1866, the Great Eastern lays a new cable. This time, it holds.",
       "claims": [
         {
           "text": "In July 1866 the Great Eastern laid a third cable to Heart's Content, Newfoundland, put into service on 27 July.",
@@ -89,13 +89,12 @@
           "quote": "In July 1866 a third cable was laid from The Anglo-American Cable house on the Telegraph Field, Foilhommerum.  On July 13, Great Eastern steamed westward to Heart's Content, Newfoundland, and on July 27 the successful connection was put into service."
         },
         {
-          "text": "There has been a permanent cable connection since 1866.",
-          "source_id": "wiki_cable",
-          "quote": "Since 1866, there has been a permanent cable connection between the continents."
-        },
-        {
           "text": "A Met watercolour shows the deck of the Great Eastern and its cable gear in 1866.",
           "source_id": "met_383835"
+        },
+        {
+          "text": "A Met oil sketch by R. C. Dudley shows Heart's Content on 8 September 1866, the day the cable work of 1865 and 1866 was completed.",
+          "source_id": "met_364368"
         }
       ]
     }

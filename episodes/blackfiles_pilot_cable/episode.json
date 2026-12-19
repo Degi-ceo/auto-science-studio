@@ -27,16 +27,6 @@
       "url": "https://www.metmuseum.org/art/collection/search/7708",
       "type": "url"
     },
-    "commons_mid_ocean": {
-      "citation": "The Niagara, Valorous, Gordon and Agamemnon laying the cable at mid-ocean, Royal Museums Greenwich PU6212 (Wikimedia Commons, public domain)",
-      "url": "https://commons.wikimedia.org/wiki/File:The_Niagara,_Valorous,_Gordon_and_Agamemnon_laying_the_cable_at_mid-ocean_RMG_PU6212.tiff",
-      "type": "url"
-    },
-    "met_383808": {
-      "citation": "Robert Charles Dudley, Trinity Bay, Newfoundland: Exterior View of the Telegraph House in 1857–58 (1865–66), The Metropolitan Museum of Art, 383808",
-      "url": "https://www.metmuseum.org/art/collection/search/383808",
-      "type": "url"
-    },
     "met_655617": {
       "citation": "Currier & Ives, Burning of the City Hall New York, on the night of the 17th August 1858 (1858), The Metropolitan Museum of Art, 655617",
       "url": "https://www.metmuseum.org/art/collection/search/655617",
@@ -45,6 +35,21 @@
     "met_383835": {
       "citation": "Robert Charles Dudley, Deck of the Great Eastern, the Cable Trough, etc., 1866 (1865–66), The Metropolitan Museum of Art, 383835",
       "url": "https://www.metmuseum.org/art/collection/search/383835",
+      "type": "url"
+    },
+    "met_383810": {
+      "citation": "Robert Charles Dudley, H.M.S. Agamemnon Laying the Atlantic Telegraph Cable in 1858: a Whale Crosses the Line (1865–66), The Metropolitan Museum of Art, 383810",
+      "url": "https://www.metmuseum.org/art/collection/search/383810",
+      "type": "url"
+    },
+    "met_7706": {
+      "citation": "Specimen of the Atlantic Cable (1856–65), The Metropolitan Museum of Art, 7706",
+      "url": "https://www.metmuseum.org/art/collection/search/7706",
+      "type": "url"
+    },
+    "met_364368": {
+      "citation": "Robert Charles Dudley, September 8th at Heart's Content, the day of the successful termination of the work of laying, recovering, completing and testing the Atlantic Telegraph Cables of 1865 and 1866 (1866), The Metropolitan Museum of Art, 364368",
+      "url": "https://www.metmuseum.org/art/collection/search/364368",
       "type": "url"
     }
   },
@@ -61,7 +66,7 @@
     }
   ],
   "publish": {
-    "summary": "TEST EPISODE (blackfiles / Blender pilot, draft Kokoro voice, procedural sound). About a minute: the first Atlantic telegraph cable lands at Valentia in August 1858, speaks, is burned out within weeks, and is replaced in 1866.",
+    "summary": "TEST EPISODE (blackfiles / Blender pilot, ElevenLabs voice, procedural sound). About a minute: the first Atlantic telegraph cable lands at Valentia in August 1858, speaks, is burned out within weeks, and is replaced in 1866.",
     "tags": [
       "Atlantic cable",
       "telegraph",
@@ -71,17 +76,21 @@
     ],
     "synthetic": [
       {
-        "what": "3D scenes rendered from code (Blender), archive prints placed in them",
-        "tool": "Blender"
+        "what": "3D scenes rendered from code (Blender), archive prints placed in them; camera moves over archive prints",
+        "tool": "Blender, Pillow"
       },
       {
-        "what": "draft narration voice (Kokoro, local) and procedural music, ambience and hits",
-        "tool": "kokoro-onnx, numpy"
+        "what": "narration voice (ElevenLabs, voice Adrian) and procedural music, ambience and hits",
+        "tool": "ElevenLabs, numpy"
+      },
+      {
+        "what": "telegraph tape with the text of the first official message, a reconstruction",
+        "tool": "Pillow"
       }
     ],
     "altered_content": false,
     "before_public": [
-      "TEST: draft Kokoro voice; record a real voiceover before anything is published."
+      "TEST: synthetic narration voice; label it as AI voice where the platform asks."
     ]
   }
 }

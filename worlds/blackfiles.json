@@ -49,7 +49,10 @@
     "font_license": "SIL Open Font License 1.1 (Inter, Rasmus Andersson)",
     "font_url": "https://github.com/rsms/inter",
     "title_color": "#F2F3F5",
-    "small_color": "#9AA1AB"
+    "small_color": "#9AA1AB",
+    "mono_font": "/usr/share/fonts/truetype/freefont/FreeMonoBold.ttf",
+    "mono_license": "GNU GPL v3 with font exception (GNU FreeFont)",
+    "mono_url": "https://www.gnu.org/software/freefont/"
   },
   "hud": {
     "line_color": "#E53935",
@@ -110,6 +113,21 @@
       "highlight": "#D9DCE1",
       "pool": 0.5,
       "pool_dark": 0.7
+    }
+  },
+  "flat": {
+    "paper": "#E6DCC3",
+    "ink": "#221E19",
+    "desk": "#0E0D0C",
+    "hand": 0.004,
+    "grade": {
+      "saturation": 0.82,
+      "warm": [
+        1.03,
+        1.0,
+        0.93
+      ],
+      "lift": 0.035
     }
   }
 }

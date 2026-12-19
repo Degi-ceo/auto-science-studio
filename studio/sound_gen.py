@@ -25,7 +25,7 @@ from studio import config
 from studio.audio import SR
 
 CACHE = config.CACHE_DIR / "sfx"
-AMBIENCES = ("street_rain", "tunnel", "vault_hum", "ocean", "hall")
+AMBIENCES = ("street_rain", "tunnel", "vault_hum", "ocean", "hall", "telegraph", "crowd", "fire")
 HITS = ("boom", "whoosh", "click")
 
 
@@ -161,6 +161,37 @@ def ambience(kind: str, dur_s: float, seed: int = 1) -> np.ndarray:
             elif kind == "ocean":
                 swell = 0.55 + 0.45 * np.sin(2 * np.pi * 0.11 * t + c * 0.7) ** 2
                 x = _band(_brown(n, rng), 60, 900) * swell + _band(w, 600, 3000) * swell ** 3 * 0.25
+            elif kind == "telegraph":
+                # a printing telegraph: dry clicks in uneven bursts over a low room tone
+                x = _band(_brown(n, rng), 40, 300) * 0.15
+                tick = np.exp(-np.arange(int(0.02 * SR)) / (0.0025 * SR))
+                at = 0.0
+                while at < dur_s:
+                    burst = rng.integers(2, 7)
+                    for _ in range(burst):
+                        i = int(at * SR)
+                        if i >= n:
+                            break
+                        m = min(n - i, len(tick))
+                        body = np.sin(2 * np.pi * rng.uniform(1800, 2600) * np.arange(m) / SR)
+                        x[i:i + m] += tick[:m] * body * rng.uniform(0.5, 1.0)
+                        at += rng.uniform(0.07, 0.13)
+                    at += rng.uniform(0.15, 0.5)
+            elif kind == "crowd":
+                # many voices far off: formant-band noise with slow swells and the odd cheer
+                swell = 0.6 + 0.4 * np.sin(2 * np.pi * 0.17 * t + c) * np.sin(2 * np.pi * 0.05 * t + 2 * c)
+                x = (_band(w, 300, 900) * 0.6 + _band(rng.standard_normal(n), 1000, 2600) * 0.3) * swell
+                for i in rng.integers(0, n, max(1, int(dur_s / 2.5))):
+                    m = min(n - i, int(0.9 * SR))
+                    env = np.sin(np.pi * np.arange(m) / m) ** 2
+                    x[i:i + m] += _band(rng.standard_normal(m), 500, 2000) * env * 0.8
+            elif kind == "fire":
+                # a roar and crackle
+                x = _band(_brown(n, rng), 30, 250) * 0.6
+                for i in rng.integers(0, n, int(dur_s * 25)):
+                    m = min(n - i, 300)
+                    x[i:i + m] += rng.uniform(0.2, 1) * np.exp(-np.arange(m) / 25) * rng.standard_normal(m)
+                x = x + _band(w, 2000, 7000) * 0.05
             else:  # hall
                 x = _band(w, 120, 900) * 0.25 + _band(_brown(n, rng), 30, 120) * 0.4
             ch.append(x)
@@ -220,6 +251,15 @@ def layers_for_film(dur_s: float, spans: list[dict], hits: list[dict], levels: d
     n = int(round(dur_s * SR))
     mus = np.zeros((n, 2), np.float32)
     place(mus, music(dur_s), 0.0, db(levels["music_db"]) / 0.5)
+    for sp in spans:  # a hush: the music drops out for the shot (a beat of quiet), fading 0.25 s each way
+        if sp.get("hush"):
+            env = np.ones(n, np.float32)
+            a, b = int(sp["start_s"] * SR), int(sp["end_s"] * SR)
+            f = int(0.25 * SR)
+            env[max(0, a - f):a] = np.linspace(1, 0, a - max(0, a - f))
+            env[a:b] = 0
+            env[b:min(n, b + f)] = np.linspace(0, 1, min(n, b + f) - b)
+            mus *= env[:, None]
     amb = np.zeros((n, 2), np.float32)
     xf = 0.6
     for sp in spans:

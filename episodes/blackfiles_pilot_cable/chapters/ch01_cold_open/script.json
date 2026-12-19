@@ -20,16 +20,21 @@
     {
       "id": 2,
       "chapter": "Cold open",
-      "narration": "The Agamemnon lands the end of a wire that crosses the Atlantic, all the way to Newfoundland.",
+      "narration": "At Knightstown, the Agamemnon lands the end of a wire, paid out from the middle of the ocean. The other end is in Newfoundland.",
       "claims": [
+        {
+          "text": "The shore end was landed at Knightstown.",
+          "source_id": "wiki_cable",
+          "quote": "Agamemnon arrived at Valentia Island on 5 August; the shore end was landed at Knightstown and laid to the nearby cable house."
+        },
         {
           "text": "Agamemnon paid the cable out towards Valentia Island, Niagara towards Newfoundland.",
           "source_id": "wiki_cable",
           "quote": "Agamemnon payed out eastwards towards Valentia Island, and Niagara westward towards Newfoundland."
         },
         {
-          "text": "A print shows the Niagara and the Agamemnon laying the cable at mid-ocean.",
-          "source_id": "commons_mid_ocean"
+          "text": "A Met watercolour by R. C. Dudley shows H.M.S. Agamemnon laying the Atlantic cable in 1858.",
+          "source_id": "met_383810"
         }
       ]
     },

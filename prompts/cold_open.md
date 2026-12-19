@@ -63,3 +63,10 @@ in a row. Hard cuts (`transition_in: "cut"`) on "But", "Then" and on a verdict; 
 only where the story changes act. A chapter after the first may open on a `card` sting with `intro_s`
 (about 2 s) before the first word. Vary shot length (about 1.5 to 5 s); no shot longer than 6 s without a
 punch-in or a mark inside it.
+
+Made by a person, not a template (the build checks it, `repetition_problems`): never the same kind of shot
+twice in a row; at most one `card` and one `map` per chapter; no camera move three shots running; never the
+same picture in the same kind of shot twice in an episode. Keep the archive in colour where it is colour
+(`print_move`), let the camera go to what the word names (`keys` with `at`), and use one `black` beat of
+silence where the story dies, not a card that says so. A real message on screen is a `telegram` tape with the
+quote word for word.

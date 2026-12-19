@@ -1,21 +1,7 @@
 {
   "world": "blackfiles",
-  "intro_s": 2.4,
+  "intro_s": 2.6,
   "cast": [
-    {
-      "id": "trinity",
-      "kind": "print",
-      "source": {
-        "type": "met_object",
-        "target": "383808",
-        "crop": {
-          "x": 0.01,
-          "y": 0.015,
-          "w": 0.98,
-          "h": 0.97
-        }
-      }
-    },
     {
       "id": "cityhall",
       "kind": "print",
@@ -43,71 +29,66 @@
           "h": 0.95
         }
       }
+    },
+    {
+      "id": "specimen_photo",
+      "kind": "print",
+      "source": {
+        "type": "met_object",
+        "target": "7706",
+        "crop": {
+          "x": 0.5,
+          "y": 0.1,
+          "w": 0.48,
+          "h": 0.83
+        }
+      }
+    },
+    {
+      "id": "celebration",
+      "kind": "print",
+      "source": {
+        "type": "met_object",
+        "target": "364368",
+        "crop": {
+          "x": 0.012,
+          "y": 0.015,
+          "w": 0.976,
+          "h": 0.97
+        }
+      }
     }
   ],
   "shots": [
     {
-      "id": "sting",
-      "type": "card",
-      "kicker": "The Black Files",
-      "title": "The signal",
-      "sub": "Part two",
-      "impact": "boom",
-      "camera": {
-        "move": "push",
-        "amount": 0.14
-      },
-      "ambience": "vault_hum"
-    },
-    {
-      "id": "trinity",
-      "type": "parallax_scene",
-      "at": "1:Within",
-      "cast": "trinity",
-      "transition_in": "cut",
-      "bands": 3,
-      "subject_box": {
-        "x": 0.36,
-        "y": 0.38,
-        "w": 0.3,
-        "h": 0.3
-      },
-      "camera": {
-        "move": "truck",
-        "amount": 1.0
-      },
-      "punches": [
-        {
-          "at": "1:speaks",
-          "zoom": 1.14,
-          "x": 0.5,
-          "y": 0.55
-        }
-      ],
+      "id": "tape",
+      "type": "telegram",
+      "text": "Europe and America are united by telegraph.",
       "hud": {
-        "title": "Telegraph House, Trinity Bay",
-        "sub": "Newfoundland · R. C. Dudley, The Met"
+        "title": "First official message, 16 August",
+        "sub": "Reconstruction · text as recorded"
       },
-      "ambience": "ocean"
+      "ambience": "telegraph"
     },
     {
       "id": "cityhall",
-      "type": "parallax_scene",
+      "type": "print_move",
       "at": "2:New",
       "cast": "cityhall",
-      "bands": 3,
-      "camera": {
-        "move": "truck",
-        "amount": 1.0
-      },
-      "punches": [
+      "keys": [
+        {
+          "x": 0.3,
+          "y": 0.62,
+          "w": 0.4
+        },
         {
           "at": "2:fireworks",
-          "zoom": 1.22,
-          "x": 0.48,
-          "y": 0.35
+          "x": 0.22,
+          "y": 0.02,
+          "w": 0.46
         }
       ],
+      "drift": 0.07,
       "hits": [
         {
           "at": "2:guns",
@@ -115,109 +96,88 @@
         }
       ],
       "hud": {
-        "title": "City Hall, New York, 1858",
-        "sub": "Currier & Ives · The Met"
+        "title": "City Hall, New York",
+        "sub": "Currier & Ives, 1858 · The Met"
       },
-      "ambience": "hall"
+      "ambience": "crowd"
+    },
+    {
+      "id": "crawl_tape",
+      "type": "telegram",
+      "at": "3:But",
+      "transition_in": "cut",
+      "text": "Europe and America are united by telegraph.",
+      "cps": 2,
+      "hud": {
+        "title": "The 1858 signal",
+        "sub": "Reconstruction · not to time"
+      },
+      "ambience": "telegraph"
     },
     {
       "id": "crawl",
       "type": "card",
-      "at": "3:But",
+      "at": "3:Two",
       "transition_in": "cut",
       "kicker": "One letter",
       "title": "2 minutes",
       "sub": "Speed of the 1858 cable",
       "camera": {
-        "move": "push",
-        "amount": 0.1
+        "move": "hold",
+        "amount": 0
       },
       "ambience": "vault_hum"
     },
     {
-      "id": "burn",
-      "type": "cutaway",
-      "at": "4:At",
-      "camera": {
-        "move": "orbit",
-        "amount": 0.45
-      },
-      "layers": [
+      "id": "specimen",
+      "type": "print_move",
+      "at": "4:Wildman",
+      "cast": "specimen_photo",
+      "transition_in": "cut",
+      "keys": [
         {
-          "name": "copper core",
-          "r": 0.18,
-          "strands": {
-            "count": 7,
-            "centre": true
-          }
+          "x": 0.05,
+          "y": 0.76,
+          "w": 0.9
         },
-        {
-          "name": "gutta-percha 1",
-          "r": 0.225,
-          "accent": true
-        },
-        {
-          "name": "gutta-percha 2",
-          "r": 0.27
-        },
-        {
-          "name": "gutta-percha 3",
-          "r": 0.315
-        },
-        {
-          "name": "gutta-percha 4",
-          "r": 0.36
-        },
-        {
-          "name": "tarred hemp",
-          "r": 0.48
-        },
-        {
-          "name": "steel wires",
-          "r": 0.64,
-          "strands": {
-            "count": 10
-          }
-        }
-      ],
-      "punches": [
         {
           "at": "4:volts",
-          "zoom": 1.15
+          "x": 0.22,
+          "y": 0.68,
+          "w": 0.55
         },
         {
           "at": "5:insulation",
-          "zoom": 1.3
+          "x": 0.25,
+          "y": 0.5,
+          "w": 0.5
+        }
+      ],
+      "drift": 0.08,
+      "hits": [
+        {
+          "at": "5:insulation",
+          "kind": "click"
         }
       ],
       "hud": {
-        "title": "Up to 2,000 volts",
-        "sub": "Schematic · W. Whitehouse at Valentia"
+        "title": "Specimen of the Atlantic cable",
+        "sub": "Mounted section · The Met"
       },
-      "ambience": "tunnel",
-      "step_m": 0.6
+      "ambience": "tunnel"
     },
     {
       "id": "dead",
-      "type": "card",
-      "at": "5:In",
-      "transition_in": "cut",
-      "kicker": "September 1858",
-      "title": "Dead",
-      "sub": "After 732 messages",
-      "impact": "boom",
-      "camera": {
-        "move": "push",
-        "amount": 0.08
-      },
-      "ambience": "vault_hum"
+      "type": "black",
+      "at": "5:goes",
+      "transition_in": "cut"
     },
     {
       "id": "deck",
       "type": "parallax_scene",
       "at": "6:In",
       "cast": "deck",
-      "transition_in": "black",
+      "transition_in": "cut",
       "title": "1866",
       "title_y": 0.32,
       "bands": 3,
@@ -228,63 +188,40 @@
         "h": 0.55
       },
       "camera": {
-        "move": "truck",
-        "amount": 1.0
+        "move": "rise",
+        "amount": 0.5
       },
       "hud": {
-        "title": "Deck of the Great Eastern, 1866",
-        "sub": "The cable gear · R. C. Dudley, The Met"
+        "title": "Deck of the Great Eastern",
+        "sub": "The cable trough on deck · R. C. Dudley, The Met"
       },
       "ambience": "ocean"
     },
     {
-      "id": "linked",
-      "type": "map",
-      "at": "6:Since",
-      "camera": {
-        "move": "push",
-        "amount": 0.1
-      },
-      "map": {
-        "places": [
-          {
-            "name": "VALENTIA",
-            "lon": -10.3,
-            "lat": 51.93
-          },
-          {
-            "name": "HEART'S CONTENT",
-            "lon": -53.35,
-            "lat": 47.88,
-            "target": true
-          }
-        ],
-        "labels": [
-          {
-            "name": "Ireland",
-            "lon": -7.4,
-            "lat": 53.9,
-            "size": 0.3,
-            "rot_deg": 20
-          },
-          {
-            "name": "Atlantic Ocean",
-            "lon": -30,
-            "lat": 46,
-            "size": 0.34,
-            "rot_deg": 0
-          }
-        ]
-      },
-      "route_draw": [
-        0.0,
-        0.5
+      "id": "celebration",
+      "type": "print_move",
+      "at": "6:This",
+      "cast": "celebration",
+      "keys": [
+        {
+          "x": 0.0,
+          "y": 0.15,
+          "w": 1.0
+        },
+        {
+          "at": "6:holds",
+          "x": 0.12,
+          "y": 0.28,
+          "w": 0.42
+        }
       ],
+      "drift": 0.05,
       "hud": {
-        "title": "Valentia – Heart's Content",
-        "sub": "Connected since 1866"
+        "title": "Heart's Content, 8 September 1866",
+        "sub": "R. C. Dudley, The Met"
       },
-      "ambience": "ocean"
+      "ambience": "crowd"
     }
-  ]
+  ],
+  "outro_s": 2.6
 }

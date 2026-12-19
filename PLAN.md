@@ -1465,6 +1465,29 @@ Plan v5 zamknięty. Dalej punkty z §12/§13, które nie wymagają kredytów ani
 - Ograniczenie: ujęcie bez twardego cięcia dłuższe niż 6 s (np. przekrój „burn” z dwoma doskokami) nadal liczy się
   w bramce `watch` jako jedno ujęcie; przyjęte świadomie, jak przenikania w rozdziale 1.
 
+### 2026-12-19 — `blackfiles` runda 6: bez powtórzeń, kolor rycin, głos Adrian (uwaga Kamila „wygląda jak robot")
+- Diagnoza rundy 5: ten sam ciemny pokój 3D w każdym ujęciu, przekrój ×2, mapa ×2, trzy plansze, cztery paralaksy
+  z tym samym ruchem `truck`, szum na każdym przejściu, monotonny Kokoro, noir zjadający kolor akwareli.
+- Nowy moduł `studio/blender/flat.py` (bez Blendera, klatka = funkcja czasu, więc still = klatka filmu):
+  - `print_move`: kamera nad ryciną w kolorze (`worlds/blackfiles.json` → `flat.grade`), kadry `keys: [{x,y,w},
+    {at,x,y,w}…]` (lewy górny róg + szerokość, ułamki obrazu po `crop`); przejazd 1,1 s na słowie z `at`,
+    między słowami powolny najazd `drift`, lekkie drżenie ręki `hand`. Kadr poza obrazem = błąd.
+  - `telegram`: taśma telegraficzna (FreeMono Bold, GPL z wyjątkiem fontowym, w CREDITS); tekst musi być dosłownie
+    w cytacie twierdzenia rozdziału; `cps` (2–40) to tempo. Podpis mówi „Reconstruction”.
+  - `black`: czarny ekran; w miksie muzyka schodzi do zera (`hush`), zostaje głos i cisza.
+- Bramka `repetition_problems` (build staje): ten sam typ dwa razy z rzędu, więcej niż jedna plansza lub mapa
+  na rozdział, ten sam ruch kamery trzy ujęcia z rzędu, ten sam obraz w tym samym typie ujęcia w całym odcinku.
+- Szum przejścia przy paralaksie tylko po twardym cięciu (nie przy każdej zmianie). Nowe ambienty: `telegraph`,
+  `crowd`, `fire`.
+- Pole rozdziału `outro_s` (0–4 s, domyślnie 1,2): ile obraz trwa po ostatnim słowie.
+- Pilot przemontowany: ch01 mapa → port (paralaksa) → Agamemnon i wieloryb (print_move, kolor) → przekrój → okaz;
+  ch02 taśma z pierwszą depeszą → ratusz od tłumu do płomieni → ta sama taśma pełznąca → plansza „2 minutes”
+  → okaz kabla od tabliczki do przekroju → czerń na „goes dead” → pokład Great Eastern (`rise`) → Heart's Content.
+  Nowe CC0 The Met: 383810, 7706, 364368. Wypadły: rycina RMG z Commons, 383808, plansza-sting, drugi przekrój, druga mapa.
+- Głos: ElevenLabs „Adrian – Cinematic History Storyteller”, `eleven_v4`, jedno ujęcie na rozdział, za zgodą Kamila
+  (szacunek ~650, faktycznie 128 + 198 = 326 kredytów). Tag `[pause]` przed 1866 daje czerni 2,3 s.
+  Narracja skrócona (m.in. bez „chief electrician” i „Since then…”), by zmieścić się w zgodzie.
+
 ## 11. Kiedy wrócić do mocniejszego modelu
 
 Sonnet powinien wystarczyć do M0–M7. Przełączenie ma sens tylko dla:

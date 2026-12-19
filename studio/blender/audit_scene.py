@@ -27,6 +27,9 @@ PROCEDURAL = {
     "cutaway": "stripped cross-section layers and strands (bpy code)",
     "parallax_scene": "planes in depth cut from the print, fog, lamp beam, title lettering (bpy code; the picture is the cast print)",
     "card": "standing title lettering, red rule (bpy code)",
+    "print_move": "camera moves over the cast picture (Python; the picture is the cast print)",
+    "telegram": "paper tape and typed letters (Python; reconstruction, the text is a sourced quote)",
+    "black": "black frames",
 }
 MAP_DATA = {
     "what": "land outlines (studio/data/land-50m.json)",
@@ -46,6 +49,8 @@ def _screen_texts(shot: dict) -> list[str]:
         out.append(shot.get("title", ""))
     if shot["type"] == "card":
         out += [shot.get("kicker", ""), shot.get("sub", "")]
+    if shot["type"] == "telegram":
+        out.append(shot.get("text", ""))
     if shot["type"] == "map":
         out += [p["name"] for p in shot["map"]["places"]]
         out += [lb["name"] for lb in shot["map"].get("labels", [])]
@@ -98,10 +103,15 @@ def audit(scenes: dict, records: dict[str, dict], world: dict, view: dict) -> tu
     manifest.append({"what": "typeface Inter", "author": "Rasmus Andersson", "license": ty["font_license"],
                      "url": ty["font_url"]})
     types = sorted({sh["type"] for sh in scenes["shots"]})
+    if "telegram" in types:
+        if not Path(ty.get("mono_font", "")).exists():
+            problems.append(f"font {ty.get('mono_font')} (mono_font in worlds/{world['id']}.json) is not installed")
+        manifest.append({"what": "typeface GNU FreeMono (telegraph tape)", "author": "GNU FreeFont",
+                         "license": ty.get("mono_license", ""), "url": ty.get("mono_url", "")})
     if "map" in types:
         manifest.append(dict(MAP_DATA))
     manifest.append({"what": "3D models: " + "; ".join(PROCEDURAL[t] for t in types),
-                     "author": "procedural, studio/blender/scene_builder.py", "license": "project code",
+                     "author": "procedural, studio/blender/scene_builder.py and flat.py", "license": "project code",
                      "url": "(no external asset)"})
     if world.get("voice", {}).get("engine") == "kokoro":
         manifest.append({"what": f"draft voice {world['voice']['voice']} (only when the chapter has no voiceover file)",

@@ -150,7 +150,7 @@ def test_plan_starts_shots_on_their_words_and_overlaps_for_transitions(pilot):
     pl = pipeline.plan(scenes, ch.view, words, voice_ms, WORLD)
     shots = pl["shots"]
     assert shots[0]["start_s"] == 0
-    first = next(w for w in words if w.block_id == 2 and w.text == "The")
+    first = next(w for w in words if w.block_id == 2 and w.text == "At")
     assert shots[1]["start_s"] == pytest.approx(first.start_ms / 1000 - pipeline.LEAD_S)
     assert shots[-1]["end_s"] == pytest.approx(voice_ms / 1000 + pipeline.TAIL_S)
     assert shots[0]["overlap_s"] == WORLD["transition"]["ms"] / 1000 and shots[-1]["overlap_s"] == 0
@@ -182,12 +182,12 @@ def record(tmp_path, **over):
 
 def test_audit_passes_a_sourced_scene_and_lists_every_credit(pilot, tmp_path):
     _, ch, scenes = pilot
-    recs = {"ships": record(tmp_path), "cable": record(tmp_path, license="CC0", author="The Met"),
+    recs = {"agamemnon": record(tmp_path), "cable": record(tmp_path, license="CC0", author="The Met"),
             "harbour": record(tmp_path, license="CC0", author="Robert Charles Dudley")}
     problems, manifest = audit_scene.audit(scenes, recs, WORLD, ch.view)
     assert problems == []
     whats = " ".join(m["what"] for m in manifest)
-    assert "ships" in whats and "cable" in whats and "harbour" in whats and "Inter" in whats and "land outlines" in whats
+    assert "agamemnon" in whats and "cable" in whats and "harbour" in whats and "Inter" in whats and "land outlines" in whats
     assert "procedural" in " ".join(m["author"] for m in manifest)
     out = audit_scene.write_credits(manifest, tmp_path / "out", "Pilot")
     assert "| typeface Inter |" in out.read_text()
@@ -199,10 +199,10 @@ def test_audit_stops_on_a_missing_licence_an_unused_asset_and_an_unsourced_numbe
     s = copy.deepcopy(scenes)
     s["cast"].append({"id": "spare", "kind": "print", "source": {"type": "met_object", "target": "1"}})
     s["shots"][0]["hud"]["sub"] = "3 September 1858"
-    recs = {"ships": record(tmp_path, license=""), "cable": record(tmp_path)}
+    recs = {"agamemnon": record(tmp_path, license=""), "cable": record(tmp_path)}
     problems, _ = audit_scene.audit(s, recs, WORLD, ch.view)
     text = "\n".join(problems)
-    assert "cast 'ships'" in text and "no license" in text
+    assert "cast 'agamemnon'" in text and "no license" in text
     assert "cast 'spare' is listed but no shot uses it" in text
     assert "shows 3" in text
 
@@ -390,12 +390,20 @@ def test_place_shots_are_gone_and_a_parallax_scene_shows_a_print(pilot):
     assert any("needs 'cast'" in e for e in pipeline.check_scenes(bad, ch.view))
 
 
-def test_parallax_scene_gets_an_arrival_whoosh_and_a_click_on_its_mark(pilot):
+def test_parallax_scene_whooshes_once_and_clicks_on_its_mark(pilot):
     ep, ch, scenes = pilot
-    pl = pipeline.plan(scenes, ch.view, timed_words(ch.view), 30000, WORLD)
-    sp = next(s for s in pl["shots"] if s["type"] == "parallax_scene")
-    assert any(h["kind"] == "whoosh" and abs(h["at_s"] - sp["start_s"] - 0.05) < 1e-3 for h in pl["hits"])
+    s = copy.deepcopy(scenes)
+    shore = next(x for x in s["shots"] if x["type"] == "parallax_scene")
+    shore["mark"], shore["mark_at"] = {"x": 0.1, "y": 0.6, "w": 0.5, "h": 0.08, "kind": "underline"}, 0.45
+    shore["transition_in"] = "fade"
+    pl = pipeline.plan(s, ch.view, timed_words(ch.view), 30000, WORLD)
+    sp = next(x for x in pl["shots"] if x["id"] == shore["id"])
+    near = [h for h in pl["hits"] if h["kind"] == "whoosh" and abs(h["at_s"] - sp["start_s"]) < 0.5]
+    assert len(near) == 1                                  # the fade's whoosh, no second one on arrival
     assert any(h["why"] == f"{sp['id']}: mark" for h in pl["hits"])
+    shore["transition_in"] = "cut"
+    pl = pipeline.plan(s, ch.view, timed_words(ch.view), 30000, WORLD)
+    assert any(h["why"] == f"{shore['id']}: arrival" for h in pl["hits"])
 
 
 def _toy_print(path: Path) -> Path:
@@ -493,7 +501,7 @@ def test_a_card_number_needs_a_claim(pilot, tmp_path):
     _, ch, scenes = pilot
     s = copy.deepcopy(scenes)
     s["shots"].append({"id": "n", "type": "card", "at": "4:Will", "title": "9 minutes"})
-    recs = {"ships": record(tmp_path), "cable": record(tmp_path), "harbour": record(tmp_path)}
+    recs = {"agamemnon": record(tmp_path), "cable": record(tmp_path), "harbour": record(tmp_path)}
     problems, manifest = audit_scene.audit(s, recs, WORLD, ch.view)
     assert any("shows 9" in p for p in problems)
     s["shots"][-1]["title"] = "67 minutes"                                   # in the claim's quote
@@ -549,3 +557,84 @@ def test_a_punch_click_on_a_boom_word_keeps_the_boom(pilot):
     pl = pipeline.plan(s, ch.view, timed_words(ch.view), 30000, WORLD)
     will = [h for h in pl["hits"] if "4:Will" in h["why"]]
     assert len(will) == 1 and will[0]["kind"] == "boom"
+
+
+# --- flat shots (round 6) ---------------------------------------------------------------------------
+
+from studio.blender import flat  # noqa: E402
+
+
+def test_framing_eases_to_the_next_key_and_drifts_in_while_it_holds():
+    a, b = {"x": 0.0, "y": 0.0, "w": 1.0}, {"x": 0.5, "y": 0.5, "w": 0.4}
+    keys = [(0.0, a), (2.0, b)]
+    x0, y0, w0 = flat.framing_at(0.0, keys, 1600, 900, 16 / 9, drift=0.0)
+    assert (x0, w0) == (0.5, 1.0)
+    assert flat.framing_at(1.9, keys, 1600, 900, 16 / 9, drift=0.0) == (x0, y0, w0)
+    xe, _, we = flat.framing_at(2.0 + flat.MOVE_S, keys, 1600, 900, 16 / 9, drift=0.0)
+    assert xe == pytest.approx(0.7) and we == pytest.approx(0.4)
+    assert flat.framing_at(4.0, [(0.0, a)], 1600, 900, 16 / 9, drift=0.1)[2] == pytest.approx(0.9)
+
+
+def test_a_framing_off_the_picture_is_refused():
+    assert flat.rect_problems([{"x": 0.0, "y": 0.0, "w": 1.0}], 1600, 900, 16 / 9) == []
+    errs = flat.rect_problems([{"x": 0.0, "y": 0.5, "w": 1.0}], 1600, 900, 16 / 9)
+    assert errs and "runs off the picture" in errs[0]
+
+
+def test_the_tape_types_letter_by_letter_and_is_the_same_frame_twice():
+    assert flat.letters_shown(0.0, 10) == 0
+    assert flat.letters_shown(100.0, 10) == 10
+    assert flat.letters_shown(0.25 + 3 / flat.TAPE_CPS + 1e-6, 10) == 3
+    font = WORLD["type"]["mono_font"]
+    t1 = flat.Tape("UNITED", (320, 180), WORLD["flat"], font, seed=3)
+    t2 = flat.Tape("UNITED", (320, 180), WORLD["flat"], font, seed=3)
+    f1, f2 = np.asarray(t1.frame(4)), np.asarray(t2.frame(4))
+    assert f1.shape == (180, 320, 3) and np.array_equal(f1, f2)
+    assert not np.array_equal(f1, np.asarray(t1.frame(1)))
+
+
+def test_print_move_and_telegram_rules(pilot):
+    _, ch, scenes = pilot
+    s = copy.deepcopy(scenes)
+    pm = next(sh for sh in s["shots"] if sh["type"] == "print_move")
+    pm["keys"][0]["at"] = "2:the"
+    pm["keys"][1].pop("at")
+    s["shots"].insert(1, {"id": "tape", "type": "telegram", "at": "1:Ireland", "text": "Glory to the cable"})
+    errs = pipeline.check_scenes(s, ch.view)
+    assert any("first framing is where the shot starts" in e for e in errs)
+    assert any("every framing after the first moves on a word" in e for e in errs)
+    assert any("not, word for word, in any claim quote" in e for e in errs)
+
+
+def test_repetition_gate_catches_template_edits():
+    sh = lambda i, t, **k: {"id": i, "type": t, **k}  # noqa: E731
+    a = {"shots": [sh("a", "parallax_scene", cast="x", camera={"move": "truck"}),
+                   sh("b", "parallax_scene", cast="y", camera={"move": "truck"}),
+                   sh("c", "card", title="t", camera={"move": "truck"}),
+                   sh("d", "card", title="u")]}
+    b = {"shots": [sh("e", "parallax_scene", cast="x"), sh("f", "black")]}
+    errs = pipeline.repetition_problems([("c1", a), ("c2", b)])
+    assert any("both parallax_scene shots in a row" in e for e in errs)
+    assert any("2 card shots" in e for e in errs)
+    assert any("three shots running use the camera move 'truck'" in e for e in errs)
+    assert any("'e' repeats c1/a" in e for e in errs)
+
+
+def test_the_pilot_passes_the_repetition_gate():
+    ep = episode.load_episode(PILOT, draft=True)
+    assert pipeline.repetition_problems([(c.id, pipeline.load_scenes(c)) for c in ep.chapters]) == []
+
+
+@pytest.mark.parametrize("kind", ["telegraph", "crowd", "fire"])
+def test_new_ambiences_have_sound(kind):
+    a = sound_gen.ambience(kind, 2.0)
+    assert a.shape[1] == 2 and np.abs(a).max() > 0.01 and np.abs(a).max() <= 1.0
+
+
+def test_a_hush_drops_the_music_for_the_black_shot():
+    spans = [{"start_s": 0.0, "end_s": 2.0}, {"start_s": 2.0, "end_s": 4.0, "hush": True},
+             {"start_s": 4.0, "end_s": 6.0}]
+    lay = sound_gen.layers_for_film(6.0, spans, [], WORLD["sound"])
+    m = lay["music"]
+    assert np.abs(m[int(2.5 * SR):int(3.5 * SR)]).max() == 0
+    assert np.abs(m[int(0.5 * SR):int(1.5 * SR)]).max() > 0

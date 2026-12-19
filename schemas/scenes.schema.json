@@ -201,9 +201,12 @@
               "hero",
               "cutaway",
               "parallax_scene",
-              "card"
+              "card",
+              "print_move",
+              "telegram",
+              "black"
             ],
-            "description": "parallax_scene: an archive print in depth. People, ships and buildings come from prints, never from bpy primitives ('place' was removed). card: big lettering standing in the room (a case-title sting or one number the narration says), no picture."
+            "description": "parallax_scene: an archive print in depth. People, ships and buildings come from prints, never from bpy primitives ('place' was removed). card: big lettering standing in the room (a case-title sting or one number the narration says), no picture. print_move: the cast picture full frame, in colour, reframed on words. telegram: a sourced message typed on paper tape (reconstruction). black: a beat of black and quiet."
           },
           "at": {
             "$ref": "#/definitions/anchor"
@@ -234,7 +237,10 @@
               "tunnel",
               "vault_hum",
               "ocean",
-              "hall"
+              "hall",
+              "telegraph",
+              "crowd",
+              "fire"
             ]
           },
           "hits": {
@@ -633,6 +639,62 @@
                 }
               }
             }
+          },
+          "keys": {
+            "type": "array",
+            "minItems": 1,
+            "maxItems": 6,
+            "items": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "x",
+                "y",
+                "w"
+              ],
+              "properties": {
+                "at": {
+                  "type": "string",
+                  "pattern": "^[0-9]+:.+$"
+                },
+                "x": {
+                  "type": "number",
+                  "minimum": 0,
+                  "maximum": 1
+                },
+                "y": {
+                  "type": "number",
+                  "minimum": 0,
+                  "maximum": 1
+                },
+                "w": {
+                  "type": "number",
+                  "exclusiveMinimum": 0,
+                  "maximum": 1
+                }
+              }
+            },
+            "description": "print_move framings: top left (x, y) and width w as fractions of the picture; the first at the shot's start, each next on a word"
+          },
+          "text": {
+            "type": "string",
+            "maxLength": 160,
+            "description": "telegram: the message, word for word as in a claim quote"
+          },
+          "cps": {
+            "type": "number",
+            "minimum": 2,
+            "maximum": 30
+          },
+          "drift": {
+            "type": "number",
+            "minimum": 0,
+            "maximum": 0.3
+          },
+          "hand": {
+            "type": "number",
+            "minimum": 0,
+            "maximum": 0.02
           }
         },
         "additionalProperties": false
@@ -643,6 +705,12 @@
       "minimum": 0,
       "maximum": 4,
       "description": "seconds of picture before the first word (a sting at the head of a chapter)"
+    },
+    "outro_s": {
+      "type": "number",
+      "minimum": 0,
+      "maximum": 4,
+      "description": "seconds the film runs on after the last word (default 1.2); room for the last picture to land"
     }
   }
 }

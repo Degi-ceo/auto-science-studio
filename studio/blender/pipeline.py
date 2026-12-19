@@ -29,7 +29,7 @@ from jsonschema import Draft7Validator
 from PIL import Image, ImageDraw, ImageFont
 
 from studio import align, assets, audio, config, depth_layers, domain, mix, sound_gen, tts_text
-from studio.blender import audit_scene, geom
+from studio.blender import audit_scene, flat, geom
 
 SCHEMA = config.ROOT_DIR / "schemas" / "scenes.schema.json"
 WORLDS = config.ROOT_DIR / "worlds"
@@ -43,7 +43,8 @@ KOKORO_DIR = config.CACHE_DIR / "kokoro"
 KOKORO_FILES = {"model": "kokoro-v1.0.int8.onnx", "voices": "voices-v1.0.bin"}
 KOKORO_URL = "https://github.com/thewh1teagle/kokoro-onnx/releases/download/model-files-v1.0/"
 TYPE_FIELDS = {"map": ["map"], "document": ["cast"], "hero": ["title"], "cutaway": ["layers"],
-               "parallax_scene": ["cast"], "card": ["title"]}
+               "parallax_scene": ["cast"], "card": ["title"], "print_move": ["cast", "keys"],
+               "telegram": ["text"], "black": []}
 PUNCH_S = 0.18          # a punch-in closes in this fast
 HIT_RANK = {"click": 0, "whoosh": 1, "boom": 2}
 
@@ -100,7 +101,7 @@ def check_scenes(scenes: dict, view: dict) -> list[str]:
         if i > 0 and "at" not in sh:
             errs.append(f"{name}: every shot after the first needs 'at' (the word it starts on)")
         anchors = ([sh["at"]] if "at" in sh else []) + [h["at"] for h in sh.get("hits", [])] + \
-            [p["at"] for p in sh.get("punches", [])]
+            [p["at"] for p in sh.get("punches", [])] + [k["at"] for k in sh.get("keys", [])[1:] if "at" in k]
         for a in anchors:
             key = _anchor_index(a, view)
             idx = [k for k, s in enumerate(seq) if s == key]
@@ -121,12 +122,57 @@ def check_scenes(scenes: dict, view: dict) -> list[str]:
             targets = [p for p in sh["map"]["places"] if p.get("target")]
             if len(targets) != 1:
                 errs.append(f"{name}: exactly one place is the target (has {len(targets)})")
-        if sh["type"] in ("document", "hero", "parallax_scene") and sh.get("cast"):
+        if sh["type"] == "print_move" and sh.get("keys"):
+            if "at" in sh["keys"][0]:
+                errs.append(f"{name}: the first framing is where the shot starts; drop its 'at'")
+            if any("at" not in k for k in sh["keys"][1:]):
+                errs.append(f"{name}: every framing after the first moves on a word ('at')")
+        if sh["type"] == "telegram" and "text" in sh:
+            quotes = [_squash(c.get("quote", "")) for b in view["blocks"] for c in b["claims"]]
+            if not any(_squash(sh["text"]) in q for q in quotes):
+                errs.append(f"{name}: the tape text is not, word for word, in any claim quote of this chapter")
+        if sh["type"] in ("document", "hero", "parallax_scene", "print_move") and sh.get("cast"):
             el = cast.get(sh["cast"])
             want = "cutout" if sh["type"] == "hero" else "print"
             if el and el["kind"] != want:
                 errs.append(f"{name}: a {sh['type']} shot shows a {want}, cast '{el['id']}' is a {el['kind']}")
     errs += cold_open_problems(scenes, view)
+    return errs
+
+
+def _squash(text: str) -> str:
+    return " ".join(text.lower().split())
+
+
+def repetition_problems(chapters: list[tuple[str, dict]]) -> list[str]:
+    """What makes an edit look made by a template: the same kind of shot twice in a row, the same picture shown
+    the same way twice, the same procedural scene twice in a film, more than one card or map in a chapter, the
+    same camera move three shots running."""
+    errs = []
+    seen: dict[tuple, str] = {}
+    for ch_id, scenes in chapters:
+        shots = scenes["shots"]
+        for a, b in zip(shots, shots[1:]):
+            if a["type"] == b["type"]:
+                errs.append(f"{ch_id}: '{a['id']}' and '{b['id']}' are both {a['type']} shots in a row")
+        for kind in ("card", "map"):
+            n = [sh["id"] for sh in shots if sh["type"] == kind]
+            if len(n) > 1:
+                errs.append(f"{ch_id}: {len(n)} {kind} shots ({', '.join(n)}); one per chapter")
+        moves = [(sh.get("camera") or {}).get("move") for sh in shots]
+        for i in range(len(moves) - 2):
+            if moves[i] and moves[i] == moves[i + 1] == moves[i + 2]:
+                errs.append(f"{ch_id}: three shots running use the camera move '{moves[i]}' "
+                            f"({', '.join(sh['id'] for sh in shots[i:i + 3])})")
+        for sh in shots:
+            if sh["type"] in ("black", "card", "telegram", "map"):
+                continue
+            key = (sh["type"], sh.get("cast") or json.dumps(sh.get("layers"), sort_keys=True))
+            if key in seen:
+                errs.append(f"{ch_id}: '{sh['id']}' repeats {seen[key]} ({sh['type']} of the same "
+                            f"{'picture' if sh.get('cast') else 'scene'})")
+            else:
+                seen[key] = f"{ch_id}/{sh['id']}"
     return errs
 
 
@@ -219,7 +265,7 @@ def plan(scenes: dict, view: dict, words: list, voice_ms: int, world: dict) -> d
     """Shot spans (s), frames to render (with the overlap the next transition needs), and hit times."""
     fps = world["render"]["fps"]
     tr = world["transition"]["ms"] / 1000
-    dur = voice_ms / 1000 + TAIL_S  # voice_ms already counts the intro (the voice is padded by it)
+    dur = voice_ms / 1000 + scenes.get("outro_s", TAIL_S)  # voice_ms already counts the intro (padded by it)
     starts = [0.0] + [max(0.0, anchor_ms(sh["at"], view, words) / 1000 - LEAD_S) for sh in scenes["shots"][1:]]
     shots = []
     for i, sh in enumerate(scenes["shots"]):
@@ -247,10 +293,18 @@ def plan(scenes: dict, view: dict, words: list, voice_ms: int, world: dict) -> d
         if sh["type"] == "hero":
             hits.append({"at_s": sp["start_s"] + 0.05, "kind": "boom", "why": f"{sh['id']}: reveal"})
         if sh["type"] == "parallax_scene":
-            hits.append({"at_s": sp["start_s"] + 0.05, "kind": "whoosh", "why": f"{sh['id']}: arrival"})
+            if sp["transition_in"] == "cut":
+                hits.append({"at_s": sp["start_s"] + 0.05, "kind": "whoosh", "why": f"{sh['id']}: arrival"})
             if sh.get("mark"):
                 hits.append({"at_s": sp["start_s"] + span * sh.get("mark_at", 0.4), "kind": "click",
                              "why": f"{sh['id']}: mark"})
+        for k in sh.get("keys", [])[1:]:
+            t = anchor_ms(k["at"], view, words) / 1000
+            if not sp["start_s"] <= t < sp["end_s"]:
+                raise PipelineError([f"shot '{sh['id']}': framing on '{k['at']}' at {t:.2f}s is outside the shot "
+                                     f"({sp['start_s']:.2f}–{sp['end_s']:.2f}s)"])
+        if sh["type"] == "black":
+            sp["hush"] = True
         if sh["type"] == "card":
             hits.append({"at_s": sp["start_s"] + 0.05, "kind": sh.get("impact", "click"), "why": f"{sh['id']}: card"})
         for p in sh.get("punches", []):
@@ -672,6 +726,24 @@ def build_chapter(ep, ch, draft: bool, stills_only: bool = False, log=print) -> 
             j["parallax"] = parallax_layers(sh, recs[sh["cast"]], world, work / "layers" / sh["id"])
         return j
 
+    def render_shot(sh: dict, sp: dict, only: list[int] | None, dest: Path, job_path: Path) -> float:
+        """Blender for the built scenes, Python for the flat ones (studio/blender/flat.py); seconds per frame."""
+        if sh["type"] not in flat.TYPES:
+            return run_blender(job(sh, sp["frames"], only, dest), job_path)
+        t0 = time.time()
+        pic, keys = None, None
+        if sh["type"] == "print_move":
+            rec = recs[sh["cast"]]
+            raw_keys = [{c: k[c] for c in ("x", "y", "w")} for k in sh["keys"]]
+            bad = flat.rect_problems(raw_keys, rec["width"], rec["height"], size[0] / size[1])
+            if bad:
+                raise PipelineError([f"shot '{sh['id']}': {b}" for b in bad])
+            keys = [(0.0, raw_keys[0])] + [(anchor_ms(k["at"], ch.view, words) / 1000 - sp["start_s"], r)
+                                           for k, r in zip(sh["keys"][1:], raw_keys[1:])]
+            pic = Path(rec["abs_path"])
+        flat.render(sh, sp["frames"], pl["fps"], size, world, dest, picture=pic, keys=keys, only=only)
+        return (time.time() - t0) / max(1, len(only) if only else sp["frames"])
+
     # 6. stills sheet
     tiles = []
     timing = {}
@@ -680,7 +752,7 @@ def build_chapter(ep, ch, draft: bool, stills_only: bool = False, log=print) -> 
         f = int((sp["frames"] - 1) * STILL_AT)
         d = work / "stills" / sp["id"]
         shutil.rmtree(d, ignore_errors=True)
-        timing[sp["id"]] = run_blender(job(sh, sp["frames"], [f], d), work / f"job_still_{sp['id']}.json")
+        timing[sp["id"]] = render_shot(sh, sp, [f], d, work / f"job_still_{sp['id']}.json")
         img = grade(Image.open(d / f"{f:05d}.png"), world, f, vig, hud_layer(size, world, sh.get("hud")), 1.0, stamp,
                     rain=bool(sh.get("rain")))
         tiles.append((sp, img))
@@ -701,7 +773,7 @@ def build_chapter(ep, ch, draft: bool, stills_only: bool = False, log=print) -> 
             shutil.rmtree(d, ignore_errors=True)
             d.mkdir(parents=True)
         t0 = time.time()
-        spf.append(run_blender(job(sh, sp["frames"], None, raw), work / f"job_{sp['id']}.json"))
+        spf.append(render_shot(sh, sp, None, raw, work / f"job_{sp['id']}.json"))
         hud = hud_layer(size, world, sh.get("hud"))
         track = punch_track(sh, sp, ch.view, words)
         for f in range(sp["frames"]):
@@ -769,6 +841,9 @@ def stills_sheet(tiles: list[tuple[dict, Image.Image]], world: dict) -> Image.Im
 
 def build(ep, chapters, draft: bool, stills_only: bool = False, log=print) -> list[dict]:
     """All chosen chapters; with more than one, their films are joined in order."""
+    rep = repetition_problems([(ch.id, load_scenes(ch)) for ch in chapters])
+    if rep:
+        raise PipelineError(["repetition: " + r for r in rep])
     reports = [build_chapter(ep, ch, draft, stills_only, log) for ch in chapters]
     if stills_only:
         return reports
