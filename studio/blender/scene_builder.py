@@ -20,7 +20,7 @@ import bpy  # type: ignore[import-not-found]
 sys.path.insert(0, str(Path(__file__).resolve().parents[2]))
 from studio.blender import geom  # noqa: E402
 
-TYPES = ("map", "document", "hero", "cutaway", "parallax_scene")
+TYPES = ("map", "document", "hero", "cutaway", "parallax_scene", "card")
 # EEVEE switches that cost time on a software GPU (Mesa llvmpipe); worlds/<id>.json render.eevee overrides
 EEVEE_DEFAULTS = {"soft_shadows": True, "gtao": True, "bloom": True, "shadow_cube": 1024, "shadow_cascade": 2048,
                   "dof": True, "volumetrics": True}
@@ -739,8 +739,44 @@ def build_parallax(world: dict, shot: dict, job: dict):
     return base, update
 
 
+def build_card(world: dict, shot: dict, job: dict):
+    """Big lettering standing on the grid floor: a case-title sting, or the one number the narration says.
+    The title slides up into place, a red rule draws out under it, a small red kicker above and a grey line
+    below. No picture: a card is type, so it only carries what the voice says."""
+    ty = world["type"]
+    z0, y0 = 2.3, 4.0
+    n = max(1, len(shot["title"]))
+    size = shot.get("title_size", min(2.6, 10.0 / (0.74 * n)))
+    title_w = min(11.0, 0.6 * size * n)
+    title = text(shot["title"].upper(), ty["title_font"], size, material("bf_title", ty["title_color"], 0.5, 1.2),
+                 (0, y0, z0), rot=(math.radians(90), 0, 0), extrude=0.06, spacing=1.04)
+    acc = accent(world)
+    rule = box("bf_rule", (title_w, 0.05, 0.07), (0, y0 - 0.05, z0 - size * 0.62), acc)
+    kicker = sub = None
+    if shot.get("kicker"):
+        kicker = text(shot["kicker"].upper(), ty["label_font"], 0.42, acc, (0, y0, z0 + size * 0.62 + 0.35),
+                      rot=(math.radians(90), 0, 0), spacing=1.25)
+    if shot.get("sub"):
+        sub = text(shot["sub"].upper(), ty["label_font"], 0.36, material("bf_sub", ty["small_color"], 0.6, 0.6),
+                   (0, y0, z0 - size * 0.62 - 0.55), rot=(math.radians(90), 0, 0), spacing=1.15)
+    key_light(world, target=(0, y0, z0), dist=11, azimuth_deg=-40, power_scale=1.2)
+    spot(world, (0, y0 - 1.0, 0), 8.0, 2400, 40)
+    base = {"eye": (0.0, -9.0, 1.6), "target": (0, y0, z0 - 0.2)}
+
+    def update(t: float, t_s: float) -> None:
+        k = geom.smooth(t_s / 0.45)
+        title.location = (0, y0 + (1 - k) * 1.5, z0 - (1 - k) * 0.6)
+        r = geom.smooth((t_s - 0.25) / 0.4)
+        rule.scale = (max(1e-4, title_w * r), 0.05, 0.07)
+        for ob, delay in ((kicker, 0.15), (sub, 0.45)):
+            if ob is not None:
+                j = geom.smooth((t_s - delay) / 0.4)
+                ob.location = (0, y0 + (1 - j) * 3.0, ob.location[2])
+    return base, update
+
+
 BUILDERS = {"map": build_map, "document": build_document, "hero": build_hero, "cutaway": build_cutaway,
-            "parallax_scene": build_parallax}
+            "parallax_scene": build_parallax, "card": build_card}
 
 
 T0 = __import__("time").time()

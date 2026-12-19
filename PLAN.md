@@ -1445,6 +1445,26 @@ Plan v5 zamknięty. Dalej punkty z §12/§13, które nie wymagają kredytów ani
 - Ujęcie 1: etykieta ATLANTIC OCEAN (lon −13,4, lat 49,3, rozmiar 0,3) leży na oceanie tuż pod Valentią, więc
   zostaje cała w kadrze przez cały przelot (sprawdzone na klatkach 0 %, 75 %, 100 %).
 
+### 2026-12-19 — `blackfiles` runda 5: montaż reaguje na słowa, plansze, pokaz ~1 min (prośba Kamila)
+- Prośba: „popraw format i montaż, burza mózgów, pokaż dłuższy przykład ~1 min”. Zrobione systemowo, 0 kredytów.
+- Kontrakt `scenes.json` (nowe pola, stare pliki bez zmian):
+  - typ `card`: duży napis stojący w pokoju 3D (plansza tytułowa sprawy albo jedna liczba z narracji), pola `kicker`
+    (mały czerwony nad), `sub` (szary pod), `impact` (`boom`/`click`/`whoosh`, domyślnie `click`). Bez obrazu, więc
+    niesie tylko to, co mówi lektor; liczby na planszy przechodzą przez ten sam audyt co podpisy.
+  - `punches: [{at, zoom, x, y}]`: na słowie obraz (bez podpisu) doskakuje w 0,18 s i trzyma; klik w dźwięku.
+    Kotwica musi być słowem z bloku i leżeć w czasie ujęcia, inaczej błąd.
+  - `transition_in: "black"`: przejście przez czerń na zmianę aktu (`xfade fadeblack`).
+  - `intro_s` (0–4 s) na poziomie rozdziału: cisza przed pierwszym słowem pod planszę na początku rozdziału;
+    głos przesunięty przed wyrównaniem, więc czasy słów zgadzają się same.
+- Podpis dossier ma miękki cień (`hud.shade`, domyślnie 0,65): czytelny na jasnej rycinie (śnieg, niebo).
+- Pilot: drugi rozdział `ch02_signal` (6 bloków, 12 twierdzeń, cytaty dosłowne z tej samej rewizji Wikipedii):
+  pierwsze sygnały, 100 salw i pożar ratusza w Nowym Jorku, 2 minuty na literę, do 2000 V Whitehouse'a,
+  śmierć kabla we wrześniu 1858 po 732 depeszach, Great Eastern i stałe połączenie od 1866. Nowe ryciny CC0 z The Met:
+  383808 (Telegraph House, Trinity Bay), 655617 (Currier & Ives, pożar ratusza), 383835 (pokład Great Eastern).
+  Wikipedia sama sobie przeczy o depeszy królowej (67 min vs 16 h) — nie użyta w rozdziale 2.
+- Ograniczenie: ujęcie bez twardego cięcia dłuższe niż 6 s (np. przekrój „burn” z dwoma doskokami) nadal liczy się
+  w bramce `watch` jako jedno ujęcie; przyjęte świadomie, jak przenikania w rozdziale 1.
+
 ## 11. Kiedy wrócić do mocniejszego modelu
 
 Sonnet powinien wystarczyć do M0–M7. Przełączenie ma sens tylko dla:

@@ -446,3 +446,106 @@ def test_a_run_of_frames_renders_as_one_animation_with_the_same_pictures(tmp_pat
     a = np.asarray(Image.open(tmp_path / "a" / "00005.png").convert("RGB"), dtype=int)
     s = np.asarray(Image.open(tmp_path / "s" / "00005.png").convert("RGB"), dtype=int)
     assert np.abs(a - s).mean() < 2
+
+
+# --- editing: cards, punch-ins on words, intro, dip to black ------------------------------------------
+
+def test_a_punch_in_jumps_on_its_word_and_holds():
+    track = [(1.0, 1.2, 0.3, 0.5), (2.0, 1.4, 0.5, 0.5)]
+    assert pipeline.punch_at(0.99, track) == (1.0, 0.5, 0.5)
+    assert pipeline.punch_at(1.0 + pipeline.PUNCH_S, track) == pytest.approx((1.2, 0.3, 0.5))
+    assert pipeline.punch_at(1.8, track)[0] == pytest.approx(1.2)          # holds until the next word
+    assert pipeline.punch_at(3.0, track)[0] == pytest.approx(1.4)
+    assert 1.0 < pipeline.punch_at(1.0 + pipeline.PUNCH_S / 2, track)[0] < 1.2
+
+
+def test_punch_crops_inside_the_frame_and_keeps_its_size():
+    img = Image.new("RGB", (200, 100), (0, 0, 0))
+    img.paste((255, 0, 0), (0, 0, 20, 100))                                 # a red strip on the left edge
+    out = pipeline.punch(img, 1.5, 0.0, 0.5)                                # centre past the edge: clamped
+    assert out.size == (200, 100)
+    a = np.asarray(out)
+    assert a[50, 5, 0] > 200 and a[50, 26, 0] > 200 and a[50, 34, 0] < 30  # the strip, magnified 1.5x
+    assert pipeline.punch(img, 1.0, 0.5, 0.5) is img
+
+
+def test_cards_and_punches_are_planned_on_their_words(pilot):
+    _, ch, scenes = pilot
+    s = copy.deepcopy(scenes)
+    s["shots"][2]["punches"] = [{"at": "2:Newfoundland", "zoom": 1.15}]
+    s["shots"][3] = {"id": "minutes", "type": "card", "at": "3:Inside", "title": "Copper", "kicker": "Case file",
+                     "impact": "boom", "transition_in": "black"}
+    assert pipeline.check_scenes(s, ch.view) == []
+    pl = pipeline.plan(s, ch.view, timed_words(ch.view), 30000, WORLD)
+    card = next(sp for sp in pl["shots"] if sp["id"] == "minutes")
+    assert card["transition_in"] == "black"
+    assert any(h["why"] == "minutes: card" and h["kind"] == "boom" for h in pl["hits"])
+    t = pipeline.anchor_ms("2:Newfoundland", ch.view, timed_words(ch.view)) / 1000
+    assert any(abs(h["at_s"] - t) < 0.25 for h in pl["hits"])               # its click, or a stronger hit there
+    s["shots"][2]["punches"] = [{"at": "1:Island", "zoom": 1.15}]           # a word before the shot
+    with pytest.raises(pipeline.PipelineError, match="outside the shot"):
+        pipeline.plan(s, ch.view, timed_words(ch.view), 30000, WORLD)
+    s["shots"][2]["punches"] = [{"at": "2:Nowhere", "zoom": 1.15}]
+    assert any("not a word of block 2" in e for e in pipeline.check_scenes(s, ch.view))
+
+
+def test_a_card_number_needs_a_claim(pilot, tmp_path):
+    _, ch, scenes = pilot
+    s = copy.deepcopy(scenes)
+    s["shots"].append({"id": "n", "type": "card", "at": "4:Will", "title": "9 minutes"})
+    recs = {"ships": record(tmp_path), "cable": record(tmp_path), "harbour": record(tmp_path)}
+    problems, manifest = audit_scene.audit(s, recs, WORLD, ch.view)
+    assert any("shows 9" in p for p in problems)
+    s["shots"][-1]["title"] = "67 minutes"                                   # in the claim's quote
+    problems, manifest = audit_scene.audit(s, recs, WORLD, ch.view)
+    assert problems == [] and any("title lettering, red rule" in m["what"] for m in manifest)
+
+
+def test_intro_pads_the_voice_with_silence(tmp_path):
+    wav = tmp_path / "v.wav"
+    sound_gen.write_wav(wav, np.full((SR, 2), 0.25, np.float32))
+    pipeline.pad_front(wav, 0.5)
+    x = pipeline.read_stereo(wav)
+    assert len(x) == pytest.approx(1.5 * SR, abs=10)
+    assert np.abs(x[: int(0.45 * SR)]).max() < 1e-4 and np.abs(x[int(0.55 * SR):]).min() > 0.2
+
+
+@pytest.mark.skipif(not shutil.which("blender"), reason="Blender is not installed")
+def test_scene_builder_renders_a_card_with_its_red_rule(tmp_path):
+    shot = {"id": "c", "type": "card", "title": "Case 001", "kicker": "The black files", "sub": "The Atlantic cable",
+            "camera": {"move": "push", "amount": 0.1}}
+    job = {"world": WORLD, "shot": shot, "assets": {},
+           "render": {"width": 320, "height": 180, "fps": 24, "samples": 1, "frames": 30, "only": [29],
+                      "out": str(tmp_path / "f")}}
+    pipeline.run_blender(job, tmp_path / "job.json")
+    a = np.asarray(Image.open(tmp_path / "f" / "00029.png").convert("RGB"), dtype=int)
+    assert ((a[..., 0] - a[..., 1] > 60) & (a[..., 0] > 120)).any()       # the red rule / kicker
+    assert (a.min(axis=2) > 200).sum() > 200                                # white title lettering
+
+
+def test_a_cut_between_shots_has_no_blended_frame(tmp_path):
+    clips = []
+    for name, colour in (("a", "red"), ("b", "blue")):
+        clips.append(tmp_path / f"{name}.mp4")
+        import subprocess
+        subprocess.run(["ffmpeg", "-v", "error", "-y", "-f", "lavfi", "-i", f"color={colour}:s=64x36:r=24:d=1.5",
+                        "-pix_fmt", "yuv420p", str(clips[-1])], check=True)
+    pl = {"fps": 24, "shots": [{"start_s": 0.0, "overlap_s": 1 / 24, "transition_in": "cut"},
+                               {"start_s": 0.889, "overlap_s": 0.0, "transition_in": "cut"}]}
+    dest = tmp_path / "j.mp4"
+    pipeline.join(clips, pl, dest)
+    import subprocess
+    raw = subprocess.run(["ffmpeg", "-v", "error", "-i", str(dest), "-pix_fmt", "rgb24", "-f", "rawvideo", "-"],
+                         capture_output=True, check=True).stdout
+    n = 64 * 36 * 3
+    reds = [raw[i] for i in range(0, len(raw), n)]
+    assert all(r > 200 or r < 40 for r in reds)                              # every frame is one shot or the other
+
+
+def test_a_punch_click_on_a_boom_word_keeps_the_boom(pilot):
+    _, ch, scenes = pilot
+    s = copy.deepcopy(scenes)
+    s["shots"][-1]["punches"] = [{"at": "4:Will", "zoom": 1.16}]
+    pl = pipeline.plan(s, ch.view, timed_words(ch.view), 30000, WORLD)
+    will = [h for h in pl["hits"] if "4:Will" in h["why"]]
+    assert len(will) == 1 and will[0]["kind"] == "boom"

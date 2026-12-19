@@ -1,0 +1,290 @@
+{
+  "world": "blackfiles",
+  "intro_s": 2.4,
+  "cast": [
+    {
+      "id": "trinity",
+      "kind": "print",
+      "source": {
+        "type": "met_object",
+        "target": "383808",
+        "crop": {
+          "x": 0.01,
+          "y": 0.015,
+          "w": 0.98,
+          "h": 0.97
+        }
+      }
+    },
+    {
+      "id": "cityhall",
+      "kind": "print",
+      "source": {
+        "type": "met_object",
+        "target": "655617",
+        "crop": {
+          "x": 0.087,
+          "y": 0.104,
+          "w": 0.833,
+          "h": 0.735
+        }
+      }
+    },
+    {
+      "id": "deck",
+      "kind": "print",
+      "source": {
+        "type": "met_object",
+        "target": "383835",
+        "crop": {
+          "x": 0.022,
+          "y": 0.025,
+          "w": 0.956,
+          "h": 0.95
+        }
+      }
+    }
+  ],
+  "shots": [
+    {
+      "id": "sting",
+      "type": "card",
+      "kicker": "The Black Files",
+      "title": "The signal",
+      "sub": "Part two",
+      "impact": "boom",
+      "camera": {
+        "move": "push",
+        "amount": 0.14
+      },
+      "ambience": "vault_hum"
+    },
+    {
+      "id": "trinity",
+      "type": "parallax_scene",
+      "at": "1:Within",
+      "cast": "trinity",
+      "transition_in": "cut",
+      "bands": 3,
+      "subject_box": {
+        "x": 0.36,
+        "y": 0.38,
+        "w": 0.3,
+        "h": 0.3
+      },
+      "camera": {
+        "move": "truck",
+        "amount": 1.0
+      },
+      "punches": [
+        {
+          "at": "1:speaks",
+          "zoom": 1.14,
+          "x": 0.5,
+          "y": 0.55
+        }
+      ],
+      "hud": {
+        "title": "Telegraph House, Trinity Bay",
+        "sub": "Newfoundland · R. C. Dudley, The Met"
+      },
+      "ambience": "ocean"
+    },
+    {
+      "id": "cityhall",
+      "type": "parallax_scene",
+      "at": "2:New",
+      "cast": "cityhall",
+      "bands": 3,
+      "camera": {
+        "move": "truck",
+        "amount": 1.0
+      },
+      "punches": [
+        {
+          "at": "2:fireworks",
+          "zoom": 1.22,
+          "x": 0.48,
+          "y": 0.35
+        }
+      ],
+      "hits": [
+        {
+          "at": "2:guns",
+          "kind": "boom"
+        }
+      ],
+      "hud": {
+        "title": "City Hall, New York, 1858",
+        "sub": "Currier & Ives · The Met"
+      },
+      "ambience": "hall"
+    },
+    {
+      "id": "crawl",
+      "type": "card",
+      "at": "3:But",
+      "transition_in": "cut",
+      "kicker": "One letter",
+      "title": "2 minutes",
+      "sub": "Speed of the 1858 cable",
+      "camera": {
+        "move": "push",
+        "amount": 0.1
+      },
+      "ambience": "vault_hum"
+    },
+    {
+      "id": "burn",
+      "type": "cutaway",
+      "at": "4:At",
+      "camera": {
+        "move": "orbit",
+        "amount": 0.45
+      },
+      "layers": [
+        {
+          "name": "copper core",
+          "r": 0.18,
+          "strands": {
+            "count": 7,
+            "centre": true
+          }
+        },
+        {
+          "name": "gutta-percha 1",
+          "r": 0.225,
+          "accent": true
+        },
+        {
+          "name": "gutta-percha 2",
+          "r": 0.27
+        },
+        {
+          "name": "gutta-percha 3",
+          "r": 0.315
+        },
+        {
+          "name": "gutta-percha 4",
+          "r": 0.36
+        },
+        {
+          "name": "tarred hemp",
+          "r": 0.48
+        },
+        {
+          "name": "steel wires",
+          "r": 0.64,
+          "strands": {
+            "count": 10
+          }
+        }
+      ],
+      "punches": [
+        {
+          "at": "4:volts",
+          "zoom": 1.15
+        },
+        {
+          "at": "5:insulation",
+          "zoom": 1.3
+        }
+      ],
+      "hud": {
+        "title": "Up to 2,000 volts",
+        "sub": "Schematic · W. Whitehouse at Valentia"
+      },
+      "ambience": "tunnel",
+      "step_m": 0.6
+    },
+    {
+      "id": "dead",
+      "type": "card",
+      "at": "5:In",
+      "transition_in": "cut",
+      "kicker": "September 1858",
+      "title": "Dead",
+      "sub": "After 732 messages",
+      "impact": "boom",
+      "camera": {
+        "move": "push",
+        "amount": 0.08
+      },
+      "ambience": "vault_hum"
+    },
+    {
+      "id": "deck",
+      "type": "parallax_scene",
+      "at": "6:In",
+      "cast": "deck",
+      "transition_in": "black",
+      "title": "1866",
+      "title_y": 0.32,
+      "bands": 3,
+      "subject_box": {
+        "x": 0.38,
+        "y": 0.35,
+        "w": 0.48,
+        "h": 0.55
+      },
+      "camera": {
+        "move": "truck",
+        "amount": 1.0
+      },
+      "hud": {
+        "title": "Deck of the Great Eastern, 1866",
+        "sub": "The cable gear · R. C. Dudley, The Met"
+      },
+      "ambience": "ocean"
+    },
+    {
+      "id": "linked",
+      "type": "map",
+      "at": "6:Since",
+      "camera": {
+        "move": "push",
+        "amount": 0.1
+      },
+      "map": {
+        "places": [
+          {
+            "name": "VALENTIA",
+            "lon": -10.3,
+            "lat": 51.93
+          },
+          {
+            "name": "HEART'S CONTENT",
+            "lon": -53.35,
+            "lat": 47.88,
+            "target": true
+          }
+        ],
+        "labels": [
+          {
+            "name": "Ireland",
+            "lon": -7.4,
+            "lat": 53.9,
+            "size": 0.3,
+            "rot_deg": 20
+          },
+          {
+            "name": "Atlantic Ocean",
+            "lon": -30,
+            "lat": 46,
+            "size": 0.34,
+            "rot_deg": 0
+          }
+        ]
+      },
+      "route_draw": [
+        0.0,
+        0.5
+      ],
+      "hud": {
+        "title": "Valentia – Heart's Content",
+        "sub": "Connected since 1866"
+      },
+      "ambience": "ocean"
+    }
+  ]
+}

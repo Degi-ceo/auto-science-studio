@@ -200,9 +200,10 @@
               "document",
               "hero",
               "cutaway",
-              "parallax_scene"
+              "parallax_scene",
+              "card"
             ],
-            "description": "parallax_scene: an archive print in depth. People, ships and buildings come from prints, never from bpy primitives ('place' was removed)."
+            "description": "parallax_scene: an archive print in depth. People, ships and buildings come from prints, never from bpy primitives ('place' was removed). card: big lettering standing in the room (a case-title sting or one number the narration says), no picture."
           },
           "at": {
             "$ref": "#/definitions/anchor"
@@ -219,8 +220,10 @@
             "enum": [
               "fade",
               "wipe",
-              "cut"
-            ]
+              "cut",
+              "black"
+            ],
+            "description": "black: dips through black, for a change of act"
           },
           "hud": {
             "$ref": "#/definitions/hud"
@@ -578,10 +581,68 @@
             "type": "number",
             "minimum": 1.05,
             "maximum": 1.6
+          },
+          "kicker": {
+            "type": "string",
+            "maxLength": 40,
+            "description": "card: a small red line above the title (e.g. a case number)"
+          },
+          "sub": {
+            "type": "string",
+            "maxLength": 70,
+            "description": "card: a small grey line under the title"
+          },
+          "impact": {
+            "enum": [
+              "boom",
+              "click",
+              "whoosh"
+            ],
+            "description": "card: the hit when it lands (default click)"
+          },
+          "punches": {
+            "type": "array",
+            "maxItems": 4,
+            "description": "word-locked punch-ins: on the word, the picture (not the label) closes in fast and holds",
+            "items": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "at",
+                "zoom"
+              ],
+              "properties": {
+                "at": {
+                  "type": "string",
+                  "pattern": "^[0-9]+:.+$"
+                },
+                "zoom": {
+                  "type": "number",
+                  "minimum": 1.02,
+                  "maximum": 1.6
+                },
+                "x": {
+                  "type": "number",
+                  "minimum": 0,
+                  "maximum": 1
+                },
+                "y": {
+                  "type": "number",
+                  "minimum": 0,
+                  "maximum": 1
+                }
+              }
+            }
           }
         },
         "additionalProperties": false
       }
+    },
+    "intro_s": {
+      "type": "number",
+      "minimum": 0,
+      "maximum": 4,
+      "description": "seconds of picture before the first word (a sting at the head of a chapter)"
     }
   }
 }

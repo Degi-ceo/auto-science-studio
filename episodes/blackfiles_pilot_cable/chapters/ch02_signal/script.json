@@ -1,0 +1,103 @@
+{
+  "blocks": [
+    {
+      "id": 1,
+      "chapter": "The signal",
+      "narration": "Within a week, the wire speaks.",
+      "claims": [
+        {
+          "text": "The first test message was read at Valentia on 12 August 1858, a week after the landing.",
+          "source_id": "wiki_cable",
+          "quote": "The first was successfully read at Valentia on 12 August and in Newfoundland on 13 August."
+        },
+        {
+          "text": "A Met watercolour shows the Telegraph House at Trinity Bay, Newfoundland, in 1857–58.",
+          "source_id": "met_383808"
+        }
+      ]
+    },
+    {
+      "id": 2,
+      "chapter": "The signal",
+      "narration": "New York fires a hundred guns. Then the fireworks set City Hall alight.",
+      "claims": [
+        {
+          "text": "New York City fired a salute of 100 guns.",
+          "source_id": "wiki_cable",
+          "quote": "The next morning a grand salute of 100 guns resounded in New York City"
+        },
+        {
+          "text": "A fireworks display for the cable caused a fire in the Town Hall.",
+          "source_id": "wiki_cable",
+          "quote": "On 1 September there was a parade, followed by an evening torchlight procession and a fireworks display that caused a fire in the Town Hall."
+        },
+        {
+          "text": "A Currier & Ives print in the Met shows New York's City Hall burning after fireworks for the Atlantic cable.",
+          "source_id": "met_655617"
+        }
+      ]
+    },
+    {
+      "id": 3,
+      "chapter": "The signal",
+      "narration": "But the signal crawls. Two minutes for a single letter.",
+      "claims": [
+        {
+          "text": "On the 1858 cable each character took 2 minutes to transmit.",
+          "source_id": "wiki_cable",
+          "quote": "The reception was very bad on the 1858 cable, and it took two minutes to transmit just one character (a single letter or a single number), a rate of about 0.1 words per minute."
+        }
+      ]
+    },
+    {
+      "id": 4,
+      "chapter": "The signal",
+      "narration": "At Valentia, Wildman Whitehouse drives up to two thousand volts down the line.",
+      "claims": [
+        {
+          "text": "At Valentia, Whitehouse tried to drive up to 2,000 volts through the cable.",
+          "source_id": "wiki_cable",
+          "quote": "The effects of the cable's poor handling and design, and Whitehouse's repeated attempts to drive up to 2,000 volts through the cable, compromised the cable's insulation."
+        }
+      ]
+    },
+    {
+      "id": 5,
+      "chapter": "The signal",
+      "narration": "The insulation gives way. In September 1858, the cable goes dead.",
+      "claims": [
+        {
+          "text": "The insulation deteriorated and the cable failed in September 1858.",
+          "source_id": "wiki_cable",
+          "quote": "In September 1858, after several days of progressive deterioration of the insulation, the cable failed altogether."
+        },
+        {
+          "text": "732 messages passed before the cable failed.",
+          "source_id": "wiki_cable",
+          "quote": "A total of 732 messages were passed before the cable failed."
+        }
+      ]
+    },
+    {
+      "id": 6,
+      "chapter": "The signal",
+      "narration": "In 1866, the Great Eastern lays a new cable. This time, it holds. Since then, the two continents have stayed connected.",
+      "claims": [
+        {
+          "text": "In July 1866 the Great Eastern laid a third cable to Heart's Content, Newfoundland, put into service on 27 July.",
+          "source_id": "wiki_cable",
+          "quote": "In July 1866 a third cable was laid from The Anglo-American Cable house on the Telegraph Field, Foilhommerum.  On July 13, Great Eastern steamed westward to Heart's Content, Newfoundland, and on July 27 the successful connection was put into service."
+        },
+        {
+          "text": "There has been a permanent cable connection since 1866.",
+          "source_id": "wiki_cable",
+          "quote": "Since 1866, there has been a permanent cable connection between the continents."
+        },
+        {
+          "text": "A Met watercolour shows the deck of the Great Eastern and its cable gear in 1866.",
+          "source_id": "met_383835"
+        }
+      ]
+    }
+  ]
+}

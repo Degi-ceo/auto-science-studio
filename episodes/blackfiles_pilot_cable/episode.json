@@ -31,6 +31,21 @@
       "citation": "The Niagara, Valorous, Gordon and Agamemnon laying the cable at mid-ocean, Royal Museums Greenwich PU6212 (Wikimedia Commons, public domain)",
       "url": "https://commons.wikimedia.org/wiki/File:The_Niagara,_Valorous,_Gordon_and_Agamemnon_laying_the_cable_at_mid-ocean_RMG_PU6212.tiff",
       "type": "url"
+    },
+    "met_383808": {
+      "citation": "Robert Charles Dudley, Trinity Bay, Newfoundland: Exterior View of the Telegraph House in 1857–58 (1865–66), The Metropolitan Museum of Art, 383808",
+      "url": "https://www.metmuseum.org/art/collection/search/383808",
+      "type": "url"
+    },
+    "met_655617": {
+      "citation": "Currier & Ives, Burning of the City Hall New York, on the night of the 17th August 1858 (1858), The Metropolitan Museum of Art, 655617",
+      "url": "https://www.metmuseum.org/art/collection/search/655617",
+      "type": "url"
+    },
+    "met_383835": {
+      "citation": "Robert Charles Dudley, Deck of the Great Eastern, the Cable Trough, etc., 1866 (1865–66), The Metropolitan Museum of Art, 383835",
+      "url": "https://www.metmuseum.org/art/collection/search/383835",
+      "type": "url"
     }
   },
   "chapters": [
@@ -38,10 +53,15 @@
       "id": "ch01_cold_open",
       "title": "Cold open",
       "transition_in": "none"
+    },
+    {
+      "id": "ch02_signal",
+      "title": "The signal",
+      "transition_in": "none"
     }
   ],
   "publish": {
-    "summary": "TEST EPISODE (blackfiles / Blender pilot, draft espeak voice, procedural sound). A 15-second cold open: Valentia Island, August 1858, the first Atlantic telegraph cable comes ashore.",
+    "summary": "TEST EPISODE (blackfiles / Blender pilot, draft Kokoro voice, procedural sound). About a minute: the first Atlantic telegraph cable lands at Valentia in August 1858, speaks, is burned out within weeks, and is replaced in 1866.",
     "tags": [
       "Atlantic cable",
       "telegraph",
@@ -55,13 +75,13 @@
         "tool": "Blender"
       },
       {
-        "what": "draft narration voice (espeak-ng, local) and procedural music, ambience and hits",
-        "tool": "espeak-ng, numpy"
+        "what": "draft narration voice (Kokoro, local) and procedural music, ambience and hits",
+        "tool": "kokoro-onnx, numpy"
       }
     ],
     "altered_content": false,
     "before_public": [
-      "TEST: draft espeak voice; record a real voiceover before anything is published."
+      "TEST: draft Kokoro voice; record a real voiceover before anything is published."
     ]
   }
 }

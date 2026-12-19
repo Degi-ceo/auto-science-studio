@@ -43,7 +43,9 @@ KOKORO_DIR = config.CACHE_DIR / "kokoro"
 KOKORO_FILES = {"model": "kokoro-v1.0.int8.onnx", "voices": "voices-v1.0.bin"}
 KOKORO_URL = "https://github.com/thewh1teagle/kokoro-onnx/releases/download/model-files-v1.0/"
 TYPE_FIELDS = {"map": ["map"], "document": ["cast"], "hero": ["title"], "cutaway": ["layers"],
-               "parallax_scene": ["cast"]}
+               "parallax_scene": ["cast"], "card": ["title"]}
+PUNCH_S = 0.18          # a punch-in closes in this fast
+HIT_RANK = {"click": 0, "whoosh": 1, "boom": 2}
 
 
 class PipelineError(Exception):
@@ -97,7 +99,8 @@ def check_scenes(scenes: dict, view: dict) -> list[str]:
             errs.append(f"{name}: the first shot starts with the film; drop its 'at'")
         if i > 0 and "at" not in sh:
             errs.append(f"{name}: every shot after the first needs 'at' (the word it starts on)")
-        anchors = ([sh["at"]] if "at" in sh else []) + [h["at"] for h in sh.get("hits", [])]
+        anchors = ([sh["at"]] if "at" in sh else []) + [h["at"] for h in sh.get("hits", [])] + \
+            [p["at"] for p in sh.get("punches", [])]
         for a in anchors:
             key = _anchor_index(a, view)
             idx = [k for k, s in enumerate(seq) if s == key]
@@ -188,6 +191,14 @@ def draft_voice(view: dict, dest: Path, spec: dict, lexicon: dict | None = None)
     return dest
 
 
+def pad_front(wav: Path, seconds: float) -> None:
+    """Silence before the first word, for a sting at the head of a chapter."""
+    tmp = wav.with_suffix(".pad.wav")
+    subprocess.run(["ffmpeg", "-v", "error", "-y", "-i", str(wav), "-af", f"adelay={int(round(seconds * 1000))}:all=1",
+                    str(tmp)], check=True)
+    tmp.replace(wav)
+
+
 def read_stereo(path: Path) -> np.ndarray:
     raw = subprocess.run(["ffmpeg", "-v", "error", "-i", str(path), "-f", "f32le", "-ac", "2", "-ar",
                           str(audio.SR), "-"], check=True, capture_output=True).stdout
@@ -208,7 +219,7 @@ def plan(scenes: dict, view: dict, words: list, voice_ms: int, world: dict) -> d
     """Shot spans (s), frames to render (with the overlap the next transition needs), and hit times."""
     fps = world["render"]["fps"]
     tr = world["transition"]["ms"] / 1000
-    dur = voice_ms / 1000 + TAIL_S
+    dur = voice_ms / 1000 + TAIL_S  # voice_ms already counts the intro (the voice is padded by it)
     starts = [0.0] + [max(0.0, anchor_ms(sh["at"], view, words) / 1000 - LEAD_S) for sh in scenes["shots"][1:]]
     shots = []
     for i, sh in enumerate(scenes["shots"]):
@@ -240,6 +251,14 @@ def plan(scenes: dict, view: dict, words: list, voice_ms: int, world: dict) -> d
             if sh.get("mark"):
                 hits.append({"at_s": sp["start_s"] + span * sh.get("mark_at", 0.4), "kind": "click",
                              "why": f"{sh['id']}: mark"})
+        if sh["type"] == "card":
+            hits.append({"at_s": sp["start_s"] + 0.05, "kind": sh.get("impact", "click"), "why": f"{sh['id']}: card"})
+        for p in sh.get("punches", []):
+            t = anchor_ms(p["at"], view, words) / 1000
+            if not sp["start_s"] <= t < sp["end_s"]:
+                raise PipelineError([f"shot '{sh['id']}': punch '{p['at']}' at {t:.2f}s is outside the shot "
+                                     f"({sp['start_s']:.2f}–{sp['end_s']:.2f}s)"])
+            hits.append({"at_s": t, "kind": "click", "why": f"{sh['id']}: punch {p['at']}"})
         if sh["type"] == "cutaway":
             hits.append({"at_s": sp["start_s"] + span * sh.get("reveal", [0.1, 0.55])[0], "kind": "whoosh",
                          "why": f"{sh['id']}: reveal"})
@@ -247,9 +266,13 @@ def plan(scenes: dict, view: dict, words: list, voice_ms: int, world: dict) -> d
             hits.append({"at_s": anchor_ms(h["at"], view, words) / 1000, "kind": h["kind"], "why": f"{sh['id']}: {h['at']}"})
     hits.sort(key=lambda h: h["at_s"])
     kept: list[dict] = []
-    for h in hits:  # two hits closer than 0.25 s blur into one: keep the first
-        if not kept or h["at_s"] - kept[-1]["at_s"] >= 0.25:
-            kept.append({**h, "at_s": round(h["at_s"], 3)})
+    for h in hits:  # two hits closer than 0.25 s blur into one: keep the stronger (boom > whoosh > click)
+        h = {**h, "at_s": round(h["at_s"], 3)}
+        if kept and h["at_s"] - kept[-1]["at_s"] < 0.25:
+            if HIT_RANK[h["kind"]] > HIT_RANK[kept[-1]["kind"]]:
+                kept[-1] = {**h, "at_s": kept[-1]["at_s"]}
+            continue
+        kept.append(h)
     return {"fps": fps, "duration_s": round(dur, 3), "shots": shots, "hits": kept}
 
 
@@ -327,6 +350,36 @@ def run_blender(job: dict, job_path: Path) -> float:
     return (time.time() - t0) / max(1, n)
 
 
+def punch_track(sh: dict, sp: dict, view: dict, words: list) -> list[tuple[float, float, float, float]]:
+    """The shot's punch-ins as (seconds into the shot, zoom, x, y), in order."""
+    track = [((anchor_ms(p["at"], view, words) / 1000) - sp["start_s"], p["zoom"], p.get("x", 0.5), p.get("y", 0.5))
+             for p in sh.get("punches", [])]
+    return sorted(track)
+
+
+def punch_at(t: float, track: list[tuple[float, float, float, float]]) -> tuple[float, float, float]:
+    """Zoom and centre at t seconds into the shot: each punch closes in over PUNCH_S from where the last one
+    left the frame, then holds (a cut-like jump on the word, not a slow drift)."""
+    z, x, y = 1.0, 0.5, 0.5
+    for at, z2, x2, y2 in track:
+        if t < at:
+            break
+        k = geom.smooth((t - at) / PUNCH_S)
+        z, x, y = z + (z2 - z) * k, x + (x2 - x) * k, y + (y2 - y) * k
+    return z, x, y
+
+
+def punch(img: Image.Image, z: float, x: float, y: float) -> Image.Image:
+    """The frame zoomed by z round (x, y), kept inside the picture."""
+    if z <= 1.0001:
+        return img
+    w, h = img.size
+    cw, ch = w / z, h / z
+    left = min(max(0.0, x * w - cw / 2), w - cw)
+    top = min(max(0.0, y * h - ch / 2), h - ch)
+    return img.resize((w, h), Image.BICUBIC, box=(left, top, left + cw, top + ch))
+
+
 def hud_layer(size: tuple[int, int], world: dict, hud: dict | None) -> Image.Image | None:
     """The dossier label, bottom left: a thin red line, a white upper-case heading, one small grey line."""
     if not hud:
@@ -344,6 +397,14 @@ def hud_layer(size: tuple[int, int], world: dict, hud: dict | None) -> Image.Ima
     title_h = int(hu["title_size"] * h * 1.25)
     y_title = bottom - sub_h - title_h
     y_line = y_title - int(14 * k)
+    # a soft shadow behind the label, so it reads on a pale print (snow, sky) as well as on the dark room
+    tw = max(d.textlength(hud["title"].upper(), font=title_f), d.textlength(hud.get("sub", "").upper(), font=sub_f))
+    pad = int(40 * k)
+    box_w, box_h = int(x + tw + 3 * pad), int(h - y_line + 2 * pad)
+    yy, xx = np.mgrid[0:box_h, 0:box_w].astype(np.float32)
+    fall = np.clip(1 - np.maximum(xx / box_w - 0.55, 0) / 0.45, 0, 1) * np.clip(yy / (2 * pad), 0, 1)
+    shade = Image.fromarray((fall * 255 * hu.get("shade", 0.65)).astype(np.uint8), "L")
+    img.paste(Image.new("RGBA", (box_w, box_h), (0, 0, 0, 255)), (0, h - box_h), shade)
     d.rectangle([x, y_line, x + int(hu["line_w"] * k), y_line + max(1, int(hu["line_h"] * k))], fill=hu["line_color"])
     d.text((x, y_title), hud["title"].upper(), font=title_f, fill=ty["title_color"])
     if hud.get("sub"):
@@ -423,10 +484,12 @@ def join(clips: list[Path], pl: dict, dest: Path) -> None:
     fps = pl["fps"]
     parts, prev = [], "[0:v]"
     for i, sp in enumerate(pl["shots"][1:], start=1):
-        kind = {"fade": "fade", "wipe": "wipeleft", "cut": "fade"}[sp["transition_in"]]
+        kind = {"fade": "fade", "wipe": "wipeleft", "cut": "fade", "black": "fadeblack"}[sp["transition_in"]]
         d = pl["shots"][i - 1]["overlap_s"]
         out = f"[v{i}]" if i < len(clips) - 1 else "[vout]"
-        parts.append(f"{prev}[{i}:v]xfade=transition={kind}:duration={d:.3f}:offset={sp['start_s']:.3f}{out}")
+        # on the frame grid: an offset between two frames blends one frame, and a cut becomes a smear
+        off = round(sp["start_s"] * fps) / fps
+        parts.append(f"{prev}[{i}:v]xfade=transition={kind}:duration={d:.4f}:offset={off:.4f}{out}")
         prev = out
     cmd = ["ffmpeg", "-v", "error", "-y"]
     for c in clips:
@@ -580,6 +643,8 @@ def build_chapter(ep, ch, draft: bool, stills_only: bool = False, log=print) -> 
     wav = ch.dir / "audio" / "voice.wav"
     try:
         audio.normalize_voice(src, wav)
+        if scenes.get("intro_s"):
+            pad_front(wav, scenes["intro_s"])
         words, coverage = align.align(ch.view, wav)
     except (audio.AudioError, align.AlignError) as e:
         raise PipelineError([f"{ch.id}: voice alignment failed: {e}"])
@@ -638,8 +703,9 @@ def build_chapter(ep, ch, draft: bool, stills_only: bool = False, log=print) -> 
         t0 = time.time()
         spf.append(run_blender(job(sh, sp["frames"], None, raw), work / f"job_{sp['id']}.json"))
         hud = hud_layer(size, world, sh.get("hud"))
+        track = punch_track(sh, sp, ch.view, words)
         for f in range(sp["frames"]):
-            img = grade(Image.open(raw / f"{f:05d}.png"), world, zlib.crc32(f"{sp['id']}:{f}".encode()), vig, hud,
+            img = grade(punch(Image.open(raw / f"{f:05d}.png"), *punch_at(f / pl["fps"], track)), world, zlib.crc32(f"{sp['id']}:{f}".encode()), vig, hud,
                         hud_alpha(f / pl["fps"]), stamp, rain=bool(sh.get("rain")))
             img.save(graded / f"{f:05d}.png", compress_level=1)
             if f % 6 == 0 and f > 0.3 * sp["frames"]:

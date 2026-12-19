@@ -53,3 +53,13 @@ document instead of inventing a scene. Built scenes (cutaways) say "schematic" i
 labelled with what its record says (title, maker, date), never with the date of the story when the record
 gives another. The shot must show what the voice says at that moment: check each `at` word against the
 picture.
+
+## Rule for the edit (scenes.json, any chapter)
+
+The screen reacts to the words. Each shot changes something on a word the voice says: a cut (`at`), a
+mark, a hit, or a punch-in (`punches`, zoom 1.1–1.3 on the noun that matters). A number the voice says
+can be a `card` (one number, a short kicker and sub line, all of it backed by a claim); never two cards
+in a row. Hard cuts (`transition_in: "cut"`) on "But", "Then" and on a verdict; a dip through `black`
+only where the story changes act. A chapter after the first may open on a `card` sting with `intro_s`
+(about 2 s) before the first word. Vary shot length (about 1.5 to 5 s); no shot longer than 6 s without a
+punch-in or a mark inside it.
