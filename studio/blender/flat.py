@@ -6,12 +6,19 @@
 - telegram: the text of a real message (a claim quote, word for word) typed onto a paper tape that slides past
   the lens. Labelled as a reconstruction.
 - black: nothing, for a beat of silence.
+- footage: a stretch of a real archive film (a newsreel), full frame: cut from the cast film at `in_s`, played at
+  `speed`, filling the frame (cropped around `focus_y`) or pillarboxed, with an optional slow push. Every shot is
+  levelled to the same black and white points and turned grey, so films from different reels cut together.
 
 Every frame is a function of (shot, frame), so a still is the same picture as that frame of the clip.
 """
 from __future__ import annotations
 
 import math
+import re
+import shutil
+import subprocess
+import tempfile
 from pathlib import Path
 
 import numpy as np
@@ -19,7 +26,7 @@ from PIL import Image, ImageDraw, ImageEnhance, ImageFont
 
 from studio.blender import geom
 
-TYPES = ("print_move", "telegram", "black")
+TYPES = ("print_move", "telegram", "black", "footage")
 MOVE_S = 1.1            # a reframe on a word takes this long
 TAPE_CPS = 11.0         # letters per second on the tape
 
@@ -160,7 +167,7 @@ def letters_shown(t: float, n: int, start_s: float = 0.25, cps: float = TAPE_CPS
 
 def render(shot: dict, frames: int, fps: int, size: tuple[int, int], world: dict, dest: Path,
            picture: Path | None = None, keys: list[tuple[float, dict]] | None = None,
-           only: list[int] | None = None) -> None:
+           only: list[int] | None = None, clip_ms: int = 0) -> None:
     """Writes frames NNNNN.png into dest, like the Blender builder does."""
     dest.mkdir(parents=True, exist_ok=True)
     spec = world["flat"]
@@ -178,6 +185,11 @@ def render(shot: dict, frames: int, fps: int, size: tuple[int, int], world: dict
             tape.frame(letters_shown(f / fps, len(text), cps=shot.get("cps", TAPE_CPS))).save(
                 dest / f"{f:05d}.png", compress_level=1)
         return
+    if shot["type"] == "footage":
+        if picture is None:
+            raise FlatError(f"shot '{shot['id']}': a footage shot needs its film")
+        render_footage(shot, frames, fps, size, picture, clip_ms, dest, todo)
+        return
     if shot["type"] != "print_move":
         raise FlatError(f"'{shot['type']}' is not a flat shot type ({', '.join(TYPES)})")
     if picture is None or not keys:
@@ -187,3 +199,118 @@ def render(shot: dict, frames: int, fps: int, size: tuple[int, int], world: dict
         img = render_print_move(pic, keys, size, f / fps, seed, shot.get("drift", 0.05),
                                 shot.get("hand", spec.get("hand", 0.004)))
         img.save(dest / f"{f:05d}.png", compress_level=1)
+
+
+# --- footage ----------------------------------------------------------------------------------------
+
+FOOTAGE_TAIL_S = 0.05   # a shot must end this far before the end of its film
+
+
+def footage_problems(shot: dict, frames: int, fps: int, clip_ms: int) -> list[str]:
+    """The stretch a footage shot plays must lie inside its film."""
+    need = shot["in_s"] + frames / fps * shot.get("speed", 1.0)
+    if clip_ms <= 0:
+        return [f"shot '{shot['id']}': its film has no known length"]
+    if need > clip_ms / 1000 - FOOTAGE_TAIL_S:
+        return [f"shot '{shot['id']}': plays the film up to {need:.2f}s, but the film is {clip_ms / 1000:.2f}s long "
+                f"(start earlier than in_s {shot['in_s']}, or cut sooner)"]
+    return []
+
+
+def fit_frame(img: Image.Image, size: tuple[int, int], frame: str, focus_x: float, focus_y: float,
+              zoom: float) -> Image.Image:
+    """The film frame in a size frame: `fill` crops it to the frame around the focus, `pillar` keeps its whole
+    height (black at the sides); `zoom` (>= 1) pushes in around the focus."""
+    W, H = size
+    iw, ih = img.size
+    scale = (max(W / iw, H / ih) if frame == "fill" else H / ih) * zoom
+    cw, ch = W / scale, H / scale                      # the part of the film that is on screen
+    x0 = focus_x * iw - cw / 2
+    y0 = focus_y * ih - ch / 2
+    x0 = min(max(x0, 0.0), iw - cw) if cw <= iw else (iw - cw) / 2
+    y0 = min(max(y0, 0.0), ih - ch) if ch <= ih else (ih - ch) / 2
+    return img.transform(size, Image.AFFINE, (1 / scale, 0, x0, 0, 1 / scale, y0), resample=Image.BICUBIC,
+                         fillcolor=(0, 0, 0))
+
+
+LEVEL_MAX_LO, LEVEL_MIN_HI = 0.3, 0.7   # a shot is never stretched more than this (a white sky stays a sky)
+
+
+def levels_of(*imgs: Image.Image) -> tuple[float, float]:
+    """Black and white points (0..1) of a stretch of film: the 1st and 99.5th percentile of the brightness of
+    the frames given, held to at most LEVEL_MAX_LO / at least LEVEL_MIN_HI."""
+    a = np.concatenate([np.asarray(i.convert("L"), dtype=np.float32).ravel() / 255 for i in imgs])
+    lo, hi = np.percentile(a, [1.0, 99.5])
+    return float(min(lo, LEVEL_MAX_LO)), float(max(hi, LEVEL_MIN_HI))
+
+
+def level(img: Image.Image, lo: float, hi: float, black: float = 0.02, white: float = 0.96) -> Image.Image:
+    a = np.asarray(img.convert("L"), dtype=np.float32) / 255
+    a = np.clip((a - lo) / (hi - lo), 0, 1) * (white - black) + black
+    g = (a * 255).astype(np.uint8)
+    return Image.fromarray(np.stack([g, g, g], axis=-1))
+
+
+def extract(picture: Path, in_s: float, speed: float, frames: int, fps: int, dest: Path) -> list[Path]:
+    """`frames` frames of the film from in_s, at `speed`, on the output frame grid."""
+    dur = frames / fps * speed + 0.25
+    # -t before -i: it limits the film read, not the (slowed) output
+    subprocess.run(["ffmpeg", "-v", "error", "-y", "-ss", f"{in_s:.3f}", "-t", f"{dur:.3f}", "-i", str(picture),
+                    "-vf", f"setpts=PTS/{speed},fps={fps}", "-frames:v", str(frames), "-start_number", "0",
+                    str(dest / "%05d.png")], check=True)
+    out = sorted(dest.glob("*.png"))
+    if len(out) < frames:
+        raise FlatError(f"{picture.name}: got {len(out)} of {frames} frames from {in_s:.2f}s on")
+    return out
+
+
+CUT_SCORE = 0.3   # ffmpeg scene score that counts as a cut in an archive film (as in studio.watch)
+SOFT_CUT = 0.24   # ...or this much over three frames in a row: a short dissolve, spread over its frames
+SOFT_FRAME = 0.06  # a frame of a dissolve moves at least this much (film grain alone stays near 0.02)
+
+
+def film_span(shot: dict, frames: int, fps: int) -> tuple[float, float]:
+    """The stretch of the film a footage shot plays: (in_s, out_s) in film seconds."""
+    return shot["in_s"], shot["in_s"] + frames / fps * shot.get("speed", 1.0)
+
+
+def cuts_in(scores: list[tuple[float, float]]) -> list[float]:
+    """Times of cuts and short dissolves in a list of (time, scene score), one per frame."""
+    out = []
+    for i, (t, s) in enumerate(scores):
+        run = scores[i:i + 3]
+        soft = len(run) == 3 and all(v >= SOFT_FRAME for _, v in run) and sum(v for _, v in run) >= SOFT_CUT
+        if (s > CUT_SCORE or soft) and (not out or t - out[-1] > 0.2):
+            out.append(t)
+    return out
+
+
+def film_cuts(picture: Path, start: float, end: float) -> list[float]:
+    """Hard cuts and short dissolves in the film between start and end (film seconds)."""
+    log = subprocess.run(["ffmpeg", "-hide_banner", "-ss", f"{start:.3f}", "-t", f"{end - start:.3f}", "-i", str(picture),
+                          "-vf", "select='gte(scene,0)',metadata=print:key=lavfi.scene_score", "-an", "-f", "null", "-"],
+                         capture_output=True, text=True).stderr
+    scores = [(float(t), float(s)) for t, s in re.findall(r"pts_time:([0-9.]+)\s.*?lavfi\.scene_score=([0-9.]+)", log, re.S)]
+    # the first frame of the stretch has no previous frame to compare with
+    return [round(start + t, 2) for t in cuts_in([x for x in scores if x[0] > 0.05])]
+
+
+def render_footage(shot: dict, frames: int, fps: int, size: tuple[int, int], picture: Path, clip_ms: int,
+                   dest: Path, todo: list[int]) -> None:
+    bad = footage_problems(shot, frames, fps, clip_ms)
+    if bad:
+        raise FlatError("; ".join(bad))
+    speed = shot.get("speed", 1.0)
+    push = shot.get("push", 1.0)
+    tmp = Path(tempfile.mkdtemp(prefix="footage_"))
+    try:
+        src = extract(picture, shot["in_s"], speed, frames, fps, tmp)
+        # one set of levels for the whole shot (from five frames across it), so the picture does not pump
+        lo, hi = levels_of(*(Image.open(src[min(frames - 1, k * frames // 4)]) for k in range(5)))
+        for f in todo:
+            z = 1.0 + (push - 1.0) * (f / max(1, frames - 1))
+            img = fit_frame(Image.open(src[f]).convert("RGB"), size, shot.get("frame", "fill"),
+                            shot.get("focus_x", 0.5), shot.get("focus_y", 0.5), z)
+            level(img, lo, hi).save(dest / f"{f:05d}.png", compress_level=1)
+    finally:
+        shutil.rmtree(tmp, ignore_errors=True)

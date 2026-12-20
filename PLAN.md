@@ -1549,6 +1549,46 @@ Plan v5 zamknięty. Dalej punkty z §12/§13, które nie wymagają kredytów ani
   i `hush: true` (muzyka cichnie jak na czerni); nowe ujęcie przekaźnika na „In September”. Napisy miejsc wyjeżdżały
   górą kadru przy ruchu kamery: mniejsze (2,4 × promień grupy) i niżej (dolna krawędź na 0,3 wysokości modeli).
 
+### 2026-12-20 — Odcinek `hindenburg_1937` i świat `newsreel`: prawdziwa kronika zamiast scen 3D (decyzja Kamila)
+- Kamil o rundzie 7: „figury i cały edit wyglądają sztucznie, jak zrobione przez AI”; wybrał nowy odcinek o
+  Hindenburgu na prawdziwych kronikach. Pilot kabla zostaje bez zmian (1858 nie ma materiału filmowego).
+- Kontrakt `scenes.json` (stare pliki ważne): `world` może być `newsreel`; obsada `kind: "footage"` (źródło
+  `archive_video`); typ ujęcia `footage` z polami `cast`, `in_s` (wymagane), `speed` (0,25–2), `frame`
+  (`fill` | `pillar`), `focus_x`, `focus_y`, `push` (1–1,5). Pola `footage` przy innym typie = błąd.
+- Render w Pythonie (`flat.render_footage`): ffmpeg tnie film od `in_s` (`-t` przed `-i`, więc zwolnienie dostaje
+  dość materiału), kadr wypełnia 16:9 wokół `focus_y` albo zostaje 4:3 z czernią po bokach, opcjonalny powolny
+  najazd. Każde ujęcie wyrównane do wspólnej czerni i bieli (percentyle 1 / 99,5 z pięciu klatek, z limitem, żeby
+  białe niebo nie zrobiło się szare) i w szarości, więc rolki Universal, Pathé i NARA tną się razem. Ujęcie, które
+  wychodzi poza koniec filmu = błąd buildu.
+- Świat `newsreel`: cięcia proste (bez whoosha), podpisy małe (miejsce, data), ziarno 4, winieta 0,22, podkład
+  −31 dB, ambiencje tłumu i ognia, jedno uderzenie (boom) na „burns”.
+- Bramka powtórzeń: film po filmie to format; błąd, gdy dwa ujęcia z rzędu grają ten sam fragment rolki (<1 s)
+  albo ten sam fragment (zaokrąglony do sekundy) wraca w filmie.
+- `archive.pick_file`: poniżej 720 px wyższa rozdzielczość przed kontenerem (rolka NARA: Ogg 400×300 zamiast MP4
+  320×240); w paśmie 720–1080 bez zmian (MP4 pierwsze).
+- Wybór punktów wejścia: arkusz klatek co 3 s przeskakuje krótkie ujęcia i plansze (pierwszy szkic trafił w okno
+  gondoli i planszę „Rescuers rushed into…”). Punkty brane z granic ujęć (ffmpeg `select=gt(scene,…)`) i pasków
+  co 1 s; potem arkusz klatek pipeline'u obejrzany w całości.
+- Źródła treści: Wikipedia „Hindenburg disaster” (rev. 1392237709) i „LZ 129 Hindenburg” (rev. 1389627152), oba
+  wtórne; plansza filmu Pathé (6 maja 1937, Nowy Jork). 35 AUTO_OK, 2 NEEDS_HUMAN do werdyktu Kamila: „62” to
+  97 − 35 (rachunek, nie cytat) i plansza z filmu (archive.org nie jest hostem weryfikacji).
+- Wikipedia wymaga kontaktu w User-Agent: w tej sesji `STUDIO_CONTACT` ustawiony tylko w powłoce na ogólną nazwę
+  klienta (bez danych Kamila), nie w `.env`.
+- Materiał z 1936 (pierwszy sezon: maszt, załoga naziemna, pasażerowie) ma podpis „1936”; pożar i wrak to
+  6–7 maja 1937.
+- Głos: szkic Kokoro. Lektor ElevenLabs (ok. 2000 znaków) czeka na zgodę Kamila.
+- Bramka `studio.watch` na szarej kronice: dwa twarde cięcia (pole → ekipa, zbliżenie → Franz) miały wynik
+  sceny 0.28 przy progu 0.30 — podobne, szare plany plus ziarno — i bramka widziała jedno ujęcie 8 s. Progu nie
+  ruszałem; zmieniony montaż: `crew` z innego miejsca tego samego ujęcia NARA (174 s), `close` z kroniki Pathé
+  (276 s, jasne niebo). Do tego `hearses` (karawany, zwolnienie 0.55) dzieli 8.5-sekundowe `carried`, pod którym
+  przy „did not survive” wchodziło zdjęcie grupowe ocalałych.
+- Przegląd arkuszy znalazł ujęcia, które wjeżdżały w następne ujęcie filmu źródłowego (`skin` w planszę Pathé
+  „In one year — twenty safe crossings” na 1.7 s, `look_up`, `below`, `windows`, `fin`, `field_end` — ten ostatni
+  przez 2-klatkowe przenikanie). Nowa kontrola przed renderem `pipeline.footage_cut_problems` (`flat.film_cuts`:
+  wynik sceny > 0.3 albo suma ≥ 0.24 z trzech klatek po ≥ 0.06) — błąd, zanim wyrenderuje się klatka.
+  Kontrakt `scenes.json`: nowe pole `through_cuts` (tylko `footage`) dla świadomie wziętego montażu samej
+  kroniki (`carried`: noszy z kilku ujęć, zwolnione 0.7, kończy się przed karawanami).
+
 ## 11. Kiedy wrócić do mocniejszego modelu
 
 Sonnet powinien wystarczyć do M0–M7. Przełączenie ma sens tylko dla:

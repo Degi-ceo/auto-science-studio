@@ -44,7 +44,9 @@ KOKORO_FILES = {"model": "kokoro-v1.0.int8.onnx", "voices": "voices-v1.0.bin"}
 KOKORO_URL = "https://github.com/thewh1teagle/kokoro-onnx/releases/download/model-files-v1.0/"
 TYPE_FIELDS = {"map": ["map"], "document": ["cast"], "hero": ["title"], "cutaway": ["layers"],
                "parallax_scene": ["cast"], "card": ["title"], "print_move": ["cast", "keys"],
-               "telegram": ["text"], "black": [], "set": ["models"]}
+               "telegram": ["text"], "black": [], "set": ["models"],
+               "footage": ["cast", "in_s"]}
+FOOTAGE_FIELDS = ("in_s", "speed", "frame", "focus_x", "focus_y", "push", "through_cuts")
 PUNCH_S = 0.18          # a punch-in closes in this fast
 HIT_RANK = {"click": 0, "whoosh": 1, "boom": 2}
 XFADE = {"fade": "fade", "wipe": "wipeleft", "cut": "fade", "black": "fadeblack", "flash": "fadewhite"}
@@ -137,6 +139,12 @@ def check_scenes(scenes: dict, view: dict) -> list[str]:
             want = "cutout" if sh["type"] == "hero" else "print"
             if el and el["kind"] != want:
                 errs.append(f"{name}: a {sh['type']} shot shows a {want}, cast '{el['id']}' is a {el['kind']}")
+        if sh["type"] == "footage" and sh.get("cast"):
+            el = cast.get(sh["cast"])
+            if el and el["kind"] != "footage":
+                errs.append(f"{name}: a footage shot plays a film, cast '{el['id']}' is a {el['kind']}")
+        elif any(k in sh for k in FOOTAGE_FIELDS):
+            errs.append(f"{name}: {', '.join(k for k in FOOTAGE_FIELDS if k in sh)} belong to a footage shot")
         if sh["type"] == "set":
             errs += set_problems(sh, cast)
         elif any(k in sh for k in ("models", "wire", "view", "title_at")):
@@ -185,7 +193,11 @@ def repetition_problems(chapters: list[tuple[str, dict]]) -> list[str]:
     for ch_id, scenes in chapters:
         shots = scenes["shots"]
         for a, b in zip(shots, shots[1:]):
-            if a["type"] == b["type"] == "set":
+            if a["type"] == b["type"] == "footage":
+                # cutting film to film is the newsreel format; what must change is the stretch of film
+                if a["cast"] == b["cast"] and abs(a["in_s"] - b["in_s"]) < 1.0:
+                    errs.append(f"{ch_id}: '{a['id']}' and '{b['id']}' play the same stretch of film in a row")
+            elif a["type"] == b["type"] == "set":
                 # one world of sets is the format; what must change between two sets is the models on show
                 if _set_models(a) == _set_models(b):
                     errs.append(f"{ch_id}: '{a['id']}' and '{b['id']}' are sets of the same models in a row")
@@ -203,7 +215,9 @@ def repetition_problems(chapters: list[tuple[str, dict]]) -> list[str]:
         for sh in shots:
             if sh["type"] in ("black", "card", "telegram", "map"):
                 continue
-            if sh["type"] == "set":
+            if sh["type"] == "footage":
+                key = ("footage", sh["cast"], round(sh["in_s"]))
+            elif sh["type"] == "set":
                 key = ("set", _set_models(sh), round((sh.get("view") or {}).get("azimuth_deg", 0) / 30))
             else:
                 key = (sh["type"], sh.get("cast") or json.dumps(sh.get("layers"), sort_keys=True))
@@ -679,6 +693,26 @@ def model_assets(cast: list[dict]) -> dict[str, dict]:
     return out
 
 
+def footage_cut_problems(scenes: dict, pl: dict, recs: dict) -> list[str]:
+    """Every footage shot stays inside one shot of its film, unless it says through_cuts (the newsreel's own
+    montage). Checked on the plan, before any frame is rendered."""
+    frames = {s["id"]: s["frames"] for s in pl["shots"]}
+    errs = []
+    for sh in scenes["shots"]:
+        if sh["type"] != "footage" or sh.get("through_cuts"):
+            continue
+        rec = recs[sh["cast"]]
+        a, b = flat.film_span(sh, frames[sh["id"]], pl["fps"])
+        clip_ms = rec.get("duration_ms", 0)
+        if clip_ms and b > clip_ms / 1000:
+            continue                                   # footage_problems names a shot past the end of its film
+        cuts = flat.film_cuts(Path(rec["abs_path"]), a, b)
+        if cuts:
+            errs.append(f"footage shot '{sh['id']}' plays {sh['cast']} {a:.2f}-{b:.2f}s and crosses a cut in the film "
+                        f"at {cuts[0]:.2f}s; move in_s, lower speed, or set through_cuts for the film's own montage")
+    return errs
+
+
 def chapter_assets(ep, ch, scenes: dict) -> dict[str, dict]:
     models = [c for c in scenes["cast"] if c["kind"] == "model"]
     pictures = [c for c in scenes["cast"] if c["kind"] != "model"]
@@ -780,6 +814,9 @@ def build_chapter(ep, ch, draft: bool, stills_only: bool = False, log=print) -> 
     voice_ms = max(w.end_ms for w in words if w.end_ms >= 0)
     pl = plan(scenes, ch.view, words, voice_ms, world)
     (out / "plan.json").write_text(json.dumps(pl, indent=2), encoding="utf-8")
+    problems = footage_cut_problems(scenes, pl, recs)
+    if problems:
+        raise PipelineError(problems)
     log(f"[{ch.id}] voice: {'Kokoro ' + world['voice']['voice'] + ' DRAFT' if draft_voice_used else src.name}, {coverage:.0%} aligned, "
         f"film {pl['duration_s']:.1f}s, {len(pl['shots'])} shots, {len(pl['hits'])} hits")
 
@@ -806,7 +843,9 @@ def build_chapter(ep, ch, draft: bool, stills_only: bool = False, log=print) -> 
         if sh["type"] not in flat.TYPES:
             return run_blender(job(sh, sp["frames"], only, dest), job_path)
         t0 = time.time()
-        pic, keys = None, None
+        pic, keys, clip_ms = None, None, 0
+        if sh["type"] == "footage":
+            pic, clip_ms = Path(recs[sh["cast"]]["abs_path"]), recs[sh["cast"]].get("duration_ms", 0)
         if sh["type"] == "print_move":
             rec = recs[sh["cast"]]
             raw_keys = [{c: k[c] for c in ("x", "y", "w")} for k in sh["keys"]]
@@ -816,7 +855,11 @@ def build_chapter(ep, ch, draft: bool, stills_only: bool = False, log=print) -> 
             keys = [(0.0, raw_keys[0])] + [(anchor_ms(k["at"], ch.view, words) / 1000 - sp["start_s"], r)
                                            for k, r in zip(sh["keys"][1:], raw_keys[1:])]
             pic = Path(rec["abs_path"])
-        flat.render(sh, sp["frames"], pl["fps"], size, world, dest, picture=pic, keys=keys, only=only)
+        try:
+            flat.render(sh, sp["frames"], pl["fps"], size, world, dest, picture=pic, keys=keys, only=only,
+                        clip_ms=clip_ms)
+        except flat.FlatError as e:
+            raise PipelineError([str(e)])
         return (time.time() - t0) / max(1, len(only) if only else sp["frames"])
 
     # 6. stills sheet

@@ -1,0 +1,92 @@
+{
+  "id": "newsreel",
+  "renderer": "blender",
+  "description": "An archive documentary: real newsreel film full frame, cut on the narration, levelled to one grey. No built scenery: the film is the picture. Labels are small and quiet (place and date), cuts are straight, sound is the voice over a low bed of the place (crowd, fire).",
+  "world_color": "#0B0D10",
+  "post": {
+    "grain": 4,
+    "vignette": 0.22,
+    "contrast": 1.04,
+    "rain": {
+      "drops": 260,
+      "length": 0.07,
+      "alpha": 0.22,
+      "slant": 0.18
+    }
+  },
+  "type": {
+    "title_font": "/usr/share/fonts/opentype/inter/Inter-Black.otf",
+    "label_font": "/usr/share/fonts/opentype/inter/Inter-Bold.otf",
+    "small_font": "/usr/share/fonts/opentype/inter/Inter-Regular.otf",
+    "font_license": "SIL Open Font License 1.1 (Inter, Rasmus Andersson)",
+    "font_url": "https://github.com/rsms/inter",
+    "title_color": "#F2F0EA",
+    "small_color": "#BDB8AD",
+    "mono_font": "/usr/share/fonts/truetype/freefont/FreeMonoBold.ttf",
+    "mono_license": "GNU GPL v3 with font exception (GNU FreeFont)",
+    "mono_url": "https://www.gnu.org/software/freefont/"
+  },
+  "hud": {
+    "line_color": "#E9E6DF",
+    "line_w": 44,
+    "line_h": 2,
+    "margin": 0.055,
+    "title_size": 0.031,
+    "sub_size": 0.021,
+    "shade": 0.5
+  },
+  "render": {
+    "engine": "python (ffmpeg + Pillow)",
+    "fps": 24,
+    "draft": {
+      "width": 1280,
+      "height": 720,
+      "samples": 4
+    },
+    "final": {
+      "width": 1920,
+      "height": 1080,
+      "samples": 8
+    },
+    "bloom": true,
+    "max_s_per_frame": 6.0
+  },
+  "transition": {
+    "kind": "cut",
+    "ms": 400,
+    "flash_frames": 4
+  },
+  "sound": {
+    "music_db": -31,
+    "ambience_db": -27,
+    "hit_db": -18,
+    "duck_db": 8,
+    "target_lufs": -14.0
+  },
+  "voice": {
+    "engine": "kokoro",
+    "voice": "am_michael",
+    "lang": "en-us",
+    "speed": 0.94,
+    "gap_s": 0.35
+  },
+  "flat": {
+    "paper": "#B4B8BE",
+    "ink": "#14161A",
+    "desk": "#0B0D10",
+    "hand": 0.004,
+    "grade": {
+      "saturation": 0.0,
+      "warm": [
+        1.0,
+        1.0,
+        1.0
+      ],
+      "lift": 0.03
+    }
+  },
+  "accent": {
+    "color": "#C8452F",
+    "description": "thumbnail rule only; the film itself stays grey"
+  }
+}

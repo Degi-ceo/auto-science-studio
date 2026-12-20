@@ -118,7 +118,11 @@
   },
   "properties": {
     "world": {
-      "const": "blackfiles"
+      "enum": [
+        "blackfiles",
+        "newsreel"
+      ],
+      "description": "blackfiles: the Blender dossier world; newsreel: archive film only (footage shots)"
     },
     "cold_open": {
       "type": "object",
@@ -168,7 +172,8 @@
             "enum": [
               "print",
               "cutout",
-              "model"
+              "model",
+              "footage"
             ]
           },
           "source": {
@@ -179,7 +184,7 @@
             ]
           }
         },
-        "description": "print/cutout: an archive picture (assets.fetch_cast). model: a 3D model, source {type: sketchfab|polyhaven, target: uid or asset id}; only CC0 or CC BY, author and link go to CREDITS"
+        "description": "print/cutout: an archive picture (assets.fetch_cast). model: a 3D model, source {type: sketchfab|polyhaven, target: uid or asset id}; only CC0 or CC BY, author and link go to CREDITS; footage: an archive film (source archive_video), played by footage shots"
       }
     },
     "shots": {
@@ -207,9 +212,10 @@
               "print_move",
               "telegram",
               "black",
-              "set"
+              "set",
+              "footage"
             ],
-            "description": "parallax_scene: an archive print in depth. People, ships and buildings come from prints, never from bpy primitives ('place' was removed). card: big lettering standing in the room (a case-title sting or one number the narration says), no picture. print_move: the cast picture full frame, in colour, reframed on words. telegram: a sourced message typed on paper tape (reconstruction). black: a beat of black and quiet. set: real 3D models (cast kind 'model') in the world's grey clay on the black floor, red only on what matters (accent / wire), a big place name standing in the scene, the camera always moving."
+            "description": "parallax_scene: an archive print in depth. People, ships and buildings come from prints, never from bpy primitives ('place' was removed). card: big lettering standing in the room (a case-title sting or one number the narration says), no picture. print_move: the cast picture full frame, in colour, reframed on words. telegram: a sourced message typed on paper tape (reconstruction). black: a beat of black and quiet. set: real 3D models (cast kind 'model') in the world's grey clay on the black floor, red only on what matters (accent / wire), a big place name standing in the scene, the camera always moving. footage: a stretch of a real archive film (cast kind 'footage') full frame, from in_s at speed, levelled to grey."
           },
           "at": {
             "$ref": "#/definitions/anchor"
@@ -847,6 +853,46 @@
           "hush": {
             "type": "boolean",
             "description": "the music drops out under this shot (as on a black beat)"
+          },
+          "in_s": {
+            "type": "number",
+            "minimum": 0,
+            "description": "footage: where in the film the shot starts (s)"
+          },
+          "speed": {
+            "type": "number",
+            "minimum": 0.25,
+            "maximum": 2,
+            "description": "footage: playback speed (1 = as filmed)"
+          },
+          "frame": {
+            "enum": [
+              "fill",
+              "pillar"
+            ],
+            "description": "footage: fill the 16:9 frame (crop) or keep the film's whole height (pillarbox)"
+          },
+          "focus_x": {
+            "type": "number",
+            "minimum": 0,
+            "maximum": 1,
+            "description": "footage: horizontal centre of the crop / push"
+          },
+          "focus_y": {
+            "type": "number",
+            "minimum": 0,
+            "maximum": 1,
+            "description": "footage: vertical centre of the crop / push"
+          },
+          "push": {
+            "type": "number",
+            "minimum": 1,
+            "maximum": 1.5,
+            "description": "footage: zoom at the end of the shot (a slow push in from 1)"
+          },
+          "through_cuts": {
+            "type": "boolean",
+            "description": "footage: the shot may run through cuts in the film (the newsreel's own montage); otherwise a cut inside the stretch is an error"
           }
         },
         "additionalProperties": false

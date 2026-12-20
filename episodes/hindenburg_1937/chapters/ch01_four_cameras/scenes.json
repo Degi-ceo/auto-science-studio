@@ -1,0 +1,475 @@
+{
+  "world": "newsreel",
+  "cast": [
+    {
+      "id": "univ",
+      "kind": "footage",
+      "source": {
+        "type": "archive_video",
+        "target": "1937-05-10_Special_Release_Zeppelin_Explodes"
+      }
+    },
+    {
+      "id": "pathe",
+      "kind": "footage",
+      "source": {
+        "type": "archive_video",
+        "target": "hindenberg_explodes"
+      }
+    },
+    {
+      "id": "nara",
+      "kind": "footage",
+      "source": {
+        "type": "archive_video",
+        "target": "gov.archives.arc.64668.2"
+      }
+    }
+  ],
+  "shots": [
+    {
+      "id": "field",
+      "type": "footage",
+      "cast": "univ",
+      "in_s": 70.6,
+      "push": 1.06,
+      "ambience": "crowd",
+      "hud": {
+        "title": "Lakehurst, New Jersey",
+        "sub": "6 May 1937"
+      }
+    },
+    {
+      "id": "crew",
+      "type": "footage",
+      "cast": "nara",
+      "in_s": 174.0,
+      "at": "2:Four",
+      "ambience": "crowd"
+    },
+    {
+      "id": "look_up",
+      "type": "footage",
+      "cast": "univ",
+      "in_s": 67.25,
+      "at": "2:cameras",
+      "ambience": "crowd",
+      "speed": 0.9
+    },
+    {
+      "id": "hull",
+      "type": "footage",
+      "cast": "pathe",
+      "in_s": 63.8,
+      "at": "3:longest",
+      "push": 1.05,
+      "ambience": "crowd"
+    },
+    {
+      "id": "name",
+      "type": "footage",
+      "cast": "pathe",
+      "in_s": 93.3,
+      "at": "3:Hindenburg",
+      "ambience": "crowd",
+      "hud": {
+        "title": "Lakehurst, 1936",
+        "sub": "the airship's first season"
+      }
+    },
+    {
+      "id": "late",
+      "type": "footage",
+      "cast": "nara",
+      "in_s": 14.0,
+      "at": "4:It's",
+      "ambience": "hall"
+    },
+    {
+      "id": "under",
+      "type": "footage",
+      "cast": "nara",
+      "in_s": 55.0,
+      "at": "4:captain",
+      "ambience": "hall"
+    },
+    {
+      "id": "empire",
+      "type": "footage",
+      "cast": "pathe",
+      "in_s": 166.1,
+      "at": "4:Manhattan",
+      "ambience": "crowd",
+      "hud": {
+        "title": "New York",
+        "sub": "6 May 1937, the afternoon"
+      }
+    },
+    {
+      "id": "streets",
+      "type": "footage",
+      "cast": "pathe",
+      "in_s": 184.9,
+      "at": "4:streets",
+      "ambience": "crowd"
+    },
+    {
+      "id": "dusk",
+      "type": "footage",
+      "cast": "pathe",
+      "in_s": 197.8,
+      "at": "5:Just",
+      "ambience": "crowd",
+      "hud": {
+        "title": "Lakehurst, 7:21 p.m.",
+        "sub": "the ropes go down"
+      }
+    },
+    {
+      "id": "ropes",
+      "type": "footage",
+      "cast": "nara",
+      "in_s": 158.0,
+      "at": "5:landing",
+      "push": 1.12,
+      "ambience": "crowd"
+    },
+    {
+      "id": "pull",
+      "type": "footage",
+      "cast": "pathe",
+      "in_s": 90.5,
+      "at": "5:men",
+      "ambience": "crowd",
+      "hud": {
+        "title": "Ground crew",
+        "sub": "Lakehurst, 1936"
+      }
+    },
+    {
+      "id": "below",
+      "type": "footage",
+      "cast": "pathe",
+      "in_s": 195.8,
+      "at": "6:Four",
+      "speed": 0.45,
+      "ambience": "crowd"
+    },
+    {
+      "id": "tail",
+      "type": "footage",
+      "cast": "pathe",
+      "in_s": 202.6,
+      "at": "6:tail",
+      "speed": 0.5,
+      "push": 1.12,
+      "hush": true
+    },
+    {
+      "id": "burns",
+      "type": "footage",
+      "cast": "univ",
+      "in_s": 79.4,
+      "at": "7:Then",
+      "ambience": "fire",
+      "hits": [
+        {
+          "at": "7:burns",
+          "kind": "boom"
+        }
+      ]
+    },
+    {
+      "id": "fire_p",
+      "type": "footage",
+      "cast": "pathe",
+      "in_s": 212.0,
+      "at": "8:And",
+      "ambience": "fire"
+    },
+    {
+      "id": "fire_n",
+      "type": "footage",
+      "cast": "nara",
+      "in_s": 184.0,
+      "at": "8:Four",
+      "ambience": "fire"
+    },
+    {
+      "id": "fire_u",
+      "type": "footage",
+      "cast": "univ",
+      "in_s": 99.5,
+      "at": "8:Not",
+      "ambience": "fire"
+    },
+    {
+      "id": "last",
+      "type": "footage",
+      "cast": "univ",
+      "in_s": 61.6,
+      "at": "8:That",
+      "speed": 0.35,
+      "push": 1.08,
+      "hush": true
+    },
+    {
+      "id": "falls",
+      "type": "footage",
+      "cast": "pathe",
+      "in_s": 221.0,
+      "at": "9:What",
+      "ambience": "fire"
+    },
+    {
+      "id": "nose",
+      "type": "footage",
+      "cast": "pathe",
+      "in_s": 227.0,
+      "at": "9:nose",
+      "ambience": "fire",
+      "hud": {
+        "title": "32 · 34 · 37 seconds",
+        "sub": "the accounts differ"
+      }
+    },
+    {
+      "id": "collapse",
+      "type": "footage",
+      "cast": "nara",
+      "in_s": 197.5,
+      "at": "9:accounts",
+      "ambience": "fire"
+    },
+    {
+      "id": "morrison",
+      "type": "footage",
+      "cast": "univ",
+      "in_s": 113.0,
+      "at": "10:On",
+      "ambience": "fire",
+      "hud": {
+        "title": "Herbert Morrison",
+        "sub": "WLS radio, recording on the field"
+      }
+    },
+    {
+      "id": "night",
+      "type": "footage",
+      "cast": "pathe",
+      "in_s": 236.5,
+      "at": "10:It's",
+      "ambience": "fire"
+    },
+    {
+      "id": "smoke",
+      "type": "footage",
+      "cast": "univ",
+      "in_s": 121.0,
+      "at": "10:Oh",
+      "push": 1.06,
+      "ambience": "fire"
+    },
+    {
+      "id": "windows",
+      "type": "footage",
+      "cast": "pathe",
+      "in_s": 114.8,
+      "at": "11:Ninety-seven",
+      "ambience": "hall",
+      "hud": {
+        "title": "Passengers",
+        "sub": "1936"
+      },
+      "speed": 0.85
+    },
+    {
+      "id": "wreck",
+      "type": "footage",
+      "cast": "univ",
+      "in_s": 127.3,
+      "at": "11:Look",
+      "ambience": "fire"
+    },
+    {
+      "id": "skeleton",
+      "type": "footage",
+      "cast": "pathe",
+      "in_s": 266.6,
+      "at": "11:How",
+      "push": 1.08,
+      "ambience": "fire"
+    },
+    {
+      "id": "survived",
+      "type": "footage",
+      "cast": "univ",
+      "in_s": 146.9,
+      "at": "12:Sixty-two",
+      "ambience": "fire",
+      "hud": {
+        "title": "62 of 97 survived",
+        "sub": "35 died on board, one on the ground"
+      }
+    },
+    {
+      "id": "close",
+      "type": "footage",
+      "cast": "pathe",
+      "in_s": 276.0,
+      "at": "12:ship",
+      "ambience": "fire"
+    },
+    {
+      "id": "franz",
+      "type": "footage",
+      "cast": "nara",
+      "in_s": 252.5,
+      "at": "13:Werner",
+      "ambience": "fire"
+    },
+    {
+      "id": "tank",
+      "type": "footage",
+      "cast": "univ",
+      "in_s": 151.7,
+      "at": "13:tank",
+      "ambience": "fire"
+    },
+    {
+      "id": "morning",
+      "type": "footage",
+      "cast": "nara",
+      "in_s": 535.7,
+      "at": "13:He",
+      "ambience": "hall"
+    },
+    {
+      "id": "stretcher",
+      "type": "footage",
+      "cast": "nara",
+      "in_s": 563.4,
+      "at": "14:And",
+      "ambience": "hall",
+      "hud": {
+        "title": "Survivors",
+        "sub": "newsreel, May 1937"
+      }
+    },
+    {
+      "id": "carried",
+      "type": "footage",
+      "cast": "nara",
+      "in_s": 575.4,
+      "at": "14:His",
+      "ambience": "hall",
+      "speed": 0.7,
+      "through_cuts": true
+    },
+    {
+      "id": "hearses",
+      "type": "footage",
+      "cast": "nara",
+      "in_s": 579.45,
+      "speed": 0.55,
+      "at": "14:father",
+      "ambience": "hall"
+    },
+    {
+      "id": "aerial",
+      "type": "footage",
+      "cast": "nara",
+      "in_s": 500.3,
+      "at": "15:So",
+      "ambience": "hall"
+    },
+    {
+      "id": "skin",
+      "type": "footage",
+      "cast": "pathe",
+      "in_s": 124.1,
+      "at": "15:static",
+      "ambience": "hall",
+      "speed": 0.6
+    },
+    {
+      "id": "inquiry",
+      "type": "footage",
+      "cast": "nara",
+      "in_s": 595.6,
+      "at": "15:But",
+      "ambience": "hall"
+    },
+    {
+      "id": "fin",
+      "type": "footage",
+      "cast": "nara",
+      "in_s": 539.2,
+      "at": "16:Others",
+      "ambience": "hall",
+      "speed": 0.95
+    },
+    {
+      "id": "fabric",
+      "type": "footage",
+      "cast": "pathe",
+      "in_s": 107.5,
+      "at": "16:paint",
+      "ambience": "hall"
+    },
+    {
+      "id": "debris",
+      "type": "footage",
+      "cast": "nara",
+      "in_s": 545.3,
+      "at": "16:It's",
+      "ambience": "hall"
+    },
+    {
+      "id": "ruin",
+      "type": "footage",
+      "cast": "pathe",
+      "in_s": 281.0,
+      "at": "17:What",
+      "ambience": "fire"
+    },
+    {
+      "id": "dawn",
+      "type": "footage",
+      "cast": "pathe",
+      "in_s": 299.4,
+      "at": "17:After",
+      "ambience": "hall"
+    },
+    {
+      "id": "clouds",
+      "type": "footage",
+      "cast": "pathe",
+      "in_s": 312.8,
+      "at": "17:Their",
+      "speed": 0.8,
+      "ambience": "hall"
+    },
+    {
+      "id": "field_end",
+      "type": "footage",
+      "cast": "univ",
+      "in_s": 72.5,
+      "at": "18:Four",
+      "push": 1.05,
+      "ambience": "crowd",
+      "speed": 0.75
+    },
+    {
+      "id": "unfilmed",
+      "type": "footage",
+      "cast": "nara",
+      "in_s": 108.9,
+      "at": "18:nobody",
+      "speed": 0.3,
+      "push": 1.1,
+      "hush": true
+    }
+  ],
+  "outro_s": 2.0
+}

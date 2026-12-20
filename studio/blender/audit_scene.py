@@ -30,6 +30,7 @@ PROCEDURAL = {
     "print_move": "camera moves over the cast picture (Python; the picture is the cast print)",
     "telegram": "paper tape and typed letters (Python; reconstruction, the text is a sourced quote)",
     "black": "black frames",
+    "footage": "archive film cut, levelled and reframed (Python; the film is the cast)",
     "set": "black floor, grid, lights, red wire, standing title lettering (bpy code; the models are the cast)",
 }
 MAP_DATA = {
@@ -94,6 +95,7 @@ def audit(scenes: dict, records: dict[str, dict], world: dict, view: dict) -> tu
             problems.append(f"cast '{cid}': file {rec['path']} is missing")
             continue
         what = (f"3D model '{cid}': {rec.get('title', '')} ({rec['path']})" if rec.get("model")
+                else f"archive film '{cid}' ({rec['path']})" if cast[cid]["kind"] == "footage"
                 else f"archive image '{cid}' ({rec['path']})")
         manifest.append({"what": what, "author": rec["author"],
                          "license": rec["license"], "url": rec["source_url"]})

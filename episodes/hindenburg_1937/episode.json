@@ -1,0 +1,70 @@
+{
+  "version": 5,
+  "meta": {
+    "slug": "hindenburg_1937",
+    "title": "Four cameras: the Hindenburg, 6 May 1937",
+    "format": "long_16x9",
+    "domain": "history",
+    "language": "en",
+    "reviewed": false,
+    "renderer": "blender",
+    "world": "newsreel"
+  },
+  "audio": {
+    "target_lufs": -14.0,
+    "music_tracks": {}
+  },
+  "sources": {
+    "wiki_disaster": {
+      "citation": "Hindenburg disaster, English Wikipedia (revision 1392237709, 18 December 2026), a secondary source",
+      "url": "https://en.wikipedia.org/wiki/Hindenburg_disaster",
+      "type": "wikipedia",
+      "tier": "secondary"
+    },
+    "wiki_lz129": {
+      "citation": "LZ 129 Hindenburg, English Wikipedia (revision 1389627152, 4 December 2026), a secondary source",
+      "url": "https://en.wikipedia.org/wiki/LZ_129_Hindenburg",
+      "type": "wikipedia",
+      "tier": "secondary"
+    },
+    "film_pathe": {
+      "citation": "Hindenburg Explodes! (Pathegrams, edited by Eugene W. Castle, 1937), Prelinger Archives, Internet Archive item hindenberg_explodes; intertitles quoted from the film",
+      "url": "https://archive.org/details/hindenberg_explodes",
+      "type": "url"
+    }
+  },
+  "chapters": [
+    {
+      "id": "ch01_four_cameras",
+      "title": "Four cameras",
+      "transition_in": "none"
+    }
+  ],
+  "publish": {
+    "summary": "On 6 May 1937 four newsreel crews filmed the Hindenburg landing at Lakehurst, New Jersey, and not one of them caught the moment the fire started. The airship burned in about half a minute; 62 of the 97 people on board survived. Every moving picture here is real 1936–37 newsreel film from the Internet Archive (public domain).",
+    "tags": [
+      "Hindenburg",
+      "Hindenburg disaster",
+      "1937",
+      "Lakehurst",
+      "airship",
+      "zeppelin",
+      "newsreel",
+      "history"
+    ],
+    "synthetic": [
+      {
+        "what": "narration voice",
+        "tool": "Kokoro (draft) / ElevenLabs (final, pending approval)"
+      },
+      {
+        "what": "low music bed, crowd and fire ambience",
+        "tool": "numpy (studio/sound_gen.py)"
+      }
+    ],
+    "altered_content": false,
+    "before_public": [
+      "Some shots of the airship in flight, at the mast and of its passengers are from its 1936 season (labelled on screen); the fire is the 6 May 1937 newsreel footage."
+    ]
+  }
+}
