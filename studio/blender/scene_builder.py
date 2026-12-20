@@ -905,18 +905,22 @@ def build_set(world: dict, shot: dict, job: dict):
         sp.order_u = min(4, len(w["points"]))
         wire = bpy.data.objects.new("bf_wire", cu)
         bpy.context.collection.objects.link(wire)
-        wire.data.materials.append(accent(world, 0.9))
+        wmat = accent(world, 0.9)
+        wire.data.materials.append(wmat)
+        wbsdf = wmat.node_tree.nodes["Principled BSDF"]
+        live = (tuple(wbsdf.inputs["Base Color"].default_value), wbsdf.inputs["Emission Strength"].default_value)
+        dead = (*geom.hex_rgb(world["floor"]["color"]), 1)
 
     title = None
     if shot.get("title"):
         nch = max(1, len(shot["title"]))
-        size = shot.get("title_size", max(0.6, 3.0 * group_r / (0.7 * nch)))
+        size = shot.get("title_size", max(0.6, 2.4 * group_r / (0.7 * nch)))
         # behind the models as the camera sees them, standing on the floor
         vx, vy = target[0] - eye[0], target[1] - eye[1]
         vn = math.hypot(vx, vy) or 1.0
         back = group_r * 1.1
         # its lower edge above the middle of the models, so the name is read over them, not hidden behind
-        z = max(size * 0.62, 0.6 * (hi[2] - lo[2]) + size * 0.55)
+        z = max(size * 0.62, 0.3 * (hi[2] - lo[2]) + size * 0.55)
         loc = shot.get("title_at") or (target[0] + vx / vn * back, target[1] + vy / vn * back, z)
         tmat = material("bf_title", st.get("title_color", world["type"]["title_color"]), 0.5,
                         st.get("title_emission", 0.9))
@@ -945,6 +949,11 @@ def build_set(world: dict, shot: dict, job: dict):
     def update(t: float, t_s: float) -> None:
         if wire is not None:
             wire.data.bevel_factor_end = max(0.001, geom.smooth((t - draw[0]) / max(1e-6, draw[1] - draw[0])))
+            if "dies_at" in shot["wire"]:
+                # the line goes dead: the red drains out of the wire to the colour of the floor
+                k = geom.smooth((t - shot["wire"]["dies_at"]) / 0.12)
+                wbsdf.inputs["Base Color"].default_value = tuple(a + (b - a) * k for a, b in zip(live[0], dead))
+                wbsdf.inputs["Emission Strength"].default_value = live[1] * (1 - k)
         if title is not None:
             j = geom.smooth(t_s / 0.5)
             title.location[2] = title["z0"] - (1 - j) * title["drop"]

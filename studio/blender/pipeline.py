@@ -349,7 +349,7 @@ def plan(scenes: dict, view: dict, words: list, voice_ms: int, world: dict) -> d
             if not sp["start_s"] <= t < sp["end_s"]:
                 raise PipelineError([f"shot '{sh['id']}': framing on '{k['at']}' at {t:.2f}s is outside the shot "
                                      f"({sp['start_s']:.2f}–{sp['end_s']:.2f}s)"])
-        if sh["type"] == "black":
+        if sh["type"] == "black" or sh.get("hush"):
             sp["hush"] = True
         if sh["type"] == "card":
             hits.append({"at_s": sp["start_s"] + 0.05, "kind": sh.get("impact", "click"), "why": f"{sh['id']}: card"})

@@ -1542,8 +1542,12 @@ Plan v5 zamknięty. Dalej punkty z §12/§13, które nie wymagają kredytów ani
   latarnia, beczka, armata, CC0). Model „HMS Agamemnon” mixmamo odrzucony: to okręt Nelsona z 1781, nie kablowiec.
 - Środowisko: Blender z apt (4.0.2) potrzebuje `python3-numpy` (import glTF) i `libegl1` (EEVEE headless).
   Render szkicu 720p ok. 1,5 s/klatkę.
-- Blokada: w checkoutcie nie ma `chapters/*/voiceover.mp3` (Adrian, rundy 6). Szkic poszedł z lokalnym Kokoro
-  (DRAFT); czasy ujęć liczone są od nowa z głosu, więc z nagraniem Adriana wystarczy przebudować. Nie generowano nowego głosu.
+- Głos: nagrania Adriana z rundy 6 leżą w `docs/previews/blackfiles_pilot/voice/` (commit 2077d55); skopiowane do
+  `chapters/*/voiceover.mp3` (ignorowane przez git). 0 nowych kredytów.
+- Przegląd `watch` pierwszego renderu: czerń 2,5 s na „goes dead” (pauza w nagraniu) i 9 s bez cięcia — bramka nie
+  przeszła. Zamiast `black`: set z galwanometrem, w którym czerwony kabel gaśnie (`wire.dies_at`, kolor podłogi),
+  i `hush: true` (muzyka cichnie jak na czerni); nowe ujęcie przekaźnika na „In September”. Napisy miejsc wyjeżdżały
+  górą kadru przy ruchu kamery: mniejsze (2,4 × promień grupy) i niżej (dolna krawędź na 0,3 wysokości modeli).
 
 ## 11. Kiedy wrócić do mocniejszego modelu
 

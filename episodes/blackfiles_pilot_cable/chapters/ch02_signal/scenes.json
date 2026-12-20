@@ -399,16 +399,102 @@
       "ambience": "vault_hum"
     },
     {
+      "id": "september",
+      "type": "set",
+      "at": "5:In",
+      "transition_in": "flash",
+      "models": [
+        {
+          "cast": "relay",
+          "length_m": 3.2,
+          "rot_deg": -10
+        }
+      ],
+      "wire": {
+        "points": [
+          [
+            -6,
+            -2,
+            0.05
+          ],
+          [
+            -2.5,
+            -0.4,
+            0.05
+          ],
+          [
+            -1.2,
+            0,
+            0.3
+          ]
+        ],
+        "draw": [
+          0.0,
+          0.4
+        ]
+      },
+      "view": {
+        "azimuth_deg": -50,
+        "elevation_deg": 20,
+        "distance": 1.1
+      },
+      "camera": {
+        "move": "push",
+        "amount": 0.3
+      },
+      "ambience": "vault_hum"
+    },
+    {
       "id": "dead",
-      "type": "black",
+      "type": "set",
       "at": "5:goes",
-      "transition_in": "cut"
+      "transition_in": "cut",
+      "hush": true,
+      "models": [
+        {
+          "cast": "galvanometer",
+          "height_m": 3.6
+        }
+      ],
+      "wire": {
+        "points": [
+          [
+            7,
+            -9,
+            0.05
+          ],
+          [
+            2,
+            -3,
+            0.05
+          ],
+          [
+            0.5,
+            -0.5,
+            0.4
+          ]
+        ],
+        "draw": [
+          0.0,
+          0.01
+        ],
+        "dies_at": 0.2
+      },
+      "view": {
+        "azimuth_deg": -140,
+        "elevation_deg": 12,
+        "distance": 1.6
+      },
+      "camera": {
+        "move": "pull",
+        "amount": 0.25
+      }
     },
     {
       "id": "great_eastern",
       "type": "set",
       "at": "6:In",
-      "transition_in": "cut",
+      "transition_in": "flash",
       "models": [
         {
           "cast": "great_eastern",

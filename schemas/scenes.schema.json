@@ -798,6 +798,12 @@
                 },
                 "minItems": 2,
                 "maxItems": 2
+              },
+              "dies_at": {
+                "type": "number",
+                "minimum": 0,
+                "maximum": 1,
+                "description": "the wire goes dead here (0..1 of the shot): its red drains away"
               }
             }
           },
@@ -837,6 +843,10 @@
             "minItems": 3,
             "maxItems": 3,
             "description": "set: where the title stands (metres); default behind the models"
+          },
+          "hush": {
+            "type": "boolean",
+            "description": "the music drops out under this shot (as on a black beat)"
           }
         },
         "additionalProperties": false
