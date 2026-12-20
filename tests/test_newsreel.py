@@ -149,7 +149,9 @@ def test_the_audit_names_archive_films(ep_ch, tmp_path):
     assert problems == []
     films = [m for m in manifest if m["what"].startswith("archive film")]
     assert len(films) == len(scenes["cast"])
-    assert any("archive film cut" in m["what"] for m in manifest)
+    code = next(m for m in manifest if "archive film cut" in m["what"])
+    assert "3D" not in code["what"] and "scene_builder" not in code["author"]   # a film-only episode has no models
+    assert code["author"].endswith("studio/blender/flat.py")
 
 
 def test_below_720_the_taller_derivative_wins_over_the_container():

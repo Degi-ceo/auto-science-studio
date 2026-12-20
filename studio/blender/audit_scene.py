@@ -18,6 +18,7 @@ import re
 import sys
 from pathlib import Path
 
+from studio.blender import flat
 from studio.script import numbers
 
 PROCEDURAL = {
@@ -116,8 +117,10 @@ def audit(scenes: dict, records: dict[str, dict], world: dict, view: dict) -> tu
                          "license": ty.get("mono_license", ""), "url": ty.get("mono_url", "")})
     if "map" in types:
         manifest.append(dict(MAP_DATA))
-    manifest.append({"what": "3D models: " + "; ".join(PROCEDURAL[t] for t in types),
-                     "author": "procedural, studio/blender/scene_builder.py and flat.py", "license": "project code",
+    code = [f for f, used in (("studio/blender/scene_builder.py", any(t not in flat.TYPES for t in types)),
+                              ("studio/blender/flat.py", any(t in flat.TYPES for t in types))) if used]
+    manifest.append({"what": "made by project code: " + "; ".join(PROCEDURAL[t] for t in types),
+                     "author": "procedural, " + " and ".join(code), "license": "project code",
                      "url": "(no external asset)"})
     if world.get("voice", {}).get("engine") == "kokoro":
         manifest.append({"what": f"draft voice {world['voice']['voice']} (only when the chapter has no voiceover file)",
