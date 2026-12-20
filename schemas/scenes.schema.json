@@ -167,7 +167,8 @@
           "kind": {
             "enum": [
               "print",
-              "cutout"
+              "cutout",
+              "model"
             ]
           },
           "source": {
@@ -177,7 +178,8 @@
               "target"
             ]
           }
-        }
+        },
+        "description": "print/cutout: an archive picture (assets.fetch_cast). model: a 3D model, source {type: sketchfab|polyhaven, target: uid or asset id}; only CC0 or CC BY, author and link go to CREDITS"
       }
     },
     "shots": {
@@ -204,9 +206,10 @@
               "card",
               "print_move",
               "telegram",
-              "black"
+              "black",
+              "set"
             ],
-            "description": "parallax_scene: an archive print in depth. People, ships and buildings come from prints, never from bpy primitives ('place' was removed). card: big lettering standing in the room (a case-title sting or one number the narration says), no picture. print_move: the cast picture full frame, in colour, reframed on words. telegram: a sourced message typed on paper tape (reconstruction). black: a beat of black and quiet."
+            "description": "parallax_scene: an archive print in depth. People, ships and buildings come from prints, never from bpy primitives ('place' was removed). card: big lettering standing in the room (a case-title sting or one number the narration says), no picture. print_move: the cast picture full frame, in colour, reframed on words. telegram: a sourced message typed on paper tape (reconstruction). black: a beat of black and quiet. set: real 3D models (cast kind 'model') in the world's grey clay on the black floor, red only on what matters (accent / wire), a big place name standing in the scene, the camera always moving."
           },
           "at": {
             "$ref": "#/definitions/anchor"
@@ -224,9 +227,10 @@
               "fade",
               "wipe",
               "cut",
-              "black"
+              "black",
+              "flash"
             ],
-            "description": "black: dips through black, for a change of act"
+            "description": "black: dips through black, for a change of act; flash: a white flash of a few frames covers a change of place"
           },
           "hud": {
             "$ref": "#/definitions/hud"
@@ -695,6 +699,144 @@
             "type": "number",
             "minimum": 0,
             "maximum": 0.02
+          },
+          "models": {
+            "type": "array",
+            "minItems": 1,
+            "maxItems": 12,
+            "description": "set: the models on the floor. x, y in metres (y away from the camera's default side), rot_deg about the vertical; size by height_m or length_m (longest side on the floor); copies: a row of n copies spaced `gap_m` along x",
+            "items": {
+              "type": "object",
+              "required": [
+                "cast"
+              ],
+              "additionalProperties": false,
+              "properties": {
+                "cast": {
+                  "type": "string"
+                },
+                "x": {
+                  "type": "number"
+                },
+                "y": {
+                  "type": "number"
+                },
+                "z": {
+                  "type": "number"
+                },
+                "rot_deg": {
+                  "type": "number"
+                },
+                "height_m": {
+                  "type": "number",
+                  "exclusiveMinimum": 0
+                },
+                "length_m": {
+                  "type": "number",
+                  "exclusiveMinimum": 0
+                },
+                "accent": {
+                  "type": "boolean",
+                  "description": "the whole model in the red accent"
+                },
+                "accent_parts": {
+                  "type": "array",
+                  "items": {
+                    "type": "string",
+                    "minLength": 1
+                  },
+                  "description": "object or material names containing one of these go red"
+                },
+                "copies": {
+                  "type": "integer",
+                  "minimum": 1,
+                  "maximum": 12
+                },
+                "gap_m": {
+                  "type": "number",
+                  "exclusiveMinimum": 0
+                },
+                "keep_parts": {
+                  "type": "array",
+                  "items": {
+                    "type": "string",
+                    "minLength": 1
+                  },
+                  "description": "only the objects whose name contains one of these (a kit model shows one piece)"
+                }
+              }
+            }
+          },
+          "wire": {
+            "type": "object",
+            "required": [
+              "points"
+            ],
+            "additionalProperties": false,
+            "description": "set: the red cable, a tube through these points (metres); draw [from, to] of the shot (0..1) it grows over",
+            "properties": {
+              "points": {
+                "type": "array",
+                "minItems": 2,
+                "items": {
+                  "type": "array",
+                  "items": {
+                    "type": "number"
+                  },
+                  "minItems": 3,
+                  "maxItems": 3
+                }
+              },
+              "radius": {
+                "type": "number",
+                "exclusiveMinimum": 0
+              },
+              "draw": {
+                "type": "array",
+                "items": {
+                  "type": "number"
+                },
+                "minItems": 2,
+                "maxItems": 2
+              }
+            }
+          },
+          "view": {
+            "type": "object",
+            "additionalProperties": false,
+            "description": "set: where the camera stands, round the models (or round `look`): azimuth (0 = in front, from -y), elevation, distance in sizes of the group",
+            "properties": {
+              "azimuth_deg": {
+                "type": "number"
+              },
+              "elevation_deg": {
+                "type": "number",
+                "minimum": -5,
+                "maximum": 89
+              },
+              "distance": {
+                "type": "number",
+                "minimum": 0.3,
+                "maximum": 6
+              },
+              "look": {
+                "type": "string"
+              },
+              "height": {
+                "type": "number",
+                "minimum": 0,
+                "maximum": 1
+              }
+            }
+          },
+          "title_at": {
+            "type": "array",
+            "items": {
+              "type": "number"
+            },
+            "minItems": 3,
+            "maxItems": 3,
+            "description": "set: where the title stands (metres); default behind the models"
           }
         },
         "additionalProperties": false

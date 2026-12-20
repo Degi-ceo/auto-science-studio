@@ -1511,6 +1511,40 @@ Plan v5 zamknięty. Dalej punkty z §12/§13, które nie wymagają kredytów ani
   w ustawieniach środowiska jako Network secret dla `api.sketchfab.com` (nagłówek Authorization, prefiks `Token`);
   nowa sesja go widzi.
 
+### 2026-12-20 — `blackfiles` runda 7 (zrobione): prawdziwe modele 3D, jeden wygląd, cięcia błyskiem
+- Źródła: `studio/sources/sketchfab.py` (token `SKETCHFAB_API_KEY` tylko w nagłówku, plik `.glb`, host plików sprawdzany)
+  i `studio/sources/polyhaven.py` (CC0, `.gltf` + 1k tekstury, ścieżki spoza folderu modelu = błąd). Cache w
+  `.cache/sketchfab/<uid>/`, `.cache/polyhaven/<id>/`. Licencja sprawdzana przed pobraniem: tylko CC0 i CC BY;
+  NC, ND, SA, Standard = błąd (build staje). Autor (nazwa konta Sketchfab) i link idą do CREDITS przez `audit_scene`.
+  Modele nie przechodzą przez `domain.check_visual_sources` (to polityka obrazów); ich bramką jest licencja.
+- Kontrakt `scenes.json` (stare pliki ważne):
+  - obsada `kind: "model"`, `source: {type: sketchfab|polyhaven, target: uid|id}`;
+  - typ `set`: `models: [{cast, x, y, z, rot_deg, height_m | length_m, accent, accent_parts, keep_parts, copies, gap_m}]`,
+    `wire: {points, radius, draw}` (czerwony kabel), `view: {azimuth_deg, elevation_deg, distance, look, height}`,
+    `title` (wielki napis miejsca stojący w scenie, nad połową wysokości modeli), `title_at`. Set nigdy nie stoi
+    (`hold` = błąd), kamera jedzie ze stałą prędkością (`geom.camera_pose(ease=False)`), więc ruch trwa przez cięcie;
+  - `transition_in: "flash"`: `xfade fadewhite` na `transition.flash_frames` (4) klatki + szum przejścia.
+- Wszystko w glinie świata: każdy materiał modelu podmieniony na `clay`, czerwień tylko na `accent`/`accent_parts`/`wire`.
+  Ryciny w Blenderze w szarości (`world.prints.grey`, węzeł RGB→BW), `flat` i paralaksa też w szarości (taśma szara).
+- Bramka powtórzeń: dwa sety z rzędu są dozwolone (to format), o ile pokazują inne modele; ten sam zestaw modeli
+  z tej samej strony (azymut co 30°) drugi raz w filmie = powtórka.
+- Poprawki przy okazji: kotwica `at` równa kotwicy uderzenia/punchu nie liczy się drugi raz („not after the shot
+  before it”); `pronunciation.json` sprawdzany na całym odcinku, rozdział dostaje tylko swoje słowa.
+- Testy kontraktu jadą na zamrożonym montażu rundy 6 (`tests/fixtures/blackfiles_r6_ch01_scenes.json`); żywy pilot ma
+  własny test (ważny, w większości sety, bez `print_move`).
+- Pilot: ch01 mapa → VALENTIA (klif) → KNIGHTSTOWN (nabrzeże, latarnia, beczki) → okręt z kablem → bęben kabla i okręt
+  → NEWFOUNDLAND (klif, kabel dochodzi) → przekrój → klucz Morse'a i przekaźnik → okaz. ch02 aparatura → taśma →
+  NEW YORK (domy) → 6 armat (lufy czerwone) → ratusz (szara rycina na podłodze) → taśma → plansza 2 minutes →
+  galwanometr → okaz kabla (szary) → klucz z urwanym kablem → czerń → GREAT EASTERN → bęben i Great Eastern →
+  HEART'S CONTENT. Modele: Smithsonian (klucz, przekaźnik, CC0), Muzea Małopolski (galwanometr, CC0), LakoGibibi
+  (okręt liniowy Ingermanland jako zastępstwo Agamemnona — podpis mówi „stand-in model”, CC BY), mixmamo.studio
+  (Great Eastern, CC BY), meenkatrin (domy, CC BY), apariciosilva3D (bęben, CC BY), Poly Haven (klify, nabrzeże,
+  latarnia, beczka, armata, CC0). Model „HMS Agamemnon” mixmamo odrzucony: to okręt Nelsona z 1781, nie kablowiec.
+- Środowisko: Blender z apt (4.0.2) potrzebuje `python3-numpy` (import glTF) i `libegl1` (EEVEE headless).
+  Render szkicu 720p ok. 1,5 s/klatkę.
+- Blokada: w checkoutcie nie ma `chapters/*/voiceover.mp3` (Adrian, rundy 6). Szkic poszedł z lokalnym Kokoro
+  (DRAFT); czasy ujęć liczone są od nowa z głosu, więc z nagraniem Adriana wystarczy przebudować. Nie generowano nowego głosu.
+
 ## 11. Kiedy wrócić do mocniejszego modelu
 
 Sonnet powinien wystarczyć do M0–M7. Przełączenie ma sens tylko dla:

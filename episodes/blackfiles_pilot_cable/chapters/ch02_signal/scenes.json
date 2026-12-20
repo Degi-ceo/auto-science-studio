@@ -17,20 +17,6 @@
       }
     },
     {
-      "id": "deck",
-      "kind": "print",
-      "source": {
-        "type": "met_object",
-        "target": "383835",
-        "crop": {
-          "x": 0.022,
-          "y": 0.025,
-          "w": 0.956,
-          "h": 0.95
-        }
-      }
-    },
-    {
       "id": "specimen_photo",
       "kind": "print",
       "source": {
@@ -45,21 +31,150 @@
       }
     },
     {
-      "id": "celebration",
-      "kind": "print",
+      "id": "galvanometer",
+      "kind": "model",
       "source": {
-        "type": "met_object",
-        "target": "364368",
-        "crop": {
-          "x": 0.012,
-          "y": 0.015,
-          "w": 0.976,
-          "h": 0.97
-        }
+        "type": "sketchfab",
+        "target": "b6242865defa4163b5124cf71abbc7fc"
+      }
+    },
+    {
+      "id": "relay",
+      "kind": "model",
+      "source": {
+        "type": "sketchfab",
+        "target": "1b464109b4df435a959fd2cae00da1e4"
+      }
+    },
+    {
+      "id": "key",
+      "kind": "model",
+      "source": {
+        "type": "sketchfab",
+        "target": "a5b108e3132d46b696c36310c2314ed8"
+      }
+    },
+    {
+      "id": "houses",
+      "kind": "model",
+      "source": {
+        "type": "sketchfab",
+        "target": "e828daf744724cf58fcdad36583cb501"
+      }
+    },
+    {
+      "id": "cannon",
+      "kind": "model",
+      "source": {
+        "type": "polyhaven",
+        "target": "cannon_01"
+      }
+    },
+    {
+      "id": "great_eastern",
+      "kind": "model",
+      "source": {
+        "type": "sketchfab",
+        "target": "3ab6bb66ea66454e8e8065fc92cc3f24"
+      }
+    },
+    {
+      "id": "drum",
+      "kind": "model",
+      "source": {
+        "type": "sketchfab",
+        "target": "90120b2f0348407b8071577e85766827"
+      }
+    },
+    {
+      "id": "cliff_far",
+      "kind": "model",
+      "source": {
+        "type": "polyhaven",
+        "target": "coastal_cliff_02"
+      }
+    },
+    {
+      "id": "pier",
+      "kind": "model",
+      "source": {
+        "type": "polyhaven",
+        "target": "modular_wooden_pier"
+      }
+    },
+    {
+      "id": "lamp",
+      "kind": "model",
+      "source": {
+        "type": "polyhaven",
+        "target": "street_lamp_01"
       }
     }
   ],
   "shots": [
+    {
+      "id": "desk",
+      "type": "set",
+      "models": [
+        {
+          "cast": "galvanometer",
+          "height_m": 3.0,
+          "x": -3.2,
+          "y": 0.6
+        },
+        {
+          "cast": "relay",
+          "length_m": 2.6,
+          "x": 0.2,
+          "y": 0.6
+        },
+        {
+          "cast": "key",
+          "length_m": 3.0,
+          "x": 3.2,
+          "y": -0.6,
+          "rot_deg": 10
+        }
+      ],
+      "wire": {
+        "points": [
+          [
+            2.0,
+            -0.4,
+            0.2
+          ],
+          [
+            0.8,
+            0.0,
+            0.05
+          ],
+          [
+            -1.2,
+            0.6,
+            0.05
+          ],
+          [
+            -3.0,
+            0.4,
+            0.6
+          ]
+        ],
+        "draw": [
+          0.2,
+          0.8
+        ]
+      },
+      "view": {
+        "azimuth_deg": -15,
+        "elevation_deg": 24,
+        "distance": 1.4
+      },
+      "camera": {
+        "move": "push",
+        "amount": 0.3
+      },
+      "ambience": "telegraph"
+    },
     {
       "id": "tape",
       "type": "telegram",
@@ -68,38 +183,82 @@
         "title": "First official message, 16 August",
         "sub": "Reconstruction · text as recorded"
       },
-      "ambience": "telegraph"
+      "ambience": "telegraph",
+      "at": "1:The",
+      "transition_in": "cut"
     },
     {
-      "id": "cityhall",
-      "type": "print_move",
+      "id": "new_york",
+      "type": "set",
       "at": "2:New",
-      "cast": "cityhall",
-      "keys": [
+      "transition_in": "flash",
+      "models": [
         {
-          "x": 0.3,
-          "y": 0.62,
-          "w": 0.4
-        },
-        {
-          "at": "2:fireworks",
-          "x": 0.22,
-          "y": 0.02,
-          "w": 0.46
+          "cast": "houses",
+          "length_m": 16
         }
       ],
-      "drift": 0.07,
+      "title": "New York",
+      "view": {
+        "azimuth_deg": -25,
+        "elevation_deg": 10,
+        "distance": 0.8
+      },
+      "camera": {
+        "move": "truck",
+        "amount": 0.3
+      },
+      "ambience": "crowd"
+    },
+    {
+      "id": "guns",
+      "type": "set",
+      "at": "2:hundred",
+      "transition_in": "flash",
+      "models": [
+        {
+          "cast": "cannon",
+          "length_m": 2.4,
+          "x": -6,
+          "copies": 6,
+          "gap_m": 2.4,
+          "accent_parts": [
+            "barrel"
+          ]
+        }
+      ],
+      "view": {
+        "azimuth_deg": -55,
+        "elevation_deg": 12,
+        "distance": 0.6
+      },
+      "camera": {
+        "move": "orbit",
+        "amount": 0.3
+      },
+      "ambience": "crowd",
       "hits": [
         {
           "at": "2:guns",
           "kind": "boom"
         }
-      ],
+      ]
+    },
+    {
+      "id": "cityhall",
+      "type": "document",
+      "at": "2:Then",
+      "transition_in": "flash",
+      "cast": "cityhall",
+      "camera": {
+        "move": "push",
+        "amount": 0.15
+      },
+      "ambience": "fire",
       "hud": {
         "title": "City Hall, New York",
-        "sub": "Currier & Ives, 1858 · The Met"
-      },
-      "ambience": "crowd"
+        "sub": "Currier & Ives · The Met"
+      }
     },
     {
       "id": "crawl_tape",
@@ -129,42 +288,115 @@
       "ambience": "vault_hum"
     },
     {
-      "id": "specimen",
-      "type": "print_move",
+      "id": "whitehouse",
+      "type": "set",
       "at": "4:Wildman",
+      "transition_in": "flash",
+      "models": [
+        {
+          "cast": "galvanometer",
+          "height_m": 4.0
+        }
+      ],
+      "wire": {
+        "points": [
+          [
+            6,
+            -8,
+            0.05
+          ],
+          [
+            2,
+            -3,
+            0.05
+          ],
+          [
+            0.6,
+            -0.6,
+            0.4
+          ]
+        ],
+        "draw": [
+          0.0,
+          0.5
+        ]
+      },
+      "view": {
+        "azimuth_deg": 25,
+        "elevation_deg": 14,
+        "distance": 1.9
+      },
+      "camera": {
+        "move": "push",
+        "amount": 0.3
+      },
+      "ambience": "vault_hum",
+      "hud": {
+        "title": "Testing the line",
+        "sub": "Tangent galvanometer · Jagiellonian University Museum"
+      }
+    },
+    {
+      "id": "specimen",
+      "type": "document",
+      "at": "4:two",
+      "transition_in": "flash",
       "cast": "specimen_photo",
-      "transition_in": "cut",
-      "keys": [
-        {
-          "x": 0.05,
-          "y": 0.76,
-          "w": 0.9
-        },
-        {
-          "at": "4:volts",
-          "x": 0.22,
-          "y": 0.68,
-          "w": 0.55
-        },
-        {
-          "at": "5:insulation",
-          "x": 0.25,
-          "y": 0.5,
-          "w": 0.5
-        }
-      ],
-      "drift": 0.08,
-      "hits": [
-        {
-          "at": "5:insulation",
-          "kind": "click"
-        }
-      ],
+      "camera": {
+        "move": "pull",
+        "amount": 0.15
+      },
+      "ambience": "vault_hum",
       "hud": {
         "title": "Specimen of the Atlantic cable",
         "sub": "Mounted section · The Met"
+      }
+    },
+    {
+      "id": "gives_way",
+      "type": "set",
+      "at": "5:The",
+      "transition_in": "flash",
+      "models": [
+        {
+          "cast": "key",
+          "length_m": 4.5,
+          "rot_deg": 25
+        }
+      ],
+      "wire": {
+        "points": [
+          [
+            -2.4,
+            0.6,
+            0.25
+          ],
+          [
+            -5,
+            2,
+            0.05
+          ],
+          [
+            -9,
+            3,
+            0.05
+          ]
+        ],
+        "draw": [
+          0.0,
+          0.35
+        ]
       },
-      "ambience": "tunnel"
+      "view": {
+        "azimuth_deg": 40,
+        "elevation_deg": 18,
+        "distance": 1.0
+      },
+      "camera": {
+        "move": "orbit",
+        "amount": 0.3
+      },
+      "ambience": "vault_hum"
     },
     {
       "id": "dead",
@@ -173,54 +405,160 @@
       "transition_in": "cut"
     },
     {
-      "id": "deck",
-      "type": "parallax_scene",
+      "id": "great_eastern",
+      "type": "set",
       "at": "6:In",
-      "cast": "deck",
       "transition_in": "cut",
-      "title": "1866",
-      "title_y": 0.32,
-      "bands": 3,
-      "subject_box": {
-        "x": 0.38,
-        "y": 0.35,
-        "w": 0.48,
-        "h": 0.55
+      "models": [
+        {
+          "cast": "great_eastern",
+          "length_m": 18
+        }
+      ],
+      "title": "Great Eastern",
+      "view": {
+        "azimuth_deg": -35,
+        "elevation_deg": 12,
+        "distance": 0.8
       },
       "camera": {
-        "move": "rise",
-        "amount": 0.5
+        "move": "push",
+        "amount": 0.25
       },
+      "ambience": "ocean",
       "hud": {
-        "title": "Deck of the Great Eastern",
-        "sub": "The cable trough on deck · R. C. Dudley, The Met"
+        "title": "Great Eastern",
+        "sub": "Model: mixmamo.studio"
+      }
+    },
+    {
+      "id": "lays",
+      "type": "set",
+      "at": "6:lays",
+      "transition_in": "flash",
+      "models": [
+        {
+          "cast": "drum",
+          "height_m": 2.2
+        },
+        {
+          "cast": "great_eastern",
+          "length_m": 18,
+          "x": 5,
+          "y": 18,
+          "rot_deg": 20
+        }
+      ],
+      "wire": {
+        "points": [
+          [
+            0.4,
+            -0.3,
+            1.1
+          ],
+          [
+            1.6,
+            -1.5,
+            0.2
+          ],
+          [
+            4,
+            -4,
+            0.05
+          ],
+          [
+            12,
+            -13,
+            0.05
+          ]
+        ],
+        "draw": [
+          0.0,
+          0.7
+        ]
+      },
+      "view": {
+        "azimuth_deg": -35,
+        "elevation_deg": 28,
+        "distance": 3.2,
+        "look": "drum"
+      },
+      "camera": {
+        "move": "truck",
+        "amount": 0.3
       },
       "ambience": "ocean"
     },
     {
-      "id": "celebration",
-      "type": "print_move",
+      "id": "hearts_content",
+      "type": "set",
       "at": "6:This",
-      "cast": "celebration",
-      "keys": [
+      "transition_in": "flash",
+      "models": [
         {
-          "x": 0.0,
-          "y": 0.15,
-          "w": 1.0
+          "cast": "cliff_far",
+          "length_m": 22,
+          "y": 4
         },
         {
-          "at": "6:holds",
-          "x": 0.12,
-          "y": 0.28,
-          "w": 0.42
+          "cast": "pier",
+          "length_m": 10,
+          "keep_parts": [
+            "section"
+          ],
+          "x": 0,
+          "y": -4
+        },
+        {
+          "cast": "lamp",
+          "height_m": 3.2,
+          "x": -2.5,
+          "y": -5
         }
       ],
-      "drift": 0.05,
-      "hud": {
-        "title": "Heart's Content, 8 September 1866",
-        "sub": "R. C. Dudley, The Met"
+      "wire": {
+        "points": [
+          [
+            0,
+            -20,
+            0.05
+          ],
+          [
+            0,
+            -10,
+            0.05
+          ],
+          [
+            0,
+            -6,
+            1.0
+          ],
+          [
+            0,
+            2,
+            1.2
+          ]
+        ],
+        "draw": [
+          0.0,
+          0.5
+        ]
       },
-      "ambience": "crowd"
+      "title": "Heart's Content",
+      "view": {
+        "azimuth_deg": -30,
+        "elevation_deg": 16,
+        "distance": 0.9
+      },
+      "camera": {
+        "move": "rise",
+        "amount": 0.25
+      },
+      "ambience": "ocean",
+      "hud": {
+        "title": "Heart's Content, 1866",
+        "sub": "The cable comes ashore"
+      }
     }
   ],
   "outro_s": 2.6

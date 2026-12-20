@@ -27,7 +27,8 @@ def hex_rgb(color: str) -> tuple[float, float, float]:
 MOVES = ("push", "pull", "orbit", "truck", "rise", "hold", "fly")
 
 
-def camera_pose(move: str, amount: float, t: float, base: dict) -> tuple[tuple[float, float, float], tuple[float, float, float]]:
+def camera_pose(move: str, amount: float, t: float, base: dict,
+                ease: bool = True) -> tuple[tuple[float, float, float], tuple[float, float, float]]:
     """Camera location and look-at point at progress t (0..1) of a shot.
 
     `base` holds 'eye' and 'target' (x, y, z). push/pull dolly along the line of sight by `amount` of the
@@ -37,7 +38,9 @@ def camera_pose(move: str, amount: float, t: float, base: dict) -> tuple[tuple[f
     the wide view holds first."""
     if move not in MOVES:
         raise ValueError(f"unknown camera move '{move}' (known: {', '.join(MOVES)})")
-    s = smooth(t)
+    # ease=False: constant speed from the first frame to the last, so the move does not stop at a cut and the
+    # next shot (a flash away) picks it up already moving (round 7 sets)
+    s = smooth(t) if ease else min(1.0, max(0.0, t))
     ex, ey, ez = base["eye"]
     tx, ty, tz = base["target"]
     dx, dy, dz = ex - tx, ey - ty, ez - tz

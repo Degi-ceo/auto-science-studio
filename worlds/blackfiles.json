@@ -1,7 +1,7 @@
 {
   "id": "blackfiles",
   "renderer": "blender",
-  "description": "A case file staged in 3D: a dark slate floor with a diagonal crosshatch grid, one cool hard light, pale grey clay models and mannequin figures, archive prints, rain and haze in the street shots, and one red accent that only the key element carries. Rendered by Blender (studio/blender), not by Remotion.",
+  "description": "A case file staged in 3D: real 3D models (Sketchfab, Poly Haven) all in one pale grey clay on a dark floor with a diagonal crosshatch grid, one cool hard light and a cool rim, archive prints in the same grey, a big place name standing in the scene, and one red accent that only the key element carries. Rendered by Blender (studio/blender).",
   "floor": {
     "color": "#141619",
     "roughness": 0.5,
@@ -80,7 +80,8 @@
   },
   "transition": {
     "kind": "fade",
-    "ms": 400
+    "ms": 400,
+    "flash_frames": 4
   },
   "sound": {
     "music_db": -24,
@@ -107,7 +108,7 @@
   "parallax": {
     "exposure": 0.85,
     "grade": {
-      "desaturate": 0.82,
+      "desaturate": 1.0,
       "gamma": 1.5,
       "shadow": "#0B0D10",
       "highlight": "#D9DCE1",
@@ -116,18 +117,31 @@
     }
   },
   "flat": {
-    "paper": "#E6DCC3",
-    "ink": "#221E19",
-    "desk": "#0E0D0C",
+    "paper": "#B4B8BE",
+    "ink": "#14161A",
+    "desk": "#0B0D10",
     "hand": 0.004,
     "grade": {
-      "saturation": 0.82,
+      "saturation": 0.0,
       "warm": [
-        1.03,
         1.0,
-        0.93
+        1.0,
+        1.0
       ],
-      "lift": 0.035
+      "lift": 0.03
     }
+  },
+  "prints": {
+    "grey": true,
+    "description": "archive pictures in Blender take the world's grey (round 7: one look); colour lives only in the red accent"
+  },
+  "set": {
+    "description": "round 7 sets: real models in clay on the floor",
+    "wire_radius": 0.06,
+    "title_color": "#E9EBEE",
+    "title_emission": 0.9,
+    "rim_color": "#CFDDF2",
+    "rim_w": 2600,
+    "key_scale": 1.6
   }
 }

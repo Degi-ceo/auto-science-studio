@@ -44,9 +44,10 @@ KOKORO_FILES = {"model": "kokoro-v1.0.int8.onnx", "voices": "voices-v1.0.bin"}
 KOKORO_URL = "https://github.com/thewh1teagle/kokoro-onnx/releases/download/model-files-v1.0/"
 TYPE_FIELDS = {"map": ["map"], "document": ["cast"], "hero": ["title"], "cutaway": ["layers"],
                "parallax_scene": ["cast"], "card": ["title"], "print_move": ["cast", "keys"],
-               "telegram": ["text"], "black": []}
+               "telegram": ["text"], "black": [], "set": ["models"]}
 PUNCH_S = 0.18          # a punch-in closes in this fast
 HIT_RANK = {"click": 0, "whoosh": 1, "boom": 2}
+XFADE = {"fade": "fade", "wipe": "wipeleft", "cut": "fade", "black": "fadeblack", "flash": "fadewhite"}
 
 
 class PipelineError(Exception):
@@ -102,12 +103,12 @@ def check_scenes(scenes: dict, view: dict) -> list[str]:
             errs.append(f"{name}: every shot after the first needs 'at' (the word it starts on)")
         anchors = ([sh["at"]] if "at" in sh else []) + [h["at"] for h in sh.get("hits", [])] + \
             [p["at"] for p in sh.get("punches", [])] + [k["at"] for k in sh.get("keys", [])[1:] if "at" in k]
-        for a in anchors:
+        for j, a in enumerate(anchors):
             key = _anchor_index(a, view)
             idx = [k for k, s in enumerate(seq) if s == key]
             if not idx:
                 errs.append(f"{name}: '{a}' is not a word of block {key[0]}")
-            elif a == sh.get("at"):
+            elif j == 0 and "at" in sh:     # a hit or punch on the shot's own first word is not a second start
                 if idx[0] <= last:
                     errs.append(f"{name}: starts on '{a}', not after the shot before it")
                 last = idx[0]
@@ -136,7 +137,38 @@ def check_scenes(scenes: dict, view: dict) -> list[str]:
             want = "cutout" if sh["type"] == "hero" else "print"
             if el and el["kind"] != want:
                 errs.append(f"{name}: a {sh['type']} shot shows a {want}, cast '{el['id']}' is a {el['kind']}")
+        if sh["type"] == "set":
+            errs += set_problems(sh, cast)
+        elif any(k in sh for k in ("models", "wire", "view", "title_at")):
+            errs.append(f"{name}: models, wire, view and title_at belong to a set shot")
     errs += cold_open_problems(scenes, view)
+    return errs
+
+
+def set_problems(sh: dict, cast: dict) -> list[str]:
+    """A set shows models only (pictures go on the floor as a document shot), each sized one way, and looks
+    at one of its own models."""
+    name = f"shot '{sh['id']}'"
+    errs = []
+    ids = []
+    for m in sh.get("models", []):
+        el = cast.get(m["cast"])
+        ids.append(m["cast"])
+        if el is None:
+            errs.append(f"{name}: model '{m['cast']}' is not in the cast")
+        elif el["kind"] != "model":
+            errs.append(f"{name}: a set shows 3D models, cast '{m['cast']}' is a {el['kind']}")
+        if ("height_m" in m) == ("length_m" in m):
+            errs.append(f"{name}: model '{m['cast']}' needs exactly one of height_m or length_m")
+        if m.get("copies", 1) > 1 and "gap_m" not in m:
+            errs.append(f"{name}: model '{m['cast']}' has copies but no gap_m")
+    look = (sh.get("view") or {}).get("look")
+    if look and look not in ids:
+        errs.append(f"{name}: view.look '{look}' is not one of the shot's models")
+    if (sh.get("camera") or {}).get("move") == "hold":
+        errs.append(f"{name}: a set never holds still; the camera keeps moving through the cut")
+    if "cast" in sh:
+        errs.append(f"{name}: a set lists its models in 'models', not 'cast'")
     return errs
 
 
@@ -153,7 +185,11 @@ def repetition_problems(chapters: list[tuple[str, dict]]) -> list[str]:
     for ch_id, scenes in chapters:
         shots = scenes["shots"]
         for a, b in zip(shots, shots[1:]):
-            if a["type"] == b["type"]:
+            if a["type"] == b["type"] == "set":
+                # one world of sets is the format; what must change between two sets is the models on show
+                if _set_models(a) == _set_models(b):
+                    errs.append(f"{ch_id}: '{a['id']}' and '{b['id']}' are sets of the same models in a row")
+            elif a["type"] == b["type"]:
                 errs.append(f"{ch_id}: '{a['id']}' and '{b['id']}' are both {a['type']} shots in a row")
         for kind in ("card", "map"):
             n = [sh["id"] for sh in shots if sh["type"] == kind]
@@ -167,13 +203,20 @@ def repetition_problems(chapters: list[tuple[str, dict]]) -> list[str]:
         for sh in shots:
             if sh["type"] in ("black", "card", "telegram", "map"):
                 continue
-            key = (sh["type"], sh.get("cast") or json.dumps(sh.get("layers"), sort_keys=True))
+            if sh["type"] == "set":
+                key = ("set", _set_models(sh), round((sh.get("view") or {}).get("azimuth_deg", 0) / 30))
+            else:
+                key = (sh["type"], sh.get("cast") or json.dumps(sh.get("layers"), sort_keys=True))
             if key in seen:
                 errs.append(f"{ch_id}: '{sh['id']}' repeats {seen[key]} ({sh['type']} of the same "
                             f"{'picture' if sh.get('cast') else 'scene'})")
             else:
                 seen[key] = f"{ch_id}/{sh['id']}"
     return errs
+
+
+def _set_models(sh: dict) -> tuple:
+    return tuple(sorted({m["cast"] for m in sh.get("models", [])}))
 
 
 def cold_open_problems(scenes: dict, view: dict) -> list[str]:
@@ -272,7 +315,8 @@ def plan(scenes: dict, view: dict, words: list, voice_ms: int, world: dict) -> d
         end = starts[i + 1] if i + 1 < len(starts) else dur
         kind = sh.get("transition_in", world["transition"]["kind"]) if i else "cut"
         nxt = scenes["shots"][i + 1].get("transition_in", world["transition"]["kind"]) if i + 1 < len(starts) else "cut"
-        over = (tr if nxt != "cut" else 1 / fps) if i + 1 < len(starts) else 0.0
+        flash = world["transition"].get("flash_frames", 4) / fps
+        over = ({"cut": 1 / fps, "flash": flash}.get(nxt, tr)) if i + 1 < len(starts) else 0.0
         shots.append({"id": sh["id"], "type": sh["type"], "start_s": round(starts[i], 3), "end_s": round(end, 3),
                       "transition_in": kind, "overlap_s": over,
                       "frames": geom.frames_for(end - starts[i] + over, fps), "ambience": sh.get("ambience")})
@@ -283,7 +327,9 @@ def plan(scenes: dict, view: dict, words: list, voice_ms: int, world: dict) -> d
     hits = []
     for sh, sp in zip(scenes["shots"], shots):
         span = sp["end_s"] - sp["start_s"] + sp["overlap_s"]
-        if sp["start_s"] > 0 and sp["transition_in"] != "cut":
+        if sp["start_s"] > 0 and sp["transition_in"] == "flash":
+            hits.append({"at_s": max(0.0, sp["start_s"] - 0.04), "kind": "whoosh", "why": f"{sh['id']}: flash"})
+        elif sp["start_s"] > 0 and sp["transition_in"] != "cut":
             hits.append({"at_s": max(0.0, sp["start_s"] - 0.25), "kind": "whoosh", "why": f"{sh['id']}: cut"})
         if sh["type"] == "document" and sh.get("mark"):
             hits.append({"at_s": sp["start_s"] + span * sh.get("mark_at", 0.35), "kind": "click", "why": f"{sh['id']}: mark"})
@@ -538,7 +584,7 @@ def join(clips: list[Path], pl: dict, dest: Path) -> None:
     fps = pl["fps"]
     parts, prev = [], "[0:v]"
     for i, sp in enumerate(pl["shots"][1:], start=1):
-        kind = {"fade": "fade", "wipe": "wipeleft", "cut": "fade", "black": "fadeblack"}[sp["transition_in"]]
+        kind = XFADE[sp["transition_in"]]
         d = pl["shots"][i - 1]["overlap_s"]
         out = f"[v{i}]" if i < len(clips) - 1 else "[vout]"
         # on the frame grid: an offset between two frames blends one frame, and a cut becomes a smear
@@ -610,19 +656,44 @@ def write_thumbnails(candidates: list[tuple[str, int, Path]], shots: dict, title
 
 # --- the whole chapter ------------------------------------------------------------------------------
 
+def model_assets(cast: list[dict]) -> dict[str, dict]:
+    """3D models from Sketchfab or Poly Haven, licence checked before download (CC0 or CC BY only)."""
+    from studio.sources import polyhaven, sketchfab
+    fetchers = {"sketchfab": sketchfab.fetch, "polyhaven": polyhaven.fetch}
+    out, problems = {}, []
+    for el in cast:
+        src = el["source"]
+        fetch = fetchers.get(src["type"])
+        if fetch is None:
+            problems.append(f"cast '{el['id']}': a model comes from {' or '.join(fetchers)}, not {src['type']}")
+            continue
+        try:
+            r = fetch(src["target"])
+        except sketchfab.ModelError as e:
+            problems.append(f"cast '{el['id']}': {e}")
+            continue
+        out[el["id"]] = {"model": True, "abs_path": r.path, "path": f"{r.source}:{r.id}", "title": r.title,
+                         "author": r.author, "license": r.license, "source_url": r.source_url}
+    if problems:
+        raise PipelineError(problems)
+    return out
+
+
 def chapter_assets(ep, ch, scenes: dict) -> dict[str, dict]:
-    if not scenes["cast"]:
-        return {}
-    problems = domain.check_visual_sources(scenes["cast"], ep.domain)
+    models = [c for c in scenes["cast"] if c["kind"] == "model"]
+    pictures = [c for c in scenes["cast"] if c["kind"] != "model"]
+    out = model_assets(models) if models else {}
+    if not pictures:
+        return out
+    problems = domain.check_visual_sources(pictures, ep.domain)
     if problems:
         raise PipelineError(problems)
     policy = domain.licence_policy(ep.domain, ep.meta)
     try:
-        recs = assets.fetch_cast(scenes["cast"], ep.dir, allow_share_alike=policy.allow_share_alike,
+        recs = assets.fetch_cast(pictures, ep.dir, allow_share_alike=policy.allow_share_alike,
                                  allowed=policy.allowed, fmt=ep.format)
     except assets.AssetError as e:
         raise PipelineError(e.problems)
-    out = {}
     for cid, r in recs.items():
         row = dict(vars(r))
         row["abs_path"] = str(ep.dir / r.path)
@@ -692,6 +763,9 @@ def build_chapter(ep, ch, draft: bool, stills_only: bool = False, log=print) -> 
             lexicon = tts_text.load_lexicon(ep.dir / "pronunciation.json")
         except tts_text.LexiconError as e:
             raise PipelineError([str(e)])
+        # the episode's lexicon is checked against the whole episode (build); a chapter uses its own words
+        unused = set(tts_text.unused_entries([b["narration"] for b in ch.view["blocks"]], lexicon))
+        lexicon = {k: v for k, v in lexicon.items() if k not in unused}
         src = draft_voice(ch.view, ch.dir / "audio" / "voice_kokoro.wav", world["voice"], lexicon)
         draft_voice_used = True
     wav = ch.dir / "audio" / "voice.wav"
@@ -717,7 +791,8 @@ def build_chapter(ep, ch, draft: bool, stills_only: bool = False, log=print) -> 
     work = config.CACHE_DIR / "blender" / ep.meta["slug"] / ch.id
 
     def job(sh: dict, frames: int, only: list[int] | None, dest: Path) -> dict:
-        j = {"world": world, "shot": sh, "assets": {k: {"path": v["abs_path"], "w": v["width"], "h": v["height"]}
+        j = {"world": world, "shot": sh, "assets": {k: ({"path": v["abs_path"], "model": True} if v.get("model") else
+                                                         {"path": v["abs_path"], "w": v["width"], "h": v["height"]})
                                                      for k, v in recs.items()},
              "render": {**rs, "frames": frames, "only": only, "out": str(dest)}}
         if sh["type"] == "map":
@@ -841,6 +916,13 @@ def stills_sheet(tiles: list[tuple[dict, Image.Image]], world: dict) -> Image.Im
 
 def build(ep, chapters, draft: bool, stills_only: bool = False, log=print) -> list[dict]:
     """All chosen chapters; with more than one, their films are joined in order."""
+    try:
+        lexicon = tts_text.load_lexicon(ep.dir / "pronunciation.json")
+    except tts_text.LexiconError as e:
+        raise PipelineError([str(e)])
+    unused = tts_text.unused_entries([b["narration"] for ch in ep.chapters for b in ch.view["blocks"]], lexicon)
+    if unused:
+        raise PipelineError([f"pronunciation.json has words the narration never says: {', '.join(unused)}"])
     rep = repetition_problems([(ch.id, load_scenes(ch)) for ch in chapters])
     if rep:
         raise PipelineError(["repetition: " + r for r in rep])

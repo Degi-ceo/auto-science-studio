@@ -15,13 +15,16 @@ from studio.blender import audit_scene, geom, pipeline
 
 PILOT = config.ROOT_DIR / "episodes" / "blackfiles_pilot_cable"
 WORLD = pipeline.load_world("blackfiles")
+R6_CH01 = config.ROOT_DIR / "tests" / "fixtures" / "blackfiles_r6_ch01_scenes.json"
 
 
 @pytest.fixture(scope="module")
 def pilot():
     ep = episode.load_episode(PILOT, draft=True)
     ch = ep.chapters[0]
-    return ep, ch, pipeline.load_scenes(ch)
+    # the contract tests run on the round-6 montage of chapter 1 (frozen; same narration), so a new edit of the
+    # pilot does not move them; the pilot itself is checked by test_the_live_pilot_scenes_are_valid
+    return ep, ch, json.loads(R6_CH01.read_text(encoding="utf-8"))
 
 
 @pytest.fixture(autouse=True)
@@ -638,3 +641,103 @@ def test_a_hush_drops_the_music_for_the_black_shot():
     m = lay["music"]
     assert np.abs(m[int(2.5 * SR):int(3.5 * SR)]).max() == 0
     assert np.abs(m[int(0.5 * SR):int(1.5 * SR)]).max() > 0
+
+
+# --- round 7: real models, sets, flash cuts ---------------------------------------------------------
+
+def live_scenes(i: int):
+    ep = episode.load_episode(PILOT, draft=True)
+    return ep.chapters[i], pipeline.load_scenes(ep.chapters[i])
+
+
+def test_the_live_pilot_scenes_are_valid_and_built_from_sets():
+    for i in (0, 1):
+        ch, scenes = live_scenes(i)
+        assert pipeline.check_scenes(scenes, ch.view) == []
+        sets = [s for s in scenes["shots"] if s["type"] == "set"]
+        assert len(sets) >= len(scenes["shots"]) / 2
+        assert not any(s["type"] == "print_move" for s in scenes["shots"])
+
+
+def test_only_cc0_and_cc_by_models_are_allowed():
+    from studio.sources import sketchfab
+    assert sketchfab.license_problem("cc0", "x") is None and sketchfab.license_problem("by", "x") is None
+    for slug in ("by-nc", "by-nd", "by-sa", "by-nc-sa", "st", "ed", ""):
+        assert "not allowed" in sketchfab.license_problem(slug, "x")
+
+
+def test_polyhaven_refuses_a_path_outside_the_model_folder():
+    from studio.sources import polyhaven, sketchfab
+    with pytest.raises(sketchfab.ModelError):
+        polyhaven._safe_rel("../../etc/passwd", "x")
+    assert str(polyhaven._safe_rel("textures/a.jpg", "x")) == "textures/a.jpg"
+
+
+@pytest.mark.parametrize("change, expect", [
+    (lambda sh: sh["models"][0].update(cast="cable"), "a set shows 3D models"),
+    (lambda sh: sh["models"][0].update(height_m=2.0), "exactly one of height_m or length_m"),
+    (lambda sh: sh["models"][0].update(copies=3), "has copies but no gap_m"),
+    (lambda sh: sh.update(view={"look": "nobody"}), "view.look 'nobody'"),
+    (lambda sh: sh.update(camera={"move": "hold"}), "never holds still"),
+    (lambda sh: sh["models"][0].update(cast="ghost"), "is not in the cast"),
+])
+def test_bad_sets_are_refused(change, expect):
+    ch, scenes = live_scenes(0)
+    s = copy.deepcopy(scenes)
+    sh = next(x for x in s["shots"] if x["type"] == "set" and "length_m" in x["models"][0])
+    change(sh)
+    errs = pipeline.check_scenes(s, ch.view)
+    assert any(expect in e for e in errs), errs
+
+
+def test_set_fields_belong_to_a_set():
+    ch, scenes = live_scenes(0)
+    s = copy.deepcopy(scenes)
+    s["shots"][0]["wire"] = {"points": [[0, 0, 0], [1, 1, 0]]}
+    assert any("belong to a set shot" in e for e in pipeline.check_scenes(s, ch.view))
+
+
+def test_two_sets_in_a_row_must_change_the_models():
+    sh = lambda i, m, az=0: {"id": f"s{i}", "type": "set", "models": [{"cast": m, "length_m": 2}],  # noqa: E731
+                             "camera": {"move": ["push", "orbit", "truck"][i % 3]}, "view": {"azimuth_deg": az}}
+    ok = {"shots": [sh(0, "a"), sh(1, "b"), sh(2, "a", 120)]}
+    assert pipeline.repetition_problems([("c", ok)]) == []
+    again = {"shots": [sh(0, "a"), sh(1, "b"), sh(2, "a")]}       # same model from the same side: a repeat
+    assert any("repeats c/s0" in e for e in pipeline.repetition_problems([("c", again)]))
+    bad = {"shots": [sh(0, "a"), sh(1, "a")]}
+    assert any("same models in a row" in e for e in pipeline.repetition_problems([("c", bad)]))
+
+
+def test_flash_overlaps_a_few_frames_and_joins_through_white():
+    ch, scenes = live_scenes(0)
+    pl = pipeline.plan(scenes, ch.view, timed_words(ch.view), 30000, WORLD)
+    shots = {s["id"]: s for s in pl["shots"]}
+    flashed = [s for s in scenes["shots"][1:] if s.get("transition_in") == "flash"]
+    assert flashed
+    i = [s["id"] for s in scenes["shots"]].index(flashed[0]["id"])
+    before = pl["shots"][i - 1]
+    assert before["overlap_s"] == pytest.approx(WORLD["transition"]["flash_frames"] / WORLD["render"]["fps"])
+    assert shots[flashed[0]["id"]]["transition_in"] == "flash" and pipeline.XFADE["flash"] == "fadewhite"
+    assert any(h["why"].endswith(": flash") for h in pl["hits"])
+
+
+def test_a_set_camera_moves_at_constant_speed():
+    base = {"eye": (0, -10, 5), "target": (0, 0, 0)}
+    x = [geom.camera_pose("truck", 2.0, t, base, ease=False)[0][0] for t in (0.0, 0.5, 1.0)]
+    assert x[1] - x[0] == pytest.approx(x[2] - x[1]) and x[2] != x[0]
+
+
+def test_audit_credits_a_model_with_author_licence_and_link(tmp_path):
+    f = tmp_path / "m.glb"
+    f.write_bytes(b"glTF")
+    scenes = {"cast": [{"id": "ship", "kind": "model", "source": {"type": "sketchfab", "target": "u"}}],
+              "shots": [{"id": "a", "type": "set", "models": [{"cast": "ship", "length_m": 3}], "title": "Valentia"}]}
+    rec = {"model": True, "abs_path": str(f), "path": "sketchfab:u", "title": "A ship", "author": "someone",
+           "license": "CC BY 4.0", "source_url": "https://sketchfab.com/3d-models/u"}
+    view = {"blocks": [{"id": 1, "narration": "x", "claims": []}]}
+    problems, manifest = audit_scene.audit(scenes, {"ship": rec}, WORLD, view)
+    assert problems == []
+    row = next(m for m in manifest if "3D model 'ship'" in m["what"])
+    assert row["author"] == "someone" and row["license"] == "CC BY 4.0" and row["url"].startswith("https://")
+    problems, _ = audit_scene.audit(scenes, {"ship": {**rec, "license": ""}}, WORLD, view)
+    assert any("has no license" in p for p in problems)

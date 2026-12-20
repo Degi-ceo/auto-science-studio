@@ -20,7 +20,8 @@ import bpy  # type: ignore[import-not-found]
 sys.path.insert(0, str(Path(__file__).resolve().parents[2]))
 from studio.blender import geom  # noqa: E402
 
-TYPES = ("map", "document", "hero", "cutaway", "parallax_scene", "card")
+TYPES = ("map", "document", "hero", "cutaway", "parallax_scene", "card", "set")
+GREY = {"on": False}    # worlds/<id>.json prints.grey: archive pictures take the world's grey (round 7)
 # EEVEE switches that cost time on a software GPU (Mesa llvmpipe); worlds/<id>.json render.eevee overrides
 EEVEE_DEFAULTS = {"soft_shadows": True, "gtao": True, "bloom": True, "shadow_cube": 1024, "shadow_cascade": 2048,
                   "dof": True, "volumetrics": True}
@@ -238,7 +239,12 @@ def image_material(name: str, path: str, alpha: bool = False, rough: float = 0.8
     tex = nt.nodes.new("ShaderNodeTexImage")
     tex.image = bpy.data.images.load(path, check_existing=True)
     tex.interpolation = "Cubic"
-    nt.links.new(tex.outputs["Color"], p.inputs["Base Color"])
+    if GREY["on"]:
+        bw = nt.nodes.new("ShaderNodeRGBToBW")
+        nt.links.new(tex.outputs["Color"], bw.inputs["Color"])
+        nt.links.new(bw.outputs["Val"], p.inputs["Base Color"])
+    else:
+        nt.links.new(tex.outputs["Color"], p.inputs["Base Color"])
     p.inputs["Roughness"].default_value = rough
     p.inputs["Specular IOR Level"].default_value = 0.2
     if alpha:
@@ -775,8 +781,181 @@ def build_card(world: dict, shot: dict, job: dict):
     return base, update
 
 
+# --- set: real 3D models (Sketchfab, Poly Haven) in the world's clay on the black floor (round 7) ----------
+
+def import_model(path: str, name: str) -> tuple[bpy.types.Object, list[bpy.types.Object]]:
+    """A glTF file under one empty; its meshes."""
+    before = set(bpy.data.objects)
+    res = bpy.ops.import_scene.gltf(filepath=path)
+    if "FINISHED" not in res:
+        raise RuntimeError(f"glTF import failed: {path}")
+    new = [o for o in bpy.data.objects if o not in before]
+    meshes = [o for o in new if o.type == "MESH"]
+    if not meshes:
+        raise RuntimeError(f"{path}: no meshes in the model")
+    root = bpy.data.objects.new(name, None)
+    bpy.context.collection.objects.link(root)
+    for o in new:
+        if o.parent is None:
+            o.parent = root
+    return root, meshes
+
+
+def bbox(meshes) -> tuple[list[float], list[float]]:
+    from mathutils import Vector  # type: ignore[import-not-found]
+    bpy.context.view_layer.update()
+    lo, hi = [1e18] * 3, [-1e18] * 3
+    for o in meshes:
+        for c in o.bound_box:
+            w = o.matrix_world @ Vector(c)
+            lo = [min(a, b) for a, b in zip(lo, w)]
+            hi = [max(a, b) for a, b in zip(hi, w)]
+    return lo, hi
+
+
+def dress(meshes, cmat, amat, whole: bool, parts: list[str]) -> int:
+    """Every surface in clay; the whole model, or the parts whose object or material name holds one of
+    `parts`, in the red accent. Slots are switched to the object, so shared meshes are not changed for
+    other copies. Returns how many objects went red."""
+    red = 0
+    for o in meshes:
+        names = [o.name, o.data.name] + [sl.material.name for sl in o.material_slots if sl.material]
+        hot = whole or any(p.lower() in n.lower() for p in parts for n in names)
+        mat = amat if hot else cmat
+        red += hot
+        if not o.material_slots:
+            o.data.materials.append(mat)
+        for sl in o.material_slots:
+            sl.link = "OBJECT"
+            sl.material = mat
+    return red
+
+
+def place_model(spec: dict, path: str, cmat, amat, idx: int):
+    """One model on the floor: scaled to its height or length, centred on (x, y), standing on z, turned."""
+    root, meshes = import_model(path, f"bf_model{idx}")
+    if spec.get("keep_parts"):
+        keep = [o for o in meshes if any(k.lower() in o.name.lower() for k in spec["keep_parts"])]
+        if not keep:
+            raise RuntimeError(f"model '{spec['cast']}': no object name contains {', '.join(spec['keep_parts'])}")
+        for o in meshes:
+            if o not in keep:
+                bpy.data.objects.remove(o, do_unlink=True)
+        meshes = keep
+    lo, hi = bbox(meshes)
+    size = [b - a for a, b in zip(lo, hi)]
+    if "height_m" in spec:
+        k = spec["height_m"] / max(1e-6, size[2])
+    else:
+        k = spec["length_m"] / max(1e-6, size[0], size[1])
+    holder = bpy.data.objects.new(f"bf_place{idx}", None)
+    bpy.context.collection.objects.link(holder)
+    root.parent = holder
+    root.scale = (k, k, k)
+    root.location = (-(lo[0] + hi[0]) / 2 * k, -(lo[1] + hi[1]) / 2 * k, -lo[2] * k)
+    holder.location = (spec.get("x", 0.0), spec.get("y", 0.0), spec.get("z", 0.0))
+    holder.rotation_euler = (0, 0, math.radians(spec.get("rot_deg", 0.0)))
+    red = dress(meshes, cmat, amat, bool(spec.get("accent")), spec.get("accent_parts", []))
+    if spec.get("accent_parts") and not red:
+        raise RuntimeError(f"model '{spec['cast']}': no object or material name contains "
+                           f"{', '.join(spec['accent_parts'])}; nothing would be red")
+    return meshes
+
+
+def build_set(world: dict, shot: dict, job: dict):
+    """Real models in one clay on the black floor, one cool key and a rim from behind, the red only on what
+    matters (a model, parts of one, or the wire), the place's name standing big in the scene. The camera is
+    framed round the models (view: azimuth, elevation, distance in sizes of the group) and moves at a constant
+    speed, so it is still moving when the flash cuts away."""
+    st = world.get("set", {})
+    cmat, amat = clay(world), accent(world, 0.7)
+    groups: dict[str, list] = {}
+    n = 0
+    for spec in shot["models"]:
+        for c in range(spec.get("copies", 1)):
+            s2 = {**spec, "x": spec.get("x", 0.0) + c * spec.get("gap_m", 0.0)}
+            groups.setdefault(spec["cast"], []).extend(place_model(s2, job["assets"][spec["cast"]]["path"], cmat, amat, n))
+            n += 1
+    allm = [o for g in groups.values() for o in g]
+    lo, hi = bbox(allm)
+    view = shot.get("view", {})
+    look = groups.get(view.get("look", ""), allm)
+    llo, lhi = bbox(look) if look is not allm else (lo, hi)
+    c = [(a + b) / 2 for a, b in zip(llo, lhi)]
+    radius = max(0.5, math.dist(llo, lhi) / 2)
+    group_r = max(0.5, math.dist(lo, hi) / 2)
+    target = (c[0], c[1], llo[2] + view.get("height", 0.4) * (lhi[2] - llo[2]))
+    az, el = math.radians(view.get("azimuth_deg", -25)), math.radians(view.get("elevation_deg", 16))
+    d = view.get("distance", 1.7) * radius + radius
+    eye = (target[0] + d * math.sin(az) * math.cos(el), target[1] - d * math.cos(az) * math.cos(el),
+           max(0.15, target[2] + d * math.sin(el)))
+
+    wire = None
+    if shot.get("wire"):
+        w = shot["wire"]
+        cu = bpy.data.curves.new("bf_wire", "CURVE")
+        cu.dimensions = "3D"
+        cu.bevel_depth = w.get("radius", st.get("wire_radius", 0.06))
+        cu.bevel_resolution = 4
+        sp = cu.splines.new("NURBS" if len(w["points"]) > 2 else "POLY")
+        sp.points.add(len(w["points"]) - 1)
+        for i, (x, y, z) in enumerate(w["points"]):
+            sp.points[i].co = (x, y, z, 1)
+        sp.use_endpoint_u = True
+        sp.order_u = min(4, len(w["points"]))
+        wire = bpy.data.objects.new("bf_wire", cu)
+        bpy.context.collection.objects.link(wire)
+        wire.data.materials.append(accent(world, 0.9))
+
+    title = None
+    if shot.get("title"):
+        nch = max(1, len(shot["title"]))
+        size = shot.get("title_size", max(0.6, 3.0 * group_r / (0.7 * nch)))
+        # behind the models as the camera sees them, standing on the floor
+        vx, vy = target[0] - eye[0], target[1] - eye[1]
+        vn = math.hypot(vx, vy) or 1.0
+        back = group_r * 1.1
+        # its lower edge above the middle of the models, so the name is read over them, not hidden behind
+        z = max(size * 0.62, 0.6 * (hi[2] - lo[2]) + size * 0.55)
+        loc = shot.get("title_at") or (target[0] + vx / vn * back, target[1] + vy / vn * back, z)
+        tmat = material("bf_title", st.get("title_color", world["type"]["title_color"]), 0.5,
+                        st.get("title_emission", 0.9))
+        title = text(shot["title"].upper(), world["type"]["title_font"], size, tmat, tuple(loc),
+                     rot=(math.radians(90), 0, math.atan2(eye[0] - loc[0], -(eye[1] - loc[1])) * 0.35),
+                     extrude=size * 0.06, spacing=1.04)
+
+    k = max(1.0, group_r / 4.0)
+    key_light(world, target=target, dist=12 * k, azimuth_deg=-40, power_scale=st.get("key_scale", 1.6) * k * k,
+              size_scale=k)
+    rim = bpy.data.lights.new("bf_set_rim", "SPOT")
+    rim.energy = st.get("rim_w", 2600) * k * k
+    rim.spot_size = math.radians(55)
+    rim.spot_blend = 0.6
+    rim.shadow_soft_size = 1.0 * k
+    rim.color = geom.hex_rgb(st.get("rim_color", world["light"]["color"]))
+    li = bpy.data.objects.new("bf_set_rim", rim)
+    bpy.context.collection.objects.link(li)
+    li.location = (c[0] + 3 * k, hi[1] + 6 * k, hi[2] + 7 * k)
+    li.rotation_euler = geom.look_rotation(li.location, (c[0], c[1], llo[2]))
+    if shot.get("haze"):
+        haze(shot["haze"])
+    base = {"eye": eye, "target": target, "focus": target, "unit": radius, "fstop": 5.6}
+    draw = (shot.get("wire") or {}).get("draw", [0.0, 0.6])
+
+    def update(t: float, t_s: float) -> None:
+        if wire is not None:
+            wire.data.bevel_factor_end = max(0.001, geom.smooth((t - draw[0]) / max(1e-6, draw[1] - draw[0])))
+        if title is not None:
+            j = geom.smooth(t_s / 0.5)
+            title.location[2] = title["z0"] - (1 - j) * title["drop"]
+    if title is not None:
+        title["z0"] = title.location[2]
+        title["drop"] = title.data.size * 0.5
+    return base, update
+
+
 BUILDERS = {"map": build_map, "document": build_document, "hero": build_hero, "cutaway": build_cutaway,
-            "parallax_scene": build_parallax, "card": build_card}
+            "parallax_scene": build_parallax, "card": build_card, "set": build_set}
 
 
 T0 = __import__("time").time()
@@ -788,6 +967,7 @@ def run(job: dict) -> int:
         print(f"[scene_builder] unknown shot type '{shot['type']}' (known: {', '.join(TYPES)})", file=sys.stderr)
         return 2
     reset()
+    GREY["on"] = bool(world.get("prints", {}).get("grey"))
     sc = setup_render(world, r)
     if shot["type"] != "parallax_scene":
         grid_floor(world)
@@ -806,7 +986,10 @@ def run(job: dict) -> int:
     def pose(f: int) -> None:
         t = f / max(1, n - 1)
         update(t, f / r["fps"])
-        eye, tgt = geom.camera_pose(cm["move"], cm.get("amount", 0.12), t, base)
+        amount = cm.get("amount", 0.12)
+        if shot["type"] == "set" and cm["move"] in ("truck", "rise"):
+            amount *= base["unit"]          # metres for a set are sizes of the model in view
+        eye, tgt = geom.camera_pose(cm["move"], amount, t, base, ease=shot["type"] != "set")
         cam.location = eye
         cam.rotation_euler = geom.look_rotation(eye, tgt)
         if dof:

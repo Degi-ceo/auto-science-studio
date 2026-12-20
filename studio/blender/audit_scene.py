@@ -30,6 +30,7 @@ PROCEDURAL = {
     "print_move": "camera moves over the cast picture (Python; the picture is the cast print)",
     "telegram": "paper tape and typed letters (Python; reconstruction, the text is a sourced quote)",
     "black": "black frames",
+    "set": "black floor, grid, lights, red wire, standing title lettering (bpy code; the models are the cast)",
 }
 MAP_DATA = {
     "what": "land outlines (studio/data/land-50m.json)",
@@ -45,7 +46,7 @@ def _screen_texts(shot: dict) -> list[str]:
     out = []
     hud = shot.get("hud") or {}
     out += [hud.get("title", ""), hud.get("sub", "")]
-    if shot["type"] in ("hero", "parallax_scene", "card") and shot.get("title"):
+    if shot["type"] in ("hero", "parallax_scene", "card", "set") and shot.get("title"):
         out.append(shot.get("title", ""))
     if shot["type"] == "card":
         out += [shot.get("kicker", ""), shot.get("sub", "")]
@@ -74,8 +75,9 @@ def audit(scenes: dict, records: dict[str, dict], world: dict, view: dict) -> tu
     cast = {c["id"]: c for c in scenes["cast"]}
     used = set()
     for sh in scenes["shots"]:
-        ref = sh.get("cast")
-        if ref:
+        refs = [sh["cast"]] if sh.get("cast") else []
+        refs += [m["cast"] for m in sh.get("models", [])]
+        for ref in refs:
             used.add(ref)
             if ref not in cast:
                 problems.append(f"shot '{sh['id']}' uses cast '{ref}', which scenes.json does not list")
@@ -91,7 +93,9 @@ def audit(scenes: dict, records: dict[str, dict], world: dict, view: dict) -> tu
         if not Path(rec["abs_path"]).exists():
             problems.append(f"cast '{cid}': file {rec['path']} is missing")
             continue
-        manifest.append({"what": f"archive image '{cid}' ({rec['path']})", "author": rec["author"],
+        what = (f"3D model '{cid}': {rec.get('title', '')} ({rec['path']})" if rec.get("model")
+                else f"archive image '{cid}' ({rec['path']})")
+        manifest.append({"what": what, "author": rec["author"],
                          "license": rec["license"], "url": rec["source_url"]})
     for cid in sorted(set(cast) - used):
         problems.append(f"cast '{cid}' is listed but no shot uses it (drop it, so the credits stay true)")
