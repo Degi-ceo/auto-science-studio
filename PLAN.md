@@ -1619,7 +1619,11 @@ Plan v5 zamknięty. Dalej punkty z §12/§13, które nie wymagają kredytów ani
   162.96 0.273, 164.29 0.192, 166.79 0.285). Każde to pojedynczy skok (sąsiednie klatki < 0.09), ziarno i ruch
   kamery dają < 0.09. W rundzie 1 ten sam próg (0.28) obszedłem zmianą montażu; teraz w zakończeniu nie da się,
   bo to montaż kroniki pod jej własną narracją. Pytanie do Kamila: dodać do bramki regułę „izolowany skok > 0.18”
-  albo skrócić zakończenie z dźwiękiem 1937 do ≤ 6 s. Film nie pokazany do decyzji. Poprawka `pipeline.build`:
+  albo skrócić zakończenie z dźwiękiem 1937 do ≤ 6 s. Film nie pokazany do decyzji.
+  **Decyzja („Continue” = wariant polecany):** `studio.watch` liczy cięcie także przy izolowanym skoku: wynik
+  > 0.18 (`SPIKE_SCENE`), sąsiednie klatki < 0.09 (`SPIKE_QUIET`); wynik > 0.30 jak dotąd. Wyniki z całego filmu
+  (`metadata=print`), nie z `select`. Film rundy 2: 52 → 62 ujęcia, najdłuższe 5.8 s; dodatkowe cięcia obejrzane
+  (11.42, 81.88, 119.67, 120.21 s to sklejki kroniki, reszta jak wyżej), fałszywych nie ma. Poprawka `pipeline.build`:
   `v` zdefiniowane przed `film_sound_bed` (render6 padł na UnboundLocalError po wszystkich klatkach).
 
 ## 11. Kiedy wrócić do mocniejszego modelu
