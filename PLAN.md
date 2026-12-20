@@ -1623,7 +1623,11 @@ Plan v5 zamknięty. Dalej punkty z §12/§13, które nie wymagają kredytów ani
   **Decyzja („Continue” = wariant polecany):** `studio.watch` liczy cięcie także przy izolowanym skoku: wynik
   > 0.18 (`SPIKE_SCENE`), sąsiednie klatki < 0.09 (`SPIKE_QUIET`); wynik > 0.30 jak dotąd. Wyniki z całego filmu
   (`metadata=print`), nie z `select`. Film rundy 2: 52 → 62 ujęcia, najdłuższe 5.8 s; dodatkowe cięcia obejrzane
-  (11.42, 81.88, 119.67, 120.21 s to sklejki kroniki, reszta jak wyżej), fałszywych nie ma. Poprawka `pipeline.build`:
+  (11.42, 81.88, 119.67, 120.21 s to sklejki kroniki, reszta jak wyżej), fałszywych nie ma.
+- Głos (zgoda Kamila „Yes”): ElevenLabs „Adrian – Cinematic History Storyteller” (`eQ3CIG9xw3bKocVQVkg2`),
+  `eleven_v4`, jedno ujęcie 2065 znaków, 130,5 s, `mp3_44100_128` (192 kb/s jest tylko od planu Creator, pierwsza
+  próba odrzucona bez kosztu). Kopia nagrania w `docs/previews/hindenburg_1937/voice/` (w rozdziale `voiceover.mp3`
+  jest poza repo). Film 151,7 s (z Kokoro 169 s). Poprawka `pipeline.build`:
   `v` zdefiniowane przed `film_sound_bed` (render6 padł na UnboundLocalError po wszystkich klatkach).
 
 ## 11. Kiedy wrócić do mocniejszego modelu

@@ -64,8 +64,8 @@
     ],
     "synthetic": [
       {
-        "what": "narration voice",
-        "tool": "Kokoro (draft) / ElevenLabs (final, pending approval)"
+        "what": "narration voice (ElevenLabs, voice Adrian, eleven_v4)",
+        "tool": "ElevenLabs"
       },
       {
         "what": "low music bed, crowd and fire ambience",
@@ -74,6 +74,7 @@
     ],
     "altered_content": false,
     "before_public": [
+      "Synthetic narration voice (ElevenLabs); label it as AI voice where the platform asks.",
       "Some shots of the airship in flight, at the mast and of its passengers are from its 1936 season (labelled on screen); the fire is the 6 May 1937 newsreel footage."
     ]
   }
