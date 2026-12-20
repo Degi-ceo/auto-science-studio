@@ -1612,6 +1612,15 @@ Plan v5 zamknięty. Dalej punkty z §12/§13, które nie wymagają kredytów ani
   has never been seen” → „…never been seen on film” (sternik Lau widział odblask w komorze 4; cytat mówi tylko
   o filmie i zdjęciach). Zdjęcie grupowe z chłopcem to Werner Franz z załogą (narracja NARA) — teraz w bloku 13.
 - Nowe źródła `film_univ`, `film_nara` (archive.org, nie host weryfikacji) → 4 NEEDS_HUMAN w review.md.
+- **Zatrzymane (ten sam błąd drugi raz): próg cięć w `studio.watch`.** Film rundy 2 (169 s, −14.1 LUFS, TP −2.0)
+  nie przechodzi bramki: „ujęcia” 17.7–27.0 s (9.4 s), 133.7–140.0 s (6.3 s), 159.5–169.0 s (9.5 s). Na arkuszach
+  to prawdziwe twarde cięcia z wynikiem sceny 0.19–0.29: maszt → Empire State (22.92 s, 0.252), komisja → wrak
+  (136.92 s, 0.294) i cztery cięcia samej kroniki Universal w zakończeniu z jej dźwiękiem (160.88 0.287,
+  162.96 0.273, 164.29 0.192, 166.79 0.285). Każde to pojedynczy skok (sąsiednie klatki < 0.09), ziarno i ruch
+  kamery dają < 0.09. W rundzie 1 ten sam próg (0.28) obszedłem zmianą montażu; teraz w zakończeniu nie da się,
+  bo to montaż kroniki pod jej własną narracją. Pytanie do Kamila: dodać do bramki regułę „izolowany skok > 0.18”
+  albo skrócić zakończenie z dźwiękiem 1937 do ≤ 6 s. Film nie pokazany do decyzji. Poprawka `pipeline.build`:
+  `v` zdefiniowane przed `film_sound_bed` (render6 padł na UnboundLocalError po wszystkich klatkach).
 
 ## 11. Kiedy wrócić do mocniejszego modelu
 

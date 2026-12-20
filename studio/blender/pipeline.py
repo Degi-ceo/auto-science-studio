@@ -993,10 +993,10 @@ def build_chapter(ep, ch, draft: bool, stills_only: bool = False, log=print) -> 
     # 9. sound
     beds = sound_gen.layers_for_film(pl["duration_s"], [{**s} for s in pl["shots"]], pl["hits"], world["sound"])
     n = int(round(pl["duration_s"] * audio.SR))
-    if any("film_sound_db" in s for s in scenes["shots"]):
-        beds["film"] = film_sound_bed(pl, by_id, recs, n, ref_rms=gated_rms(v))
     v = np.zeros((n, 2), np.float32)
     v[: min(n, len(voice))] = voice[:n]
+    if any("film_sound_db" in s for s in scenes["shots"]):
+        beds["film"] = film_sound_bed(pl, by_id, recs, n, ref_rms=gated_rms(v))
     premix = mix.duck_layers(v, beds, world["sound"]["duck_db"])
     stems = work / "stems"
     for name, arr in {"voice": v, **beds}.items():
