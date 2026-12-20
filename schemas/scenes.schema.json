@@ -213,7 +213,8 @@
               "telegram",
               "black",
               "set",
-              "footage"
+              "footage",
+              "profile"
             ],
             "description": "parallax_scene: an archive print in depth. People, ships and buildings come from prints, never from bpy primitives ('place' was removed). card: big lettering standing in the room (a case-title sting or one number the narration says), no picture. print_move: the cast picture full frame, in colour, reframed on words. telegram: a sourced message typed on paper tape (reconstruction). black: a beat of black and quiet. set: real 3D models (cast kind 'model') in the world's grey clay on the black floor, red only on what matters (accent / wire), a big place name standing in the scene, the camera always moving. footage: a stretch of a real archive film (cast kind 'footage') full frame, from in_s at speed, levelled to grey."
           },
@@ -893,6 +894,24 @@
           "through_cuts": {
             "type": "boolean",
             "description": "footage: the shot may run through cuts in the film (the newsreel's own montage); otherwise a cut inside the stretch is an error"
+          },
+          "film_sound_db": {
+            "type": "number",
+            "minimum": -30,
+            "maximum": 6,
+            "description": "footage: play the film's own sound for this shot (archive narrator, crowd, fire) at this gain; speed 1 only; the music drops out under it"
+          },
+          "show": {
+            "enum": [
+              "cells",
+              "fin"
+            ],
+            "description": "profile: the 16 hydrogen cells fill red ('cells'), or a red ring marks where the fabric fluttered ahead of the upper fin ('fin')"
+          },
+          "film_sound_until": {
+            "type": "number",
+            "minimum": 0,
+            "description": "footage: the film's sound fades out at this point of the film (seconds), so it ends on the archive line and not in the next word; the picture may run on"
           }
         },
         "additionalProperties": false
@@ -909,6 +928,28 @@
       "minimum": 0,
       "maximum": 4,
       "description": "seconds the film runs on after the last word (default 1.2); room for the last picture to land"
+    },
+    "pauses": {
+      "type": "array",
+      "description": "silence opened in the voice after a word (the film's own sound, or a beat of nothing, plays there); shots start on it with an 'N:word+' anchor",
+      "items": {
+        "type": "object",
+        "required": [
+          "after",
+          "s"
+        ],
+        "additionalProperties": false,
+        "properties": {
+          "after": {
+            "$ref": "#/definitions/anchor"
+          },
+          "s": {
+            "type": "number",
+            "minimum": 0.3,
+            "maximum": 15
+          }
+        }
+      }
     }
   }
 }

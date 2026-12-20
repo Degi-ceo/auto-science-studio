@@ -45,8 +45,9 @@ KOKORO_URL = "https://github.com/thewh1teagle/kokoro-onnx/releases/download/mode
 TYPE_FIELDS = {"map": ["map"], "document": ["cast"], "hero": ["title"], "cutaway": ["layers"],
                "parallax_scene": ["cast"], "card": ["title"], "print_move": ["cast", "keys"],
                "telegram": ["text"], "black": [], "set": ["models"],
-               "footage": ["cast", "in_s"]}
-FOOTAGE_FIELDS = ("in_s", "speed", "frame", "focus_x", "focus_y", "push", "through_cuts")
+               "footage": ["cast", "in_s"], "profile": ["show"]}
+FOOTAGE_FIELDS = ("in_s", "speed", "frame", "focus_x", "focus_y", "push", "through_cuts", "film_sound_db",
+                  "film_sound_until")
 PUNCH_S = 0.18          # a punch-in closes in this fast
 HIT_RANK = {"click": 0, "whoosh": 1, "boom": 2}
 XFADE = {"fade": "fade", "wipe": "wipeleft", "cut": "fade", "black": "fadeblack", "flash": "fadewhite"}
@@ -89,6 +90,9 @@ def check_scenes(scenes: dict, view: dict) -> list[str]:
     words = align.script_words(view)
     seq = [(w.block_id, align.norm(w.text)) for w in words]
     cast = {c["id"]: c for c in scenes["cast"]}
+    for p in scenes.get("pauses", []):
+        if _anchor_index(p["after"], view) not in seq:
+            errs.append(f"pause after '{p['after']}': not a word of the script")
     last = -1
     seen = set()
     for i, sh in enumerate(scenes["shots"]):
@@ -145,6 +149,10 @@ def check_scenes(scenes: dict, view: dict) -> list[str]:
                 errs.append(f"{name}: a footage shot plays a film, cast '{el['id']}' is a {el['kind']}")
         elif any(k in sh for k in FOOTAGE_FIELDS):
             errs.append(f"{name}: {', '.join(k for k in FOOTAGE_FIELDS if k in sh)} belong to a footage shot")
+        if "film_sound_until" in sh and ("film_sound_db" not in sh or sh["film_sound_until"] <= sh.get("in_s", 0)):
+            errs.append(f"{name}: film_sound_until goes with film_sound_db and lies after in_s")
+        if sh["type"] == "footage" and "film_sound_db" in sh and sh.get("speed", 1.0) != 1.0:
+            errs.append(f"{name}: film_sound_db plays the film's sound in sync, so the shot runs at speed 1")
         if sh["type"] == "set":
             errs += set_problems(sh, cast)
         elif any(k in sh for k in ("models", "wire", "view", "title_at")):
@@ -217,6 +225,8 @@ def repetition_problems(chapters: list[tuple[str, dict]]) -> list[str]:
                 continue
             if sh["type"] == "footage":
                 key = ("footage", sh["cast"], round(sh["in_s"]))
+            elif sh["type"] == "profile":
+                key = ("profile", sh["show"])
             elif sh["type"] == "set":
                 key = ("set", _set_models(sh), round((sh.get("view") or {}).get("azimuth_deg", 0) / 30))
             else:
@@ -311,11 +321,35 @@ def read_stereo(path: Path) -> np.ndarray:
 # --- 5. plan ----------------------------------------------------------------------------------------
 
 def anchor_ms(anchor: str, view: dict, words: list) -> int:
+    """When the anchor's word starts; 'N:word+' is when it ends (a shot that opens a pause)."""
     b, w = _anchor_index(anchor, view)
     for x in words:
         if x.block_id == b and align.norm(x.text) == w and x.start_ms >= 0:
-            return x.start_ms
+            return x.end_ms if anchor.endswith("+") else x.start_ms
     raise PipelineError([f"'{anchor}' has no time in the aligned voice"])
+
+
+def insert_pauses(voice: np.ndarray, words: list, pauses: list[dict], view: dict) -> tuple[np.ndarray, list]:
+    """Silence opened in the voice after each pause's word; the words after it move later by as much.
+    Works on any voice (draft or final), so the archive's own sound always gets its room."""
+    import dataclasses
+    words = [dataclasses.replace(w) for w in words]
+    for p in sorted(pauses, key=lambda p: anchor_ms(p["after"] + "+", view, words)):
+        at_ms = anchor_ms(p["after"] + "+", view, words)
+        add_ms = int(round(p["s"] * 1000))
+        i = int(round(at_ms / 1000 * audio.SR))
+        voice = np.concatenate([voice[:i], np.zeros((int(round(p["s"] * audio.SR)), voice.shape[1]), voice.dtype),
+                                voice[i:]])
+        for w in words:
+            if w.start_ms >= at_ms:
+                w.start_ms += add_ms
+                w.end_ms += add_ms
+    return voice, words
+
+
+def pauses_end_ms(words: list, pauses: list[dict], view: dict) -> int:
+    """Where the last pause ends (a pause after the final word runs past the voice)."""
+    return max((anchor_ms(p["after"] + "+", view, words) + int(round(p["s"] * 1000)) for p in pauses), default=0)
 
 
 def plan(scenes: dict, view: dict, words: list, voice_ms: int, world: dict) -> dict:
@@ -323,7 +357,8 @@ def plan(scenes: dict, view: dict, words: list, voice_ms: int, world: dict) -> d
     fps = world["render"]["fps"]
     tr = world["transition"]["ms"] / 1000
     dur = voice_ms / 1000 + scenes.get("outro_s", TAIL_S)  # voice_ms already counts the intro (padded by it)
-    starts = [0.0] + [max(0.0, anchor_ms(sh["at"], view, words) / 1000 - LEAD_S) for sh in scenes["shots"][1:]]
+    starts = [0.0] + [max(0.0, anchor_ms(sh["at"], view, words) / 1000 - (0 if sh["at"].endswith("+") else LEAD_S))
+                      for sh in scenes["shots"][1:]]
     shots = []
     for i, sh in enumerate(scenes["shots"]):
         end = starts[i + 1] if i + 1 < len(starts) else dur
@@ -363,7 +398,7 @@ def plan(scenes: dict, view: dict, words: list, voice_ms: int, world: dict) -> d
             if not sp["start_s"] <= t < sp["end_s"]:
                 raise PipelineError([f"shot '{sh['id']}': framing on '{k['at']}' at {t:.2f}s is outside the shot "
                                      f"({sp['start_s']:.2f}–{sp['end_s']:.2f}s)"])
-        if sh["type"] == "black" or sh.get("hush"):
+        if sh["type"] == "black" or sh.get("hush") or "film_sound_db" in sh:
             sp["hush"] = True
         if sh["type"] == "card":
             hits.append({"at_s": sp["start_s"] + 0.05, "kind": sh.get("impact", "click"), "why": f"{sh['id']}: card"})
@@ -693,6 +728,51 @@ def model_assets(cast: list[dict]) -> dict[str, dict]:
     return out
 
 
+def gated_rms(x: np.ndarray, win_s: float = 0.4) -> float:
+    """RMS over the 0.4 s windows within 20 dB of the loudest one: the level of the talking, not the gaps."""
+    w = int(win_s * audio.SR)
+    k = len(x) // w
+    if k == 0:
+        return float(np.sqrt((x ** 2).mean())) if len(x) else 0.0
+    r = np.sqrt((x[: k * w].reshape(k, w, -1) ** 2).mean(axis=(1, 2)))
+    keep = r[r >= r.max() / 10]
+    return float(np.sqrt((keep ** 2).mean())) if keep.size else 0.0
+
+
+def film_sound_bed(pl: dict, shots: dict, recs: dict, n: int, ref_rms: float) -> np.ndarray:
+    """The films' own sound: each shot with film_sound_db plays its own stretch of its film's track
+    (cast_<id>.wav beside the picture) from the shot's start to its end, with 30 ms fades. Each stretch is
+    first brought to the narrator's level (ref_rms, gated), so film_sound_db 0 is as loud as our voice and
+    a quiet 1937 track is not lost. (n, 2) at audio.SR."""
+    bed = np.zeros((n, 2), np.float32)
+    fade = int(0.03 * audio.SR)
+    for sp in pl["shots"]:
+        sh = shots[sp["id"]]
+        if "film_sound_db" not in sh:
+            continue
+        wav = Path(recs[sh["cast"]]["abs_path"]).with_suffix(".wav")
+        if not wav.exists():
+            raise PipelineError([f"shot '{sh['id']}': film_sound_db, but {sh['cast']} has no sound track "
+                                 f"({wav.name}); fetch the film again, or drop film_sound_db"])
+        dur = sp["end_s"] - sp["start_s"]
+        if "film_sound_until" in sh:                   # the film's line ends here; the picture may run on silent
+            dur = min(dur, sh["film_sound_until"] - sh["in_s"])
+        raw = subprocess.run(["ffmpeg", "-v", "error", "-ss", f"{sh['in_s']:.3f}", "-t", f"{dur:.3f}", "-i", str(wav),
+                              "-f", "f32le", "-ac", "2", "-ar", str(audio.SR), "-"], check=True, capture_output=True).stdout
+        x = np.frombuffer(raw, np.float32).reshape(-1, 2).copy()
+        level = gated_rms(x)
+        if level <= 1e-5:
+            raise PipelineError([f"shot '{sh['id']}': film_sound_db, but {sh['cast']} is silent from {sh['in_s']:.2f}s"])
+        x *= ref_rms / level * 10 ** (sh["film_sound_db"] / 20)
+        k = min(len(x), fade)
+        x[:k] *= np.linspace(0, 1, k)[:, None]
+        x[len(x) - k:] *= np.linspace(1, 0, k)[:, None]
+        i = int(round(sp["start_s"] * audio.SR))
+        m = max(0, min(len(x), n - i))
+        bed[i:i + m] += x[:m]
+    return bed
+
+
 def footage_cut_problems(scenes: dict, pl: dict, recs: dict) -> list[str]:
     """Every footage shot stays inside one shot of its film, unless it says through_cuts (the newsreel's own
     montage). Checked on the plan, before any frame is rendered."""
@@ -811,7 +891,9 @@ def build_chapter(ep, ch, draft: bool, stills_only: bool = False, log=print) -> 
     except (audio.AudioError, align.AlignError) as e:
         raise PipelineError([f"{ch.id}: voice alignment failed: {e}"])
     voice = read_stereo(wav)
-    voice_ms = max(w.end_ms for w in words if w.end_ms >= 0)
+    if scenes.get("pauses"):
+        voice, words = insert_pauses(voice, words, scenes["pauses"], ch.view)
+    voice_ms = max(max(w.end_ms for w in words if w.end_ms >= 0), pauses_end_ms(words, scenes.get("pauses", []), ch.view))
     pl = plan(scenes, ch.view, words, voice_ms, world)
     (out / "plan.json").write_text(json.dumps(pl, indent=2), encoding="utf-8")
     problems = footage_cut_problems(scenes, pl, recs)
@@ -911,6 +993,8 @@ def build_chapter(ep, ch, draft: bool, stills_only: bool = False, log=print) -> 
     # 9. sound
     beds = sound_gen.layers_for_film(pl["duration_s"], [{**s} for s in pl["shots"]], pl["hits"], world["sound"])
     n = int(round(pl["duration_s"] * audio.SR))
+    if any("film_sound_db" in s for s in scenes["shots"]):
+        beds["film"] = film_sound_bed(pl, by_id, recs, n, ref_rms=gated_rms(v))
     v = np.zeros((n, 2), np.float32)
     v[: min(n, len(voice))] = voice[:n]
     premix = mix.duck_layers(v, beds, world["sound"]["duck_db"])

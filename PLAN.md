@@ -1589,6 +1589,30 @@ Plan v5 zamknięty. Dalej punkty z §12/§13, które nie wymagają kredytów ani
   Kontrakt `scenes.json`: nowe pole `through_cuts` (tylko `footage`) dla świadomie wziętego montażu samej
   kroniki (`carried`: noszy z kilku ujęć, zwolnione 0.7, kończy się przed karawanami).
 
+### 2026-12-20 — `hindenburg_1937`, runda 2: oryginalny dźwięk kroniki, pauzy, ton taśmy, schematy (decyzja Kamila: „Ok”)
+
+- Kamil: „How can you improve this format? Why all is white and black”. Kroniki z 1937 są czarno-białe;
+  koloryzacji AI nie robimy (generowany obraz w treści faktograficznej). Zamiast tego:
+  - **Oryginalny dźwięk.** `_fetch_archive` zapisuje ścieżkę filmu obok obrazu (`cast_<id>.wav`).
+    Ujęcie `footage` z `film_sound_db` gra swój fragment tej ścieżki (tylko speed 1), wyrównany do poziomu
+    naszego lektora (gated RMS); muzyka milknie pod nim; `film_sound_until` kończy dźwięk na słowie archiwum.
+  - **Pauzy.** `scenes.json` `pauses: [{after, s}]` otwiera ciszę w głosie po słowie (po wyrównaniu, więc
+    działa i dla Kokoro, i dla lektora ElevenLabs). Kotwica `N:słowo+` = koniec słowa (ujęcie bez wyprzedzenia).
+    W odcinku: lektor Universal z 1937 („…a roar and a burst of flame near the big tail fins turned the ship into
+    a flaming inferno”) po bloku 7 i lektor tej samej kroniki na końcu („…will never be known. Over the
+    Hindenburg will loom a question mark that can never be forgotten.”).
+  - **Ton taśmy.** `worlds/newsreel.json` `flat.tint` (cień → światło): szarość drukowana na ciepłej kopii.
+  - **Schematy.** Nowy typ płaski `profile`: LZ 129 z boku tuszem na papierze, 15 wręg, 16 komór; `show: cells`
+    (komory wypełniają się czerwienią — wodór) albo `fin` (czerwony pierścień tam, gdzie trzepotało pokrycie przed
+    górnym statecznikiem). Napis SCHEMATIC w kadrze.
+  - **Cold open.** 3.6 s pożaru z kroniki Pathé (NARA) z jej dźwiękiem przed pierwszym słowem.
+- Kontrakt `scenes.json`: `pauses`, kotwica `+`, pola `film_sound_db`, `film_sound_until`, typ `profile` z `show`.
+- Poprawki faktów po transkrypcji ścieżek (Whisper): ujęcie opisane jako „karawany” to karetki z rannymi
+  („the injured who can be moved are carried to ambulances”) — zastąpione wrakiem w dzień. Blok 8 „That moment
+  has never been seen” → „…never been seen on film” (sternik Lau widział odblask w komorze 4; cytat mówi tylko
+  o filmie i zdjęciach). Zdjęcie grupowe z chłopcem to Werner Franz z załogą (narracja NARA) — teraz w bloku 13.
+- Nowe źródła `film_univ`, `film_nara` (archive.org, nie host weryfikacji) → 4 NEEDS_HUMAN w review.md.
+
 ## 11. Kiedy wrócić do mocniejszego modelu
 
 Sonnet powinien wystarczyć do M0–M7. Przełączenie ma sens tylko dla:

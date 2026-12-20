@@ -26,7 +26,7 @@ from PIL import Image, ImageDraw, ImageEnhance, ImageFont
 
 from studio.blender import geom
 
-TYPES = ("print_move", "telegram", "black", "footage")
+TYPES = ("print_move", "telegram", "black", "footage", "profile")
 MOVE_S = 1.1            # a reframe on a word takes this long
 TAPE_CPS = 11.0         # letters per second on the tape
 
@@ -188,7 +188,12 @@ def render(shot: dict, frames: int, fps: int, size: tuple[int, int], world: dict
     if shot["type"] == "footage":
         if picture is None:
             raise FlatError(f"shot '{shot['id']}': a footage shot needs its film")
-        render_footage(shot, frames, fps, size, picture, clip_ms, dest, todo)
+        render_footage(shot, frames, fps, size, picture, clip_ms, dest, todo, spec.get("tint"))
+        return
+    if shot["type"] == "profile":
+        prof = Profile(size, spec["profile"], shot["show"])
+        for f in todo:
+            prof.frame(f / max(1, frames - 1)).save(dest / f"{f:05d}.png", compress_level=1)
         return
     if shot["type"] != "print_move":
         raise FlatError(f"'{shot['type']}' is not a flat shot type ({', '.join(TYPES)})")
@@ -234,6 +239,120 @@ def fit_frame(img: Image.Image, size: tuple[int, int], frame: str, focus_x: floa
 
 
 LEVEL_MAX_LO, LEVEL_MIN_HI = 0.3, 0.7   # a shot is never stretched more than this (a white sky stays a sky)
+
+
+def tint(img: Image.Image, shadow: str, highlight: str) -> Image.Image:
+    """A grey picture printed on warm stock: black becomes `shadow`, white `highlight`, the greys between."""
+    g = np.asarray(img.convert("L"), np.float32)[..., None] / 255
+    lo, hi = _rgb(shadow), _rgb(highlight)
+    return Image.fromarray(np.clip(lo + (hi - lo) * g + 0.5, 0, 255).astype(np.uint8))
+
+
+# --- profile: the airship drawn side-on (LZ 129: 245 m long, 41.2 m across, 15 ring frames, 16 gas cells) ---
+HULL_RATIO = 41.2 / 245
+CELLS = 16
+FLUTTER_X = 0.80          # "the fabric ahead of the upper fin"
+
+
+def hull_r(x: float) -> float:
+    """Half-height of the hull at x (0 bow .. 1 stern), as a share of the largest."""
+    if x <= 0 or x >= 1:
+        return 0.0
+    if x < 0.36:
+        return math.sqrt(max(0.0, 1 - ((0.36 - x) / 0.36) ** 2))
+    return max(0.0, 1 - ((x - 0.36) / 0.64) ** 2.1)
+
+
+class Profile:
+    """Ink on paper: the outline draws itself, the ring frames come in, then either the 16 hydrogen cells
+    fill red bow to stern ('cells') or a red ring marks where the fabric was seen to flutter ('fin')."""
+    SS = 2
+
+    def __init__(self, size: tuple[int, int], spec: dict, show: str):
+        if show not in ("cells", "fin"):
+            raise FlatError(f"a profile shows 'cells' or 'fin', not '{show}'")
+        self.size, self.spec, self.show = size, spec, show
+        W, H = size[0] * self.SS, size[1] * self.SS
+        self.W, self.H = W, H
+        self.L = 0.84 * W
+        self.R = self.L * HULL_RATIO / 2
+        self.x0, self.cy = (W - self.L) / 2, H * 0.47
+        self.lw = max(1, int(spec["line_w"] * W))
+        try:
+            self.small = ImageFont.truetype("/usr/share/fonts/opentype/inter/Inter-Bold.otf", max(8, int(H * 0.022)))
+        except OSError:
+            self.small = ImageFont.load_default()
+
+    def pt(self, x: float, side: float) -> tuple[float, float]:
+        return self.x0 + x * self.L, self.cy - side * self.R * hull_r(x)
+
+    def outline(self, share: float) -> list[tuple[float, float]]:
+        xs = [i / 400 for i in range(401)]
+        loop = [self.pt(x, 1) for x in xs] + [self.pt(x, -1) for x in reversed(xs)]
+        return loop[: max(2, int(len(loop) * share))]
+
+    def fin(self, side: float) -> list[tuple[float, float]]:
+        top = lambda x: self.pt(x, side)[1]  # noqa: E731
+        h = side * 0.62 * self.R
+        return [(self.x0 + 0.83 * self.L, top(0.83)), (self.x0 + 0.925 * self.L, top(0.95) - h),
+                (self.x0 + 0.985 * self.L, top(0.95) - h), (self.x0 + 0.985 * self.L, top(0.985))]
+
+    def frame(self, t: float) -> Image.Image:
+        sp = self.spec
+        ink, faint, red = tuple(_rgb(sp["ink"]).astype(int)), tuple(_rgb(sp["faint"]).astype(int)), _rgb(sp["cell"])
+        img = Image.new("RGB", (self.W, self.H), tuple(_rgb(sp["paper"]).astype(int)))
+        d = ImageDraw.Draw(img, "RGBA")
+        ramp = lambda a, b: min(1.0, max(0.0, (t - a) / (b - a)))  # noqa: E731
+        bounds = [0.04 + i * (0.955 - 0.04) / CELLS for i in range(CELLS + 1)]
+        # the cells: red ('cells', bow to stern) or a faint outline ('fin')
+        for i in range(CELLS):
+            a, b = bounds[i], bounds[i + 1]
+            xs = [a + (b - a) * k / 12 for k in range(13)]
+            poly = [self.pt(x, 0.86) for x in xs[1:-1]] + [self.pt(x, -0.86) for x in reversed(xs[1:-1])]
+            if self.show == "cells":
+                k = ramp(0.42 + 0.025 * i, 0.5 + 0.025 * i)
+                if k > 0:
+                    d.polygon(poly, fill=(*red.astype(int), int(255 * sp["cell_alpha"] * k)))
+            elif ramp(0.25, 0.45) > 0:
+                d.line(poly + poly[:1], fill=(*faint, int(255 * ramp(0.25, 0.45))), width=max(1, self.lw // 2))
+        # ring frames
+        rk = ramp(0.22, 0.42)
+        if rk > 0:
+            for x in bounds[1:-1]:
+                d.line([self.pt(x, 1), self.pt(x, -1)], fill=(*ink, int(200 * rk)), width=max(1, self.lw // 2))
+        # outline, fins, control car, engine cars
+        d.line(self.outline(ramp(0.0, 0.3)), fill=ink, width=self.lw, joint="curve")
+        fk = ramp(0.28, 0.4)
+        if fk > 0:
+            for side in (1, -1):
+                d.line(self.fin(side), fill=(*ink, int(255 * fk)), width=self.lw)
+            cx, cy = self.pt(0.12, -1)
+            d.rounded_rectangle([cx - 0.018 * self.L, cy - 2, cx + 0.018 * self.L, cy + 0.16 * self.R],
+                                radius=self.lw * 2, outline=(*ink, int(255 * fk)), width=self.lw)
+            for x in (0.53, 0.67):
+                px, py = self.pt(x, -0.55)
+                d.line([(px, py), (px, py + 0.55 * self.R)], fill=(*ink, int(255 * fk)), width=max(1, self.lw // 2))
+                d.ellipse([px - 0.016 * self.L, py + 0.45 * self.R, px + 0.016 * self.L, py + 0.75 * self.R],
+                          outline=(*ink, int(255 * fk)), width=self.lw)
+        # the place the fabric fluttered: a red ring that settles
+        if self.show == "fin":
+            k = ramp(0.45, 0.6)
+            if k > 0:
+                mx, my = self.pt(FLUTTER_X, 1)
+                r = self.R * (0.75 - 0.3 * k)
+                d.ellipse([mx - r, my - r, mx + r, my + r], outline=(*red.astype(int), int(255 * k)), width=self.lw * 2)
+                d.ellipse([mx - self.lw * 2.5, my - self.lw * 2.5, mx + self.lw * 2.5, my + self.lw * 2.5],
+                          fill=(*red.astype(int), int(255 * k)))
+        label = "SCHEMATIC"
+        tw = d.textlength(label, font=self.small)
+        d.text((self.W * 0.955 - tw, self.H * 0.9), label, font=self.small, fill=(*faint, 255))
+        # a slow push towards what the shot is about
+        z = 1 + 0.06 * t
+        fx = (self.x0 + FLUTTER_X * self.L) / self.W if self.show == "fin" else 0.5
+        cw, ch = self.W / z, self.H / z
+        left = min(max(0, fx * self.W - cw / 2), self.W - cw)
+        top = (self.H - ch) * 0.45
+        return img.resize(self.size, Image.LANCZOS, box=(left, top, left + cw, top + ch))
 
 
 def levels_of(*imgs: Image.Image) -> tuple[float, float]:
@@ -296,7 +415,7 @@ def film_cuts(picture: Path, start: float, end: float) -> list[float]:
 
 
 def render_footage(shot: dict, frames: int, fps: int, size: tuple[int, int], picture: Path, clip_ms: int,
-                   dest: Path, todo: list[int]) -> None:
+                   dest: Path, todo: list[int], tint_spec: dict | None = None) -> None:
     bad = footage_problems(shot, frames, fps, clip_ms)
     if bad:
         raise FlatError("; ".join(bad))
@@ -311,6 +430,9 @@ def render_footage(shot: dict, frames: int, fps: int, size: tuple[int, int], pic
             z = 1.0 + (push - 1.0) * (f / max(1, frames - 1))
             img = fit_frame(Image.open(src[f]).convert("RGB"), size, shot.get("frame", "fill"),
                             shot.get("focus_x", 0.5), shot.get("focus_y", 0.5), z)
-            level(img, lo, hi).save(dest / f"{f:05d}.png", compress_level=1)
+            out = level(img, lo, hi)
+            if tint_spec:
+                out = tint(out, tint_spec["shadow"], tint_spec["highlight"])
+            out.save(dest / f"{f:05d}.png", compress_level=1)
     finally:
         shutil.rmtree(tmp, ignore_errors=True)

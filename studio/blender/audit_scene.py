@@ -32,6 +32,7 @@ PROCEDURAL = {
     "telegram": "paper tape and typed letters (Python; reconstruction, the text is a sourced quote)",
     "black": "black frames",
     "footage": "archive film cut, levelled and reframed (Python; the film is the cast)",
+    "profile": "side elevation of the airship in ink, gas cells, fin mark (Python; schematic, labelled SCHEMATIC)",
     "set": "black floor, grid, lights, red wire, standing title lettering (bpy code; the models are the cast)",
 }
 MAP_DATA = {

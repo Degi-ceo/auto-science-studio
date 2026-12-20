@@ -120,19 +120,19 @@
     {
       "id": 7,
       "chapter": "Four cameras",
-      "narration": "Then it burns.",
+      "narration": "Here's how the newsreel told it that week.",
       "claims": [
         {
-          "text": "The airship caught fire and was destroyed.",
-          "source_id": "wiki_disaster",
-          "quote": "Filled with hydrogen, it caught fire and was destroyed during its attempt to dock with its mooring mast at Naval Air Station Lakehurst."
+          "text": "Universal Newsreel's special release on the disaster is dated 10 May 1937.",
+          "source_id": "film_univ",
+          "quote": "Special Release - Zeppelin Explodes Scores Dead, 1937/05/10"
         }
       ]
     },
     {
       "id": 8,
       "chapter": "Four cameras",
-      "narration": "And here's the part I can't get past. Four cameras were rolling. Not one of them caught the moment it started. That moment has never been seen.",
+      "narration": "And this is the part I can't get past. Four cameras were rolling. Not one of them caught the moment it started. That moment has never been seen on film.",
       "claims": [
         {
           "text": "Although four newsreel teams filmed the landing, no footage or photographs are known of the moment the fire started.",
@@ -218,6 +218,11 @@
           "text": "He escaped without injury.",
           "source_id": "wiki_disaster",
           "quote": "He escaped without injury and was the last surviving crew member when he died in 2014."
+        },
+        {
+          "text": "The Universal Newsreel reel shows the surviving crew at the Naval Station and names the cabin boy Werner Franz as the youngest survivor.",
+          "source_id": "film_nara",
+          "quote": "Members of the crew not seriously injured were housed in the officer's mess at the Naval Station."
         }
       ]
     },
@@ -252,6 +257,16 @@
           "text": "No direct evidence of the leak or the ignition source was found.",
           "source_id": "wiki_disaster",
           "quote": "However, this theory relied on the occurrence of two events – hydrogen leakage and the presence of an ignition source – for which no direct evidence was found."
+        },
+        {
+          "text": "The Hindenburg's lift came from 16 cotton gas bags fitted between 15 ring bulkheads.",
+          "source_id": "wiki_lz129",
+          "quote": "Hindenburg had a duralumin structure, incorporating 15 Ferris wheel-like main ring bulkheads along its length, with 16 cotton gas bags fitted between them."
+        },
+        {
+          "text": "The airship caught fire and was destroyed.",
+          "source_id": "wiki_disaster",
+          "quote": "Filled with hydrogen, it caught fire and was destroyed during its attempt to dock with its mooring mast at Naval Air Station Lakehurst."
         }
       ]
     },

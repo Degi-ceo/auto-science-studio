@@ -28,16 +28,24 @@
   ],
   "shots": [
     {
+      "id": "cold",
+      "type": "footage",
+      "cast": "nara",
+      "in_s": 179.1,
+      "film_sound_db": -3
+    },
+    {
       "id": "field",
       "type": "footage",
       "cast": "univ",
-      "in_s": 70.6,
+      "in_s": 70.4,
       "push": 1.06,
       "ambience": "crowd",
       "hud": {
         "title": "Lakehurst, New Jersey",
         "sub": "6 May 1937"
-      }
+      },
+      "at": "1:Lakehurst"
     },
     {
       "id": "crew",
@@ -156,28 +164,38 @@
       "ambience": "crowd"
     },
     {
+      "id": "flutter",
+      "type": "profile",
+      "show": "fin",
+      "at": "6:tail",
+      "hud": {
+        "title": "Fabric ahead of the upper fin",
+        "sub": "seen to flutter, 7:25 p.m."
+      }
+    },
+    {
       "id": "tail",
       "type": "footage",
       "cast": "pathe",
       "in_s": 202.6,
-      "at": "6:tail",
+      "at": "7:Here's",
       "speed": 0.5,
       "push": 1.12,
       "hush": true
     },
     {
-      "id": "burns",
+      "id": "newsreel",
       "type": "footage",
       "cast": "univ",
-      "in_s": 79.4,
-      "at": "7:Then",
-      "ambience": "fire",
-      "hits": [
-        {
-          "at": "7:burns",
-          "kind": "boom"
-        }
-      ]
+      "in_s": 75.1,
+      "film_sound_db": 0,
+      "through_cuts": true,
+      "at": "7:week+",
+      "hud": {
+        "title": "Universal Newsreel",
+        "sub": "original sound, May 1937"
+      },
+      "film_sound_until": 83.85
     },
     {
       "id": "fire_p",
@@ -321,11 +339,22 @@
       "ambience": "fire"
     },
     {
+      "id": "crew_photo",
+      "type": "footage",
+      "cast": "nara",
+      "in_s": 582.6,
+      "at": "13:Werner",
+      "hud": {
+        "title": "Werner Franz",
+        "sub": "cabin boy, with the surviving crew"
+      }
+    },
+    {
       "id": "franz",
       "type": "footage",
       "cast": "nara",
       "in_s": 252.5,
-      "at": "13:Werner",
+      "at": "13:standing",
       "ambience": "fire"
     },
     {
@@ -367,11 +396,10 @@
       "through_cuts": true
     },
     {
-      "id": "hearses",
+      "id": "wreck_day",
       "type": "footage",
-      "cast": "nara",
-      "in_s": 579.45,
-      "speed": 0.55,
+      "cast": "univ",
+      "in_s": 131.5,
       "at": "14:father",
       "ambience": "hall"
     },
@@ -384,13 +412,14 @@
       "ambience": "hall"
     },
     {
-      "id": "skin",
-      "type": "footage",
-      "cast": "pathe",
-      "in_s": 124.1,
+      "id": "cells",
+      "type": "profile",
+      "show": "cells",
       "at": "15:static",
-      "ambience": "hall",
-      "speed": 0.6
+      "hud": {
+        "title": "16 gas cells",
+        "sub": "all filled with hydrogen"
+      }
     },
     {
       "id": "inquiry",
@@ -465,11 +494,36 @@
       "type": "footage",
       "cast": "nara",
       "in_s": 108.9,
-      "at": "18:nobody",
+      "at": "18:settle",
       "speed": 0.3,
       "push": 1.1,
       "hush": true
+    },
+    {
+      "id": "question",
+      "type": "footage",
+      "cast": "nara",
+      "in_s": 599.6,
+      "film_sound_db": 0,
+      "through_cuts": true,
+      "at": "18:filmed+",
+      "hud": {
+        "title": "Universal Newsreel",
+        "sub": "original sound, May 1937"
+      },
+      "film_sound_until": 608.5
     }
   ],
-  "outro_s": 2.0
+  "outro_s": 1.0,
+  "intro_s": 3.6,
+  "pauses": [
+    {
+      "after": "7:week",
+      "s": 8.6
+    },
+    {
+      "after": "18:filmed",
+      "s": 8.4
+    }
+  ]
 }

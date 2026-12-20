@@ -1,7 +1,7 @@
 {
   "id": "newsreel",
   "renderer": "blender",
-  "description": "An archive documentary: real newsreel film full frame, cut on the narration, levelled to one grey. No built scenery: the film is the picture. Labels are small and quiet (place and date), cuts are straight, sound is the voice over a low bed of the place (crowd, fire).",
+  "description": "An archive documentary: real newsreel film full frame, cut on the narration, levelled to one warm film tone. No built scenery: the film is the picture. Labels are small and quiet (place and date), cuts are straight, sound is the voice over a low bed of the place (crowd, fire). Facts the film cannot show (where, what inside) are drawn as flat schematics in ink on paper, with the hydrogen in red.",
   "world_color": "#0B0D10",
   "post": {
     "grain": 4,
@@ -83,6 +83,19 @@
         1.0
       ],
       "lift": 0.03
+    },
+    "tint": {
+      "shadow": "#14110D",
+      "highlight": "#F1E6D2"
+    },
+    "profile": {
+      "paper": "#E7DDC8",
+      "ink": "#2A251F",
+      "faint": "#B9AE98",
+      "cell": "#C8452F",
+      "cell_alpha": 0.78,
+      "mark": "#C8452F",
+      "line_w": 0.0022
     }
   },
   "accent": {

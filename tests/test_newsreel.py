@@ -23,25 +23,33 @@ def ep_ch():
     return ep, ch, pipeline.load_scenes(ch)
 
 
-def test_the_episode_is_valid_and_only_film(ep_ch):
+def test_the_episode_is_valid_film_and_schematics(ep_ch):
     _, ch, scenes = ep_ch
     assert pipeline.check_scenes(scenes, ch.view) == []
     assert pipeline.repetition_problems([(ch.id, scenes)]) == []
-    assert {sh["type"] for sh in scenes["shots"]} == {"footage"}
+    assert {sh["type"] for sh in scenes["shots"]} == {"footage", "profile"}   # film, and two drawings of facts
     assert {c["kind"] for c in scenes["cast"]} == {"footage"}
 
 
 def test_the_newsreel_world_cuts_straight_without_whooshes(ep_ch):
     from studio import align
     _, ch, scenes = ep_ch
-    words, t, block = align.script_words(ch.view), 0, None
+    words, t, block = align.script_words(ch.view), int(scenes.get("intro_s", 0) * 1000), None   # the voice is padded
     for w in words:                     # a narrator's pace: 330 ms a word, 600 ms between blocks
         t += 600 if block is not None and w.block_id != block else 0
         w.start_ms, w.end_ms, block = t, t + 300, w.block_id
         t += 330
-    pl = pipeline.plan(scenes, ch.view, words, words[-1].end_ms, WORLD)
+    from studio import audio
+    _, words = pipeline.insert_pauses(np.zeros((audio.SR, 2), np.float32), words, scenes["pauses"], ch.view)
+    end = max(words[-1].end_ms, pipeline.pauses_end_ms(words, scenes["pauses"], ch.view))
+    pl = pipeline.plan(scenes, ch.view, words, end, WORLD)
     assert {sp["transition_in"] for sp in pl["shots"][1:]} == {"cut"}
-    assert [h["kind"] for h in pl["hits"]] == ["boom"]          # only the fire, no whoosh on a cut
+    spans = {sp["id"]: sp["end_s"] - sp["start_s"] for sp in pl["shots"]}
+    by_id = {s["id"]: s for s in scenes["shots"]}
+    for sid in ("newsreel", "question"):                    # the 1937 narrator gets his whole line, and no more
+        sh = by_id[sid]
+        assert sh["in_s"] + spans[sid] >= sh["film_sound_until"] > sh["in_s"]
+    assert pl["hits"] == []                                     # no whoosh on a cut; the fire has its own sound
 
 
 @pytest.mark.parametrize("change, expect", [
@@ -200,3 +208,146 @@ def test_a_short_dissolve_counts_as_a_cut_but_grain_and_motion_do_not():
     assert flat.cuts_in(hard) == [pytest.approx(10 / 30)]
     busy = [(i / 30, 0.05) for i in range(30)]                    # smoke and flames: every frame moves a bit
     assert flat.cuts_in(busy) == []
+
+
+def _words(view, step_ms=400):
+    from studio import align
+    words = align.script_words(view)
+    for i, w in enumerate(words):
+        w.start_ms, w.end_ms = i * step_ms, i * step_ms + step_ms - 50
+    return words
+
+
+def test_a_pause_opens_silence_after_its_word_and_moves_what_follows():
+    from studio import audio
+    view = {"blocks": [{"id": 1, "narration": "One two three."}, {"id": 2, "narration": "Four five."}]}
+    words = _words(view)                                   # one 750 ms .. two 1150 ms .. three 1150-1550
+    voice = np.ones((int(2.0 * audio.SR), 2), np.float32)
+    out, moved = pipeline.insert_pauses(voice, words, [{"after": "1:two", "s": 1.5}], view)
+    assert len(out) == len(voice) + int(1.5 * audio.SR)
+    gap = out[int(0.75 * audio.SR) + 10: int(2.25 * audio.SR) - 10]
+    assert np.abs(gap).max() == 0                          # silence right after 'two' ends (750 ms)
+    t = {w.text.strip(".,").lower(): (w.start_ms, w.end_ms) for w in moved}
+    assert t["one"] == (0, 350) and t["two"] == (400, 750)
+    assert t["three"] == (800 + 1500, 1150 + 1500) and t["five"][0] == 1600 + 1500
+    assert words[2].start_ms == 800                        # the aligned words themselves are not changed
+
+
+def test_an_anchor_with_plus_starts_when_its_word_ends():
+    view = {"blocks": [{"id": 1, "narration": "One two three."}]}
+    words = _words(view)
+    assert pipeline.anchor_ms("1:two", view, words) == 400
+    assert pipeline.anchor_ms("1:two+", view, words) == 750
+
+
+def test_a_pause_must_follow_a_real_word(ep_ch):
+    _, ch, scenes = ep_ch
+    bad = copy.deepcopy(scenes)
+    bad["pauses"] = [{"after": "6:zeppelin", "s": 2}]
+    assert any("pause" in e and "6:zeppelin" in e for e in pipeline.check_scenes(bad, ch.view))
+
+
+def _film_with_tone(path, seconds=4.0, hz=440):
+    subprocess.run(["ffmpeg", "-v", "error", "-y", "-f", "lavfi", "-i", f"color=c=gray:s=160x120:d={seconds}:r=24",
+                    "-f", "lavfi", "-i", f"sine=frequency={hz}:duration={seconds}:sample_rate=48000",
+                    "-shortest", "-c:v", "libx264", "-pix_fmt", "yuv420p", "-c:a", "aac", str(path)], check=True)
+    return path
+
+
+def test_an_archive_film_keeps_its_sound_beside_the_silent_picture(tmp_path):
+    from studio import assets
+    src = _film_with_tone(tmp_path / "src.mp4")
+    assert assets.extract_sound(src, tmp_path / "cast_x.wav") is True
+    assert (tmp_path / "cast_x.wav").stat().st_size > 48000 * 2 * 2 * 3
+    mute = tmp_path / "mute.mp4"
+    subprocess.run(["ffmpeg", "-v", "error", "-y", "-i", str(src), "-an", "-c", "copy", str(mute)], check=True)
+    assert assets.extract_sound(mute, tmp_path / "cast_y.wav") is False
+    assert not (tmp_path / "cast_y.wav").exists()
+
+
+def test_a_shot_with_film_sound_lays_its_own_stretch_at_its_start(tmp_path):
+    from studio import assets, audio
+    film = _film_with_tone(tmp_path / "f.mp4", seconds=6.0)
+    assets.extract_sound(film, tmp_path / "f.wav")
+    recs = {"f": {"abs_path": str(film)}}
+    shots = {"a": {"id": "a", "type": "footage", "cast": "f", "in_s": 2.0, "film_sound_db": 0}}
+    pl = {"fps": 24, "shots": [{"id": "a", "start_s": 1.0, "end_s": 3.0}]}
+    bed = pipeline.film_sound_bed(pl, shots, recs, int(5 * audio.SR), ref_rms=0.1)
+    assert bed.shape == (5 * audio.SR, 2)
+    assert np.abs(bed[: int(0.95 * audio.SR)]).max() == 0          # nothing before the shot
+    mid = bed[int(1.5 * audio.SR): int(2.5 * audio.SR)]
+    assert np.sqrt((mid ** 2).mean()) == pytest.approx(0.1, rel=0.05)   # brought to the narrator's level
+    assert np.abs(bed[int(3.05 * audio.SR):]).max() == 0          # stops with the shot
+    quiet = pipeline.film_sound_bed(pl, {"a": {**shots["a"], "film_sound_db": -20}}, recs, int(5 * audio.SR),
+                                    ref_rms=0.1)
+    assert np.abs(quiet).max() == pytest.approx(np.abs(bed).max() / 10, rel=0.05)
+
+
+def test_film_sound_needs_a_footage_shot_at_its_own_speed(ep_ch):
+    _, ch, scenes = ep_ch
+    bad = copy.deepcopy(scenes)
+    bad["shots"][1].update(film_sound_db=0, speed=0.5)
+    assert any("film_sound_db" in e and "speed 1" in e for e in pipeline.check_scenes(bad, ch.view))
+
+
+def test_gated_rms_ignores_the_silence_between_words():
+    from studio import audio
+    x = np.zeros((4 * audio.SR, 2), np.float32)
+    x[: int(1.2 * audio.SR)] = 0.2                        # three windows of "speech", the rest silence
+    assert pipeline.gated_rms(x) == pytest.approx(0.2, rel=0.01)
+
+
+def test_tint_turns_the_grey_film_warm_without_moving_its_values():
+    grey = Image.fromarray(np.tile(np.linspace(0, 255, 256, dtype=np.uint8), (8, 1))).convert("RGB")
+    out = np.asarray(flat.tint(grey, "#14110D", "#F1E6D2")).astype(int)
+    assert tuple(out[0, 0]) == (0x14, 0x11, 0x0D) and tuple(out[0, -1]) == (0xF1, 0xE6, 0xD2)
+    mid = out[0, 128]
+    assert mid[0] > mid[1] > mid[2]                        # warm: more red than blue in the middle greys
+    assert np.all(np.diff(out[0].sum(axis=1)) >= 0)        # brighter stays brighter
+    assert WORLD["flat"]["tint"]["shadow"].startswith("#")  # colours live in the world, not in code
+
+
+@pytest.mark.parametrize("show", ["cells", "fin"])
+def test_the_profile_draws_the_airship_in_colour(tmp_path, show):
+    shot = {"id": "p", "type": "profile", "show": show}
+    flat.render(shot, 24, 24, (320, 180), WORLD, tmp_path)
+    frames = sorted(tmp_path.glob("*.png"))
+    assert len(frames) == 24
+    first = np.asarray(Image.open(frames[0]).convert("RGB")).astype(int)
+    last = np.asarray(Image.open(frames[-1]).convert("RGB")).astype(int)
+    red = (last[..., 0] - last[..., 2] > 60) & (last[..., 0] > 140)
+    assert red.sum() > 50                                  # the red: hydrogen cells, or the mark at the fin
+    assert (first[..., 0] - first[..., 2] > 60).sum() < red.sum()   # it arrives during the shot
+    ys, xs = np.nonzero(red)
+    if show == "fin":                                      # one place: on top of the hull, near the tail
+        assert xs.mean() > 0.65 * 320 and ys.mean() < 0.5 * 180
+    else:                                                  # all along the hull
+        assert xs.min() < 0.3 * 320 and xs.max() > 0.7 * 320
+    paper = last[2, 2].sum()
+    ink = last.sum(axis=2) < paper - 150                   # darker than the paper
+    assert (ink & ~red).sum() > 300                        # the hull, frames and fins are drawn in ink
+
+
+def test_a_profile_says_what_it_shows(ep_ch):
+    _, ch, scenes = ep_ch
+    bad = copy.deepcopy(scenes)
+    bad["shots"][1] = {"id": "p", "type": "profile", "at": bad["shots"][1]["at"]}
+    assert any("needs 'show'" in e for e in pipeline.check_scenes(bad, ch.view))
+
+
+def test_two_profiles_repeat_only_when_they_show_the_same_thing():
+    p = lambda i, show: {"id": f"p{i}", "type": "profile", "show": show}  # noqa: E731
+    f = {"id": "f", "type": "footage", "cast": "a", "in_s": 1.0}
+    assert pipeline.repetition_problems([("c", {"shots": [p(0, "fin"), f, p(1, "cells")]})]) == []
+    assert pipeline.repetition_problems([("c", {"shots": [p(0, "fin"), f, p(1, "fin")]})])
+
+
+def test_film_sound_stops_where_the_film_line_ends(tmp_path):
+    from studio import assets, audio
+    film = _film_with_tone(tmp_path / "f.mp4", seconds=6.0)
+    assets.extract_sound(film, tmp_path / "f.wav")
+    shots = {"a": {"id": "a", "type": "footage", "cast": "f", "in_s": 1.0, "film_sound_db": 0, "film_sound_until": 2.5}}
+    pl = {"fps": 24, "shots": [{"id": "a", "start_s": 0.0, "end_s": 3.0}]}
+    bed = pipeline.film_sound_bed(pl, shots, {"f": {"abs_path": str(film)}}, int(4 * audio.SR), ref_rms=0.1)
+    assert np.abs(bed[: int(1.4 * audio.SR)]).max() > 0.1
+    assert np.abs(bed[int(1.55 * audio.SR):]).max() == 0          # 1.5 s of film, then the picture runs on silent

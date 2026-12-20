@@ -31,6 +31,16 @@
       "citation": "Hindenburg Explodes! (Pathegrams, edited by Eugene W. Castle, 1937), Prelinger Archives, Internet Archive item hindenberg_explodes; intertitles quoted from the film",
       "url": "https://archive.org/details/hindenberg_explodes",
       "type": "url"
+    },
+    "film_univ": {
+      "citation": "Special Release - Zeppelin Explodes Scores Dead, 1937/05/10 (Universal Newsreel), Internet Archive item 1937-05-10_Special_Release_Zeppelin_Explodes; title and narration quoted from the item and its sound track",
+      "url": "https://archive.org/details/1937-05-10_Special_Release_Zeppelin_Explodes",
+      "type": "url"
+    },
+    "film_nara": {
+      "citation": "HINDENBURG CRASH, 05/06/1937 (Disc 2), National Archives and Records Administration (ARC 64668), Internet Archive item gov.archives.arc.64668.2; narration quoted from the Universal Newsreel reel on its sound track",
+      "url": "https://archive.org/details/gov.archives.arc.64668.2",
+      "type": "url"
     }
   },
   "chapters": [
