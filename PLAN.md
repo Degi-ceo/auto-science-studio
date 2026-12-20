@@ -1627,7 +1627,11 @@ Plan v5 zamknięty. Dalej punkty z §12/§13, które nie wymagają kredytów ani
 - Głos (zgoda Kamila „Yes”): ElevenLabs „Adrian – Cinematic History Storyteller” (`eQ3CIG9xw3bKocVQVkg2`),
   `eleven_v4`, jedno ujęcie 2065 znaków, 130,5 s, `mp3_44100_128` (192 kb/s jest tylko od planu Creator, pierwsza
   próba odrzucona bez kosztu). Kopia nagrania w `docs/previews/hindenburg_1937/voice/` (w rozdziale `voiceover.mp3`
-  jest poza repo). Film 151,7 s (z Kokoro 169 s). Poprawka `pipeline.build`:
+  jest poza repo). Film 151,7 s (z Kokoro 169 s).
+  Bramka `watch`: pass (152,0 s, 61 ujęć, najdłuższe 5,5 s, −14,0 LUFS, TP −2,0). Napisy: `audit_scene.audit`
+  bierze wiersz głosu z `publish.synthetic` („narration voice …”), gdy rozdział ma `voiceover.*`; brak wpisu
+  = błąd audytu (wcześniej CREDITS.md podawał Kokoro mimo nagrania ElevenLabs). Pakiet dla recenzenta:
+  `docs/previews/hindenburg_1937/` (film, arkusz klatek, `script.json`, `review.md`, `CREDITS.md`). Poprawka `pipeline.build`:
   `v` zdefiniowane przed `film_sound_bed` (render6 padł na UnboundLocalError po wszystkich klatkach).
 
 ## 11. Kiedy wrócić do mocniejszego modelu

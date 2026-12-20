@@ -835,7 +835,8 @@ def audit_only(slug: str) -> list[str]:
         except PipelineError as e:
             problems += e.problems
             continue
-        problems += audit_scene.audit(scenes, recs, world, ch.view)[0]
+        problems += audit_scene.audit(scenes, recs, world, ch.view, ch.voice_source(),
+                                      ep.data.get("publish", {}).get("synthetic"))[0]
     return problems
 
 
@@ -848,7 +849,8 @@ def build_chapter(ep, ch, draft: bool, stills_only: bool = False, log=print) -> 
     out = ch.dir / "output"
     out.mkdir(parents=True, exist_ok=True)
     recs = chapter_assets(ep, ch, scenes)
-    problems, manifest = audit_scene.audit(scenes, recs, world, ch.view)
+    problems, manifest = audit_scene.audit(scenes, recs, world, ch.view, ch.voice_source(),
+                                           ep.data.get("publish", {}).get("synthetic"))
     if problems:
         raise PipelineError(["audit_scene: " + p for p in problems])
     credits = audit_scene.write_credits(manifest, out, f"{ep.meta['title']} — {ch.title}")

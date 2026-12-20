@@ -71,8 +71,13 @@ def _backed_numbers(view: dict) -> set[str]:
     return backed
 
 
-def audit(scenes: dict, records: dict[str, dict], world: dict, view: dict) -> tuple[list[str], list[dict]]:
-    """Problems and the credits manifest. `records` are the fetched assets by cast id (assets._meta rows)."""
+def audit(scenes: dict, records: dict[str, dict], world: dict, view: dict,
+          voiceover: Path | None = None, synthetic: list[dict] | None = None) -> tuple[list[str], list[dict]]:
+    """Problems and the credits manifest. `records` are the fetched assets by cast id (assets._meta rows).
+
+    With a recorded `voiceover`, its credit row comes from the episode's `publish.synthetic` entry whose `what`
+    starts with "narration voice"; without one the world's draft voice is credited.
+    """
     problems: list[str] = []
     manifest: list[dict] = []
     cast = {c["id"]: c for c in scenes["cast"]}
@@ -123,7 +128,15 @@ def audit(scenes: dict, records: dict[str, dict], world: dict, view: dict) -> tu
     manifest.append({"what": "made by project code: " + "; ".join(PROCEDURAL[t] for t in types),
                      "author": "procedural, " + " and ".join(code), "license": "project code",
                      "url": "(no external asset)"})
-    if world.get("voice", {}).get("engine") == "kokoro":
+    if voiceover is not None:
+        rows = [r for r in (synthetic or []) if r.get("what", "").startswith("narration voice")]
+        if not rows:
+            problems.append(f"the chapter has {voiceover.name} but episode.json publish.synthetic has no "
+                            "'narration voice ...' entry naming who made it")
+        for r in rows:
+            manifest.append({"what": f"{r['what']} ({voiceover.name})", "author": r.get("tool", ""),
+                             "license": "synthetic voice, generated for this episode", "url": "(no external asset)"})
+    elif world.get("voice", {}).get("engine") == "kokoro":
         manifest.append({"what": f"draft voice {world['voice']['voice']} (only when the chapter has no voiceover file)",
                          "author": "Kokoro-82M (hexgrad); ONNX runtime by thewh1teagle", "license": "Apache-2.0",
                          "url": "https://huggingface.co/hexgrad/Kokoro-82M ; https://github.com/thewh1teagle/kokoro-onnx"})

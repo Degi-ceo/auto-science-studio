@@ -160,6 +160,24 @@ def test_the_audit_names_archive_films(ep_ch, tmp_path):
     code = next(m for m in manifest if "archive film cut" in m["what"])
     assert "3D" not in code["what"] and "scene_builder" not in code["author"]   # a film-only episode has no models
     assert code["author"].endswith("studio/blender/flat.py")
+    assert any(m["what"].startswith("draft voice") for m in manifest)       # no recording: the draft voice
+
+
+def test_a_recorded_voice_is_credited_from_publish_synthetic(ep_ch, tmp_path):
+    _, ch, scenes = ep_ch
+    recs = {c["id"]: {"path": f"assets/cast_{c['id']}.mp4", "abs_path": str(tmp_path / f"{c['id']}.mp4"),
+                      "author": "Universal Studios", "license": "Public Domain",
+                      "source_url": "https://archive.org/details/x"} for c in scenes["cast"]}
+    for r in recs.values():
+        Path(r["abs_path"]).write_bytes(b"x")
+    vo = tmp_path / "voiceover.mp3"
+    synthetic = [{"what": "narration voice (ElevenLabs, voice Adrian)", "tool": "ElevenLabs"}]
+    problems, manifest = audit_scene.audit(scenes, recs, WORLD, ch.view, vo, synthetic)
+    assert problems == []
+    voice = [m for m in manifest if "voice" in m["what"]]
+    assert [m["author"] for m in voice] == ["ElevenLabs"] and "voiceover.mp3" in voice[0]["what"]
+    problems, _ = audit_scene.audit(scenes, recs, WORLD, ch.view, vo, [])
+    assert any("narration voice" in p for p in problems)                     # nobody named for the recording
 
 
 def test_below_720_the_taller_derivative_wins_over_the_container():
