@@ -1488,6 +1488,29 @@ Plan v5 zamknięty. Dalej punkty z §12/§13, które nie wymagają kredytów ani
   (szacunek ~650, faktycznie 128 + 198 = 326 kredytów). Tag `[pause]` przed 1866 daje czerni 2,3 s.
   Narracja skrócona (m.in. bez „chief electrician” i „Since then…”), by zmieścić się w zgodzie.
 
+### 2026-12-20 — `blackfiles` runda 7 (plan, nie zrobione): prawdziwe modele 3D jak we wzorcu
+- Uwaga Kamila po rundzie 6: „dalej słabo”. Porównanie z filmem wzorcowym (klatki 0:30–0:59 i opis formuły):
+  cały film to jeden ciemny świat 3D z **prawdziwymi modelami** (Sketchfab, Poly Haven) w szarym materiale,
+  czarna podłoga, czerwień tylko na tym, co ważne, jeden ciągły ruch kamery, zmiana miejsca zakryta błyskiem
+  albo cięciem przez podłogę, ujęcia 1–3 s, wielki napis miejsca w scenie, ludzie z mocapu. Runda 6 (kolorowe
+  płaskie ryciny) poszła w przeciwną stronę: łamie zasadę „jeden plik wyglądu na cały film”.
+- Źródła sprawdzone (sieć je przepuszcza): Sketchfab API (wyszukiwanie bez klucza, pobieranie wymaga tokenu)
+  i Poly Haven (CC0, bez klucza). Kandydaci: SS Great Eastern (CC BY, mixmamo.studio, 3ab6bb66ea66…),
+  Morse–Vail Telegraph Key i Chester Telegraph Relay (CC0, Smithsonian), galwanometry (CC0), okręt liniowy
+  Ingermanland 1842 (CC BY) zamiast Agamemnona, wiktoriańskie domy (CC BY); z Poly Haven: latarnie,
+  beczki, stoły, krzesła, nabrzeże `modular_wooden_pier`, klify `coastal_cliff_*`, `cannon_01`.
+- Do zrobienia:
+  1. `studio/sources/sketchfab.py` i `polyhaven.py`: wyszukiwanie, pobranie glTF, cache; licencja tylko CC0
+     albo CC BY (NC, ND odrzucone = błąd), autor i link do CREDITS przez `audit_scene`.
+  2. Obsada `kind: "model"`; w Blenderze import glTF, skala do wysokości, materiał świata (glina) na całość,
+     czerwony akcent na wskazanej części; typ ujęcia `set` (model lub kilka na czarnej podłodze, napis 3D).
+  3. Przejście `flash` (zakrycie kadru na 2–4 klatki) i ciągły ruch kamery przez cięcie.
+  4. Ryciny z rundy 6 w szarości świata (dokument na podłodze), kolor tylko w czerwieni.
+  5. Pilot przemontowany na nowych ujęciach; głos Adrian zostaje (bez nowych kredytów).
+- Blokada: token Sketchfab. Zapis przez formularz w tej sesji odmówił (sesja za długa). Kamil dodaje go
+  w ustawieniach środowiska jako Network secret dla `api.sketchfab.com` (nagłówek Authorization, prefiks `Token`);
+  nowa sesja go widzi.
+
 ## 11. Kiedy wrócić do mocniejszego modelu
 
 Sonnet powinien wystarczyć do M0–M7. Przełączenie ma sens tylko dla:
