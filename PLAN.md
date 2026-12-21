@@ -1631,7 +1631,13 @@ Plan v5 zamknięty. Dalej punkty z §12/§13, które nie wymagają kredytów ani
   Bramka `watch`: pass (152,0 s, 61 ujęć, najdłuższe 5,5 s, −14,0 LUFS, TP −2,0). Napisy: `audit_scene.audit`
   bierze wiersz głosu z `publish.synthetic` („narration voice …”), gdy rozdział ma `voiceover.*`; brak wpisu
   = błąd audytu (wcześniej CREDITS.md podawał Kokoro mimo nagrania ElevenLabs). Pakiet dla recenzenta:
-  `docs/previews/hindenburg_1937/` (film, arkusz klatek, `script.json`, `review.md`, `CREDITS.md`). Poprawka `pipeline.build`:
+  `docs/previews/hindenburg_1937/` (film, arkusz klatek, `script.json`, `review.md`, `CREDITS.md`).
+- Demo Three.js (prośba Kamila: „zrób demo używając tego connectora … możesz mieszać oba formaty”). Konektor
+  Three.js MCP tylko wyświetla interaktywną scenę w czacie, więc ten sam kod (Three.js r181, MIT) renderuję
+  klatka po klatce w Chromium bez okna (Playwright, SwiftShader). Dwa płaskie schematy (`flutter`, `cells`)
+  zastąpione scenami 3D w kolorach świata `newsreel`; reszta filmu i dźwięk bez zmian; `watch`: pass. Kod i opis:
+  `docs/previews/hindenburg_1937/threejs_demo/`. Poza pipeline'em: typ ujęcia `threejs` wymaga zmiany kontraktu
+  i decyzji Kamila. Context7 bez sprawdzenia (miesięczny limit wyczerpany); użyte tylko podstawowe klasy Three.js. Poprawka `pipeline.build`:
   `v` zdefiniowane przed `film_sound_bed` (render6 padł na UnboundLocalError po wszystkich klatkach).
 
 ## 11. Kiedy wrócić do mocniejszego modelu
