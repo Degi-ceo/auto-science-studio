@@ -1678,6 +1678,15 @@ Plan v5 zamknięty. Dalej punkty z §12/§13, które nie wymagają kredytów ani
   ujęcia `p_*` z tą samą gradacją nałożone na gotowy film, napisy ASS wypalone ffmpeg-iem; bez nowych
   wywołań ElevenLabs. Ujęcie `p_decks` skrócone do 5,9 s, bo `watch` nie widzi cięcia wewnątrz sceny 3D
   (ten sam kolor papieru). Do pełnego filmu po decyzji Kamila.
+- 2026-12-21 · hindenburg_1937, prezenter toon (Kamil odrzucił płaskie wycinanki: „use proper animation engine”,
+  przykład z innego projektu: Three.js, toon shading, kontury). Nowy zestaw `studio/threejs/toon.js`:
+  MeshToonMaterial z 3-stopniowym gradientem, kontur inverted hull (granatowy), rim light w shaderze, tekstury
+  z canvasa, cienie; prezenter z brył (głowa-kula, płaszcz lathe, ręce i nogi z kapsuł, oczy z
+  spłaszczonych kul, kaszkiet). Sceny `t_*` w `studio/threejs/scenes5.js` (open, scale, skeleton, cells, decks,
+  helium, atl36, pencil). **Zmiana kontraktu `scenes.json`:** enum `scene3d` +8 nazw `t_*`. `threejs.LAND`:
+  całe pierścienie lądu (Natural Earth) dla wypełnionej mapy w `t_atl36`. Klatki oglądane w rundach stills przed
+  renderem (5 rund). Demo `docs/previews/hindenburg_1937/presenter_toon_demo.mp4` (0–71 s, ten sam lektor).
+  Napis HINDENBURG na kadłubie to osobna zakrzywiona naklejka (tekstura na lathe wychodziła lustrzanie).
 
 ## 11. Kiedy wrócić do mocniejszego modelu
 

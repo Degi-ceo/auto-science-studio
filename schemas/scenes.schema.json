@@ -949,9 +949,17 @@
               "p_decks",
               "p_helium",
               "p_atl36",
-              "p_pencil"
+              "p_pencil",
+              "t_open",
+              "t_scale",
+              "t_skeleton",
+              "t_cells",
+              "t_decks",
+              "t_helium",
+              "t_atl36",
+              "t_pencil"
             ],
-            "description": "threejs: which drawn scene (makeAnyScene in studio/threejs/scenes3.js; p_* are the presenter scenes in scenes4.js)"
+            "description": "threejs: which drawn scene (makeAnyScene in studio/threejs/scenes3.js; p_* are the flat presenter scenes in scenes4.js; t_* the toon-shaded ones in scenes5.js)"
           },
           "beats": {
             "type": "array",

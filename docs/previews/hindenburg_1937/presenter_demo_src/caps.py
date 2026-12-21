@@ -20,12 +20,12 @@ WrapStyle: 2
 
 [V4+ Styles]
 Format: Name, Fontname, Fontsize, PrimaryColour, SecondaryColour, OutlineColour, BackColour, Bold, Italic, Underline, StrikeOut, ScaleX, ScaleY, Spacing, Angle, BorderStyle, Outline, Shadow, Alignment, MarginL, MarginR, MarginV, Encoding
-Style: Cap,Inter Black,54,&H00DDECF4,&H00DDECF4,&H001F252A,&H881F252A,0,0,0,0,100,100,3,0,1,3.5,2,2,40,40,44,1
+Style: Cap,Inter Black,56,&H00FFFFFF,&H00FFFFFF,&H0047251F,&H0047251F,0,0,0,0,100,100,2,0,1,5,3,2,40,40,44,1
 
 [Events]
 Format: Layer, Start, End, Style, Name, MarginL, MarginR, MarginV, Effect, Text
 """
-AMBER = r"{\c&H3DB3F2&}"; PAPER = r"{\c&HDDECF4&}"
+AMBER = r"{\c&H31C5F7&}"; PAPER = r"{\c&HFFFFFF&}"
 out = [head]
 for a, b, txt in CAPS:
     t = txt.replace("{", "\x01").replace("}", "\x02").replace("\x01", AMBER).replace("\x02", PAPER)

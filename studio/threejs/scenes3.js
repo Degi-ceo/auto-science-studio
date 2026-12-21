@@ -9,6 +9,7 @@ function makeAnyScene(THREE, canvas, w, h, name, opts) {
   const OLD2 = { cameras: 2.8, cameras_end: 3.45, route: 5.4 };
   if (name in OLD1) { const r = makeScene(THREE, canvas, w, h, name); return t => r(t * OLD1[name] / opts.dur); }
   if (name in OLD2) { const r = makeScene2(THREE, canvas, w, h, name, opts.coast); return t => r(t * OLD2[name] / opts.dur); }
+  if (name.startsWith("t_")) return makeScene5(THREE, canvas, w, h, name, opts);
   return makeScene3(THREE, canvas, w, h, name, opts);
 }
 

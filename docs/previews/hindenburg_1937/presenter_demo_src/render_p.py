@@ -15,7 +15,7 @@ for s in SHOTS:
     raw, gr = OUT / "raw" / s["id"], OUT / "graded" / s["id"]
     for d in (raw, gr): shutil.rmtree(d, ignore_errors=True); d.mkdir(parents=True)
     beats = [b - s["start"] for b in s["beats"]]
-    threejs.render(s["scene"], frames, 24, size, raw, beats, "SCHEMATIC")
+    threejs.render(s["scene"], frames, 24, size, raw, beats, None)
     for f in range(frames):
         pipeline.grade(Image.open(raw / f"{f:05d}.png"), world, zlib.crc32(f"{s['id']}:{f}".encode()), vig, None, 0, stamp).save(gr / f"{f:05d}.png", compress_level=1)
     pipeline.encode(gr, 24, OUT / f"{s['id']}.mp4")

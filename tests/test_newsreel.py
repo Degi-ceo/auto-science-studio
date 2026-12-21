@@ -423,3 +423,23 @@ def test_the_presenter_stands_in_his_scene_and_his_badge_counts(tmp_path):
     b = np.asarray(Image.open(tmp_path / "00047.png").convert("RGB")).astype(int)
     coat = (np.abs(b - [79, 99, 120]).sum(axis=2) < 40).sum()
     assert coat > 15 and np.abs(a - b).mean() > 0.5
+
+
+@pytest.mark.skipif(bool(__import__("studio.blender.threejs", fromlist=["check"]).check()),
+                    reason="three.js, node or the browser is not installed")
+def test_a_toon_scene_is_coloured_outlined_and_moves(tmp_path):
+    from studio.blender import threejs
+    threejs.render("t_helium", 48, 8, (320, 180), tmp_path, [0.2, 2.6, 4.0], None, only=[4, 47])
+    a = np.asarray(Image.open(tmp_path / "00004.png").convert("RGB")).astype(int)
+    b = np.asarray(Image.open(tmp_path / "00047.png").convert("RGB")).astype(int)
+    navy = (np.abs(b - [31, 37, 71]).sum(axis=2) < 45).sum()   # the inverted-hull outline
+    red = ((b[..., 0] > 170) & (b[..., 1] < 110) & (b[..., 2] < 100)).sum()   # the bag turned hydrogen-red
+    assert navy > 100 and red > 300 and np.abs(a - b).mean() > 1.0
+
+
+def test_land_rings_reaching_into_the_box_come_whole():
+    from studio.blender import threejs
+    rings = threejs.land((-82.0, -28.0, 16.0, 60.0))
+    assert len(rings) > 20 and all(len(r) > 3 for r in rings)
+    big = max(rings, key=len)
+    assert abs(big[0][0] - big[-1][0]) + abs(big[0][1] - big[-1][1]) < 1.0   # a closed ring, not cut at the box

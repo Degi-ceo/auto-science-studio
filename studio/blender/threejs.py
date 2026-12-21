@@ -26,6 +26,11 @@ COAST = {   # scene -> (lon0, lat0, lon1, lat1)
 }
 
 
+LAND = {   # scene -> box: whole land rings that reach into it, for filled (painted) maps
+    "t_atl36": (-82.0, -28.0, 16.0, 60.0),
+}
+
+
 class ThreeError(Exception):
     pass
 
@@ -47,6 +52,22 @@ def coast(box: tuple[float, float, float, float]) -> dict:
         if len(cur) > 1:
             lines.append(cur)
     return {"bbox": list(box), "lines": lines}
+
+
+def land(box: tuple[float, float, float, float]) -> list:
+    """Every land ring with a point inside the box, whole (so it can be filled), thinned to ~0.15 degree steps."""
+    lon0, lat0, lon1, lat1 = box
+    out = []
+    for ring in geo._rings():
+        if not any(lon0 <= lo <= lon1 and lat0 <= la <= lat1 for lo, la in ring):
+            continue
+        pts = [ring[0]]
+        for lo, la in ring[1:]:
+            if abs(pts[-1][0] - lo) + abs(pts[-1][1] - la) > 0.15:
+                pts.append((round(lo, 2), round(la, 2)))
+        if len(pts) > 3:
+            out.append(pts)
+    return out
 
 
 def check() -> list[str]:
@@ -84,7 +105,8 @@ def render(scene: str, frames: int, fps: int, size: tuple[int, int], dest: Path,
     job = {"url": f"http://127.0.0.1:{_server()}/page.html", "browser": str(config.BROWSER),
            "scene": scene, "w": size[0], "h": size[1], "fps": fps, "frames": frames, "only": only,
            "dur": frames / fps, "beats": beats, "corner": corner, "out": str(dest),
-           "coast": coast(COAST[scene]) if scene in COAST else None}
+           "coast": coast(COAST[scene]) if scene in COAST else None,
+           "land": {"bbox": list(LAND[scene]), "rings": land(LAND[scene])} if scene in LAND else None}
     job_path = dest / "job.json"
     job_path.write_text(json.dumps(job), encoding="utf-8")
     r = subprocess.run([NODE, str(DIR / "render.js"), str(job_path)], capture_output=True, text=True, cwd=DIR)
