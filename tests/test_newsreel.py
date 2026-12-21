@@ -27,7 +27,7 @@ def test_the_episode_is_valid_film_and_schematics(ep_ch):
     _, ch, scenes = ep_ch
     assert pipeline.check_scenes(scenes, ch.view) == []
     assert pipeline.repetition_problems([(ch.id, scenes)]) == []
-    assert {sh["type"] for sh in scenes["shots"]} == {"footage", "profile"}   # film, and two drawings of facts
+    assert {sh["type"] for sh in scenes["shots"]} == {"footage", "threejs"}   # film, and drawn 3D schematics
     assert {c["kind"] for c in scenes["cast"]} == {"footage"}
 
 
@@ -46,19 +46,19 @@ def test_the_newsreel_world_cuts_straight_without_whooshes(ep_ch):
     assert {sp["transition_in"] for sp in pl["shots"][1:]} == {"cut"}
     spans = {sp["id"]: sp["end_s"] - sp["start_s"] for sp in pl["shots"]}
     by_id = {s["id"]: s for s in scenes["shots"]}
-    for sid in ("newsreel", "question"):                    # the 1937 narrator gets his whole line, and no more
+    for sid in ("newsreel",):                    # the 1937 narrator gets his whole line, and no more
         sh = by_id[sid]
         assert sh["in_s"] + spans[sid] >= sh["film_sound_until"] > sh["in_s"]
     assert pl["hits"] == []                                     # no whoosh on a cut; the fire has its own sound
 
 
 @pytest.mark.parametrize("change, expect", [
-    (lambda s: s["shots"][1].pop("in_s"), "needs 'in_s'"),
-    (lambda s: s["shots"][1].update(cast="nope"), None),
+    (lambda s: s["shots"][2].pop("in_s"), "needs 'in_s'"),
+    (lambda s: s["shots"][2].update(cast="nope"), None),
     (lambda s: s["cast"].append({"id": "pic", "kind": "print", "source": {"type": "met_object", "target": "1"}})
-     or s["shots"][1].update(cast="pic"), "plays a film"),
-    (lambda s: s["shots"][1].update(speed=3), "speed"),
-    (lambda s: s["shots"][1].update(frame="stretch"), "frame"),
+     or s["shots"][2].update(cast="pic"), "plays a film"),
+    (lambda s: s["shots"][2].update(speed=3), "speed"),
+    (lambda s: s["shots"][2].update(frame="stretch"), "frame"),
 ])
 def test_bad_footage_shots_are_refused(ep_ch, change, expect):
     _, ch, scenes = ep_ch
@@ -74,18 +74,18 @@ def test_bad_footage_shots_are_refused(ep_ch, change, expect):
 def test_footage_fields_belong_to_footage_shots(ep_ch):
     _, ch, scenes = ep_ch
     s = copy.deepcopy(scenes)
-    s["shots"][1] = {"id": "x", "type": "black", "at": s["shots"][1]["at"], "push": 1.1}
+    s["shots"][2] = {"id": "x", "type": "black", "at": s["shots"][2]["at"], "push": 1.1}
     assert any("belong to a footage shot" in e for e in pipeline.check_scenes(s, ch.view))
 
 
 def test_film_after_film_is_the_format_but_not_the_same_stretch_twice(ep_ch):
     _, ch, scenes = ep_ch
     s = copy.deepcopy(scenes)
-    s["shots"][2].update(cast=s["shots"][1]["cast"], in_s=s["shots"][1]["in_s"] + 0.4)
+    s["shots"][3].update(cast=s["shots"][2]["cast"], in_s=s["shots"][2]["in_s"] + 0.4)
     errs = pipeline.repetition_problems([(ch.id, s)])
     assert any("same stretch of film in a row" in e for e in errs)
     s = copy.deepcopy(scenes)
-    s["shots"][10].update(cast=s["shots"][1]["cast"], in_s=s["shots"][1]["in_s"])
+    s["shots"][10].update(cast=s["shots"][2]["cast"], in_s=s["shots"][2]["in_s"])
     assert any("repeats" in e for e in pipeline.repetition_problems([(ch.id, s)]))
 
 
@@ -158,8 +158,9 @@ def test_the_audit_names_archive_films(ep_ch, tmp_path):
     films = [m for m in manifest if m["what"].startswith("archive film")]
     assert len(films) == len(scenes["cast"])
     code = next(m for m in manifest if "archive film cut" in m["what"])
-    assert "3D" not in code["what"] and "scene_builder" not in code["author"]   # a film-only episode has no models
-    assert code["author"].endswith("studio/blender/flat.py")
+    assert "scene_builder" not in code["author"]                     # no Blender models: film and drawn schematics
+    assert "studio/blender/flat.py" in code["author"] and "studio/threejs/scenes3.js" in code["author"]
+    assert any(m["what"].startswith("three.js") and m["license"] == "MIT" for m in manifest)
     assert any(m["what"].startswith("draft voice") for m in manifest)       # no recording: the draft voice
 
 
@@ -304,7 +305,7 @@ def test_a_shot_with_film_sound_lays_its_own_stretch_at_its_start(tmp_path):
 def test_film_sound_needs_a_footage_shot_at_its_own_speed(ep_ch):
     _, ch, scenes = ep_ch
     bad = copy.deepcopy(scenes)
-    bad["shots"][1].update(film_sound_db=0, speed=0.5)
+    bad["shots"][2].update(film_sound_db=0, speed=0.5)
     assert any("film_sound_db" in e and "speed 1" in e for e in pipeline.check_scenes(bad, ch.view))
 
 
@@ -369,3 +370,44 @@ def test_film_sound_stops_where_the_film_line_ends(tmp_path):
     bed = pipeline.film_sound_bed(pl, shots, {"f": {"abs_path": str(film)}}, int(4 * audio.SR), ref_rms=0.1)
     assert np.abs(bed[: int(1.4 * audio.SR)]).max() > 0.1
     assert np.abs(bed[int(1.55 * audio.SR):]).max() == 0          # 1.5 s of film, then the picture runs on silent
+
+
+def test_a_threejs_shot_names_its_scene_and_its_fields_stay_with_it(ep_ch):
+    _, ch, scenes = ep_ch
+    i = next(i for i, sh in enumerate(scenes["shots"]) if sh["type"] == "threejs")
+    bad = copy.deepcopy(scenes)
+    del bad["shots"][i]["scene3d"]
+    assert any("needs 'scene3d'" in e for e in pipeline.check_scenes(bad, ch.view))
+    bad = copy.deepcopy(scenes)
+    j = next(j for j, sh in enumerate(bad["shots"]) if sh["type"] == "footage" and j > 0)
+    bad["shots"][j]["beats"] = [bad["shots"][j]["at"]]
+    assert any("belong to a threejs shot" in e for e in pipeline.check_scenes(bad, ch.view))
+    bad = copy.deepcopy(scenes)
+    bad["shots"][i]["beats"] = ["1:nosuchword"]
+    assert any("not a word of block 1" in e for e in pipeline.check_scenes(bad, ch.view))
+
+
+def test_two_threejs_shots_never_follow_each_other_and_a_scene_comes_back_only_on_a_new_word():
+    t = lambda i, sc, at: {"id": f"t{i}", "type": "threejs", "scene3d": sc, "at": at}  # noqa: E731
+    f = {"id": "f", "type": "footage", "cast": "a", "in_s": 1.0}
+    assert pipeline.repetition_problems([("c", {"shots": [t(0, "trim", "1:a"), t(1, "moor", "1:b")]})])
+    assert pipeline.repetition_problems([("c", {"shots": [t(0, "trim", "1:a"), f, t(1, "trim", "1:b")]})]) == []
+
+
+def test_coastlines_are_cut_to_the_box():
+    from studio.blender import threejs
+    c = threejs.coast(threejs.COAST["atlantic1937"])
+    pts = [p for line in c["lines"] for p in line] if isinstance(c, dict) and "lines" in c else [p for line in c for p in line]
+    assert len(pts) > 100
+    lon0, lat0, lon1, lat1 = threejs.COAST["atlantic1937"]
+    assert all(lon0 - 1e-6 <= x <= lon1 + 1e-6 and lat0 - 1e-6 <= y <= lat1 + 1e-6 for x, y in pts)
+
+
+@pytest.mark.skipif(bool(__import__("studio.blender.threejs", fromlist=["check"]).check()),
+                    reason="three.js, node or the browser is not installed")
+def test_a_threejs_scene_renders_its_frames(tmp_path):
+    from studio.blender import threejs
+    threejs.render("scale", 4, 4, (320, 180), tmp_path, [0.2, 0.6], None, only=[0, 3])
+    a = np.asarray(Image.open(tmp_path / "00000.png").convert("RGB")).astype(int)
+    b = np.asarray(Image.open(tmp_path / "00003.png").convert("RGB")).astype(int)
+    assert a.shape == (180, 320, 3) and np.abs(a - b).mean() > 0.5   # it moves

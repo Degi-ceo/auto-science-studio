@@ -1652,6 +1652,21 @@ Plan v5 zamknięty. Dalej punkty z §12/§13, które nie wymagają kredytów ani
   tylko pierwszą i ostatnią klatkę; wykryte na stykówkach przed wysyłką). Pierwszy `watch` padł: liny i trzepot
   stykały się bez widocznego cięcia (6,5 s) — liny skrócone do 2,1 s, między nimi 1,25 s kroniki. `watch`: pass
   (61 ujęć, najdłuższe 5,5 s, −14,0 LUFS, TP −2,0).
+- 2026-12-21 · hindenburg_1937, pełny film ~6 min (Kamil: „wydłuż lektor do 6 min, chcę mieć pełny film”,
+  plan `docs/previews/hindenburg_1937/plan_6min.md` zatwierdzony: „To zgadzam się”). Nowy skrypt: 37 bloków,
+  966 słów, cytaty z Wikipedii (LZ 129, Hindenburg disaster); jedno nagranie ElevenLabs za zgodą (330 s).
+  **Zmiana kontraktu `scenes.json`:** nowy typ ujęcia `threejs` z polami `scene3d` (nazwa sceny w
+  `studio/threejs/scenes3.js`), `beats` (kotwice słów, na które padają kolejne kroki sceny) i `corner`.
+  Render: `studio/blender/threejs.py` — strona z three.js r181 (MIT, `npm ci` w `studio/threejs`) w Chromium
+  z `config.BROWSER`, serwowana lokalnie (moduły ES nie ładują się z file://), klatka po klatce; brak three, node
+  albo przeglądarki to błąd walidacji. Linie brzegu z `land-50m.json` (Natural Earth). Powtórzenia: dwa `threejs`
+  pod rząd to błąd jak dla innych typów; ta sama scena może wrócić po wstawce z kroniki (kontynuacja: jej
+  wcześniejsze beaty wypadają przed startem ujęcia), ale nie z tego samego słowa — klucz powtórzeń
+  `(threejs, scene3d, at)`. Powód: `watch` wymaga cięcia co ≤6 s, a wyjaśnienia (trym, ładunek, plan pokładu)
+  trwają 10–15 s lektora. Montaż: 92 ujęcia, 31 ujęć 3D (26 scen), kroniki 1936 (`rec36`, oznaczone HUD-em
+  jako 1936) i 1937. Portret z `pathe` 148 / `rec36` 104 nie jest podpisany nazwiskiem — tożsamość niepotwierdzona.
+  Stare pauzy i ujęcie `question` (narrator 1937 na końcu) usunięte; pauzy: 8,6 s ognia z dźwiękiem kroniki po
+  „start” i 2 s przed „Sixty-two”.
 
 ## 11. Kiedy wrócić do mocniejszego modelu
 

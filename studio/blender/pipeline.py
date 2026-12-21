@@ -29,7 +29,7 @@ from jsonschema import Draft7Validator
 from PIL import Image, ImageDraw, ImageFont
 
 from studio import align, assets, audio, config, depth_layers, domain, mix, sound_gen, tts_text
-from studio.blender import audit_scene, flat, geom
+from studio.blender import audit_scene, flat, geom, threejs
 
 SCHEMA = config.ROOT_DIR / "schemas" / "scenes.schema.json"
 WORLDS = config.ROOT_DIR / "worlds"
@@ -45,7 +45,7 @@ KOKORO_URL = "https://github.com/thewh1teagle/kokoro-onnx/releases/download/mode
 TYPE_FIELDS = {"map": ["map"], "document": ["cast"], "hero": ["title"], "cutaway": ["layers"],
                "parallax_scene": ["cast"], "card": ["title"], "print_move": ["cast", "keys"],
                "telegram": ["text"], "black": [], "set": ["models"],
-               "footage": ["cast", "in_s"], "profile": ["show"]}
+               "footage": ["cast", "in_s"], "profile": ["show"], "threejs": ["scene3d"]}
 FOOTAGE_FIELDS = ("in_s", "speed", "frame", "focus_x", "focus_y", "push", "through_cuts", "film_sound_db",
                   "film_sound_until")
 PUNCH_S = 0.18          # a punch-in closes in this fast
@@ -108,7 +108,8 @@ def check_scenes(scenes: dict, view: dict) -> list[str]:
         if i > 0 and "at" not in sh:
             errs.append(f"{name}: every shot after the first needs 'at' (the word it starts on)")
         anchors = ([sh["at"]] if "at" in sh else []) + [h["at"] for h in sh.get("hits", [])] + \
-            [p["at"] for p in sh.get("punches", [])] + [k["at"] for k in sh.get("keys", [])[1:] if "at" in k]
+            [p["at"] for p in sh.get("punches", [])] + [k["at"] for k in sh.get("keys", [])[1:] if "at" in k] + \
+            list(sh.get("beats", []))
         for j, a in enumerate(anchors):
             key = _anchor_index(a, view)
             idx = [k for k, s in enumerate(seq) if s == key]
@@ -157,6 +158,10 @@ def check_scenes(scenes: dict, view: dict) -> list[str]:
             errs += set_problems(sh, cast)
         elif any(k in sh for k in ("models", "wire", "view", "title_at")):
             errs.append(f"{name}: models, wire, view and title_at belong to a set shot")
+        if sh["type"] != "threejs" and any(k in sh for k in ("scene3d", "beats", "corner")):
+            errs.append(f"{name}: scene3d, beats and corner belong to a threejs shot")
+    if any(sh["type"] == "threejs" for sh in scenes["shots"]):
+        errs += threejs.check()
     errs += cold_open_problems(scenes, view)
     return errs
 
@@ -227,6 +232,10 @@ def repetition_problems(chapters: list[tuple[str, dict]]) -> list[str]:
                 key = ("footage", sh["cast"], round(sh["in_s"]))
             elif sh["type"] == "profile":
                 key = ("profile", sh["show"])
+            elif sh["type"] == "threejs":
+                # a scene may come back to carry on after a cut away (its beats then lie partly before it starts),
+                # but never twice from the same word
+                key = ("threejs", sh["scene3d"], sh.get("at"))
             elif sh["type"] == "set":
                 key = ("set", _set_models(sh), round((sh.get("view") or {}).get("azimuth_deg", 0) / 30))
             else:
@@ -924,6 +933,14 @@ def build_chapter(ep, ch, draft: bool, stills_only: bool = False, log=print) -> 
 
     def render_shot(sh: dict, sp: dict, only: list[int] | None, dest: Path, job_path: Path) -> float:
         """Blender for the built scenes, Python for the flat ones (studio/blender/flat.py); seconds per frame."""
+        if sh["type"] == "threejs":
+            t0 = time.time()
+            beats = [anchor_ms(a, ch.view, words) / 1000 - sp["start_s"] for a in sh.get("beats", [])]
+            try:
+                threejs.render(sh["scene3d"], sp["frames"], pl["fps"], size, dest, beats, sh.get("corner"), only=only)
+            except threejs.ThreeError as e:
+                raise PipelineError([f"shot '{sh['id']}': {e}"])
+            return (time.time() - t0) / max(1, len(only) if only else sp["frames"])
         if sh["type"] not in flat.TYPES:
             return run_blender(job(sh, sp["frames"], only, dest), job_path)
         t0 = time.time()

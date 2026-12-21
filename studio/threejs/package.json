@@ -1,0 +1,8 @@
+{
+  "name": "studio-threejs",
+  "private": true,
+  "description": "Three.js schematic scenes rendered frame by frame for the threejs shot type (studio/blender/threejs.py)",
+  "dependencies": {
+    "three": "0.181.0"
+  }
+}

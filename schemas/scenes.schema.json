@@ -214,9 +214,10 @@
               "black",
               "set",
               "footage",
-              "profile"
+              "profile",
+              "threejs"
             ],
-            "description": "parallax_scene: an archive print in depth. People, ships and buildings come from prints, never from bpy primitives ('place' was removed). card: big lettering standing in the room (a case-title sting or one number the narration says), no picture. print_move: the cast picture full frame, in colour, reframed on words. telegram: a sourced message typed on paper tape (reconstruction). black: a beat of black and quiet. set: real 3D models (cast kind 'model') in the world's grey clay on the black floor, red only on what matters (accent / wire), a big place name standing in the scene, the camera always moving. footage: a stretch of a real archive film (cast kind 'footage') full frame, from in_s at speed, levelled to grey."
+            "description": "parallax_scene: an archive print in depth. People, ships and buildings come from prints, never from bpy primitives ('place' was removed). card: big lettering standing in the room (a case-title sting or one number the narration says), no picture. print_move: the cast picture full frame, in colour, reframed on words. telegram: a sourced message typed on paper tape (reconstruction). black: a beat of black and quiet. set: real 3D models (cast kind 'model') in the world's grey clay on the black floor, red only on what matters (accent / wire), a big place name standing in the scene, the camera always moving. footage: a stretch of a real archive film (cast kind 'footage') full frame, from in_s at speed, levelled to grey. threejs: a drawn 3D schematic (studio/threejs/scenes3.js) rendered in headless Chromium, its moves timed to the narration words in 'beats'."
           },
           "at": {
             "$ref": "#/definitions/anchor"
@@ -912,6 +913,49 @@
             "type": "number",
             "minimum": 0,
             "description": "footage: the film's sound fades out at this point of the film (seconds), so it ends on the archive line and not in the next word; the picture may run on"
+          },
+          "scene3d": {
+            "enum": [
+              "cells",
+              "fin",
+              "cameras",
+              "cameras_close",
+              "route",
+              "ropes",
+              "theories",
+              "scale",
+              "skeleton",
+              "decks",
+              "helium",
+              "atlantic1936",
+              "atlantic1937",
+              "pencil",
+              "clock",
+              "moor",
+              "sturn",
+              "trim",
+              "flutter",
+              "firespread",
+              "chimney",
+              "deckplan",
+              "spah",
+              "franz",
+              "static",
+              "capacitor",
+              "people"
+            ],
+            "description": "threejs: which drawn scene (makeAnyScene in studio/threejs/scenes3.js)"
+          },
+          "beats": {
+            "type": "array",
+            "items": {
+              "$ref": "#/definitions/anchor"
+            },
+            "description": "threejs: the words each step of the scene lands on, in order"
+          },
+          "corner": {
+            "type": "string",
+            "description": "threejs: small corner label, SCHEMATIC by default"
           }
         },
         "additionalProperties": false

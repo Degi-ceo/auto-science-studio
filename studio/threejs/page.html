@@ -1,0 +1,24 @@
+<!doctype html><html><head><meta charset="utf-8"><style>
+@font-face{font-family:IB;src:url(Inter-Bold.otf)} @font-face{font-family:IR;src:url(Inter-Regular.otf)}
+html,body{margin:0;overflow:hidden;background:#E7DDC8}
+#c{position:absolute;left:0;top:0}
+#corner{position:absolute;right:60px;bottom:38px;font:15px IB;color:#B9AE98;letter-spacing:.3px}
+</style></head><body><canvas id="c"></canvas><div id="corner"></div>
+<script type="module">
+import * as THREE from './node_modules/three/build/three.module.js';
+const load = src => new Promise((ok, no) => { const e = document.createElement('script'); e.src = src; e.onload = ok; e.onerror = () => no(new Error('cannot load ' + src)); document.head.appendChild(e); });
+(async () => {
+  await document.fonts.load('64px IB'); await document.fonts.load('64px IR');
+  for (const f of ['scene.js', 'scenes2.js', 'scenes3.js']) await load(f);
+  let render = null;
+  window.setup = job => {
+    const c = document.getElementById('c'); c.width = job.w; c.height = job.h;
+    c.style.width = job.w + 'px'; c.style.height = job.h + 'px';
+    document.getElementById('corner').textContent = job.corner || '';
+    const opts = { dur: job.dur, beats: job.beats || [], coast: job.coast };
+    render = makeAnyScene(THREE, c, job.w, job.h, job.scene, opts);
+  };
+  window.frame = t => { render(t); return true; };
+  window.ready = true;
+})();
+</script></body></html>
