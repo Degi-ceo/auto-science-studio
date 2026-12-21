@@ -16,9 +16,16 @@ html,body{margin:0;width:1280px;height:720px;overflow:hidden;background:#E7DDC8}
 import * as THREE from './node_modules/three/build/three.module.js';
 const q=new URLSearchParams(location.search), show=q.get('show');
 document.getElementById('ht').textContent=q.get('title'); document.getElementById('hs').textContent=q.get('sub');
-const s=document.createElement('script'); s.src='scene.js'; s.onload=()=>{
-  const render=makeScene(THREE, document.getElementById('c'), 1280, 720, show);
+const sch=q.get('sch'); if(sch) document.getElementById('sch').textContent=sch;
+if(!q.get('title')) document.getElementById('hud').style.display='none';
+const load=src=>new Promise(r=>{const e=document.createElement('script');e.src=src;e.onload=r;document.head.appendChild(e);});
+(async()=>{
+  await document.fonts.load('64px IB'); await document.fonts.load('64px IR');
+  await load('scene.js'); await load('scenes2.js');
+  const data = show==='route' ? await (await fetch('coast.json')).json() : null;
+  const c=document.getElementById('c');
+  const render = (show==='cells'||show==='fin') ? makeScene(THREE,c,1280,720,show) : makeScene2(THREE,c,1280,720,show,data);
   window.frame=(t)=>{ render(t); const h=document.getElementById('hud'); h.style.opacity=Math.min(1,Math.max(0,(t-0.35)/0.35)); return true; };
-  window.ready=true; };
-document.head.appendChild(s);
+  window.ready=true;
+})();
 </script></body></html>

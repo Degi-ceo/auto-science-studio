@@ -1637,7 +1637,11 @@ Plan v5 zamknięty. Dalej punkty z §12/§13, które nie wymagają kredytów ani
   klatka po klatce w Chromium bez okna (Playwright, SwiftShader). Dwa płaskie schematy (`flutter`, `cells`)
   zastąpione scenami 3D w kolorach świata `newsreel`; reszta filmu i dźwięk bez zmian; `watch`: pass. Kod i opis:
   `docs/previews/hindenburg_1937/threejs_demo/`. Poza pipeline'em: typ ujęcia `threejs` wymaga zmiany kontraktu
-  i decyzji Kamila. Context7 bez sprawdzenia (miesięczny limit wyczerpany); użyte tylko podstawowe klasy Three.js. Poprawka `pipeline.build`:
+  i decyzji Kamila. Context7 bez sprawdzenia (miesięczny limit wyczerpany); użyte tylko podstawowe klasy Three.js.
+  Runda 2 demo (Kamil: „pełne 2–4 min z połączonych scen normalnych i 3D”): sześć scen 3D przeplecionych
+  z kroniką (kamery czterech ekip, trasa nad Manhattan z linią brzegu Natural Earth, trzepot, 97 → 62, komory,
+  kamery bez sterowca w chwili pożaru); każda oparta na twierdzeniu skryptu, „not to scale” tam, gdzie
+  rozstawienie jest umowne. Ten sam głos i dźwięk, `watch`: pass (152 s, najdłuższe 5,5 s, −14,0 LUFS). Poprawka `pipeline.build`:
   `v` zdefiniowane przed `film_sound_bed` (render6 padł na UnboundLocalError po wszystkich klatkach).
 
 ## 11. Kiedy wrócić do mocniejszego modelu
