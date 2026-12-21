@@ -124,12 +124,14 @@ def audit(scenes: dict, records: dict[str, dict], world: dict, view: dict,
             problems.append(f"font {ty.get('mono_font')} (mono_font in worlds/{world['id']}.json) is not installed")
         manifest.append({"what": "typeface GNU FreeMono (telegraph tape)", "author": "GNU FreeFont",
                          "license": ty.get("mono_license", ""), "url": ty.get("mono_url", "")})
-    if "map" in types or any(sh.get("scene3d", "").startswith(("atlantic", "route")) for sh in scenes["shots"]):
+    if "map" in types or any(sh.get("scene3d", "").startswith(("atlantic", "route", "p_atl")) for sh in scenes["shots"]):
         manifest.append(dict(MAP_DATA))
     if "threejs" in types:
         manifest.append(dict(THREE))
     code = [f for f, used in (("studio/blender/scene_builder.py", any(t not in flat.TYPES and t != "threejs" for t in types)),
                               ("studio/threejs/scenes3.js", "threejs" in types),
+                              ("studio/threejs/scenes4.js and presenter.js",
+                               any(sh.get("scene3d", "").startswith("p_") for sh in scenes["shots"])),
                               ("studio/blender/flat.py", any(t in flat.TYPES for t in types))) if used]
     manifest.append({"what": "made by project code: " + "; ".join(PROCEDURAL[t] for t in types),
                      "author": "procedural, " + " and ".join(code), "license": "project code",

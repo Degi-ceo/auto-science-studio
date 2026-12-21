@@ -1,0 +1,9 @@
+[
+ {"id": "p_open", "scene": "p_open", "start": 3.17, "end": 7.11, "beats": [3.32, 5.30, 6.52]},
+ {"id": "p_scale", "scene": "p_scale", "start": 22.19, "end": 26.07, "beats": [23.49, 24.90]},
+ {"id": "p_skeleton", "scene": "p_skeleton", "start": 27.91, "end": 31.51, "beats": [28.36, 29.70, 30.80]},
+ {"id": "p_decks", "scene": "p_decks", "start": 33.95, "end": 39.85, "beats": [35.92, 37.30, 38.28, 39.24]},
+ {"id": "p_helium", "scene": "p_helium", "start": 50.65, "end": 56.35, "beats": [50.80, 53.32, 54.66]},
+ {"id": "p_atl36", "scene": "p_atl36", "start": 58.21, "end": 64.07, "beats": [60.40, 62.19]},
+ {"id": "p_pencil", "scene": "p_pencil", "start": 65.82, "end": 71.28, "beats": [68.40, 70.64]}
+]

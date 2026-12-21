@@ -109,6 +109,10 @@ function makeScene3(THREE, canvas, width, height, name, opts) {
   const arc = (a, b, hgt, n) => new THREE.QuadraticBezierCurve3(a, a.clone().add(b).multiplyScalar(0.5).setY(hgt), b).getPoints(n || 60);
   const drawn = (pts, mat) => { const geo = new THREE.BufferGeometry().setFromPoints(pts); const l = new THREE.Line(geo, mat); scene.add(l);
     return f => geo.setDrawRange(0, Math.max(0, Math.round(pts.length * f))); };
+  // the presenter scenes (scenes4.js) share this kit
+  if (name.startsWith("p_")) return makeScene4(THREE, name, { scene, camera, renderer, D, B, ease, ramp, line, V, solid, label, show,
+    glow, grid, ship, P, world, mapFloor, dot, arc, drawn, tmat, inkMat, faintMat, paperMat, opts, width, height,
+    PAPER, INK, FAINT, RED, MID, BLUE });
 
   // ---------------------------------------------------------------------------------------------------
   if (name === "scale") {

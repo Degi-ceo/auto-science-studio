@@ -1667,6 +1667,17 @@ Plan v5 zamknięty. Dalej punkty z §12/§13, które nie wymagają kredytów ani
   jako 1936) i 1937. Portret z `pathe` 148 / `rec36` 104 nie jest podpisany nazwiskiem — tożsamość niepotwierdzona.
   Stare pauzy i ujęcie `question` (narrator 1937 na końcu) usunięte; pauzy: 8,6 s ognia z dźwiękiem kroniki po
   „start” i 2 s przed „Sixty-two”.
+- 2026-12-21 · hindenburg_1937, demo prezentera w Three.js (Kamil: „spróbuj zrobić jeszcze raz prezentera
+  jak na początku tylko lepiej… przenieś pomysł, nie design” — z przykładem z innego czatu: postać w scenach,
+  liczniki, napisy 2–4 słowa). Prezenter to rysowany operator kroniki z 1937 r. (`studio/threejs/presenter.js`:
+  płaskie wycinanki na płaszczyznach w 3D, stawy ramion i nóg, mrugające oczy, zdziwienie, wskazywanie,
+  zwrot do kamery); ilustracja, nie realna osoba. Sceny `p_*` w `studio/threejs/scenes4.js` (open, scale,
+  skeleton, decks, helium, atl36, pencil) dzielą zestaw narzędzi z `scenes3.js`; plakietki z licznikami to DOM
+  nad canvasem przypięty do punktu 3D. **Zmiana kontraktu `scenes.json`:** enum `scene3d` +7 nazw `p_*` (bez
+  nowych pól). Demo 0–71 s złożone poza pipeline'em (`docs/previews/hindenburg_1937/presenter_demo_src/`):
+  ujęcia `p_*` z tą samą gradacją nałożone na gotowy film, napisy ASS wypalone ffmpeg-iem; bez nowych
+  wywołań ElevenLabs. Ujęcie `p_decks` skrócone do 5,9 s, bo `watch` nie widzi cięcia wewnątrz sceny 3D
+  (ten sam kolor papieru). Do pełnego filmu po decyzji Kamila.
 
 ## 11. Kiedy wrócić do mocniejszego modelu
 

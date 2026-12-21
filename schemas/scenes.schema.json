@@ -942,9 +942,16 @@
               "franz",
               "static",
               "capacitor",
-              "people"
+              "people",
+              "p_open",
+              "p_scale",
+              "p_skeleton",
+              "p_decks",
+              "p_helium",
+              "p_atl36",
+              "p_pencil"
             ],
-            "description": "threejs: which drawn scene (makeAnyScene in studio/threejs/scenes3.js)"
+            "description": "threejs: which drawn scene (makeAnyScene in studio/threejs/scenes3.js; p_* are the presenter scenes in scenes4.js)"
           },
           "beats": {
             "type": "array",

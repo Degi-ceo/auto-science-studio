@@ -411,3 +411,15 @@ def test_a_threejs_scene_renders_its_frames(tmp_path):
     a = np.asarray(Image.open(tmp_path / "00000.png").convert("RGB")).astype(int)
     b = np.asarray(Image.open(tmp_path / "00003.png").convert("RGB")).astype(int)
     assert a.shape == (180, 320, 3) and np.abs(a - b).mean() > 0.5   # it moves
+
+
+@pytest.mark.skipif(bool(__import__("studio.blender.threejs", fromlist=["check"]).check()),
+                    reason="three.js, node or the browser is not installed")
+def test_the_presenter_stands_in_his_scene_and_his_badge_counts(tmp_path):
+    from studio.blender import threejs
+    # p_atl36: the crossings badge counts up between the frames, and the drawn man is in the picture (his blue coat)
+    threejs.render("p_atl36", 48, 8, (320, 180), tmp_path, [2.2, 4.0], None, only=[10, 47])
+    a = np.asarray(Image.open(tmp_path / "00010.png").convert("RGB")).astype(int)
+    b = np.asarray(Image.open(tmp_path / "00047.png").convert("RGB")).astype(int)
+    coat = (np.abs(b - [79, 99, 120]).sum(axis=2) < 40).sum()
+    assert coat > 15 and np.abs(a - b).mean() > 0.5

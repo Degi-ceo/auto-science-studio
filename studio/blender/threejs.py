@@ -21,6 +21,7 @@ NODE = shutil.which("node") or "node"
 COAST = {   # scene -> (lon0, lat0, lon1, lat1)
     "route": (-75.4, 39.45, -72.9, 41.25),
     "atlantic1936": (-82.0, -28.0, 16.0, 60.0),
+    "p_atl36": (-82.0, -28.0, 16.0, 60.0),
     "atlantic1937": (-80.0, 30.0, 16.0, 60.0),
 }
 
