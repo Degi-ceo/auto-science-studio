@@ -542,12 +542,12 @@ function makeScene3(THREE, canvas, width, height, name, opts) {
     const skin = new THREE.Mesh(new THREE.PlaneGeometry(13, 0.12), new THREE.MeshBasicMaterial({ color: 0xB9B3A6 })); skin.position.set(0, 1.15, 0); scene.add(skin);
     line([V(-6.5, 1.09), V(6.5, 1.09)], inkMat); line([V(-6.5, 1.21), V(6.5, 1.21)], inkMat);
     for (let i = 0; i < 6; i++) line([V(-5.4 + i * 2.2, 0.62), V(-5.4 + i * 2.2, 1.09)], new THREE.LineDashedMaterial({ color: MID, dashSize: 0.05, gapSize: 0.05 })).computeLineDistances();
-    label("SKIN", V(-8.2, 1.15, 0), 0.28); label("METAL FRAME", V(-8.9, 0, 0), 0.28);
+    label("SKIN", V(-7.6, 1.55, 0), 0.28); label("METAL FRAME", V(-7.6, -0.75, 0), 0.28);
     const ins = label("INSULATED FROM EACH OTHER", V(-2.4, 1.6, 0), 0.24, "#5F5749", 400); show(ins, 0);
     const plus = []; for (let i = 0; i < 14; i++) { const l = label("+", V(-6.2 + i * 0.95, 1.5, 0), 0.32, "#C8452F"); show(l, 0); plus.push(l); }
     const fplus = []; for (let i = 0; i < 9; i++) { const l = label("+", V(-5.8 + i * 1.45, 0, 0.2), 0.26, "#C8452F"); show(l, 0); fplus.push(l); }
     const rope = drawn([V(-6, -0.6), V(-6.3, -1.6), V(-6.6, -2.58)], tmat(INK, 1));
-    const ground = label("ROPE TOUCHES THE GROUND", V(-9.6, -2.3, 0.3), 0.22, "#5F5749", 400); show(ground, 0);
+    const ground = label("ROPE TOUCHES THE GROUND", V(-7.0, -2.3, 0.3), 0.22, "#5F5749", 400); show(ground, 0);
     const spark = new THREE.Group(); scene.add(spark); const sp = []; let y = 1.09, xx = 4.2;
     for (let i = 0; i < 6; i++) { const ny = y - 0.09; sp.push(V(xx, y), V(xx + (i % 2 ? 0.12 : -0.12), ny)); y = ny; xx += (i % 2 ? 0.12 : -0.12); }
     const sparkL = new THREE.LineSegments(new THREE.BufferGeometry().setFromPoints(sp), tmat(0x2a4fd0, 0)); spark.add(sparkL);
@@ -560,7 +560,7 @@ function makeScene3(THREE, canvas, width, height, name, opts) {
       const earth = ramp(t, b1 + 0.3, b1 + 0.9); fplus.forEach((p, i) => show(p, ramp(t, 0.2, 0.5) * (1 - earth)));
       const s = ramp(t, b2, b2 + 0.1) * (1 - ramp(t, b2 + 0.6, b2 + 1.0)); sparkL.material.opacity = s; sg.material.opacity = s; sg.scale.setScalar(1.2);
       const fire = ramp(t, b3 - 0.2, b3 + 0.4); h2.material.opacity = 0.35 + 0.6 * fire; h2.scale.set(1.6 + 2.0 * fire, 1.0 + 1.6 * fire, 1); show(h2l, ramp(t, b3 - 0.4, b3));
-      camera.position.set(-0.4 + 0.8 * k, 0.6, 16.5 - 1.0 * k); camera.lookAt(0.4 + 0.2 * k, 0.0, 0);
+      camera.position.set(-0.2 + 0.6 * k, 0.6, 17.5 - 1.0 * k); camera.lookAt(0.0 + 0.3 * k, 0.0, 0);
       renderer.render(scene, camera);
     };
   }

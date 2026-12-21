@@ -112,8 +112,8 @@ function makeScene2(THREE, canvas, width, height, show, data, opts) {
       const k = ease(t / dur);
       if (show === "cameras") {
         zep.position.set(-8 + 2.2 * k, 6.2 - 0.4 * k, -8);
-        camera.position.set(0.3, 2.3 + 0.3 * k, 18.8 - 1.2 * k);
-        camera.lookAt(-1.5, 3.4, 0);
+        camera.position.set(0.3, 2.3 + 0.3 * k, 19.6 - 1.2 * k);
+        camera.lookAt(-0.7, 3.4, 0);
         rigs.forEach((r, i) => {
           const aim = zep.position.clone().sub(new THREE.Vector3(r.x, 1.35, 9));
           r.head.rotation.set(0, Math.atan2(-aim.z, aim.x), Math.atan2(aim.y, Math.hypot(aim.x, aim.z)));
@@ -122,7 +122,7 @@ function makeScene2(THREE, canvas, width, height, show, data, opts) {
       } else {
         zep.position.set(-4.2, 5.4, -8);
         camera.position.set(0.7, 2.6, 19.6 - 0.6 * k);
-        camera.lookAt(-1.5, 3.2, 0);
+        camera.lookAt(-0.7, 3.2, 0);
         rigs.forEach((r, i) => {
           // the crews are on the mast and the ground party, not on the ship
           const tgt = new THREE.Vector3(-1.5 + i * 1.2, 0.3 + 0.25 * (i % 2), 2);
