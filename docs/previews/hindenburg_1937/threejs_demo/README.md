@@ -1,5 +1,18 @@
 # Three.js demo: 3D schematics inside the Hindenburg newsreel film
 
+**Round 3 (`hindenburg_mix_3d_v2.mp4`):** nine 3D shots; three new ones follow the story where the newsreel has no picture of what the voice says:
+
+| film frames | shot | narration | source of what is shown |
+|---|---|---|---|
+| 906-955 | `ropes` | 5-6: ropes drop, four minutes later | claims: lines dropped from the bow at 7:21 p.m. at 295 ft, starboard then port; men took hold; fire about four minutes later, flutter 7:25 p.m.; height to scale with the 245 m ship |
+| 2322-2419 | `tank` | 13: Werner Franz | claims: a water tank above him burst and put out the fire around him; he escaped unhurt. Labelled RECONSTRUCTION; where in the ship he stood is not drawn |
+| 2917-3017 | `theories` | 16: sabotage, wire, paint | claims: the three theories, in the narration's order; no theory shown as the answer; the wire mark is placed only to point at the hull, not at a known spot |
+
+Frames 956-985 stay newsreel (the ship from below) so the two 3D shots `ropes` and `fin` do not run into each other.
+Round 3 is joined by trimming and concatenating (`trim=start_frame/end_frame` + `concat`), not by chained
+`overlay`: with nine overlays the chain showed only the first and last frame of some 3D shots.
+`studio.watch`: pass (61 shots, longest 5.5 s, -14.0 LUFS, TP -2.0).
+
 **Round 2 (full mix):** six 3D shots between the newsreel (`hindenburg_mix_3d.mp4`, 152 s, same voice and sound):
 
 | film frames | shot | narration | source of what is shown |

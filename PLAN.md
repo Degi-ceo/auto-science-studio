@@ -1643,6 +1643,15 @@ Plan v5 zamknięty. Dalej punkty z §12/§13, które nie wymagają kredytów ani
   kamery bez sterowca w chwili pożaru); każda oparta na twierdzeniu skryptu, „not to scale” tam, gdzie
   rozstawienie jest umowne. Ten sam głos i dźwięk, `watch`: pass (152 s, najdłuższe 5,5 s, −14,0 LUFS). Poprawka `pipeline.build`:
   `v` zdefiniowane przed `film_sound_bed` (render6 padł na UnboundLocalError po wszystkich klatkach).
+  Runda 3 demo (Kamil: „Dodaj więcej. Followując historię i sceny zrób ten film ciekawy”): trzy nowe sceny 3D
+  tam, gdzie kronika nie ma obrazu do słów lektora: liny z dziobu o 7:21 i „+4 minuty” do 7:25 (wysokość 295 ft
+  w skali statku), zbiornik wody nad Wernerem Franzem (oznaczone RECONSTRUCTION, miejsce w statku nie rysowane),
+  trzy teorie w kolejności narracji (żadna nie pokazana jako odpowiedź). Razem dziewięć ujęć 3D; mocne archiwum
+  (pożar, Morrison, zdjęcie Franza, kronika z dźwiękiem) zostaje. Dziecięcy wątek Doehnera celowo bez rekonstrukcji.
+  Złożenie przez `trim` + `concat` zamiast łańcucha `overlay` (przy dziewięciu nakładkach część scen 3D pokazywała
+  tylko pierwszą i ostatnią klatkę; wykryte na stykówkach przed wysyłką). Pierwszy `watch` padł: liny i trzepot
+  stykały się bez widocznego cięcia (6,5 s) — liny skrócone do 2,1 s, między nimi 1,25 s kroniki. `watch`: pass
+  (61 ujęć, najdłuższe 5,5 s, −14,0 LUFS, TP −2,0).
 
 ## 11. Kiedy wrócić do mocniejszego modelu
 

@@ -232,5 +232,151 @@ function makeScene2(THREE, canvas, width, height, show, data) {
       renderer.render(scene, camera);
     };
   }
+
+  const pawnAt = (x, z, mat, s) => { s = s || 1;
+    const g = new THREE.Group(), body = new THREE.CylinderGeometry(0.08 * s, 0.11 * s, 0.3 * s, 12); body.translate(0, 0.15 * s, 0);
+    const hd = new THREE.SphereGeometry(0.075 * s, 12, 8); hd.translate(0, 0.38 * s, 0);
+    g.add(new THREE.Mesh(body, mat)); g.add(new THREE.Mesh(hd, mat)); g.position.set(x, 0, z); scene.add(g); return g; };
+  const glowSprite = (col) => {
+    const c = document.createElement("canvas"); c.width = c.height = 128; const ctx = c.getContext("2d");
+    const gr = ctx.createRadialGradient(64, 64, 0, 64, 64, 64); gr.addColorStop(0, `rgba(${col},1)`); gr.addColorStop(1, `rgba(${col},0)`);
+    ctx.fillStyle = gr; ctx.fillRect(0, 0, 128, 128);
+    const s = new THREE.Sprite(new THREE.SpriteMaterial({ map: new THREE.CanvasTexture(c), transparent: true, opacity: 0, depthTest: false }));
+    s.renderOrder = 9; scene.add(s); return s; };
+  const fade = (spr, v) => { spr.material.opacity = v; return spr; };
+
+  if (show === "ropes") {
+    // 7:21 p.m., 295 ft: the starboard line drops from the bow, then the port line; men on the field take hold.
+    // The fire comes about four minutes later. Height to scale with the ship (245 m long, 90 m up).
+    const Ls = 12, H = Ls * 90 / 245;
+    for (let i = -24; i <= 24; i += 2) { line([new THREE.Vector3(i, 0, -14), new THREE.Vector3(i, 0, 10)], faintMat);
+      if (i >= -14 && i <= 10) line([new THREE.Vector3(-24, 0, i), new THREE.Vector3(24, 0, i)], faintMat); }
+    const mx = 5.0;
+    const mast = new THREE.CylinderGeometry(0.1, 0.4, 2.4, 4, 1, true); mast.translate(mx, 1.2, 0); solid(mast);
+    const top = new THREE.CylinderGeometry(0.2, 0.2, 0.28, 8); top.translate(mx, 2.54, 0); solid(top);
+    const zep = ship(Ls); zep.rotation.y = Math.PI; zep.position.set(mx - 1.2 - Ls / 2, H, 0);
+    const nose = new THREE.Vector3(mx - 1.2 - 0.05, H - 0.18, 0);
+    const ropeMat = new THREE.LineBasicMaterial({ color: INK });
+    const ropes = [1, -1].map((side, i) => {
+      const end = new THREE.Vector3(nose.x - 0.4, 0.01, side * 2.2);
+      const c = new THREE.QuadraticBezierCurve3(nose.clone().add(new THREE.Vector3(0, 0, side * 0.08)),
+        new THREE.Vector3(nose.x - 0.1, H * 0.35, side * 0.7), end);
+      const pts = c.getPoints(60), geo = new THREE.BufferGeometry().setFromPoints(pts);
+      scene.add(new THREE.Line(geo, ropeMat)); geo.setDrawRange(0, 0);
+      const men = [], hand = new THREE.MeshLambertMaterial({ color: INK, transparent: true, opacity: 0 });
+      for (let k = 0; k < 8; k++) men.push(pawnAt(end.x - 0.4 - k * 0.38, end.z + side * (0.1 + k * 0.07), hand, 1.0));
+      const pull = new THREE.BufferGeometry().setFromPoints([end, new THREE.Vector3(end.x - 3.2, 0.25, end.z + side * 0.55)]);
+      const pm = new THREE.LineBasicMaterial({ color: INK, transparent: true, opacity: 0 });
+      scene.add(new THREE.Line(pull, pm));
+      return { geo, n: pts.length, hand, pm, t0: 0.08 + i * 0.32 };
+    });
+    label("MOORING LINES", new THREE.Vector3(nose.x - 3.6, H * 0.55, 0), 0.24, "#5F5749", 400);
+    label("295 FT", new THREE.Vector3(mx + 0.5, H * 0.92, -0.2), 0.26, "#5F5749", 400);
+    line([new THREE.Vector3(mx + 0.35, 0.02, 0), new THREE.Vector3(mx + 0.35, H - 0.2, 0)], faintMat);
+    const c21 = label("7:21 P.M.", new THREE.Vector3(-3.4, H + 1.9, 0), 0.5);
+    const c25 = label("7:25 P.M.", new THREE.Vector3(-3.4, H + 1.9, 0), 0.5, "#C8452F");
+    const dt = label("+ 4 MINUTES", new THREE.Vector3(-3.35, H + 1.35, 0), 0.26, "#5F5749", 400);
+    return function render(t) {
+      const k = ease(t / 2.1);
+      camera.position.set(9.5 - 1.5 * k, 1.7 + 0.3 * k, 14.5 - 1.0 * k);
+      camera.lookAt(0.6 - 0.4 * k, 2.7, 0);
+      ropes.forEach(r => { r.geo.setDrawRange(0, Math.max(0, Math.round(r.n * ramp(t, r.t0, r.t0 + 0.45))));
+        r.hand.opacity = ramp(t, r.t0 + 0.4, r.t0 + 0.7); r.pm.opacity = 0.8 * ramp(t, r.t0 + 0.5, r.t0 + 0.75); });
+      const sw = ramp(t, 1.3, 1.6);
+      fade(c21, 1 - sw); fade(c25, sw); fade(dt, ramp(t, 1.45, 1.75));
+      renderer.render(scene, camera);
+    };
+  }
+
+  if (show === "tank") {
+    // Werner Franz, 14: a water tank above him split and put out the fire around him; he walked away unhurt.
+    // A reconstruction: where in the ship he stood is not drawn.
+    for (let i = -6; i <= 6; i++) line([new THREE.Vector3(i * 0.7, 0, -3), new THREE.Vector3(i * 0.7, 0, 3)], faintMat);
+    for (let i = -4; i <= 4; i++) line([new THREE.Vector3(-4.2, 0, i * 0.7), new THREE.Vector3(4.2, 0, i * 0.7)], faintMat);
+    // girders behind: a lattice of ink
+    for (let i = -4; i <= 4; i++) { const x = i * 1.1;
+      line([new THREE.Vector3(x, 0, -1.6), new THREE.Vector3(x, 4.2, -1.6)], faintMat);
+      line([new THREE.Vector3(x, 0, -1.6), new THREE.Vector3(x + 1.1, 2.1, -1.6)], faintMat);
+      line([new THREE.Vector3(x + 1.1, 2.1, -1.6), new THREE.Vector3(x, 4.2, -1.6)], faintMat); }
+    line([new THREE.Vector3(-4.4, 4.2, -1.6), new THREE.Vector3(4.4, 4.2, -1.6)], inkMat);
+    const boy = pawnAt(0, 0, new THREE.MeshLambertMaterial({ color: INK }), 2.2);
+    // the tank: a horizontal cylinder in two halves that open
+    const halves = [0, 1].map(i => {
+      const geo = new THREE.CylinderGeometry(0.55, 0.55, 1.6, 28, 1, false, i * Math.PI, Math.PI); geo.rotateZ(Math.PI / 2);
+      const g = new THREE.Group(); const m = new THREE.Mesh(geo, paperMat()); g.add(m);
+      g.add(new THREE.LineSegments(new THREE.EdgesGeometry(geo, 30), inkMat)); g.position.set(0, 2.9, 0); scene.add(g); return g; });
+    const bracket = line([new THREE.Vector3(-0.9, 3.5, 0), new THREE.Vector3(-0.9, 4.2, -1.6)], inkMat);
+    line([new THREE.Vector3(0.9, 3.5, 0), new THREE.Vector3(0.9, 4.2, -1.6)], inkMat);
+    label("WATER TANK", new THREE.Vector3(1.05, 3.35, 0), 0.26);
+    const name = label("WERNER FRANZ, 14", new THREE.Vector3(1.15, 0.75, 0.2), 0.24, "#5F5749", 400);
+    // fire around him: red glows that go out under the water
+    const fires = []; for (let i = 0; i < 7; i++) { const a = i / 7 * Math.PI * 2;
+      const s = glowSprite("200,69,47"); s.position.set(Math.cos(a) * 1.0, 0.35 + 0.25 * (i % 3), Math.sin(a) * 0.7); fires.push({ s, ph: i * 1.7 }); }
+    // water: short ink strokes falling from the split
+    const N = 140, wpos = new Float32Array(N * 6), seeds = [];
+    let a = 3; const rnd = () => (a = (a * 16807) % 2147483647) / 2147483647;
+    for (let i = 0; i < N; i++) seeds.push([(rnd() - 0.5) * 1.5, (rnd() - 0.5) * 0.9, rnd()]);
+    const wgeo = new THREE.BufferGeometry(); wgeo.setAttribute("position", new THREE.BufferAttribute(wpos, 3));
+    const wmat = new THREE.LineBasicMaterial({ color: 0x5F5749, transparent: true, opacity: 0 });
+    scene.add(new THREE.LineSegments(wgeo, wmat));
+    const pool = new THREE.Mesh(new THREE.CircleGeometry(1.3, 48), new THREE.MeshBasicMaterial({ color: 0x8d8473, transparent: true, opacity: 0, depthWrite: false }));
+    pool.rotation.x = -Math.PI / 2; pool.position.y = 0.01; scene.add(pool);
+    const T0 = 1.1;
+    return function render(t) {
+      const k = ease(t / 4.1);
+      camera.position.set(-2.2 + 1.6 * k, 2.3 + 0.2 * k, 7.4 - 0.6 * k);
+      camera.lookAt(0.2 * k, 1.6, 0);
+      const open = ramp(t, T0, T0 + 0.35);
+      halves[0].rotation.x = -0.5 * open; halves[1].rotation.x = 0.5 * open;
+      halves[0].position.z = -0.12 * open; halves[1].position.z = 0.12 * open;
+      const wet = ramp(t, T0 + 0.35, T0 + 1.3);
+      fires.forEach(f => { const flick = 0.85 + 0.15 * Math.sin(t * 17 + f.ph);
+        f.s.material.opacity = ramp(t, 0.0, 0.4) * (1 - wet) * flick; f.s.scale.setScalar((0.9 + 0.3 * Math.sin(t * 9 + f.ph)) * (1 - 0.6 * wet)); });
+      for (let i = 0; i < N; i++) { const [x, z, ph] = seeds[i]; const u = ((t - T0) * 1.6 + ph) % 1;
+        const y = 2.6 - u * 2.6, on = t > T0 + ph * 0.25 ? 1 : 0;
+        wpos.set([x * (0.6 + u), y * on, z * (0.6 + u), x * (0.6 + u), (y + 0.22) * on, z * (0.6 + u)], i * 6); }
+      wgeo.attributes.position.needsUpdate = true;
+      wmat.opacity = 0.8 * ramp(t, T0, T0 + 0.2) * (1 - ramp(t, 3.0, 3.6));
+      pool.material.opacity = 0.25 * ramp(t, T0 + 0.4, T0 + 1.2);
+      boy.position.x = 1.6 * ramp(t, 2.6, 4.1); name.position.x = 1.15 + boy.position.x;
+      renderer.render(scene, camera);
+    };
+  }
+
+  if (show === "theories") {
+    // Three explanations, in the order the narration names them; none is shown as the answer.
+    for (let i = -12; i <= 12; i++) line([new THREE.Vector3(i * 1.2, -3.2, -6), new THREE.Vector3(i * 1.2, -3.2, 6)], faintMat);
+    const zep = ship(12), u = zep.userData;
+    const tags = [
+      ["SABOTAGE?", null, new THREE.Vector3(-3.2, 3.1, 0)],
+      ["A SNAPPED WIRE?", 0.78, new THREE.Vector3(1.4, 3.1, 0)],
+      ["THE PAINT ON THE SKIN?", 0.45, new THREE.Vector3(-1.6, -2.6, 0)],
+    ].map(([txt, x, pos], i) => {
+      const lab = label(txt, pos, 0.42); fade(lab, 0);
+      let lead = null, mark = null;
+      if (x !== null) {
+        const up = i === 1 ? 1 : -1, p = new THREE.Vector3(u.X(x), up * u.hullR(x) * u.R, 0);
+        const lm = new THREE.LineBasicMaterial({ color: RED, transparent: true, opacity: 0 });
+        lead = new THREE.Line(new THREE.BufferGeometry().setFromPoints([p, new THREE.Vector3(pos.x + 0.2, pos.y - up * 0.28, 0)]), lm);
+        lead.renderOrder = 11; lm.depthTest = false; zep.add(lead);
+        mark = new THREE.Mesh(new THREE.SphereGeometry(0.1, 14, 10), new THREE.MeshBasicMaterial({ color: RED, transparent: true, opacity: 0, depthTest: false }));
+        mark.position.copy(p); mark.renderOrder = 11; zep.add(mark);
+      }
+      return { lab, lead, mark, t0: 0.25 + i * 1.25 };
+    });
+    // the skin: a red ring band along the hull for the paint theory
+    const band = []; for (let j = 0; j < 7; j++) { const x = 0.3 + j * 0.05, pts = [];
+      for (let q = 0; q <= 64; q++) { const a = q / 64 * Math.PI * 2; pts.push(new THREE.Vector3(u.X(x), Math.cos(a) * u.hullR(x) * u.R * 1.01, Math.sin(a) * u.hullR(x) * u.R * 1.01)); }
+      const m = new THREE.LineBasicMaterial({ color: RED, transparent: true, opacity: 0 }); zep.add(new THREE.Line(new THREE.BufferGeometry().setFromPoints(pts), m)); band.push(m); }
+    return function render(t) {
+      const k = ease(t / 4.2);
+      zep.rotation.y = -0.35 + 0.25 * k; zep.rotation.x = 0.06;
+      camera.position.set(0.4, 1.4 - 0.3 * k, 15.5 - 1.5 * k); camera.lookAt(0, 0.2, 0);
+      tags.forEach(g => { const v = ramp(t, g.t0, g.t0 + 0.35); fade(g.lab, v);
+        if (g.lead) { g.lead.material.opacity = v; g.mark.material.opacity = v; } });
+      const pv = ramp(t, tags[2].t0, tags[2].t0 + 0.5); band.forEach(m => m.opacity = 0.9 * pv);
+      renderer.render(scene, camera);
+    };
+  }
   throw new Error("unknown show " + show);
 }
