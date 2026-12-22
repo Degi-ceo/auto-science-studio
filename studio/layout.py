@@ -23,6 +23,13 @@ BESIDE_TEXT_W = 700  # px: the widest text block beside a small element, cut to 
 CHAR_W = 0.55        # average glyph width as a share of the font size (Inter / Source Serif)
 LINE_H = 1.25
 
+# On a wide frame a picture alone in its zone must dominate it (longform_test_atlantic_cable: prints at a
+# third of the width read as small objects on a dark table). The floor is a share of the safe frame's width
+# OR of its height, whichever the picture's shape lets it reach; the source strip stays under it.
+PICTURE_KINDS = ("print", "footage", "cutout")
+MIN_PICTURE = {"center": (0.55, 0.78), "grid_2x1_a": (0.42, 0.58), "grid_2x1_b": (0.42, 0.58)}
+
+
 # Zone boxes as fractions of the safe frame: (x0, y0, x1, y1). Grids and the sidebar follow the
 # orientation, so one storyboard reads the same way on a tall and on a wide frame: a 2-up grid is side
 # by side on 16:9 and stacked on 9:16.
@@ -242,6 +249,22 @@ class Change:
     on: str
     place: dict | None = None
     text: str | None = None
+
+
+def too_small(spec: dict, place: dict, look: Look, geo: Geometry) -> str | None:
+    """Why a picture placed by `spec` is too small for a wide frame, or None. Only zones with a floor count;
+    a 3-up grid, a sidebar or a picture beside another is small on purpose."""
+    spec = for_orientation(spec, geo.orientation)
+    if geo.orientation != "landscape" or spec.get("zone") not in MIN_PICTURE:
+        return None
+    l, t, r, b = geo.safe
+    w = place["w"] * geo.width
+    share_w, share_h = w / (r - l), body_h(w, look) / (b - t)
+    min_w, min_h = MIN_PICTURE[spec["zone"]]
+    if share_w >= min_w - 1e-3 or share_h >= min_h - 1e-3:
+        return None
+    return (f"is {share_w:.0%} of the safe width and {share_h:.0%} of its height in zone '{spec['zone']}'; "
+            f"a picture there needs {min_w:.0%} of the width or {min_h:.0%} of the height: raise its scale")
 
 
 def check_overlaps(changes: list[Change], homes: dict[str, dict], looks: dict[str, Look],

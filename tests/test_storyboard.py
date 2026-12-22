@@ -616,3 +616,74 @@ def test_a_caption_moves_off_a_label_written_under_an_element():
     assert moved.get("y") not in (None, storyboard.CAPTION_Y)
     del spans[label[0]]
     assert "y" not in storyboard.place_captions([dict(page)], still, spans, geo)[0]
+
+
+# --- stillness against studio/watch.py (PLAN §10, 2026-12-18) -------------------------------------------------
+def _held_hook(first: str) -> dict:
+    """The hook shows one thing and does nothing else until the cut."""
+    board = copy.deepcopy(BOARD)
+    board["beats"][0]["actions"] = [{"at": "1:Can", "do": "enter", "on": first, "dur": 0},
+                                    {"at": "1:baby", "do": "pull", "on": "table", "dur": 300}]  # then 3.4 s of nothing
+    if first == "marks":
+        board["opening"]["camera"] = {"on": "table"}
+        board["cast"] = [el for el in board["cast"] if el["id"] != "photo"]
+        board["beats"][1]["actions"] = [a for a in board["beats"][1]["actions"]
+                                        if a.get("on") != "photo" and a["do"] not in ("count",)
+                                        and not (a["do"] == "enter" and a.get("on") == "marks")]
+    return board
+
+
+def _compile_or_errors(board):
+    try:
+        _compile(board)
+        return []
+    except StoryboardError as e:
+        return e.errors
+
+
+def test_the_still_limit_follows_watch_where_only_texts_are_on_the_table():
+    hold = None
+    assert storyboard.MAX_BARE_STILL_MS < storyboard.MAX_STILL_MS
+    pictured = _compile_or_errors(_held_hook("photo"))
+    bare = _compile_or_errors(_held_hook("marks"))
+    assert not any("nothing changes" in e for e in pictured), pictured
+    assert any("nothing changes" in e and "with only texts on the table" in e for e in bare), (bare, hold)
+
+
+def test_the_compilers_frozen_limit_is_watchs():
+    from studio import config, watch
+    assert watch.FROZEN_MIN_S == config.FROZEN_MIN_S
+    assert storyboard.MAX_BARE_STILL_MS < watch.FROZEN_MIN_S * 1000
+
+
+def test_a_still_is_not_a_change_on_screen():
+    board = copy.deepcopy(BOARD)
+    board["beats"][0]["actions"] = [{"at": "1:Can", "do": "enter", "on": "photo", "dur": 0},
+                                    {"at": "1:Can", "do": "still", "dur": 3000}]
+    board["opening"]["camera"] = {"on": "table"}
+    board["cast"][0] = {**board["cast"][0], "kind": "label", "text": "AXOLOTL"}
+    board["cast"][0].pop("source"); board["cast"][0].pop("caption")
+    assert any("nothing changes" in e for e in _compile_or_errors(board))
+
+
+def _label_push(zoom: float) -> dict:
+    board = copy.deepcopy(BOARD)
+    board["opening"]["camera"] = {"on": "table"}
+    board["cast"][0] = {**board["cast"][0], "kind": "label", "text": "AXOLOTL"}
+    board["cast"][0].pop("source"); board["cast"][0].pop("caption")
+    board["beats"][0]["actions"] = [{"at": "1:Can", "do": "enter", "on": "photo", "dur": 0},
+                                    {"at": "1:baby", "do": "push", "on": "photo", "zoom": zoom, "dur": 300}]
+    return board
+
+
+def test_a_push_on_a_label_leans_in_on_the_table_instead_of_filling_the_frame():
+    """longform_test_atlantic_cable: push zoom 1.15 on a name filled the frame with it and cut the other name."""
+    board = _why(_label_push(1.08))
+    world, errors = storyboard.check(board, SCRIPT)
+    assert errors == []
+    words = align.script_words(SCRIPT)
+    tl = storyboard.compile_timeline(board, world, SCRIPT, words, {"photo": PHOTO}, align.estimate_words(words),
+                                     None, True, None, bare_still_ms=None, text_only_ms=None)[0]
+    push = [c for c in tl["camera"] if not c["cut"]][0]
+    assert push["scale"] == pytest.approx(1.08)
+    assert any("push on 'photo'" in e and "off the frame" in e for e in _compile_or_errors(_label_push(4)))

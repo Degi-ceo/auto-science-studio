@@ -1,0 +1,133 @@
+{
+  "blocks": [
+    {
+      "id": 1,
+      "chapter": "The cable goes dead",
+      "narration": "The trouble had a name. Two names, in fact. William Thomson, the careful physicist. And Wildman Whitehouse, the chief electrician.",
+      "claims": [
+        {
+          "text": "Operation of the 1858 cable was plagued by conflict between Thomson and Whitehouse.",
+          "source_id": "wiki_cable",
+          "quote": "Operation of the 1858 cable was plagued by conflict between two of the project's senior members –  Thomson and Whitehouse."
+        }
+      ]
+    },
+    {
+      "id": 2,
+      "chapter": "The cable goes dead",
+      "narration": "Thomson wanted a better way to read a weak signal. He built one: a mirror galvanometer.",
+      "claims": [
+        {
+          "text": "After the 1857 voyage Thomson realised a better method of detecting the signal was needed.",
+          "source_id": "wiki_cable",
+          "quote": "After his experience on the 1857 voyage, Thomson realised that a better method of detecting the telegraph signal was required."
+        }
+      ]
+    },
+    {
+      "id": 3,
+      "chapter": "The cable goes dead",
+      "narration": "Whitehouse did the opposite. He tried to drive up to 2,000 volts through the cable.",
+      "claims": [
+        {
+          "text": "Whitehouse repeatedly tried to drive up to 2,000 volts through the cable, which damaged its insulation.",
+          "source_id": "wiki_cable",
+          "quote": "The effects of the cable's poor handling and design, and Whitehouse's repeated attempts to drive up to 2,000 volts through the cable, compromised the cable's insulation."
+        }
+      ]
+    },
+    {
+      "id": 4,
+      "chapter": "The cable goes dead",
+      "narration": "The signs were there from the start. The confirmation copy of the Queen's message took 16 hours to come back to Valentia.",
+      "claims": [
+        {
+          "text": "The confirmation copy of the Queen's message took 16 hours to reach Whitehouse in Valentia.",
+          "source_id": "wiki_cable",
+          "quote": "it took 16 hours for the confirmation copy to be transmitted back to Whitehouse in Valentia."
+        }
+      ]
+    },
+    {
+      "id": 5,
+      "chapter": "The cable goes dead",
+      "narration": "The weakest stretch was near Ireland, where the old 1857 cable had been spliced in.",
+      "claims": [
+        {
+          "text": "The cable near Ireland consisted of the old 1857 cable, spliced in and poorly made.",
+          "source_id": "wiki_cable",
+          "quote": "The cable was particularly vulnerable in the first hundred miles from Ireland, consisting of the old 1857 cable that was spliced into the new lay and known to be poorly manufactured."
+        }
+      ]
+    },
+    {
+      "id": 6,
+      "chapter": "The cable goes dead",
+      "narration": "In September 1858, the insulation gave way, and the cable went dead.",
+      "claims": [
+        {
+          "text": "In September 1858 the cable failed altogether.",
+          "source_id": "wiki_cable",
+          "quote": "In September 1858, after several days of progressive deterioration of the insulation, the cable failed altogether."
+        }
+      ]
+    },
+    {
+      "id": 7,
+      "chapter": "The cable goes dead",
+      "narration": "In all, 732 messages had passed. Then silence.",
+      "claims": [
+        {
+          "text": "A total of 732 messages were passed before the cable failed.",
+          "source_id": "wiki_cable",
+          "quote": "A total of 732 messages were passed before the cable failed."
+        }
+      ]
+    },
+    {
+      "id": 8,
+      "chapter": "The cable goes dead",
+      "narration": "The next try came in 1865, with better material and a new ship: the giant Great Eastern.",
+      "claims": [
+        {
+          "text": "The second cable was laid in 1865 with improved material.",
+          "source_id": "wiki_cable",
+          "quote": "The second cable was laid in 1865 with improved material."
+        },
+        {
+          "text": "A painting shows the steamship Great Eastern laying the first successful Atlantic cable.",
+          "source_id": "commons_great_eastern"
+        }
+      ]
+    },
+    {
+      "id": 9,
+      "chapter": "The cable goes dead",
+      "narration": "Her iron tanks held 2,300 nautical miles of cable. On 15 July 1865 she sailed for Ireland.",
+      "claims": [
+        {
+          "text": "Great Eastern's tanks held 2,300 nautical miles of cable.",
+          "source_id": "wiki_cable",
+          "quote": "Her immense hull was fitted with three iron tanks for the reception of 2,300 nautical miles (4,300 km) of cable"
+        },
+        {
+          "text": "Great Eastern left the Nore for Valentia Island on 15 July 1865.",
+          "source_id": "wiki_cable",
+          "quote": "At noon on 15 July 1865, Great Eastern left the Nore for Foilhommerum Bay, Valentia Island"
+        }
+      ]
+    },
+    {
+      "id": 10,
+      "chapter": "The cable goes dead",
+      "narration": "On 2 August, after 1,062 nautical miles, the cable snapped near the stern, and the end was lost.",
+      "claims": [
+        {
+          "text": "On 2 August, after 1,062 nautical miles, the cable snapped near the stern and the end was lost.",
+          "source_id": "wiki_cable",
+          "quote": "This attempt failed on 2 August when, after 1,062 nautical miles (1,967 km) had been paid out, the cable snapped near the stern of the ship, and the end was lost."
+        }
+      ]
+    }
+  ]
+}

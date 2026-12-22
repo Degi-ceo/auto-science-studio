@@ -46,6 +46,7 @@ FORMATS = {
 
 # Script length limits live in domains/<id>.json (PLAN_v5 3).
 STAMP_MAX_CHARS = 12
+FROZEN_MIN_S = 2.5   # studio/watch.py: a picture unchanged this long is frozen; the compiler keeps every gap under it
 MAX_PUNCH = 1  # the hard punch-in is kept for the one surprise of an episode
 VIDEO_EXTENSIONS = (".mp4", ".mov", ".webm", ".m4v", ".wmv", ".avi", ".ogv")
 

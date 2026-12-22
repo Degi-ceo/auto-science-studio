@@ -403,6 +403,7 @@ reguły i kompilator: `studio/storyboard.py`, testy: `tests/test_storyboard.py`.
 | Europe PMC pliki rycin | działa | `.../rest/{PMCID}/supplementaryFiles?includeInlineImage=true` zwraca ZIP z plikami `.jpg` rycin (ok. 3 MB, odpowiedź trwa do ~60 s → `timeout=180`) |
 | Model Whisper | działa | `huggingface.co` przekierowuje na `us.aws.cdn.hf.co` (oba dozwolone) |
 | Model `rembg` (u2net, 176 MB) | działa | pobierany z `github.com` |
+| Głos Kokoro (`kokoro-v1.0.int8.onnx` 92 MB, `voices-v1.0.bin` 28 MB) | działa (2026-12-18) | wydanie `model-files-v1.0` w `github.com/thewh1teagle/kokoro-onnx`, pakiet `kokoro-onnx` z PyPI; do `.cache/kokoro/` |
 | npm, PyPI | działa | |
 | The Met (`collectionapi.metmuseum.org`, `images.metmuseum.org`) | dozwolone (zgoda użytkownika 2026-12-16, PR 3) | `studio/sources/met.py` (wyszukiwanie `/v1.1/search`, bo `/v1/search` = 410 od 2026-10-01): tylko obiekty `isPublicDomain: true` z `primaryImage` (CC0). Zawsze oryginał `primaryImage`, skalowany lokalnie do 2400 px (Pillow) przed zapisem w cache. Cache `.cache/met/` |
 | Pexels (`api.pexels.com`, `images.pexels.com`, `videos.pexels.com`) | dozwolone, opcjonalnie (zgoda użytkownika 2026-12-16, PR 3) | tylko gdy `PEXELS_API_KEY` jest w `.env` (nagłówek `Authorization`, nigdy w URL ani w logach). `studio/sources/pexels.py`, cache `.cache/pexels/`. Licencja „Pexels License” (klasa „Pexels”), wyłącznie w domenach z `allow_stock_broll: true` (essay). Hosty mogą jeszcze nie być w allowliście środowiska: zablokowany = pytaj użytkownika |
@@ -1264,6 +1265,461 @@ Plan v5 zamknięty. Dalej punkty z §12/§13, które nie wymagają kredytów ani
     rangę z deklaracji źródła (`tier` w `episode.json`), nie z adresu: Mackay (1841) opisuje wydarzenia z lat 30.
     XVII w. z drugiej ręki, więc pozostaje `secondary`, choć to stara książka. Adapter takiego hosta nie może
     wnioskować `primary`; domyślną rangę z adresu ma dziś tylko Wikipedia (zawsze `secondary`).
+- 2026-12-17 — **Test `long_16x9` na zamrożonym silniku (`longform_test_atlantic_cable`): twardy błąd w `assemble`,
+  build zatrzymany, silnik bez zmian.** 4 rozdziały, 684 słowa, `--draft`, 0 kredytów.
+  - **Błąd blokujący (nie łatany):** `assemble._join_video` robi cięcie (`transition_in: none`) w filmie, który ma
+    też xfade, jako `xfade` 1 ms z `offset = start_s` rozdziału. To dokładnie koniec dotychczasowego łańcucha, a
+    ffmpeg 6.1.1 przy `offset + duration` choćby o ułamek klatki dalej niż koniec pierwszego wejścia po cichu pomija
+    drugie wejście. Wynik: `final_long_16x9_draft.mp4` ma 189,67 s zamiast 258,6 s, brak całego ch04, a `assemble`
+    zgłasza 258,6 s, wpisuje ch04 do `chapters_yt.txt` (3:10) i kończy kodem 0 (cichy błąd). Granica ch02→ch03 przeszła
+    przypadkiem zaokrąglenia. Odtworzenie bez silnika: dwa klipy testsrc 2 s + 1 s, `xfade=duration=0.001:offset=2.000`
+    (i 1.999) → wynik 2,0 s; `offset=1.95` → 2,97 s. Propozycja poprawki (czeka na zgodę): cięcia łączyć `concat`
+    (lub `trim` + `concat` po xfade), a po złożeniu porównać długość pliku z `place()` i przy różnicy > 1 klatki
+    kończyć błędem.
+  - `subtitles.srt`: ostatnia strona napisów ch01 (62,402–63,032 s) nachodzi na pierwszą ch02 (od 62,767 s) o 265 ms
+    na granicy xfade; `srt()` nie przycina stron do `start_s` następnego rozdziału.
+  - `map_route` w 16:9 (strefa `center`): mapa wyrenderowana zbyt blisko — widać tylko Nowofundlandię, trasa wychodzi
+    za prawą krawędź, Irlandii nie widać w ogóle (ch01 i ch02). `timeline_bar` w `center` rysuje się w lewej
+    trzeciej części kadru.
+  - Bez `voiceover` szkic nie jest normalizowany (−18,9 LUFS; `voiced=False`, zgodnie z kodem); `watch` pomija wtedy
+    głośność i ciszę, ale zgłasza 15 „zamrożeń” 2,5–3,5 s (etykiety i karty bez ruchu kamery).
+- 2026-12-17 — **Poprawki silnika po teście `long_16x9` (PR #6, odblokowane przez Kamila).** Build `--draft`
+  `longform_test_atlantic_cable` po poprawkach: 4 rozdziały wyrenderowane od nowa (1177 s) + assemble 98 s = 1275 s,
+  0 kredytów. Plik końcowy: wideo i audio po 258,600 s (plan 258,6 s), ch04 obecny, `subtitles.srt` 287 stron bez nakładek,
+  `chapters_yt.txt` 0:00 / 1:03 / 2:08 / 3:10, `studio.package` OK.
+  - `assemble`: cięcia (`transition_in: none`) łączone `concat` w grafie filtrów (`video_graph`), `xfade` tylko przy
+    przenikaniu; same cięcia nadal przez concat demuxer bez kodowania. Po złożeniu `check_length` (ffprobe, osobno wideo
+    i audio, plan ± 0,25 s): rozbieżność to `AudioError` i kod ≠ 0 (pośredni `picture.mp4` sprawdzany tylko pod kątem
+    wideo). Test regresji z prawdziwym ffmpeg: ch01 --xfade--> ch02 --cut--> ch03 --cut--> ch04 (stary kod gubił 1,9 s).
+  - `srt_cues`: ostatnia strona rozdziału kończy się 30 ms (`SRT_GAP_MS`) przed pierwszą stroną następnego.
+  - Mapa ucięta w ch01/ch02 to **nie był błąd `geo.py`**: po `push` na rycinę kamera zostawała przybliżona (2×, 2,7×)
+    przez cięcie, a mapa wchodziła pod to zbliżenie. Kompilator śledzi teraz, na czym stoi kamera: cięcie bez własnej
+    kamery, gdy przybliżony element już zszedł, wraca na stół; wejście nowego elementu pod takie zbliżenie bez cięcia
+    to błąd z podpowiedzią. W axolotl, south_sea i tulips tor kamery bez zmian. Osobno `geo.PAD` 0,22 → 0,3, żeby
+    nazwa Trinity Bay mieściła się nad punktem (wcześniej leżała na linii trasy).
+  - `timeline_bar`: wbrew poprzedniemu wpisowi jest wyśrodkowany (arkusz `watch` 171,5–175,5 s, kamera scale 1);
+    „lewa trzecia” była złym odczytem klatki w trakcie rysowania osi. Dodany test, że w 16:9 stoi w środku bezpiecznego kadru.
+  - Ryciny w 16:9: `layout.too_small` — `print`/`footage`/`cutout` sam w strefie `center` musi zająć ≥ 55% szerokości
+    albo ≥ 78% wysokości bezpiecznego kadru, w `grid_2x1_*` ≥ 42% / 58%; inaczej błąd kompilacji. Storyboardy testu bez
+    `scale` < 1 (ryciny teraz 57–60% szerokości zamiast 39–53%), axolotl w 16:9 bez `scale 0.8` na zdjęciu.
+    Wykres (`chart`) w `grid_2x1_a` nadal mały, słupek 0,1 ledwie widoczny — poza tą regułą, do decyzji.
+  - Fakty: ch02 claim bez „12 August” (cytat ma tylko 10 August), ch04 cytat rozszerzony o „on the 1858 cable”.
+  - Zamrożenia (progi `watch.py` bez zmian): 16 alertów na pełnych 258,6 s. Wszystkie przy kamerze scale 1 bez ruchu,
+    beat `camera_drift: subtle`; w kadrze same etykiety (9), mapa (2), wykres (3), plansza tytułowa (1), etykiety + wykres (1);
+    odstęp między zmianami 2,8–10,8 s. To prawdziwe bezruchy, nie artefakt pomiaru: `subtle` to ≤ 1,5% przybliżenia
+    gasnące wykładniczo (5 s), po ~2 s to ułamek piksela na 0,5 s. Przyczyna systemowa: kompilator dopuszcza 4 s bez
+    zmiany (`MAX_STILL_MS`), a `watch` zgłasza od 2,5 s. Rekomendacja (niewdrożona): w `long_16x9` beaty z samym tekstem
+    lub danymi domyślnie `camera_drift: glide` i `MAX_STILL_MS` zrównane z `FROZEN_MIN_S`, a rysowanie wykresu/mapy
+    rozciągnięte na całą frazę.
+
+- **2026-12-18 — PR #6: lektor, glide i limit bezruchu równy `watch` (`longform_test_atlantic_cable`).**
+  - Lektor: ElevenLabs, głos Will (`bIHbv24MWmeRgasZH58o`), model `eleven_v4`, 4 rozdziały (66,8 / 70,6 / 70,0 /
+    75,5 s) za zgodą Kamila; koszt 1 931 kredytów (0,5 kredytu za znak, nie 1 jak w moim szacunku). Pliki
+    `chapters/*/voiceover.mp3` są poza repo (`.gitignore`). Wyrównanie Whispera 95–97% słów.
+  - Pomiar przed zmianą: na beacie z samą etykietą średnia różnica miniatur `watch` w 0,5 s to 0,20 przy `subtle`
+    i 0,28 przy `glide`; próg zamrożenia to 0,6. Sam `glide` nie wystarcza — bramką jest limit bezruchu.
+  - `config.FROZEN_MIN_S = 2.5` wspólne dla `watch.py` i kompilatora. Gdy na stole są tylko teksty lub dane (bez
+    `print`/`footage`/`cutout`/`drawing`), przerwa bez zmiany musi być < 2,5 s (`MAX_BARE_STILL_MS`); z obrazem
+    zostaje 4 s (`MAX_STILL_MS`), bo szczegółowe ryciny `south_sea` przeszły `watch` z przerwami 2,6–3,6 s.
+    `still` liczy się jako zmiana tylko w chwili startu (wcześniej cały czas trwania). `draft_storyboard` kompiluje
+    luźno (`bare_still_ms=None`, jak `empty_limit_ms=None`) i wypisuje przerwy do poprawienia jako `[draft]`.
+  - `glide` domyślny w kadrze poziomym dla beatów bez obrazu i bez własnego `camera_drift`; w 9:16 bez zmian.
+  - Najazd (`push`) na etykietę wypełniał kadr jednym napisem (zoom liczony od dopasowania elementu do kadru)
+    i ucinał drugi napis w siatce 2×1 — w arkuszach wyglądało to jak mechaniczne pompowanie. Teraz `push` na
+    `label` (`LEAN_KINDS`) to przybliżenie bieżącego kadru o `zoom` (zalecane 1,08), środek przesunięty
+    najwyżej w pół drogi do etykiety, o ile wszystkie elementy zostają w kadrze; inaczej błąd. Szkic
+    `draft_storyboard` (mikro-push 1,15) dostaje to samo zachowanie. Zmiana znaczenia pola `zoom` dla etykiet.
+  - Plansza tytułowa: tylko `enter`/`exit`; długie wejście (`dur` 2000) wypełnia limit w kompilatorze, ale
+    animacja wygasa wcześniej — w ch02 `watch` zgłosił 2,5 s. Plansza schodzi teraz wcześniej (na „failure”).
+    Kompilator liczy zmianę przez cały `dur` akcji, a obraz zmienia się głównie na początku krzywej; tak samo
+    rysowanie wykresu: słupek 0,1 obok 8 przez połowę `draw` jest niewidoczny. Wykres w ch04 wypełnia kadr
+    (`push` zoom 1,0), słupki rosną od „about 0.1” do „1866”.
+  - Napisy: Whisper daje nakładające się o kilka ms słowa wewnątrz rozdziału; `srt_cues` obcina każdą stronę
+    `SRT_GAP_MS` przed następną (wcześniej tylko na granicy rozdziałów).
+  - Storyboardy `longform_test` przepisane pod prawdziwe czasy głosu, `tulips` poprawione w 5 miejscach
+    (przerwy 2,7–3,7 s z samymi tekstami).
+  - Wynik: film 282,1 s (z głosem; szkic bez głosu 258,6 s), −14,0 LUFS, true peak −2,0 dBTP, 289 stron napisów bez
+    nakładania, rozdziały 0:00 / 1:06 / 2:17 / 3:27. `watch --continuous`: 0 zamrożeń (szkic bez zmian: 16; po
+    pierwszym przepisaniu storyboardów: 3 — plansza ch02, wykres ch04 dwa razy; potem 1 — sama etykieta
+    „732 messages” w ch03, teraz etykieta pod wycinanką kabla z najazdem). Muzyka nadal tymczasowa (z `tulips`).
+
+### 2026-12-18 — Preset `blackfiles`: opcjonalny backend 3D w Blenderze (gałąź `feat/blackfiles-blender`)
+- Prośba Kamila: styl „3D documentary” z filmu referencyjnego (archiwum w ciemnej przestrzeni 3D, jeden czerwony
+  akcent, lektor, 4 warstwy dźwięku, `audit_scene` przed renderem, arkusz stillsów, 4 miniatury). Gałąź od końca
+  PR #6 (`test/longform-16x9`, b40959d), bo PR #6 nie jest zmergowany.
+- Środowisko: 4 CPU, 15 GB RAM, bez GPU. Blender 4.0.2 z apt (`blender`, `libegl1`, `libgl1-mesa-dri`,
+  `libglx-mesa0`, `libegl-mesa0`) i `espeak-ng` (szkicowy głos, lokalnie). Bez nowych hostów w §5: wszystko z
+  repozytoriów apt. Poly Haven / blender.org niepotrzebne (modele proceduralne, Blender z apt).
+- Benchmark (1 klatka, prosta scena): Workbench 0,87 s (720p) / 1,42 s (1080p); EEVEE 2,95 / 4,77 s (z kompilacją
+  shaderów); Cycles 16 spp 10,1 / 21,6 s (bez OIDN w tej kompilacji). Animacja 24 kl.: EEVEE 720p 1,84 s/kl.,
+  1080p 3,74 s/kl.; Cycles 720p 9,76 s/kl. Wybór: **EEVEE** (przez EGL/Mesa, bez xvfb), szkic 1280×720 24 kl./s,
+  pilot ≤ 20 s. Prawdziwe sceny pilota: ok. 4,4 s/kl. (720p, osobne wywołanie renderu na klatkę).
+- Kontrakt (nowy, Remotion bez zmian): `meta.renderer` (`remotion`|`blender`, domyślnie remotion), `meta.world`,
+  `meta.test_clip` (krótki test silnika: limity długości formatu tylko ostrzegają, build tylko z `--draft`) w
+  `episode.schema.json`; rozdział Blendera ma `scenes.json` (`schemas/scenes.schema.json`) zamiast
+  `storyboard.json`: obsada (print/cutout, te same źródła i licencje co Remotion), ujęcia `map` | `document` |
+  `hero` | `cutaway` z kotwicą `at` (słowo lektora), kamerą (push/pull/orbit/truck/rise/hold), etykietą `hud`,
+  ambientem i trafieniami; opcjonalny profil `cold_open` (miejsce, data, stawka, `withheld`).
+- Moduły: `studio/blender/scene_builder.py` (w Blenderze: podłoga z siatką, jedno zimne światło, glina, akcent
+  `#E53935` tylko na kluczowym elemencie, 4 typy ujęć z kodu), `geom.py` (czysta matematyka, testowana bez bpy),
+  `pipeline.py` (scenes → assets → audit → głos → plan → arkusz stillsów → klipy → xfade → dźwięk → miniatury),
+  `audit_scene.py` (CREDITS.md + manifest; brak licencji/źródła/liczby bez twierdzenia = błąd),
+  `studio/sound_gen.py` (muzyka, ambient ×5, trafienia ×3, deterministycznie, cache `.cache/sfx/`),
+  `mix.duck_layers` (3 warstwy tła −10 dB pod głosem) + `mix.finish` (−14 LUFS), `prompts/cold_open.md`.
+- Rozbieżności liczb: twierdzenia z dwóch różnych źródeł o tym samym (≥ 60% wspólnych słów) z różnymi liczbami
+  trafiają do `review.md` („Sources disagree”, werdykt `DECIDE`); build bez `--draft` staje, dopóki są otwarte.
+- Grain, winieta i etykieta dossier są nakładane w Pythonie na klatki (deterministycznie), nie w Remotion:
+  jeden backend na film, bez drugiego renderu przeglądarką.
+
+### 2026-12-18 — `blackfiles` runda 2: bliżej filmu wzorcowego (uwaga Kamila „not that good as on attached video”)
+- Porównanie klatek wzorca (31–55 s) z pilotem: wzorzec ma jaśniejszą glinę i świat, ukośną siatkę, ciemny ląd z
+  białą linią brzegu, nazwę kraju na lądzie, koncentryczne pierścienie na celu, przelot kamery z planu ogólnego na
+  miasto, proceduralne miasto w deszczu z wielkim tytułem za nim, manekiny w pozach, czerwony obrys budynku,
+  naturalny głos. Pilot miał prawie czarny świat, cztery ujęcia „obiekt na podłodze” i robotyczny espeak.
+- Głos szkicu: **Kokoro-82M** (`kokoro-onnx` 0.6.1, Apache-2.0, ONNX na CPU, ok. 0,3 s liczenia na 1 s mowy) zamiast
+  espeak-ng. Model `kokoro-v1.0.int8.onnx` i `voices-v1.0.bin` z wydania `model-files-v1.0` repozytorium
+  `thewh1teagle/kokoro-onnx` na `github.com` (host z §5) do `.cache/kokoro/`; pakiet z PyPI. Brak modelu = błąd z
+  instrukcją pobrania, bez cichego powrotu do espeak. Głos i tempo w `worlds/blackfiles.json` (`voice`: `am_michael`,
+  0,94, oddech 0,35 s między blokami). 0 kredytów ElevenLabs. Wiersz w CREDITS.md. Nadal tylko `--draft`.
+- Kontrakt `scenes.json` (rozszerzenie, stare pliki ważne): typ ujęcia `place` (wymaga `title`; pola `rain`, `haze`,
+  `seed`, `key`, `figures`, `ship_x`, `ship_y`, `pier`, `pier_x`, `night`, `rows`, `max_storeys`, `title_x`, `camera_eye`, `cable_draw`), ruch kamery `fly`
+  (z planu ogólnego na zbliżenie, które podaje typ ujęcia; dziś `map`), `fstop`, w mapie `labels` (nazwy na lądzie,
+  nie poszerzają kadru mapy) oraz `label_rot_deg` / `label_offset` miejsc. Ujęcie `place` dostaje auto-trafienie
+  `whoosh` na wejściu.
+- Wygląd: podłoga #141619 z siatką obróconą o 45°, glina #A4A9B0, manekiny #E4E6E9, mocniejsze wypełnienie świata,
+  głębia ostrości EEVEE we wszystkich ujęciach (ostrość na celu kamery albo na punkcie `focus` z typu ujęcia),
+  mgła wolumetryczna w `place`, deszcz (gdy ujęcie go ma) dorysowywany w gradingu (dwie warstwy smug, ziarno per klatka), linia brzegu
+  bez krawędzi przycięcia (`geom.open_paths`).
+- Pilot: 5 ujęć (mapa z przelotem → Knightstown → odbitka RMG → przekrój → okaz z Met), ok. 20 s.
+- Zgodność obrazu z historią (uwaga Kamila: „make sure what is happening on screen corresponds to the actual
+  story”). Każde ujęcie sprawdzone z artykułem `wiki_cable` (rewizja w cache), metadanymi Met 7708 i opisem
+  odbitki RMG PU6212 na Commons. Poprawione: pierwsza wersja portu miała noc, deszcz, molo ze statkiem przy nabrzeżu
+  i miasto z kamienicami — tego nie ma w źródle (mówi tylko: Agamemnon dopłynął 5 sierpnia, koniec kabla wyładowano
+  w Knightstown i doprowadzono do domu kablowego). Teraz: szary dzień, mała wieś, statek na kotwicy przy brzegu,
+  kabel przez wodę do rąk ludzi i do drzwi domu kablowego; etykieta „reconstruction”. W `place` noc, deszcz, molo
+  i druga linia domów są domyślnie wyłączone (`night`, `rain`, `pier`, `rows`, `max_storeys`); włącza się je tylko,
+  gdy źródło to mówi. Odbitka (wyd. 1861, statki na środku oceanu) podkreśla teraz „laying the cable at mid-ocean”,
+  bo lektor mówi wtedy „crosses the Atlantic”. Przekrój ma cztery warstwy gutaperki (źródło: „four layers”), a nie
+  jedną. Okaz z Met jest datowany 1856–65, więc etykieta nie przypisuje go do 1858 („gift of Cyrus W. Field”).
+
+### 2026-12-18 — `blackfiles` runda 3: czas renderu, wymowa Kokoro, rim light (uwagi Kamila do `video_1.mp4`)
+- Diagnoza renderu (47,6 min za 20 s 720p): silnik to **EEVEE** (nie Cycles) na programowym GPU Mesa llvmpipe
+  (4 rdzenie CPU, brak karty), 16 próbek TAA, miękkie cienie, GTAO, bloom, DOF, bez denoisera. Na ujęcie:
+  route 154 kl. 888 s (5,6 s/kl.), shore 72 kl. 407 s, print 110 kl. 630 s, core 66 kl. 359 s, specimen 122 kl. 504 s
+  (3,9 s/kl.). Koszt to próbki TAA i ok. 1,1 s narzutu na każde wywołanie `render.render` (klatka po klatce).
+- Zmiana: ciąg klatek renderuje się jednym `render(animation=True)` (ruch z handlera `frame_change_pre`; klatki
+  identyczne z renderem pojedynczym, test), próbki szkicu 16 → 4, finału 32 → 8. Pomiar: 1,0–1,4 s/kl. przy
+  720p ze wszystkimi efektami (porównanie 4 vs 16 próbek: różnica niewidoczna poza lekkim pasmowaniem cieni, które
+  ziarno przykrywa). 1080p: ok. 2,5–2,7 s/kl. Ustawienia EEVEE (`soft_shadows`, `gtao`, `bloom`, `shadow_cube`,
+  `shadow_cascade`, `dof`, `volumetrics`) można wyłączać w `render.eevee` świata lub zadania.
+- Wymowa lektora szkicu: nowy `studio/tts_text.py` przed Kokoro — lata jako pary („eighteen fifty-eight”), daty
+  („the fifth of August”, „August fifth”), dekady („the eighteen fifties”); liczby, które nie są latami, bez zmian.
+  Nowy plik odcinka (kontrakt) `episodes/<slug>/pronunciation.json`: `{"Słowo": "IPA"}`; słowa z niego idą do
+  Kokoro jako fonemy (`is_phonemes`). Słowo, którego narracja nie zawiera, albo zły wpis = błąd. Pilot: Valentia →
+  `vəlˈɛnʃə` (va-LEN-sha; do potwierdzenia uchem). `script.json` się nie zmienia: wyrównanie dalej po tekście skryptu.
+- Rim light w ujęciu `hero` (wycinanka): sylwetka świecąca chłodną bielą tuż za zdjęciem, przesunięta w górę i w
+  prawo (cienka krawędź od strony światła) + plama światła za cokołem. Pole `rim` w `scenes.json` (domyślnie tak).
+- Ujęcia z ludźmi i miejscami (`place`): Kamil — „nie budujemy ludzi, statków ani architektury z prostych brył bpy”.
+  Kod `place` zostaje do decyzji A/B (modele CC0 z nowych hostów albo archiwalne ryciny w głębi); pilot go jeszcze używa.
+
+### 2026-12-18 — `blackfiles` runda 4: `parallax_scene` zamiast brył `place` (decyzja Kamila: wariant B)
+- Zasada (Kamil): „nie budujemy ludzi, statków ani architektury z prostych brył bpy”. Blender `bpy` zostaje tylko do
+  map 3D, przekrojów technicznych, dokumentów w perspektywie i obiektu na cokole. Ludzie i miejsca = archiwalna
+  rycina w głębi 3D. Typ ujęcia `place` usunięty (kod, schemat, testy); stary plik z `place` = błąd z podpowiedzią.
+- Nowy moduł `studio/depth_layers.py` (CPU, bez nowych hostów i płatnych API): ton noir z kolorów świata
+  (`parallax.grade`), 2–4 pasy głębi przecinane szwami o minimalnej energii (programowanie dynamiczne po gradiencie):
+  górny szew jedzie po linii horyzontu/wzgórz (prawdziwy skok głębi), niższe przez spokojne fragmenty (woda, łąka);
+  pierwszy plan z maski u2net (opcjonalne pole szukania), dziury za bliższymi planami wypełniane z otoczenia
+  (normalized convolution), każdy plan sięga trochę pod bliższy. Cache po treści obrazu, parametrach i wersji algorytmu.
+- Kontrakt `scenes.json`: typ `parallax_scene` (wymaga `cast` rodzaju `print`), pola `bands`, `splits`, `subject`,
+  `subject_box`, `focus`, `overlap`, `depth`, `frame_y`, `title_y`, `title_width`, `beam`, `overscan`; czerwony akcent
+  przez istniejące `mark`/`mark_at` (rysowany na planie, który pokazuje to miejsce); usunięte pola `place`
+  (`figures`, `key`, `ship_x`, `ship_y`, `pier`, `pier_x`, `night`, `rows`, `max_storeys`, `cable_draw`, `seed`,
+  `camera_eye`). Świat `blackfiles`: blok `parallax` (ekspozycja, ton).
+- Blender: plany jako emisja w odległościach równomiernych w odwrotności głębi, każdy przeskalowany tak, by z pozycji
+  startowej składały się w oryginalną rycinę; mgła, snop światła, tytuł między najdalszym a następnym planem.
+- Pilot, ujęcie 2: litografia R. C. Dudleya „Valentia in 1857-1858 at the Time of the Laying of the Former Cable”
+  (The Met 364366, CC0, 1865) — port Knightstown z epoki. Odrzucona 383807: obraz nie zgadza się z tytułem rekordu.
+  Czerwone podkreślenie pod Knightstown, VALENTIA na niebie, bryg z pierwszego planu wjeżdża w kadr (truck).
+  Podpis bez dat (audyt: daty na ekranie muszą mieć twierdzenie w skrypcie).
+- Ujęcie 1: etykieta ATLANTIC OCEAN (lon −13,4, lat 49,3, rozmiar 0,3) leży na oceanie tuż pod Valentią, więc
+  zostaje cała w kadrze przez cały przelot (sprawdzone na klatkach 0 %, 75 %, 100 %).
+
+### 2026-12-19 — `blackfiles` runda 5: montaż reaguje na słowa, plansze, pokaz ~1 min (prośba Kamila)
+- Prośba: „popraw format i montaż, burza mózgów, pokaż dłuższy przykład ~1 min”. Zrobione systemowo, 0 kredytów.
+- Kontrakt `scenes.json` (nowe pola, stare pliki bez zmian):
+  - typ `card`: duży napis stojący w pokoju 3D (plansza tytułowa sprawy albo jedna liczba z narracji), pola `kicker`
+    (mały czerwony nad), `sub` (szary pod), `impact` (`boom`/`click`/`whoosh`, domyślnie `click`). Bez obrazu, więc
+    niesie tylko to, co mówi lektor; liczby na planszy przechodzą przez ten sam audyt co podpisy.
+  - `punches: [{at, zoom, x, y}]`: na słowie obraz (bez podpisu) doskakuje w 0,18 s i trzyma; klik w dźwięku.
+    Kotwica musi być słowem z bloku i leżeć w czasie ujęcia, inaczej błąd.
+  - `transition_in: "black"`: przejście przez czerń na zmianę aktu (`xfade fadeblack`).
+  - `intro_s` (0–4 s) na poziomie rozdziału: cisza przed pierwszym słowem pod planszę na początku rozdziału;
+    głos przesunięty przed wyrównaniem, więc czasy słów zgadzają się same.
+- Podpis dossier ma miękki cień (`hud.shade`, domyślnie 0,65): czytelny na jasnej rycinie (śnieg, niebo).
+- Pilot: drugi rozdział `ch02_signal` (6 bloków, 12 twierdzeń, cytaty dosłowne z tej samej rewizji Wikipedii):
+  pierwsze sygnały, 100 salw i pożar ratusza w Nowym Jorku, 2 minuty na literę, do 2000 V Whitehouse'a,
+  śmierć kabla we wrześniu 1858 po 732 depeszach, Great Eastern i stałe połączenie od 1866. Nowe ryciny CC0 z The Met:
+  383808 (Telegraph House, Trinity Bay), 655617 (Currier & Ives, pożar ratusza), 383835 (pokład Great Eastern).
+  Wikipedia sama sobie przeczy o depeszy królowej (67 min vs 16 h) — nie użyta w rozdziale 2.
+- Ograniczenie: ujęcie bez twardego cięcia dłuższe niż 6 s (np. przekrój „burn” z dwoma doskokami) nadal liczy się
+  w bramce `watch` jako jedno ujęcie; przyjęte świadomie, jak przenikania w rozdziale 1.
+
+### 2026-12-19 — `blackfiles` runda 6: bez powtórzeń, kolor rycin, głos Adrian (uwaga Kamila „wygląda jak robot")
+- Diagnoza rundy 5: ten sam ciemny pokój 3D w każdym ujęciu, przekrój ×2, mapa ×2, trzy plansze, cztery paralaksy
+  z tym samym ruchem `truck`, szum na każdym przejściu, monotonny Kokoro, noir zjadający kolor akwareli.
+- Nowy moduł `studio/blender/flat.py` (bez Blendera, klatka = funkcja czasu, więc still = klatka filmu):
+  - `print_move`: kamera nad ryciną w kolorze (`worlds/blackfiles.json` → `flat.grade`), kadry `keys: [{x,y,w},
+    {at,x,y,w}…]` (lewy górny róg + szerokość, ułamki obrazu po `crop`); przejazd 1,1 s na słowie z `at`,
+    między słowami powolny najazd `drift`, lekkie drżenie ręki `hand`. Kadr poza obrazem = błąd.
+  - `telegram`: taśma telegraficzna (FreeMono Bold, GPL z wyjątkiem fontowym, w CREDITS); tekst musi być dosłownie
+    w cytacie twierdzenia rozdziału; `cps` (2–40) to tempo. Podpis mówi „Reconstruction”.
+  - `black`: czarny ekran; w miksie muzyka schodzi do zera (`hush`), zostaje głos i cisza.
+- Bramka `repetition_problems` (build staje): ten sam typ dwa razy z rzędu, więcej niż jedna plansza lub mapa
+  na rozdział, ten sam ruch kamery trzy ujęcia z rzędu, ten sam obraz w tym samym typie ujęcia w całym odcinku.
+- Szum przejścia przy paralaksie tylko po twardym cięciu (nie przy każdej zmianie). Nowe ambienty: `telegraph`,
+  `crowd`, `fire`.
+- Pole rozdziału `outro_s` (0–4 s, domyślnie 1,2): ile obraz trwa po ostatnim słowie.
+- Pilot przemontowany: ch01 mapa → port (paralaksa) → Agamemnon i wieloryb (print_move, kolor) → przekrój → okaz;
+  ch02 taśma z pierwszą depeszą → ratusz od tłumu do płomieni → ta sama taśma pełznąca → plansza „2 minutes”
+  → okaz kabla od tabliczki do przekroju → czerń na „goes dead” → pokład Great Eastern (`rise`) → Heart's Content.
+  Nowe CC0 The Met: 383810, 7706, 364368. Wypadły: rycina RMG z Commons, 383808, plansza-sting, drugi przekrój, druga mapa.
+- Głos: ElevenLabs „Adrian – Cinematic History Storyteller”, `eleven_v4`, jedno ujęcie na rozdział, za zgodą Kamila
+  (szacunek ~650, faktycznie 128 + 198 = 326 kredytów). Tag `[pause]` przed 1866 daje czerni 2,3 s.
+  Narracja skrócona (m.in. bez „chief electrician” i „Since then…”), by zmieścić się w zgodzie.
+
+### 2026-12-20 — `blackfiles` runda 7 (plan, nie zrobione): prawdziwe modele 3D jak we wzorcu
+- Uwaga Kamila po rundzie 6: „dalej słabo”. Porównanie z filmem wzorcowym (klatki 0:30–0:59 i opis formuły):
+  cały film to jeden ciemny świat 3D z **prawdziwymi modelami** (Sketchfab, Poly Haven) w szarym materiale,
+  czarna podłoga, czerwień tylko na tym, co ważne, jeden ciągły ruch kamery, zmiana miejsca zakryta błyskiem
+  albo cięciem przez podłogę, ujęcia 1–3 s, wielki napis miejsca w scenie, ludzie z mocapu. Runda 6 (kolorowe
+  płaskie ryciny) poszła w przeciwną stronę: łamie zasadę „jeden plik wyglądu na cały film”.
+- Źródła sprawdzone (sieć je przepuszcza): Sketchfab API (wyszukiwanie bez klucza, pobieranie wymaga tokenu)
+  i Poly Haven (CC0, bez klucza). Kandydaci: SS Great Eastern (CC BY, mixmamo.studio, 3ab6bb66ea66…),
+  Morse–Vail Telegraph Key i Chester Telegraph Relay (CC0, Smithsonian), galwanometry (CC0), okręt liniowy
+  Ingermanland 1842 (CC BY) zamiast Agamemnona, wiktoriańskie domy (CC BY); z Poly Haven: latarnie,
+  beczki, stoły, krzesła, nabrzeże `modular_wooden_pier`, klify `coastal_cliff_*`, `cannon_01`.
+- Do zrobienia:
+  1. `studio/sources/sketchfab.py` i `polyhaven.py`: wyszukiwanie, pobranie glTF, cache; licencja tylko CC0
+     albo CC BY (NC, ND odrzucone = błąd), autor i link do CREDITS przez `audit_scene`.
+  2. Obsada `kind: "model"`; w Blenderze import glTF, skala do wysokości, materiał świata (glina) na całość,
+     czerwony akcent na wskazanej części; typ ujęcia `set` (model lub kilka na czarnej podłodze, napis 3D).
+  3. Przejście `flash` (zakrycie kadru na 2–4 klatki) i ciągły ruch kamery przez cięcie.
+  4. Ryciny z rundy 6 w szarości świata (dokument na podłodze), kolor tylko w czerwieni.
+  5. Pilot przemontowany na nowych ujęciach; głos Adrian zostaje (bez nowych kredytów).
+- Blokada: token Sketchfab. Zapis przez formularz w tej sesji odmówił (sesja za długa). Kamil dodaje go
+  w ustawieniach środowiska jako Network secret dla `api.sketchfab.com` (nagłówek Authorization, prefiks `Token`);
+  nowa sesja go widzi.
+
+### 2026-12-20 — `blackfiles` runda 7 (zrobione): prawdziwe modele 3D, jeden wygląd, cięcia błyskiem
+- Źródła: `studio/sources/sketchfab.py` (token `SKETCHFAB_API_KEY` tylko w nagłówku, plik `.glb`, host plików sprawdzany)
+  i `studio/sources/polyhaven.py` (CC0, `.gltf` + 1k tekstury, ścieżki spoza folderu modelu = błąd). Cache w
+  `.cache/sketchfab/<uid>/`, `.cache/polyhaven/<id>/`. Licencja sprawdzana przed pobraniem: tylko CC0 i CC BY;
+  NC, ND, SA, Standard = błąd (build staje). Autor (nazwa konta Sketchfab) i link idą do CREDITS przez `audit_scene`.
+  Modele nie przechodzą przez `domain.check_visual_sources` (to polityka obrazów); ich bramką jest licencja.
+- Kontrakt `scenes.json` (stare pliki ważne):
+  - obsada `kind: "model"`, `source: {type: sketchfab|polyhaven, target: uid|id}`;
+  - typ `set`: `models: [{cast, x, y, z, rot_deg, height_m | length_m, accent, accent_parts, keep_parts, copies, gap_m}]`,
+    `wire: {points, radius, draw}` (czerwony kabel), `view: {azimuth_deg, elevation_deg, distance, look, height}`,
+    `title` (wielki napis miejsca stojący w scenie, nad połową wysokości modeli), `title_at`. Set nigdy nie stoi
+    (`hold` = błąd), kamera jedzie ze stałą prędkością (`geom.camera_pose(ease=False)`), więc ruch trwa przez cięcie;
+  - `transition_in: "flash"`: `xfade fadewhite` na `transition.flash_frames` (4) klatki + szum przejścia.
+- Wszystko w glinie świata: każdy materiał modelu podmieniony na `clay`, czerwień tylko na `accent`/`accent_parts`/`wire`.
+  Ryciny w Blenderze w szarości (`world.prints.grey`, węzeł RGB→BW), `flat` i paralaksa też w szarości (taśma szara).
+- Bramka powtórzeń: dwa sety z rzędu są dozwolone (to format), o ile pokazują inne modele; ten sam zestaw modeli
+  z tej samej strony (azymut co 30°) drugi raz w filmie = powtórka.
+- Poprawki przy okazji: kotwica `at` równa kotwicy uderzenia/punchu nie liczy się drugi raz („not after the shot
+  before it”); `pronunciation.json` sprawdzany na całym odcinku, rozdział dostaje tylko swoje słowa.
+- Testy kontraktu jadą na zamrożonym montażu rundy 6 (`tests/fixtures/blackfiles_r6_ch01_scenes.json`); żywy pilot ma
+  własny test (ważny, w większości sety, bez `print_move`).
+- Pilot: ch01 mapa → VALENTIA (klif) → KNIGHTSTOWN (nabrzeże, latarnia, beczki) → okręt z kablem → bęben kabla i okręt
+  → NEWFOUNDLAND (klif, kabel dochodzi) → przekrój → klucz Morse'a i przekaźnik → okaz. ch02 aparatura → taśma →
+  NEW YORK (domy) → 6 armat (lufy czerwone) → ratusz (szara rycina na podłodze) → taśma → plansza 2 minutes →
+  galwanometr → okaz kabla (szary) → klucz z urwanym kablem → czerń → GREAT EASTERN → bęben i Great Eastern →
+  HEART'S CONTENT. Modele: Smithsonian (klucz, przekaźnik, CC0), Muzea Małopolski (galwanometr, CC0), LakoGibibi
+  (okręt liniowy Ingermanland jako zastępstwo Agamemnona — podpis mówi „stand-in model”, CC BY), mixmamo.studio
+  (Great Eastern, CC BY), meenkatrin (domy, CC BY), apariciosilva3D (bęben, CC BY), Poly Haven (klify, nabrzeże,
+  latarnia, beczka, armata, CC0). Model „HMS Agamemnon” mixmamo odrzucony: to okręt Nelsona z 1781, nie kablowiec.
+- Środowisko: Blender z apt (4.0.2) potrzebuje `python3-numpy` (import glTF) i `libegl1` (EEVEE headless).
+  Render szkicu 720p ok. 1,5 s/klatkę.
+- Głos: nagrania Adriana z rundy 6 leżą w `docs/previews/blackfiles_pilot/voice/` (commit 2077d55); skopiowane do
+  `chapters/*/voiceover.mp3` (ignorowane przez git). 0 nowych kredytów.
+- Przegląd `watch` pierwszego renderu: czerń 2,5 s na „goes dead” (pauza w nagraniu) i 9 s bez cięcia — bramka nie
+  przeszła. Zamiast `black`: set z galwanometrem, w którym czerwony kabel gaśnie (`wire.dies_at`, kolor podłogi),
+  i `hush: true` (muzyka cichnie jak na czerni); nowe ujęcie przekaźnika na „In September”. Napisy miejsc wyjeżdżały
+  górą kadru przy ruchu kamery: mniejsze (2,4 × promień grupy) i niżej (dolna krawędź na 0,3 wysokości modeli).
+
+### 2026-12-20 — Odcinek `hindenburg_1937` i świat `newsreel`: prawdziwa kronika zamiast scen 3D (decyzja Kamila)
+- Kamil o rundzie 7: „figury i cały edit wyglądają sztucznie, jak zrobione przez AI”; wybrał nowy odcinek o
+  Hindenburgu na prawdziwych kronikach. Pilot kabla zostaje bez zmian (1858 nie ma materiału filmowego).
+- Kontrakt `scenes.json` (stare pliki ważne): `world` może być `newsreel`; obsada `kind: "footage"` (źródło
+  `archive_video`); typ ujęcia `footage` z polami `cast`, `in_s` (wymagane), `speed` (0,25–2), `frame`
+  (`fill` | `pillar`), `focus_x`, `focus_y`, `push` (1–1,5). Pola `footage` przy innym typie = błąd.
+- Render w Pythonie (`flat.render_footage`): ffmpeg tnie film od `in_s` (`-t` przed `-i`, więc zwolnienie dostaje
+  dość materiału), kadr wypełnia 16:9 wokół `focus_y` albo zostaje 4:3 z czernią po bokach, opcjonalny powolny
+  najazd. Każde ujęcie wyrównane do wspólnej czerni i bieli (percentyle 1 / 99,5 z pięciu klatek, z limitem, żeby
+  białe niebo nie zrobiło się szare) i w szarości, więc rolki Universal, Pathé i NARA tną się razem. Ujęcie, które
+  wychodzi poza koniec filmu = błąd buildu.
+- Świat `newsreel`: cięcia proste (bez whoosha), podpisy małe (miejsce, data), ziarno 4, winieta 0,22, podkład
+  −31 dB, ambiencje tłumu i ognia, jedno uderzenie (boom) na „burns”.
+- Bramka powtórzeń: film po filmie to format; błąd, gdy dwa ujęcia z rzędu grają ten sam fragment rolki (<1 s)
+  albo ten sam fragment (zaokrąglony do sekundy) wraca w filmie.
+- `archive.pick_file`: poniżej 720 px wyższa rozdzielczość przed kontenerem (rolka NARA: Ogg 400×300 zamiast MP4
+  320×240); w paśmie 720–1080 bez zmian (MP4 pierwsze).
+- Wybór punktów wejścia: arkusz klatek co 3 s przeskakuje krótkie ujęcia i plansze (pierwszy szkic trafił w okno
+  gondoli i planszę „Rescuers rushed into…”). Punkty brane z granic ujęć (ffmpeg `select=gt(scene,…)`) i pasków
+  co 1 s; potem arkusz klatek pipeline'u obejrzany w całości.
+- Źródła treści: Wikipedia „Hindenburg disaster” (rev. 1392237709) i „LZ 129 Hindenburg” (rev. 1389627152), oba
+  wtórne; plansza filmu Pathé (6 maja 1937, Nowy Jork). 35 AUTO_OK, 2 NEEDS_HUMAN do werdyktu Kamila: „62” to
+  97 − 35 (rachunek, nie cytat) i plansza z filmu (archive.org nie jest hostem weryfikacji).
+- Wikipedia wymaga kontaktu w User-Agent: w tej sesji `STUDIO_CONTACT` ustawiony tylko w powłoce na ogólną nazwę
+  klienta (bez danych Kamila), nie w `.env`.
+- Materiał z 1936 (pierwszy sezon: maszt, załoga naziemna, pasażerowie) ma podpis „1936”; pożar i wrak to
+  6–7 maja 1937.
+- Głos: szkic Kokoro. Lektor ElevenLabs (ok. 2000 znaków) czeka na zgodę Kamila.
+- Bramka `studio.watch` na szarej kronice: dwa twarde cięcia (pole → ekipa, zbliżenie → Franz) miały wynik
+  sceny 0.28 przy progu 0.30 — podobne, szare plany plus ziarno — i bramka widziała jedno ujęcie 8 s. Progu nie
+  ruszałem; zmieniony montaż: `crew` z innego miejsca tego samego ujęcia NARA (174 s), `close` z kroniki Pathé
+  (276 s, jasne niebo). Do tego `hearses` (karawany, zwolnienie 0.55) dzieli 8.5-sekundowe `carried`, pod którym
+  przy „did not survive” wchodziło zdjęcie grupowe ocalałych.
+- Przegląd arkuszy znalazł ujęcia, które wjeżdżały w następne ujęcie filmu źródłowego (`skin` w planszę Pathé
+  „In one year — twenty safe crossings” na 1.7 s, `look_up`, `below`, `windows`, `fin`, `field_end` — ten ostatni
+  przez 2-klatkowe przenikanie). Nowa kontrola przed renderem `pipeline.footage_cut_problems` (`flat.film_cuts`:
+  wynik sceny > 0.3 albo suma ≥ 0.24 z trzech klatek po ≥ 0.06) — błąd, zanim wyrenderuje się klatka.
+  Kontrakt `scenes.json`: nowe pole `through_cuts` (tylko `footage`) dla świadomie wziętego montażu samej
+  kroniki (`carried`: noszy z kilku ujęć, zwolnione 0.7, kończy się przed karawanami).
+
+### 2026-12-20 — `hindenburg_1937`, runda 2: oryginalny dźwięk kroniki, pauzy, ton taśmy, schematy (decyzja Kamila: „Ok”)
+
+- Kamil: „How can you improve this format? Why all is white and black”. Kroniki z 1937 są czarno-białe;
+  koloryzacji AI nie robimy (generowany obraz w treści faktograficznej). Zamiast tego:
+  - **Oryginalny dźwięk.** `_fetch_archive` zapisuje ścieżkę filmu obok obrazu (`cast_<id>.wav`).
+    Ujęcie `footage` z `film_sound_db` gra swój fragment tej ścieżki (tylko speed 1), wyrównany do poziomu
+    naszego lektora (gated RMS); muzyka milknie pod nim; `film_sound_until` kończy dźwięk na słowie archiwum.
+  - **Pauzy.** `scenes.json` `pauses: [{after, s}]` otwiera ciszę w głosie po słowie (po wyrównaniu, więc
+    działa i dla Kokoro, i dla lektora ElevenLabs). Kotwica `N:słowo+` = koniec słowa (ujęcie bez wyprzedzenia).
+    W odcinku: lektor Universal z 1937 („…a roar and a burst of flame near the big tail fins turned the ship into
+    a flaming inferno”) po bloku 7 i lektor tej samej kroniki na końcu („…will never be known. Over the
+    Hindenburg will loom a question mark that can never be forgotten.”).
+  - **Ton taśmy.** `worlds/newsreel.json` `flat.tint` (cień → światło): szarość drukowana na ciepłej kopii.
+  - **Schematy.** Nowy typ płaski `profile`: LZ 129 z boku tuszem na papierze, 15 wręg, 16 komór; `show: cells`
+    (komory wypełniają się czerwienią — wodór) albo `fin` (czerwony pierścień tam, gdzie trzepotało pokrycie przed
+    górnym statecznikiem). Napis SCHEMATIC w kadrze.
+  - **Cold open.** 3.6 s pożaru z kroniki Pathé (NARA) z jej dźwiękiem przed pierwszym słowem.
+- Kontrakt `scenes.json`: `pauses`, kotwica `+`, pola `film_sound_db`, `film_sound_until`, typ `profile` z `show`.
+- Poprawki faktów po transkrypcji ścieżek (Whisper): ujęcie opisane jako „karawany” to karetki z rannymi
+  („the injured who can be moved are carried to ambulances”) — zastąpione wrakiem w dzień. Blok 8 „That moment
+  has never been seen” → „…never been seen on film” (sternik Lau widział odblask w komorze 4; cytat mówi tylko
+  o filmie i zdjęciach). Zdjęcie grupowe z chłopcem to Werner Franz z załogą (narracja NARA) — teraz w bloku 13.
+- Nowe źródła `film_univ`, `film_nara` (archive.org, nie host weryfikacji) → 4 NEEDS_HUMAN w review.md.
+- **Zatrzymane (ten sam błąd drugi raz): próg cięć w `studio.watch`.** Film rundy 2 (169 s, −14.1 LUFS, TP −2.0)
+  nie przechodzi bramki: „ujęcia” 17.7–27.0 s (9.4 s), 133.7–140.0 s (6.3 s), 159.5–169.0 s (9.5 s). Na arkuszach
+  to prawdziwe twarde cięcia z wynikiem sceny 0.19–0.29: maszt → Empire State (22.92 s, 0.252), komisja → wrak
+  (136.92 s, 0.294) i cztery cięcia samej kroniki Universal w zakończeniu z jej dźwiękiem (160.88 0.287,
+  162.96 0.273, 164.29 0.192, 166.79 0.285). Każde to pojedynczy skok (sąsiednie klatki < 0.09), ziarno i ruch
+  kamery dają < 0.09. W rundzie 1 ten sam próg (0.28) obszedłem zmianą montażu; teraz w zakończeniu nie da się,
+  bo to montaż kroniki pod jej własną narracją. Pytanie do Kamila: dodać do bramki regułę „izolowany skok > 0.18”
+  albo skrócić zakończenie z dźwiękiem 1937 do ≤ 6 s. Film nie pokazany do decyzji.
+  **Decyzja („Continue” = wariant polecany):** `studio.watch` liczy cięcie także przy izolowanym skoku: wynik
+  > 0.18 (`SPIKE_SCENE`), sąsiednie klatki < 0.09 (`SPIKE_QUIET`); wynik > 0.30 jak dotąd. Wyniki z całego filmu
+  (`metadata=print`), nie z `select`. Film rundy 2: 52 → 62 ujęcia, najdłuższe 5.8 s; dodatkowe cięcia obejrzane
+  (11.42, 81.88, 119.67, 120.21 s to sklejki kroniki, reszta jak wyżej), fałszywych nie ma.
+- Głos (zgoda Kamila „Yes”): ElevenLabs „Adrian – Cinematic History Storyteller” (`eQ3CIG9xw3bKocVQVkg2`),
+  `eleven_v4`, jedno ujęcie 2065 znaków, 130,5 s, `mp3_44100_128` (192 kb/s jest tylko od planu Creator, pierwsza
+  próba odrzucona bez kosztu). Kopia nagrania w `docs/previews/hindenburg_1937/voice/` (w rozdziale `voiceover.mp3`
+  jest poza repo). Film 151,7 s (z Kokoro 169 s).
+  Bramka `watch`: pass (152,0 s, 61 ujęć, najdłuższe 5,5 s, −14,0 LUFS, TP −2,0). Napisy: `audit_scene.audit`
+  bierze wiersz głosu z `publish.synthetic` („narration voice …”), gdy rozdział ma `voiceover.*`; brak wpisu
+  = błąd audytu (wcześniej CREDITS.md podawał Kokoro mimo nagrania ElevenLabs). Pakiet dla recenzenta:
+  `docs/previews/hindenburg_1937/` (film, arkusz klatek, `script.json`, `review.md`, `CREDITS.md`).
+- Demo Three.js (prośba Kamila: „zrób demo używając tego connectora … możesz mieszać oba formaty”). Konektor
+  Three.js MCP tylko wyświetla interaktywną scenę w czacie, więc ten sam kod (Three.js r181, MIT) renderuję
+  klatka po klatce w Chromium bez okna (Playwright, SwiftShader). Dwa płaskie schematy (`flutter`, `cells`)
+  zastąpione scenami 3D w kolorach świata `newsreel`; reszta filmu i dźwięk bez zmian; `watch`: pass. Kod i opis:
+  `docs/previews/hindenburg_1937/threejs_demo/`. Poza pipeline'em: typ ujęcia `threejs` wymaga zmiany kontraktu
+  i decyzji Kamila. Context7 bez sprawdzenia (miesięczny limit wyczerpany); użyte tylko podstawowe klasy Three.js.
+  Runda 2 demo (Kamil: „pełne 2–4 min z połączonych scen normalnych i 3D”): sześć scen 3D przeplecionych
+  z kroniką (kamery czterech ekip, trasa nad Manhattan z linią brzegu Natural Earth, trzepot, 97 → 62, komory,
+  kamery bez sterowca w chwili pożaru); każda oparta na twierdzeniu skryptu, „not to scale” tam, gdzie
+  rozstawienie jest umowne. Ten sam głos i dźwięk, `watch`: pass (152 s, najdłuższe 5,5 s, −14,0 LUFS). Poprawka `pipeline.build`:
+  `v` zdefiniowane przed `film_sound_bed` (render6 padł na UnboundLocalError po wszystkich klatkach).
+  Runda 3 demo (Kamil: „Dodaj więcej. Followując historię i sceny zrób ten film ciekawy”): trzy nowe sceny 3D
+  tam, gdzie kronika nie ma obrazu do słów lektora: liny z dziobu o 7:21 i „+4 minuty” do 7:25 (wysokość 295 ft
+  w skali statku), zbiornik wody nad Wernerem Franzem (oznaczone RECONSTRUCTION, miejsce w statku nie rysowane),
+  trzy teorie w kolejności narracji (żadna nie pokazana jako odpowiedź). Razem dziewięć ujęć 3D; mocne archiwum
+  (pożar, Morrison, zdjęcie Franza, kronika z dźwiękiem) zostaje. Dziecięcy wątek Doehnera celowo bez rekonstrukcji.
+  Złożenie przez `trim` + `concat` zamiast łańcucha `overlay` (przy dziewięciu nakładkach część scen 3D pokazywała
+  tylko pierwszą i ostatnią klatkę; wykryte na stykówkach przed wysyłką). Pierwszy `watch` padł: liny i trzepot
+  stykały się bez widocznego cięcia (6,5 s) — liny skrócone do 2,1 s, między nimi 1,25 s kroniki. `watch`: pass
+  (61 ujęć, najdłuższe 5,5 s, −14,0 LUFS, TP −2,0).
+- 2026-12-21 · hindenburg_1937, pełny film ~6 min (Kamil: „wydłuż lektor do 6 min, chcę mieć pełny film”,
+  plan `docs/previews/hindenburg_1937/plan_6min.md` zatwierdzony: „To zgadzam się”). Nowy skrypt: 37 bloków,
+  966 słów, cytaty z Wikipedii (LZ 129, Hindenburg disaster); jedno nagranie ElevenLabs za zgodą (330 s).
+  **Zmiana kontraktu `scenes.json`:** nowy typ ujęcia `threejs` z polami `scene3d` (nazwa sceny w
+  `studio/threejs/scenes3.js`), `beats` (kotwice słów, na które padają kolejne kroki sceny) i `corner`.
+  Render: `studio/blender/threejs.py` — strona z three.js r181 (MIT, `npm ci` w `studio/threejs`) w Chromium
+  z `config.BROWSER`, serwowana lokalnie (moduły ES nie ładują się z file://), klatka po klatce; brak three, node
+  albo przeglądarki to błąd walidacji. Linie brzegu z `land-50m.json` (Natural Earth). Powtórzenia: dwa `threejs`
+  pod rząd to błąd jak dla innych typów; ta sama scena może wrócić po wstawce z kroniki (kontynuacja: jej
+  wcześniejsze beaty wypadają przed startem ujęcia), ale nie z tego samego słowa — klucz powtórzeń
+  `(threejs, scene3d, at)`. Powód: `watch` wymaga cięcia co ≤6 s, a wyjaśnienia (trym, ładunek, plan pokładu)
+  trwają 10–15 s lektora. Montaż: 92 ujęcia, 31 ujęć 3D (26 scen), kroniki 1936 (`rec36`, oznaczone HUD-em
+  jako 1936) i 1937. Portret z `pathe` 148 / `rec36` 104 nie jest podpisany nazwiskiem — tożsamość niepotwierdzona.
+  Stare pauzy i ujęcie `question` (narrator 1937 na końcu) usunięte; pauzy: 8,6 s ognia z dźwiękiem kroniki po
+  „start” i 2 s przed „Sixty-two”.
+- 2026-12-21 · hindenburg_1937, demo prezentera w Three.js (Kamil: „spróbuj zrobić jeszcze raz prezentera
+  jak na początku tylko lepiej… przenieś pomysł, nie design” — z przykładem z innego czatu: postać w scenach,
+  liczniki, napisy 2–4 słowa). Prezenter to rysowany operator kroniki z 1937 r. (`studio/threejs/presenter.js`:
+  płaskie wycinanki na płaszczyznach w 3D, stawy ramion i nóg, mrugające oczy, zdziwienie, wskazywanie,
+  zwrot do kamery); ilustracja, nie realna osoba. Sceny `p_*` w `studio/threejs/scenes4.js` (open, scale,
+  skeleton, decks, helium, atl36, pencil) dzielą zestaw narzędzi z `scenes3.js`; plakietki z licznikami to DOM
+  nad canvasem przypięty do punktu 3D. **Zmiana kontraktu `scenes.json`:** enum `scene3d` +7 nazw `p_*` (bez
+  nowych pól). Demo 0–71 s złożone poza pipeline'em (`docs/previews/hindenburg_1937/presenter_demo_src/`):
+  ujęcia `p_*` z tą samą gradacją nałożone na gotowy film, napisy ASS wypalone ffmpeg-iem; bez nowych
+  wywołań ElevenLabs. Ujęcie `p_decks` skrócone do 5,9 s, bo `watch` nie widzi cięcia wewnątrz sceny 3D
+  (ten sam kolor papieru). Do pełnego filmu po decyzji Kamila.
+- 2026-12-21 · hindenburg_1937, prezenter toon (Kamil odrzucił płaskie wycinanki: „use proper animation engine”,
+  przykład z innego projektu: Three.js, toon shading, kontury). Nowy zestaw `studio/threejs/toon.js`:
+  MeshToonMaterial z 3-stopniowym gradientem, kontur inverted hull (granatowy), rim light w shaderze, tekstury
+  z canvasa, cienie; prezenter z brył (głowa-kula, płaszcz lathe, ręce i nogi z kapsuł, oczy z
+  spłaszczonych kul, kaszkiet). Sceny `t_*` w `studio/threejs/scenes5.js` (open, scale, skeleton, cells, decks,
+  helium, atl36, pencil). **Zmiana kontraktu `scenes.json`:** enum `scene3d` +8 nazw `t_*`. `threejs.LAND`:
+  całe pierścienie lądu (Natural Earth) dla wypełnionej mapy w `t_atl36`. Klatki oglądane w rundach stills przed
+  renderem (5 rund). Demo `docs/previews/hindenburg_1937/presenter_toon_demo.mp4` (0–71 s, ten sam lektor).
+  Napis HINDENBURG na kadłubie to osobna zakrzywiona naklejka (tekstura na lathe wychodziła lustrzanie).
+- **2026-12-18 — Faza 1: bramki jakości w silniku (gałąź `feat/engine-quality-gates`, na PR #6).** Zasada:
+  poprawki w kodzie, schematach, motywach, skillach i promptach; żadnej ręcznej edycji storyboardów odcinka.
+  - Zmiany kontraktów:
+    - `episode.json`: źródło ma opcjonalne `display_source` (2–80 znaków, bez rewizji, dat dostępu, DOI itd.);
+      rozdział ma opcjonalne `mood` (tension, wonder, triumph, melancholy, investigation, calm).
+    - `chapters/<id>/script.json`: opcjonalne listy `people` i `objects` (`{name, years?, query?}`) dla puli obsady.
+    - `storyboard.json`: beat może mieć `text_only {why}` (świadomy wyjątek od limitu samych słów),
+      element obsady `motif: true` (świadomie powracający obraz).
+    - `worlds/*.json` i `timeline.json` (v5): świat ma opcjonalne `lift` (plama światła i cień pod odbitką
+      i wycinanką), `slate` (metadane rozdziału w rogu), `stamp_place` (miejsce i szerokość stempli);
+      timeline ma opcjonalne `slate` (tekst „NN · tytuł rozdziału”). Typy TS wygenerowane ponownie.
+  - Render i napisy: `quote_card` pokazuje `citation.display_source` (czysty podpis), pełna metryka weryfikacyjna
+    zostaje w `review.md` (nowa tabela „Sources”). Kompilator odrzuca `push` na karcie cytatu, który tnie tekst
+    na krawędzi bezpiecznego kadru (podaje największy dopuszczalny zoom), stempel wychodzący poza kadr w każdym
+    z 4 rogów i nazwę na `map_route` przeciętą krawędzią kadru. Wszystkie błędy storyboardu zgłaszane naraz.
+    SRT: słowa skryptu zgubione przez strony napisów są odzyskiwane, cue < 250 ms są scalane
+    (atlantic: 287 cue, min 270 ms, 684/684 słów skryptu w SRT).
+  - Motyw `modern_dossier`: ciepła biel #F1ECE1, stonowany akcent #6FA3BF, ziarno i winieta, plama światła
+    pod odbitkami, slate „NN · TYTUŁ · EXHIBIT NN” w lewym górnym rogu (czytelny także na jasnej karcie cytatu),
+    stemple w prawym górnym rogu zamiast na środku obrazu.
+  - Bramki anti-slop: beat z samymi słowami > 3 s = błąd (chyba że `text_only`); ten sam obraz > 2× w odcinku
+    = błąd (chyba że `motif`); lint klisz (16 wzorców) = błąd; monotonia długości zdań = ostrzeżenie;
+    `cast_pool.unshown`: osoba nazwana ≥ 2 razy (pełne imię lub nazwisko) albo pokazana tylko jako napis,
+    bez portretu = ostrzeżenie. Reguły dopisane do `prompts/script_generator.md` i `voice_profile.md`.
+  - Dźwięk bez kredytów: `library/music/<mood>/` i `library/sfx/<zdarzenie>/` (`studio/library.py`); pusta
+    biblioteka nie zatrzymuje buildu, tylko pisze `output/library_needs.md` (świadomy wyjątek od zasady
+    „brak assetu = błąd”, na prośbę użytkownika).
+  - `studio/cast_pool.py`: osoby i obiekty skryptu → kandydaci z Met / Commons / Archive przed storyboardem;
+    skill `plan-storyboard` zaczyna od puli.
+  - Raport bramek na NIEZMIENIONYM `longform_test_atlantic_cable`: 6 klisz, brak „you” i 1. osoby; obraz Met 7708
+    pokazany 4×, obraz Great Eastern RMG BHC3380 3×; 6 osób tylko jako napis (Pierce, Thomson ×2, Buchanan,
+    Victoria, Whitehouse); 7 beatów z samymi słowami 5,7–7,7 s; 4 najazdy na karty cytatów tnące tekst
+    (ch02 „bond”, ch04 „gooch”); nazwa „mid-ocean” ucięta w ch02. Stempli poza kadrem: 0.
 
 ## 11. Kiedy wrócić do mocniejszego modelu
 

@@ -1,0 +1,546 @@
+{
+  "film": "episodes/hindenburg_1937/chapters/ch01_four_cameras/output/film_draft.mp4",
+  "plan": {
+    "fps": 24,
+    "duration_s": 151.74,
+    "shots": [
+      {
+        "id": "cold",
+        "type": "footage",
+        "start_s": 0.0,
+        "end_s": 3.569,
+        "transition_in": "cut",
+        "overlap_s": 0.041666666666666664,
+        "frames": 87,
+        "ambience": null,
+        "hush": true
+      },
+      {
+        "id": "field",
+        "type": "footage",
+        "start_s": 3.569,
+        "end_s": 8.35,
+        "transition_in": "cut",
+        "overlap_s": 0.041666666666666664,
+        "frames": 116,
+        "ambience": "crowd"
+      },
+      {
+        "id": "crew",
+        "type": "footage",
+        "start_s": 8.35,
+        "end_s": 11.15,
+        "transition_in": "cut",
+        "overlap_s": 0.041666666666666664,
+        "frames": 69,
+        "ambience": "crowd"
+      },
+      {
+        "id": "look_up",
+        "type": "footage",
+        "start_s": 11.15,
+        "end_s": 13.91,
+        "transition_in": "cut",
+        "overlap_s": 0.041666666666666664,
+        "frames": 68,
+        "ambience": "crowd"
+      },
+      {
+        "id": "hull",
+        "type": "footage",
+        "start_s": 13.91,
+        "end_s": 16.85,
+        "transition_in": "cut",
+        "overlap_s": 0.041666666666666664,
+        "frames": 72,
+        "ambience": "crowd"
+      },
+      {
+        "id": "name",
+        "type": "footage",
+        "start_s": 16.85,
+        "end_s": 21.57,
+        "transition_in": "cut",
+        "overlap_s": 0.041666666666666664,
+        "frames": 115,
+        "ambience": "crowd"
+      },
+      {
+        "id": "late",
+        "type": "footage",
+        "start_s": 21.57,
+        "end_s": 24.97,
+        "transition_in": "cut",
+        "overlap_s": 0.041666666666666664,
+        "frames": 83,
+        "ambience": "hall"
+      },
+      {
+        "id": "under",
+        "type": "footage",
+        "start_s": 24.97,
+        "end_s": 27.01,
+        "transition_in": "cut",
+        "overlap_s": 0.041666666666666664,
+        "frames": 50,
+        "ambience": "hall"
+      },
+      {
+        "id": "empire",
+        "type": "footage",
+        "start_s": 27.01,
+        "end_s": 29.17,
+        "transition_in": "cut",
+        "overlap_s": 0.041666666666666664,
+        "frames": 53,
+        "ambience": "crowd"
+      },
+      {
+        "id": "streets",
+        "type": "footage",
+        "start_s": 29.17,
+        "end_s": 30.6,
+        "transition_in": "cut",
+        "overlap_s": 0.041666666666666664,
+        "frames": 36,
+        "ambience": "crowd"
+      },
+      {
+        "id": "dusk",
+        "type": "footage",
+        "start_s": 30.6,
+        "end_s": 34.31,
+        "transition_in": "cut",
+        "overlap_s": 0.041666666666666664,
+        "frames": 91,
+        "ambience": "crowd"
+      },
+      {
+        "id": "ropes",
+        "type": "footage",
+        "start_s": 34.31,
+        "end_s": 36.17,
+        "transition_in": "cut",
+        "overlap_s": 0.041666666666666664,
+        "frames": 46,
+        "ambience": "crowd"
+      },
+      {
+        "id": "pull",
+        "type": "footage",
+        "start_s": 36.17,
+        "end_s": 37.72,
+        "transition_in": "cut",
+        "overlap_s": 0.041666666666666664,
+        "frames": 39,
+        "ambience": "crowd"
+      },
+      {
+        "id": "below",
+        "type": "footage",
+        "start_s": 37.72,
+        "end_s": 41.03,
+        "transition_in": "cut",
+        "overlap_s": 0.041666666666666664,
+        "frames": 81,
+        "ambience": "crowd"
+      },
+      {
+        "id": "flutter",
+        "type": "profile",
+        "start_s": 41.03,
+        "end_s": 44.22,
+        "transition_in": "cut",
+        "overlap_s": 0.041666666666666664,
+        "frames": 78,
+        "ambience": null
+      },
+      {
+        "id": "tail",
+        "type": "footage",
+        "start_s": 44.22,
+        "end_s": 46.08,
+        "transition_in": "cut",
+        "overlap_s": 0.041666666666666664,
+        "frames": 46,
+        "ambience": null,
+        "hush": true
+      },
+      {
+        "id": "newsreel",
+        "type": "footage",
+        "start_s": 46.08,
+        "end_s": 55.18,
+        "transition_in": "cut",
+        "overlap_s": 0.041666666666666664,
+        "frames": 220,
+        "ambience": null,
+        "hush": true
+      },
+      {
+        "id": "fire_p",
+        "type": "footage",
+        "start_s": 55.18,
+        "end_s": 57.88,
+        "transition_in": "cut",
+        "overlap_s": 0.041666666666666664,
+        "frames": 66,
+        "ambience": "fire"
+      },
+      {
+        "id": "fire_n",
+        "type": "footage",
+        "start_s": 57.88,
+        "end_s": 59.64,
+        "transition_in": "cut",
+        "overlap_s": 0.041666666666666664,
+        "frames": 44,
+        "ambience": "fire"
+      },
+      {
+        "id": "fire_u",
+        "type": "footage",
+        "start_s": 59.64,
+        "end_s": 62.17,
+        "transition_in": "cut",
+        "overlap_s": 0.041666666666666664,
+        "frames": 62,
+        "ambience": "fire"
+      },
+      {
+        "id": "last",
+        "type": "footage",
+        "start_s": 62.17,
+        "end_s": 65.03,
+        "transition_in": "cut",
+        "overlap_s": 0.041666666666666664,
+        "frames": 70,
+        "ambience": null,
+        "hush": true
+      },
+      {
+        "id": "falls",
+        "type": "footage",
+        "start_s": 65.03,
+        "end_s": 68.29,
+        "transition_in": "cut",
+        "overlap_s": 0.041666666666666664,
+        "frames": 80,
+        "ambience": "fire"
+      },
+      {
+        "id": "nose",
+        "type": "footage",
+        "start_s": 68.29,
+        "end_s": 73.07,
+        "transition_in": "cut",
+        "overlap_s": 0.041666666666666664,
+        "frames": 116,
+        "ambience": "fire"
+      },
+      {
+        "id": "collapse",
+        "type": "footage",
+        "start_s": 73.07,
+        "end_s": 74.45,
+        "transition_in": "cut",
+        "overlap_s": 0.041666666666666664,
+        "frames": 35,
+        "ambience": "fire"
+      },
+      {
+        "id": "morrison",
+        "type": "footage",
+        "start_s": 74.45,
+        "end_s": 78.39,
+        "transition_in": "cut",
+        "overlap_s": 0.041666666666666664,
+        "frames": 96,
+        "ambience": "fire"
+      },
+      {
+        "id": "night",
+        "type": "footage",
+        "start_s": 78.39,
+        "end_s": 80.05,
+        "transition_in": "cut",
+        "overlap_s": 0.041666666666666664,
+        "frames": 41,
+        "ambience": "fire"
+      },
+      {
+        "id": "smoke",
+        "type": "footage",
+        "start_s": 80.05,
+        "end_s": 81.84,
+        "transition_in": "cut",
+        "overlap_s": 0.041666666666666664,
+        "frames": 44,
+        "ambience": "fire"
+      },
+      {
+        "id": "windows",
+        "type": "footage",
+        "start_s": 81.84,
+        "end_s": 84.07,
+        "transition_in": "cut",
+        "overlap_s": 0.041666666666666664,
+        "frames": 55,
+        "ambience": "hall"
+      },
+      {
+        "id": "wreck",
+        "type": "footage",
+        "start_s": 84.07,
+        "end_s": 85.81,
+        "transition_in": "cut",
+        "overlap_s": 0.041666666666666664,
+        "frames": 43,
+        "ambience": "fire"
+      },
+      {
+        "id": "skeleton",
+        "type": "footage",
+        "start_s": 85.81,
+        "end_s": 87.94,
+        "transition_in": "cut",
+        "overlap_s": 0.041666666666666664,
+        "frames": 53,
+        "ambience": "fire"
+      },
+      {
+        "id": "survived",
+        "type": "footage",
+        "start_s": 87.94,
+        "end_s": 90.33,
+        "transition_in": "cut",
+        "overlap_s": 0.041666666666666664,
+        "frames": 59,
+        "ambience": "fire"
+      },
+      {
+        "id": "close",
+        "type": "footage",
+        "start_s": 90.33,
+        "end_s": 92.57,
+        "transition_in": "cut",
+        "overlap_s": 0.041666666666666664,
+        "frames": 55,
+        "ambience": "fire"
+      },
+      {
+        "id": "crew_photo",
+        "type": "footage",
+        "start_s": 92.57,
+        "end_s": 95.37,
+        "transition_in": "cut",
+        "overlap_s": 0.041666666666666664,
+        "frames": 69,
+        "ambience": null
+      },
+      {
+        "id": "franz",
+        "type": "footage",
+        "start_s": 95.37,
+        "end_s": 96.71,
+        "transition_in": "cut",
+        "overlap_s": 0.041666666666666664,
+        "frames": 34,
+        "ambience": "fire"
+      },
+      {
+        "id": "tank",
+        "type": "footage",
+        "start_s": 96.71,
+        "end_s": 100.8,
+        "transition_in": "cut",
+        "overlap_s": 0.041666666666666664,
+        "frames": 100,
+        "ambience": "fire"
+      },
+      {
+        "id": "morning",
+        "type": "footage",
+        "start_s": 100.8,
+        "end_s": 102.63,
+        "transition_in": "cut",
+        "overlap_s": 0.041666666666666664,
+        "frames": 45,
+        "ambience": "hall"
+      },
+      {
+        "id": "stretcher",
+        "type": "footage",
+        "start_s": 102.63,
+        "end_s": 105.04,
+        "transition_in": "cut",
+        "overlap_s": 0.041666666666666664,
+        "frames": 59,
+        "ambience": "hall"
+      },
+      {
+        "id": "carried",
+        "type": "footage",
+        "start_s": 105.04,
+        "end_s": 109.57,
+        "transition_in": "cut",
+        "overlap_s": 0.041666666666666664,
+        "frames": 110,
+        "ambience": "hall"
+      },
+      {
+        "id": "wreck_day",
+        "type": "footage",
+        "start_s": 109.57,
+        "end_s": 112.34,
+        "transition_in": "cut",
+        "overlap_s": 0.041666666666666664,
+        "frames": 68,
+        "ambience": "hall"
+      },
+      {
+        "id": "aerial",
+        "type": "footage",
+        "start_s": 112.34,
+        "end_s": 115.27,
+        "transition_in": "cut",
+        "overlap_s": 0.041666666666666664,
+        "frames": 72,
+        "ambience": "hall"
+      },
+      {
+        "id": "cells",
+        "type": "profile",
+        "start_s": 115.27,
+        "end_s": 119.07,
+        "transition_in": "cut",
+        "overlap_s": 0.041666666666666664,
+        "frames": 93,
+        "ambience": null
+      },
+      {
+        "id": "inquiry",
+        "type": "footage",
+        "start_s": 119.07,
+        "end_s": 121.52,
+        "transition_in": "cut",
+        "overlap_s": 0.041666666666666664,
+        "frames": 60,
+        "ambience": "hall"
+      },
+      {
+        "id": "fin",
+        "type": "footage",
+        "start_s": 121.52,
+        "end_s": 124.27,
+        "transition_in": "cut",
+        "overlap_s": 0.041666666666666664,
+        "frames": 67,
+        "ambience": "hall"
+      },
+      {
+        "id": "fabric",
+        "type": "footage",
+        "start_s": 124.27,
+        "end_s": 125.71,
+        "transition_in": "cut",
+        "overlap_s": 0.041666666666666664,
+        "frames": 36,
+        "ambience": "hall"
+      },
+      {
+        "id": "debris",
+        "type": "footage",
+        "start_s": 125.71,
+        "end_s": 127.65,
+        "transition_in": "cut",
+        "overlap_s": 0.041666666666666664,
+        "frames": 48,
+        "ambience": "hall"
+      },
+      {
+        "id": "ruin",
+        "type": "footage",
+        "start_s": 127.65,
+        "end_s": 130.25,
+        "transition_in": "cut",
+        "overlap_s": 0.041666666666666664,
+        "frames": 64,
+        "ambience": "fire"
+      },
+      {
+        "id": "dawn",
+        "type": "footage",
+        "start_s": 130.25,
+        "end_s": 133.85,
+        "transition_in": "cut",
+        "overlap_s": 0.041666666666666664,
+        "frames": 88,
+        "ambience": "hall"
+      },
+      {
+        "id": "clouds",
+        "type": "footage",
+        "start_s": 133.85,
+        "end_s": 135.7,
+        "transition_in": "cut",
+        "overlap_s": 0.041666666666666664,
+        "frames": 46,
+        "ambience": "hall"
+      },
+      {
+        "id": "field_end",
+        "type": "footage",
+        "start_s": 135.7,
+        "end_s": 139.149,
+        "transition_in": "cut",
+        "overlap_s": 0.041666666666666664,
+        "frames": 84,
+        "ambience": "crowd"
+      },
+      {
+        "id": "unfilmed",
+        "type": "footage",
+        "start_s": 139.149,
+        "end_s": 142.34,
+        "transition_in": "cut",
+        "overlap_s": 0.041666666666666664,
+        "frames": 78,
+        "ambience": null,
+        "hush": true
+      },
+      {
+        "id": "question",
+        "type": "footage",
+        "start_s": 142.34,
+        "end_s": 151.74,
+        "transition_in": "cut",
+        "overlap_s": 0.0,
+        "frames": 226,
+        "ambience": null,
+        "hush": true
+      }
+    ],
+    "hits": []
+  },
+  "levels": {
+    "premix": {
+      "i": -15.9,
+      "tp": -2.4
+    },
+    "final": {
+      "i": -14.0,
+      "tp": -2.0
+    },
+    "gain_db": 1.9,
+    "normalized": true
+  },
+  "seconds_per_frame": 0.12,
+  "engine": "python (ffmpeg + Pillow)",
+  "size": [
+    1280,
+    720
+  ],
+  "draft_voice": false,
+  "conflicts": 0
+}

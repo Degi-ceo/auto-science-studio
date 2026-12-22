@@ -156,3 +156,45 @@ def finish(premix: Path, picture: Path, dest: Path, target_i: float, voiced: boo
         raise AudioError(f"final sound is {after['i']} LUFS, true peak {after['tp']} dBTP "
                          f"(target {target_i} ± 1 LUFS, peak at most -1 dBTP)")
     return {"premix": before, "final": after, "gain_db": round(gain, 2), "normalized": voiced}
+
+
+# --- blackfiles: four layers mixed in Python (studio/sound_gen.py) ------------------------------------
+
+DUCK_THRESHOLD = 0.02     # voice RMS (about -34 dBFS) at which the beds are fully ducked
+DUCK_ATTACK_S = 0.04
+DUCK_RELEASE_S = 0.45
+
+
+def voice_envelope(voice: "np.ndarray", sr: int = SR) -> "np.ndarray":
+    """0..1 per sample: how much the voice is speaking (RMS over 30 ms, fast attack, slow release)."""
+    import numpy as np
+    mono = np.abs(voice.mean(axis=1) if voice.ndim == 2 else voice)
+    win = max(1, int(0.03 * sr))
+    rms = np.sqrt(np.convolve(mono ** 2, np.ones(win) / win, mode="same"))
+    target = np.clip(rms / DUCK_THRESHOLD, 0, 1)
+    hop = max(1, int(0.005 * sr))       # follow the envelope every 5 ms, then hold between steps
+    a = 1 - np.exp(-hop / (DUCK_ATTACK_S * sr))
+    r = 1 - np.exp(-hop / (DUCK_RELEASE_S * sr))
+    steps = target[::hop]
+    out = np.empty_like(steps)
+    level = 0.0
+    for i, x in enumerate(steps):
+        level += (x - level) * (a if x > level else r)
+        out[i] = level
+    return np.repeat(out, hop)[: len(mono)]
+
+
+def duck_layers(voice: "np.ndarray", beds: dict, duck_db: float, sr: int = SR) -> "np.ndarray":
+    """Voice plus the background layers, each pulled down by up to duck_db while the voice speaks.
+    All arrays are (n, 2) floats at `sr`; beds are trimmed or padded to the voice's length."""
+    import numpy as np
+    n = len(voice)
+    env = voice_envelope(voice, sr)
+    gain = (1 - env * (1 - 10 ** (-duck_db / 20)))[:, None]
+    out = voice.astype(np.float32).copy()
+    for bed in beds.values():
+        b = np.zeros((n, 2), np.float32)
+        m = min(n, len(bed))
+        b[:m] = bed[:m]
+        out += b * gain
+    return out

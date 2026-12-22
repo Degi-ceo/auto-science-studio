@@ -163,8 +163,22 @@ def _fetch_commons(block_id: int, vtype: str, target: str, assets_dir: Path,
                        f.license_url, f.page_url, credit_line(f.author, f.license))
 
 
+def extract_sound(src: Path, dest: Path, limit_s: float | None = None) -> bool:
+    """The film's own sound track as a 48 kHz stereo WAV beside its silent picture (an archive narrator,
+    the crowd, the fire). False, and no file, when the film is silent."""
+    probe = subprocess.run(["ffprobe", "-v", "error", "-select_streams", "a", "-show_entries", "stream=index",
+                            "-of", "csv=p=0", str(src)], capture_output=True, text=True)
+    if not probe.stdout.strip():
+        dest.unlink(missing_ok=True)
+        return False
+    subprocess.run(["ffmpeg", "-v", "error", "-y", "-i", str(src), *(["-t", f"{limit_s:.3f}"] if limit_s else []),
+                    "-vn", "-ac", "2", "-ar", "48000", "-c:a", "pcm_s16le", str(dest)], check=True)
+    return True
+
+
 def _fetch_archive(v: dict, assets_dir: Path, stem: str, allow_share_alike: bool) -> AssetRecord:
-    """An Internet Archive film: its chosen derivative, made silent H.264 at the project frame rate. Only the
+    """An Internet Archive film: its chosen derivative, made silent H.264 at the project frame rate, its sound
+    kept beside it as cast_<id>.wav (when it has any). Only the
     part up to the last segment's end (plus a second) is kept, so a 12-minute film is not transcoded whole."""
     item = archive.lookup(v["target"], allow_share_alike)
     tmp = assets_dir / f"{stem}_raw{Path(item.file_name).suffix.lower()}"
@@ -173,6 +187,7 @@ def _fetch_archive(v: dict, assets_dir: Path, stem: str, allow_share_alike: bool
     until = max((s["end"] for s in v.get("segments", [])), default=None)
     try:
         w, h, dur = transcode_video(tmp, dest, until + 1 if until else None)
+        extract_sound(tmp, dest.with_suffix(".wav"), until + 1 if until else None)
     finally:
         tmp.unlink(missing_ok=True)
     _check_segments(v, dur)

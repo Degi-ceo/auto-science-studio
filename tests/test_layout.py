@@ -108,3 +108,17 @@ def test_a_label_written_under_an_element_counts():
 def test_unknown_format_is_an_error():
     with pytest.raises(ValueError, match="long_16x9"):
         layout.geometry("square")
+
+
+def test_a_picture_alone_on_a_wide_frame_must_dominate_it():
+    look = Look(aspect=0.72, border=14, strip="Great Eastern laying the cable · RMG BHC3380 · Public domain")
+    full = layout.resolve({"zone": "center"}, look, WIDE)
+    assert layout.too_small({"zone": "center"}, full, look, WIDE) is None
+    small = layout.resolve({"zone": "center", "scale": 0.6}, look, WIDE)
+    assert "raise its scale" in layout.too_small({"zone": "center", "scale": 0.6}, small, look, WIDE)
+    half = layout.resolve({"zone": "grid_2x1_a"}, look, WIDE)
+    assert layout.too_small({"zone": "grid_2x1_a"}, half, look, WIDE) is None
+    # a 3-up grid and a tall frame are small on purpose
+    third = layout.resolve({"zone": "grid_3x1_a"}, look, WIDE)
+    assert layout.too_small({"zone": "grid_3x1_a"}, third, look, WIDE) is None
+    assert layout.too_small({"zone": "center", "scale": 0.6}, small, look, TALL) is None

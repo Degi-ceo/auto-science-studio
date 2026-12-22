@@ -79,7 +79,11 @@ def test_a_chapter_script_holds_only_blocks(ep_dir):
     doc = json.loads(p.read_text())
     doc["sources"] = []
     p.write_text(json.dumps(doc))
-    assert any("only blocks" in e for e in _errors(ep_dir))
+    assert any("a chapter script holds blocks" in e for e in _errors(ep_dir))
+    del doc["sources"]
+    doc["people"] = [{"name": "Cyrus Field"}]      # the cast pool's lists are allowed (studio/cast_pool.py)
+    p.write_text(json.dumps(doc))
+    assert episode.load_episode(ep_dir, draft=True).chapters
 
 
 def test_claims_point_at_the_episode_sources(ep_dir):
@@ -274,3 +278,116 @@ def test_code_hash_follows_only_the_render_code(tmp_path, monkeypatch):
 def test_real_render_modules_exist():
     for m in episode.RENDER_MODULES:
         assert (config.ROOT_DIR / "studio" / m).is_file(), m
+
+
+def _probe(path, kind):
+    r = subprocess.run(["ffprobe", "-v", "error", "-select_streams", f"{kind}:0", "-show_entries",
+                        "stream=duration", "-of", "default=nw=1:nk=1", str(path)], capture_output=True, text=True)
+    return float(r.stdout.strip())
+
+
+def test_a_cut_after_a_crossfade_keeps_every_chapter(tmp_path):
+    """Regression (longform_test_atlantic_cable): ch01 -xfade-> ch02 -cut-> ch03 -cut-> ch04. Cuts were 1 ms
+    xfades at the exact end of the chain, and ffmpeg dropped ch04: 189.7 s of a planned 258.6 s, reported as
+    a success. Chapter lengths are whole frames at 30 fps, as Remotion renders them."""
+    ep_dir = tmp_path / "ep"
+    (ep_dir / "manual").mkdir(parents=True)
+    subprocess.run(["ffmpeg", "-v", "error", "-y", "-f", "lavfi", "-i", "sine=f=220:d=8:r=48000",
+                    "-ac", "2", str(ep_dir / "manual" / "music.mp3")], check=True)
+    ep = episode.Episode(ep_dir, {"meta": {}, "audio": {"music_tracks": {"main": "manual/music.mp3"}}}, {}, [])
+    frames = (71, 80, 37, 58)          # 2.367 s, 2.667 s, 1.233 s, 1.933 s
+    xfs = (0, 600, 0, 0)
+    parts = []
+    for i, (n, colour) in enumerate(zip(frames, ("red", "blue", "green", "white"))):
+        video = tmp_path / f"ch{i}.mp4"
+        subprocess.run(["ffmpeg", "-v", "error", "-y", "-f", "lavfi", "-i", f"color={colour}:s=64x96:r=30",
+                        "-frames:v", str(n), "-c:v", "libx264", "-pix_fmt", "yuv420p", str(video)], check=True)
+        subprocess.run(["ffmpeg", "-v", "error", "-y", "-f", "lavfi", "-i", f"anoisesrc=d={n / 30:.4f}:c=pink:r=48000:a=0.05",
+                        "-ac", "2", "-c:a", "pcm_s24le", str(video.with_suffix(".wav"))], check=True)
+        tl = {"audio": {"drops": [], "voice": None}, "captions": [{"start_ms": 0, "end_ms": 300, "words": [{"text": f"c{i}"}]}]}
+        parts.append(assemble.Part(_ch(f"ch0{i + 1}", "main", xfs[i], f"Part {i + 1}"), video,
+                                   video.with_suffix(".wav"), tl, _probe(video, "v")))
+    out = ep_dir / "output" / "final.mp4"
+    figures = assemble.assemble(ep, parts, out)
+    planned = sum(n / 30 for n in frames) - 0.6
+    assert abs(figures["length_s"] - planned) < 0.01
+    assert abs(_probe(out, "v") - planned) < 0.05
+    assert abs(_probe(out, "a") - planned) < 0.05
+    # the last chapter is really there: its colour (white) in the film's last frame
+    px = subprocess.run(["ffmpeg", "-v", "error", "-sseof", "-0.1", "-i", str(out), "-frames:v", "1", "-vf", "scale=1:1",
+                         "-f", "rawvideo", "-pix_fmt", "gray", "-"], capture_output=True, check=True).stdout
+    assert px[0] > 200
+
+
+def test_the_cuts_are_concat_and_only_crossfades_are_xfade():
+    parts = [_part(_ch("a"), 10.0), _part(_ch("b", xf=600), 10.0), _part(_ch("c"), 10.0), _part(_ch("d"), 10.0)]
+    assemble.place(parts)
+    graph, last = assemble.video_graph(parts)
+    assert graph.count("xfade") == 1 and "duration=0.600:offset=9.400" in graph
+    assert graph.count("concat=n=2") == 2 and "0.001" not in graph
+    assert last == "[v3]"
+
+
+def test_a_film_shorter_than_planned_fails(tmp_path):
+    video = tmp_path / "short.mp4"
+    subprocess.run(["ffmpeg", "-v", "error", "-y", "-f", "lavfi", "-i", "color=black:s=64x96:r=30:d=3",
+                    "-f", "lavfi", "-i", "sine=d=3", "-shortest", "-c:v", "libx264", "-pix_fmt", "yuv420p",
+                    "-c:a", "aac", str(video)], check=True)
+    assert abs(assemble.check_length(video, 3.0)["video"] - 3.0) < 0.05
+    with pytest.raises(assemble.AudioError, match="planned 4.000s"):
+        assemble.check_length(video, 4.0)
+
+
+def test_subtitles_do_not_overlap_at_a_crossfade():
+    """The last page of ch01 ran 265 ms into ch02's first page at a 600 ms crossfade."""
+    tl1 = {"audio": {}, "captions": [{"start_ms": 61000, "end_ms": 61900, "words": [{"text": "What could go"}]},
+                                     {"start_ms": 61900, "end_ms": 63032, "words": [{"text": "wrong?"}]}]}
+    tl2 = {"audio": {}, "captions": [{"start_ms": 0, "end_ms": 936, "words": [{"text": "The first try,"}]}]}
+    parts = [_part(_ch("a"), 63.367, tl1), _part(_ch("b", xf=600), 65.667, tl2)]
+    assemble.place(parts)
+    cues = assemble.srt_cues(parts)
+    assert cues[2][0] == 62767
+    assert cues[1][1] == 62767 - assemble.SRT_GAP_MS
+    assert all(cues[i][1] <= cues[i + 1][0] for i in range(len(cues) - 1))
+    assert "00:01:02,737 --> " not in assemble.srt(parts) and "--> 00:01:02,737" in assemble.srt(parts)
+
+
+def test_subtitles_do_not_overlap_inside_a_chapter():
+    """ch04 of the Atlantic test: Whisper gave 'perfect' an end 20 ms after 'communication' starts."""
+    tl = {"audio": {}, "captions": [{"start_ms": 14900, "end_ms": 15300, "words": [{"text": "perfect"}]},
+                                    {"start_ms": 15280, "end_ms": 15900, "words": [{"text": "communication"}]}]}
+    parts = [_part(_ch("a"), 20.0, tl)]
+    assemble.place(parts)
+    cues = assemble.srt_cues(parts)
+    assert cues[0][1] == 15280 - assemble.SRT_GAP_MS and cues[1][0] == 15280
+
+
+def _ch_with_script(cid, narration, xf=0):
+    view = {"meta": {}, "sources": [], "blocks": [{"id": 1, "narration": narration, "claims": []}]}
+    return Chapter(cid, cid, None, "main", f"crossfade_{xf}ms" if xf else "none", view)
+
+
+def test_a_word_left_out_for_a_stamp_is_back_in_the_subtitles():
+    """longform_test_atlantic_cable ch01: the page 'tons.' was left out under the stamp '1.1 TONS' and the
+    .srt read 'weighed nearly 1.1' with nothing after it."""
+    tl = {"audio": {}, "captions": [
+        {"start_ms": 47340, "end_ms": 49040, "words": [{"text": "weighed"}, {"text": "nearly"}, {"text": "1.1"}]},
+        {"start_ms": 50480, "end_ms": 51090, "words": [{"text": "The"}, {"text": "plan"}, {"text": "needed"}]}]}
+    parts = [_part(_ch_with_script("a", "weighed nearly 1.1 tons. The plan needed"), 60.0, tl)]
+    assemble.place(parts)
+    cues = assemble.srt_cues(parts)
+    assert cues[0][2] == "weighed nearly 1.1 tons." and cues[0][1] > 49040
+    assert cues[0][1] <= cues[1][0] - assemble.SRT_GAP_MS
+
+
+def test_no_cue_is_shorter_than_the_minimum():
+    """The last word of ch01 under a crossfade lasted 23 ms ('wrong?'); it joins the cue before it."""
+    tl1 = {"audio": {}, "captions": [{"start_ms": 65500, "end_ms": 66050, "words": [{"text": "What could go"}]},
+                                     {"start_ms": 66080, "end_ms": 66620, "words": [{"text": "wrong?"}]}]}
+    tl2 = {"audio": {}, "captions": [{"start_ms": 0, "end_ms": 1000, "words": [{"text": "The first try,"}]}]}
+    parts = [_part(_ch("a"), 66.72, tl1), _part(_ch("b", xf=600), 60.0, tl2)]
+    assemble.place(parts)
+    cues = assemble.srt_cues(parts)
+    assert all(b - a >= assemble.MIN_CUE_MS for a, b, _ in cues)
+    assert cues[0][2] == "What could go wrong?"
+    assert all(cues[i][1] <= cues[i + 1][0] for i in range(len(cues) - 1))

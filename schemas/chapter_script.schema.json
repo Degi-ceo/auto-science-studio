@@ -74,6 +74,58 @@
           }
         }
       }
+    },
+    "people": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "name"
+        ],
+        "properties": {
+          "name": {
+            "type": "string",
+            "minLength": 2,
+            "description": "As the narration says it (matched in the narration and in cast captions)."
+          },
+          "years": {
+            "type": "string",
+            "description": "Life or making dates, e.g. '1819-1892'; narrows the search."
+          },
+          "query": {
+            "type": "string",
+            "description": "A better search than the name, e.g. 'Cyrus West Field portrait'."
+          }
+        }
+      },
+      "description": "The people the chapter is about: studio/cast_pool.py looks for their portraits in the domain's providers before the storyboard is planned."
+    },
+    "objects": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "name"
+        ],
+        "properties": {
+          "name": {
+            "type": "string",
+            "minLength": 2,
+            "description": "As the narration says it (matched in the narration and in cast captions)."
+          },
+          "years": {
+            "type": "string",
+            "description": "Life or making dates, e.g. '1819-1892'; narrows the search."
+          },
+          "query": {
+            "type": "string",
+            "description": "A better search than the name, e.g. 'Cyrus West Field portrait'."
+          }
+        }
+      },
+      "description": "The objects, ships, machines and documents the chapter is built around: studio/cast_pool.py looks for pictures of them."
     }
   }
 }

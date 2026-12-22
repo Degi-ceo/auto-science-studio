@@ -1,0 +1,70 @@
+{
+  "blocks": [
+    {
+      "id": 1,
+      "chapter": "Cold open",
+      "narration": "Valentia Island, Ireland. 5 August 1858.",
+      "claims": [
+        {
+          "text": "Agamemnon arrived at Valentia Island on 5 August 1858.",
+          "source_id": "wiki_cable",
+          "quote": "Agamemnon arrived at Valentia Island on 5 August; the shore end was landed at Knightstown and laid to the nearby cable house."
+        },
+        {
+          "text": "The cable was laid in 1858.",
+          "source_id": "wiki_cable",
+          "quote": "The ships set out again on 17 July, and the middle splice was finished on 29 July 1858."
+        }
+      ]
+    },
+    {
+      "id": 2,
+      "chapter": "Cold open",
+      "narration": "At Knightstown, the Agamemnon lands the end of a wire, paid out from the middle of the ocean. The other end is in Newfoundland.",
+      "claims": [
+        {
+          "text": "The shore end was landed at Knightstown.",
+          "source_id": "wiki_cable",
+          "quote": "Agamemnon arrived at Valentia Island on 5 August; the shore end was landed at Knightstown and laid to the nearby cable house."
+        },
+        {
+          "text": "Agamemnon paid the cable out towards Valentia Island, Niagara towards Newfoundland.",
+          "source_id": "wiki_cable",
+          "quote": "Agamemnon payed out eastwards towards Valentia Island, and Niagara westward towards Newfoundland."
+        },
+        {
+          "text": "A Met watercolour by R. C. Dudley shows H.M.S. Agamemnon laying the Atlantic cable in 1858.",
+          "source_id": "met_383810"
+        }
+      ]
+    },
+    {
+      "id": 3,
+      "chapter": "Cold open",
+      "narration": "Inside it, a copper core.",
+      "claims": [
+        {
+          "text": "The main ocean cable had a seven-strand copper core under gutta-percha, tarred hemp and steel wires.",
+          "source_id": "wiki_cable",
+          "quote": "The main ocean section of the cable consisted of a seven-strand copper core, covered by four layers of gutta-percha, wrapped in tarred hemp, and protected by ten steel wires wrapped in impregnated hemp."
+        }
+      ]
+    },
+    {
+      "id": 4,
+      "chapter": "Cold open",
+      "narration": "If it works, Europe and America can talk in minutes. Will it?",
+      "claims": [
+        {
+          "text": "A message across the cable could take minutes.",
+          "source_id": "wiki_cable",
+          "quote": "The inaugural message from Queen Victoria took 67 minutes to transmit to Newfoundland"
+        },
+        {
+          "text": "The Met holds a Specimen of the Atlantic Cable, object 7708.",
+          "source_id": "met_7708"
+        }
+      ]
+    }
+  ]
+}

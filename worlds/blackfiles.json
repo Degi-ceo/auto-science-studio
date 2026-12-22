@@ -1,0 +1,147 @@
+{
+  "id": "blackfiles",
+  "renderer": "blender",
+  "description": "A case file staged in 3D: real 3D models (Sketchfab, Poly Haven) all in one pale grey clay on a dark floor with a diagonal crosshatch grid, one cool hard light and a cool rim, archive prints in the same grey, a big place name standing in the scene, and one red accent that only the key element carries. Rendered by Blender (studio/blender).",
+  "floor": {
+    "color": "#141619",
+    "roughness": 0.5,
+    "size_m": 80
+  },
+  "grid": {
+    "color": "#4A505A",
+    "step_m": 1.4,
+    "line_m": 0.018,
+    "strength": 0.75,
+    "fade_m": 30,
+    "angle_deg": 45
+  },
+  "clay": {
+    "color": "#A4A9B0",
+    "roughness": 0.58
+  },
+  "accent": {
+    "color": "#E53935",
+    "emission": 6.0
+  },
+  "light": {
+    "color": "#D6E4FF",
+    "power_w": 1100,
+    "size_m": 2.5,
+    "angle_deg": 52,
+    "fill": 0.09
+  },
+  "world_color": "#0B0D10",
+  "post": {
+    "grain": 6,
+    "vignette": 0.5,
+    "contrast": 1.06,
+    "rain": {
+      "drops": 260,
+      "length": 0.07,
+      "alpha": 0.22,
+      "slant": 0.18
+    }
+  },
+  "type": {
+    "title_font": "/usr/share/fonts/opentype/inter/Inter-Black.otf",
+    "label_font": "/usr/share/fonts/opentype/inter/Inter-Bold.otf",
+    "small_font": "/usr/share/fonts/opentype/inter/Inter-Regular.otf",
+    "font_license": "SIL Open Font License 1.1 (Inter, Rasmus Andersson)",
+    "font_url": "https://github.com/rsms/inter",
+    "title_color": "#F2F3F5",
+    "small_color": "#9AA1AB",
+    "mono_font": "/usr/share/fonts/truetype/freefont/FreeMonoBold.ttf",
+    "mono_license": "GNU GPL v3 with font exception (GNU FreeFont)",
+    "mono_url": "https://www.gnu.org/software/freefont/"
+  },
+  "hud": {
+    "line_color": "#E53935",
+    "line_w": 64,
+    "line_h": 3,
+    "margin": 0.055,
+    "title_size": 0.036,
+    "sub_size": 0.024
+  },
+  "render": {
+    "engine": "BLENDER_EEVEE",
+    "fps": 24,
+    "draft": {
+      "width": 1280,
+      "height": 720,
+      "samples": 4
+    },
+    "final": {
+      "width": 1920,
+      "height": 1080,
+      "samples": 8
+    },
+    "bloom": true,
+    "max_s_per_frame": 6.0
+  },
+  "transition": {
+    "kind": "fade",
+    "ms": 400,
+    "flash_frames": 4
+  },
+  "sound": {
+    "music_db": -24,
+    "ambience_db": -30,
+    "hit_db": -14,
+    "duck_db": 10,
+    "target_lufs": -14.0
+  },
+  "figure": {
+    "color": "#E4E6E9",
+    "roughness": 0.42
+  },
+  "camera": {
+    "dof": true,
+    "fstop": 2.8
+  },
+  "voice": {
+    "engine": "kokoro",
+    "voice": "am_michael",
+    "lang": "en-us",
+    "speed": 0.94,
+    "gap_s": 0.35
+  },
+  "parallax": {
+    "exposure": 0.85,
+    "grade": {
+      "desaturate": 1.0,
+      "gamma": 1.5,
+      "shadow": "#0B0D10",
+      "highlight": "#D9DCE1",
+      "pool": 0.5,
+      "pool_dark": 0.7
+    }
+  },
+  "flat": {
+    "paper": "#B4B8BE",
+    "ink": "#14161A",
+    "desk": "#0B0D10",
+    "hand": 0.004,
+    "grade": {
+      "saturation": 0.0,
+      "warm": [
+        1.0,
+        1.0,
+        1.0
+      ],
+      "lift": 0.03
+    }
+  },
+  "prints": {
+    "grey": true,
+    "description": "archive pictures in Blender take the world's grey (round 7: one look); colour lives only in the red accent"
+  },
+  "set": {
+    "description": "round 7 sets: real models in clay on the floor",
+    "wire_radius": 0.06,
+    "title_color": "#E9EBEE",
+    "title_emission": 0.9,
+    "rim_color": "#CFDDF2",
+    "rim_w": 2600,
+    "key_scale": 1.6
+  }
+}

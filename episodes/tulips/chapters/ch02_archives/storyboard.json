@@ -426,7 +426,25 @@
           "at": "4:prison",
           "do": "pull",
           "why": "the man in prison, the whole argument",
-          "dur": 1000
+          "dur": 800
+        },
+        {
+          "at": "4:flower",
+          "do": "push",
+          "on": "sermon",
+          "why": "the punchline of the sermon",
+          "focus": {
+            "x": 0.5,
+            "y": 0.5
+          },
+          "zoom": 1.1,
+          "dur": 800
+        },
+        {
+          "at": "4:sermon",
+          "do": "pull",
+          "why": "the whole chain again",
+          "dur": 600
         }
       ],
       "camera_drift": "glide"
@@ -468,10 +486,24 @@
           "why": "the date of the crash"
         },
         {
+          "at": "5:buyers",
+          "do": "push",
+          "on": "feb",
+          "why": "the month it stopped",
+          "zoom": 1.08,
+          "dur": 500
+        },
+        {
           "at": "5:walk",
           "do": "exit",
           "on": "prices",
           "why": "buyers walk away"
+        },
+        {
+          "at": "5:away",
+          "do": "pull",
+          "why": "room for the courts",
+          "dur": 500
         },
         {
           "at": "5:court",

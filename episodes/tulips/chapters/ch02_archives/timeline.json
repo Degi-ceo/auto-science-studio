@@ -333,7 +333,39 @@
     },
     {
       "at_ms": 43340,
-      "dur_ms": 1000,
+      "dur_ms": 800,
+      "cut": false,
+      "x": 960.0,
+      "y": 540.0,
+      "scale": 1.0
+    },
+    {
+      "at_ms": 44200,
+      "dur_ms": 800,
+      "cut": false,
+      "x": 960.0,
+      "y": 774.0,
+      "scale": 1.9339
+    },
+    {
+      "at_ms": 45840,
+      "dur_ms": 600,
+      "cut": false,
+      "x": 960.0,
+      "y": 540.0,
+      "scale": 1.0
+    },
+    {
+      "at_ms": 53240,
+      "dur_ms": 500,
+      "cut": false,
+      "x": 960.0,
+      "y": 540.0,
+      "scale": 1.08
+    },
+    {
+      "at_ms": 54660,
+      "dur_ms": 500,
       "cut": false,
       "x": 960.0,
       "y": 540.0,
@@ -878,10 +910,30 @@
     },
     {
       "at_ms": 43340,
-      "dur_ms": 1000,
+      "dur_ms": 800,
       "do": "pull",
       "beat": "sermon",
       "why": "the man in prison, the whole argument"
+    },
+    {
+      "at_ms": 44200,
+      "dur_ms": 800,
+      "do": "push",
+      "beat": "sermon",
+      "on": "sermon",
+      "focus": {
+        "x": 0.5,
+        "y": 0.5
+      },
+      "zoom": 1.1,
+      "why": "the punchline of the sermon"
+    },
+    {
+      "at_ms": 45840,
+      "dur_ms": 600,
+      "do": "pull",
+      "beat": "sermon",
+      "why": "the whole chain again"
     },
     {
       "at_ms": 48960,
@@ -916,12 +968,28 @@
       "why": "the date of the crash"
     },
     {
+      "at_ms": 53240,
+      "dur_ms": 500,
+      "do": "push",
+      "beat": "real",
+      "on": "feb",
+      "zoom": 1.08,
+      "why": "the month it stopped"
+    },
+    {
       "at_ms": 54380,
       "dur_ms": 400,
       "do": "exit",
       "beat": "real",
       "on": "prices",
       "why": "buyers walk away"
+    },
+    {
+      "at_ms": 54660,
+      "dur_ms": 500,
+      "do": "pull",
+      "beat": "real",
+      "why": "room for the courts"
     },
     {
       "at_ms": 56380,
@@ -1170,6 +1238,26 @@
       "state": "normal"
     },
     {
+      "at_ms": 44200,
+      "on": "sermon",
+      "state": "active"
+    },
+    {
+      "at_ms": 44200,
+      "on": "pamphlets",
+      "state": "background"
+    },
+    {
+      "at_ms": 45840,
+      "on": "pamphlets",
+      "state": "normal"
+    },
+    {
+      "at_ms": 45840,
+      "on": "sermon",
+      "state": "normal"
+    },
+    {
       "at_ms": 48960,
       "on": "prices",
       "state": "active"
@@ -1183,6 +1271,11 @@
       "at_ms": 51220,
       "on": "prices",
       "state": "background"
+    },
+    {
+      "at_ms": 54660,
+      "on": "feb",
+      "state": "normal"
     },
     {
       "at_ms": 56380,
@@ -2838,5 +2931,5 @@
       ]
     }
   ],
-  "input_hash": "138f58cc1e39b7219b7507f543d028cbf9767078d1c0dfec3295faedf4f3d12b"
+  "input_hash": "5c74e74705284fae9226cc70fe4e6eda67663349511ff262b947b58e392e2e24"
 }

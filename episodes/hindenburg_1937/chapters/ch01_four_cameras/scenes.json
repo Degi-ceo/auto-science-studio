@@ -1,0 +1,881 @@
+{
+  "world": "newsreel",
+  "intro_s": 3.6,
+  "outro_s": 1.5,
+  "pauses": [
+    {
+      "after": "19:start",
+      "s": 8.6
+    },
+    {
+      "after": "25:alive",
+      "s": 2.0
+    }
+  ],
+  "cast": [
+    {
+      "id": "univ",
+      "kind": "footage",
+      "source": {
+        "type": "archive_video",
+        "target": "1937-05-10_Special_Release_Zeppelin_Explodes"
+      }
+    },
+    {
+      "id": "pathe",
+      "kind": "footage",
+      "source": {
+        "type": "archive_video",
+        "target": "hindenberg_explodes"
+      }
+    },
+    {
+      "id": "nara",
+      "kind": "footage",
+      "source": {
+        "type": "archive_video",
+        "target": "gov.archives.arc.64668.2"
+      }
+    },
+    {
+      "id": "rec36",
+      "kind": "footage",
+      "source": {
+        "type": "archive_video",
+        "target": "1936-05-11_Giant_Dirigible_Sets_Record"
+      }
+    }
+  ],
+  "shots": [
+    {
+      "id": "cold",
+      "type": "footage",
+      "cast": "nara",
+      "in_s": 179.1,
+      "film_sound_db": -3
+    },
+    {
+      "id": "cams_open",
+      "type": "threejs",
+      "scene3d": "cameras",
+      "at": "1:Four"
+    },
+    {
+      "id": "glare",
+      "type": "footage",
+      "cast": "univ",
+      "in_s": 88.0,
+      "at": "1:caught",
+      "ambience": "fire"
+    },
+    {
+      "id": "field",
+      "type": "footage",
+      "cast": "univ",
+      "in_s": 70.4,
+      "at": "2:Lakehurst",
+      "push": 1.06,
+      "ambience": "crowd",
+      "hud": {
+        "title": "Lakehurst, New Jersey",
+        "sub": "6 May 1937"
+      }
+    },
+    {
+      "id": "crew",
+      "type": "footage",
+      "cast": "nara",
+      "in_s": 174.0,
+      "at": "2:Four",
+      "ambience": "crowd"
+    },
+    {
+      "id": "look_up",
+      "type": "footage",
+      "cast": "univ",
+      "in_s": 67.25,
+      "at": "2:cameras",
+      "speed": 0.9,
+      "ambience": "crowd"
+    },
+    {
+      "id": "at_mast",
+      "type": "footage",
+      "cast": "pathe",
+      "in_s": 76.0,
+      "at": "3:They're",
+      "hud": {
+        "title": "Lakehurst, 1936",
+        "sub": "the airship's first season"
+      }
+    },
+    {
+      "id": "scale",
+      "type": "threejs",
+      "scene3d": "scale",
+      "at": "3:Hindenburg",
+      "beats": [
+        "3:Two",
+        "3:metres"
+      ]
+    },
+    {
+      "id": "belly",
+      "type": "footage",
+      "cast": "rec36",
+      "in_s": 60.0,
+      "at": "4:Inside"
+    },
+    {
+      "id": "skeleton",
+      "type": "threejs",
+      "scene3d": "skeleton",
+      "at": "4:metal",
+      "beats": [
+        "4:rings",
+        "4:sixteen",
+        "4:bags"
+      ]
+    },
+    {
+      "id": "under_hull",
+      "type": "footage",
+      "cast": "rec36",
+      "in_s": 150.0,
+      "at": "4:Over",
+      "ambience": "crowd"
+    },
+    {
+      "id": "decks",
+      "type": "threejs",
+      "scene3d": "decks",
+      "at": "5:Up",
+      "beats": [
+        "5:Cabins",
+        "5:dining",
+        "5:lounge",
+        "5:smoking"
+      ]
+    },
+    {
+      "id": "windows",
+      "type": "footage",
+      "cast": "nara",
+      "in_s": 387.45,
+      "at": "5:kept",
+      "speed": 0.48
+    },
+    {
+      "id": "cells",
+      "type": "threejs",
+      "scene3d": "cells",
+      "at": "6:Because"
+    },
+    {
+      "id": "side",
+      "type": "footage",
+      "cast": "pathe",
+      "in_s": 64.0,
+      "at": "6:And"
+    },
+    {
+      "id": "helium",
+      "type": "threejs",
+      "scene3d": "helium",
+      "at": "6:But",
+      "beats": [
+        "6:But",
+        "6:sell",
+        "6:rebuilt"
+      ]
+    },
+    {
+      "id": "low_pass",
+      "type": "footage",
+      "cast": "rec36",
+      "in_s": 16.0,
+      "at": "7:For",
+      "hud": {
+        "title": "Lakehurst, May 1936",
+        "sub": "first crossing to America"
+      }
+    },
+    {
+      "id": "atl36",
+      "type": "threejs",
+      "scene3d": "atlantic1936",
+      "at": "7:In",
+      "beats": [
+        "7:seventeen",
+        "7:Ten"
+      ]
+    },
+    {
+      "id": "crowd36",
+      "type": "footage",
+      "cast": "rec36",
+      "in_s": 32.0,
+      "at": "7:without",
+      "ambience": "crowd"
+    },
+    {
+      "id": "pencil",
+      "type": "threejs",
+      "scene3d": "pencil",
+      "at": "8:It"
+    },
+    {
+      "id": "fin36",
+      "type": "footage",
+      "cast": "rec36",
+      "in_s": 56.0,
+      "at": "9:It"
+    },
+    {
+      "id": "sky36",
+      "type": "footage",
+      "cast": "rec36",
+      "in_s": 8.0,
+      "at": "9:crossed"
+    },
+    {
+      "id": "fin36b",
+      "type": "footage",
+      "cast": "rec36",
+      "in_s": 72.0,
+      "at": "9:party"
+    },
+    {
+      "id": "uniforms",
+      "type": "footage",
+      "cast": "rec36",
+      "in_s": 88.0,
+      "at": "9:man"
+    },
+    {
+      "id": "hangar",
+      "type": "footage",
+      "cast": "rec36",
+      "in_s": 160.0,
+      "at": "10:On",
+      "speed": 0.66
+    },
+    {
+      "id": "window37",
+      "type": "footage",
+      "cast": "pathe",
+      "in_s": 136.0,
+      "at": "10:It's",
+      "ambience": "crowd"
+    },
+    {
+      "id": "atl37",
+      "type": "threejs",
+      "scene3d": "atlantic1937",
+      "at": "10:sixty-one",
+      "beats": [
+        "10:sixty-one",
+        "11:Headwinds",
+        "11:Boston"
+      ]
+    },
+    {
+      "id": "grey_sky",
+      "type": "footage",
+      "cast": "pathe",
+      "in_s": 24.0,
+      "at": "11:hours"
+    },
+    {
+      "id": "route",
+      "type": "threejs",
+      "scene3d": "route",
+      "at": "12:So"
+    },
+    {
+      "id": "nyc",
+      "type": "footage",
+      "cast": "pathe",
+      "in_s": 176.5,
+      "at": "12:people",
+      "hud": {
+        "title": "New York",
+        "sub": "6 May 1937, the afternoon"
+      }
+    },
+    {
+      "id": "clock",
+      "type": "threejs",
+      "scene3d": "clock",
+      "at": "13:At",
+      "beats": [
+        "13:four",
+        "13:twenty-two"
+      ]
+    },
+    {
+      "id": "far",
+      "type": "footage",
+      "cast": "pathe",
+      "in_s": 56.3,
+      "at": "13:word",
+      "speed": 0.95
+    },
+    {
+      "id": "approach",
+      "type": "footage",
+      "cast": "nara",
+      "in_s": 122.0,
+      "at": "14:Around",
+      "ambience": "crowd"
+    },
+    {
+      "id": "moor",
+      "type": "threejs",
+      "scene3d": "moor",
+      "at": "14:flying",
+      "beats": [
+        "14:ropes",
+        "14:winch",
+        "14:mast"
+      ]
+    },
+    {
+      "id": "ground_crew",
+      "type": "footage",
+      "cast": "pathe",
+      "in_s": 111.9,
+      "at": "15:But",
+      "speed": 0.93,
+      "ambience": "crowd",
+      "hud": {
+        "title": "Ground crew",
+        "sub": "Lakehurst, 1936"
+      }
+    },
+    {
+      "id": "sturn",
+      "type": "threejs",
+      "scene3d": "sturn",
+      "at": "15:swings",
+      "beats": [
+        "15:swings",
+        "15:seven-eleven",
+        "15:seven-seventeen"
+      ]
+    },
+    {
+      "id": "approach2",
+      "type": "footage",
+      "cast": "nara",
+      "in_s": 146.0,
+      "at": "15:shifts"
+    },
+    {
+      "id": "trim",
+      "type": "threejs",
+      "scene3d": "trim",
+      "at": "16:The",
+      "beats": [
+        "16:tail",
+        "16:ballast",
+        "16:men",
+        "16:Three"
+      ]
+    },
+    {
+      "id": "fin36c",
+      "type": "footage",
+      "cast": "rec36",
+      "in_s": 63.2,
+      "at": "16:doesn't"
+    },
+    {
+      "id": "trim_b",
+      "type": "threejs",
+      "scene3d": "trim",
+      "at": "16:men",
+      "beats": [
+        "16:tail",
+        "16:ballast",
+        "16:men",
+        "16:Three"
+      ]
+    },
+    {
+      "id": "dusk_far",
+      "type": "footage",
+      "cast": "nara",
+      "in_s": 134.0,
+      "at": "16:won't"
+    },
+    {
+      "id": "ropes",
+      "type": "threejs",
+      "scene3d": "ropes",
+      "at": "17:Seven",
+      "beats": [
+        "17:hangs"
+      ]
+    },
+    {
+      "id": "ropes_film",
+      "type": "footage",
+      "cast": "nara",
+      "in_s": 158.0,
+      "at": "17:landing",
+      "ambience": "crowd",
+      "hud": {
+        "title": "Lakehurst, 7:21 p.m.",
+        "sub": "6 May 1937"
+      }
+    },
+    {
+      "id": "dusk",
+      "type": "footage",
+      "cast": "pathe",
+      "in_s": 197.8,
+      "at": "18:Four"
+    },
+    {
+      "id": "flutter",
+      "type": "threejs",
+      "scene3d": "flutter",
+      "at": "18:fabric",
+      "beats": [
+        "18:flutter",
+        "18:blue"
+      ]
+    },
+    {
+      "id": "below",
+      "type": "footage",
+      "cast": "pathe",
+      "in_s": 195.8,
+      "at": "18:flickering",
+      "speed": 0.45
+    },
+    {
+      "id": "waiting",
+      "type": "footage",
+      "cast": "nara",
+      "in_s": 130.0,
+      "at": "19:And"
+    },
+    {
+      "id": "cams_turned",
+      "type": "threejs",
+      "scene3d": "cameras_close",
+      "at": "19:Four"
+    },
+    {
+      "id": "newsreel",
+      "type": "footage",
+      "cast": "univ",
+      "in_s": 75.1,
+      "at": "19:start+",
+      "film_sound_db": 0,
+      "film_sound_until": 83.85,
+      "through_cuts": true,
+      "ambience": "fire",
+      "hud": {
+        "title": "Universal Newsreel",
+        "sub": "original sound, May 1937"
+      }
+    },
+    {
+      "id": "morrison",
+      "type": "footage",
+      "cast": "univ",
+      "in_s": 113.0,
+      "at": "20:On",
+      "hud": {
+        "title": "Herbert Morrison",
+        "sub": "WLS radio, recording on the field"
+      }
+    },
+    {
+      "id": "tail_fire",
+      "type": "footage",
+      "cast": "pathe",
+      "in_s": 216.0,
+      "at": "21:It",
+      "ambience": "fire"
+    },
+    {
+      "id": "firespread",
+      "type": "threejs",
+      "scene3d": "firespread",
+      "at": "21:Gas",
+      "beats": [
+        "21:Gas",
+        "21:loses",
+        "21:swings"
+      ]
+    },
+    {
+      "id": "nose_up",
+      "type": "footage",
+      "cast": "pathe",
+      "in_s": 224.0,
+      "at": "21:drops",
+      "ambience": "fire"
+    },
+    {
+      "id": "chimney",
+      "type": "threejs",
+      "scene3d": "chimney",
+      "at": "22:The",
+      "beats": [
+        "22:walkway",
+        "22:Fire",
+        "22:nine"
+      ]
+    },
+    {
+      "id": "fire_u",
+      "type": "footage",
+      "cast": "univ",
+      "in_s": 99.5,
+      "at": "22:out",
+      "ambience": "fire"
+    },
+    {
+      "id": "fire_n",
+      "type": "footage",
+      "cast": "nara",
+      "in_s": 184.0,
+      "at": "23:From",
+      "ambience": "fire"
+    },
+    {
+      "id": "collapse",
+      "type": "footage",
+      "cast": "nara",
+      "in_s": 197.5,
+      "at": "23:thirty-two",
+      "ambience": "fire",
+      "hud": {
+        "title": "32 · 34 · 37 seconds",
+        "sub": "the accounts differ"
+      }
+    },
+    {
+      "id": "smoke",
+      "type": "footage",
+      "cast": "nara",
+      "in_s": 440.0,
+      "at": "24:The",
+      "ambience": "fire"
+    },
+    {
+      "id": "people",
+      "type": "threejs",
+      "scene3d": "people",
+      "at": "25:Ninety-seven",
+      "beats": [
+        "25:Ninety-seven",
+        "26:Sixty-two"
+      ]
+    },
+    {
+      "id": "look_fire",
+      "type": "footage",
+      "cast": "univ",
+      "in_s": 104.5,
+      "at": "25:Look",
+      "ambience": "fire"
+    },
+    {
+      "id": "people_b",
+      "type": "threejs",
+      "scene3d": "people",
+      "at": "26:Sixty-two",
+      "beats": [
+        "25:Ninety-seven",
+        "26:Sixty-two"
+      ]
+    },
+    {
+      "id": "wreck",
+      "type": "footage",
+      "cast": "univ",
+      "in_s": 127.3,
+      "at": "27:The"
+    },
+    {
+      "id": "deckplan",
+      "type": "threejs",
+      "scene3d": "deckplan",
+      "at": "27:wind",
+      "beats": [
+        "27:wind",
+        "27:rolled",
+        "27:door",
+        "27:jammed"
+      ]
+    },
+    {
+      "id": "wreck_people",
+      "type": "footage",
+      "cast": "nara",
+      "in_s": 416.0,
+      "at": "27:shut",
+      "ambience": "fire"
+    },
+    {
+      "id": "windows36",
+      "type": "footage",
+      "cast": "rec36",
+      "in_s": 24.25,
+      "at": "28:One",
+      "speed": 0.82
+    },
+    {
+      "id": "spah",
+      "type": "threejs",
+      "scene3d": "spah",
+      "at": "28:smashed",
+      "beats": [
+        "28:smashed",
+        "28:hung",
+        "28:let",
+        "28:crewman"
+      ]
+    },
+    {
+      "id": "night",
+      "type": "footage",
+      "cast": "pathe",
+      "in_s": 236.5,
+      "at": "28:ground"
+    },
+    {
+      "id": "crew_photo",
+      "type": "footage",
+      "cast": "nara",
+      "in_s": 582.6,
+      "at": "29:Werner",
+      "hud": {
+        "title": "Werner Franz",
+        "sub": "cabin boy, with the surviving crew"
+      }
+    },
+    {
+      "id": "franz",
+      "type": "threejs",
+      "scene3d": "franz",
+      "at": "29:standing",
+      "beats": [
+        "29:tank",
+        "29:hatch",
+        "29:ran",
+        "29:turned",
+        "29:unhurt"
+      ]
+    },
+    {
+      "id": "franz_film",
+      "type": "footage",
+      "cast": "nara",
+      "in_s": 252.5,
+      "at": "29:He"
+    },
+    {
+      "id": "franz_b",
+      "type": "threejs",
+      "scene3d": "franz",
+      "at": "29:then",
+      "beats": [
+        "29:tank",
+        "29:hatch",
+        "29:ran",
+        "29:turned",
+        "29:unhurt"
+      ]
+    },
+    {
+      "id": "morning",
+      "type": "footage",
+      "cast": "nara",
+      "in_s": 535.7,
+      "at": "29:walked"
+    },
+    {
+      "id": "stretcher",
+      "type": "footage",
+      "cast": "nara",
+      "in_s": 563.4,
+      "at": "30:And",
+      "hud": {
+        "title": "Survivors",
+        "sub": "newsreel, May 1937"
+      }
+    },
+    {
+      "id": "carried",
+      "type": "footage",
+      "cast": "nara",
+      "in_s": 575.32,
+      "at": "30:His",
+      "speed": 0.5
+    },
+    {
+      "id": "wreck_day",
+      "type": "footage",
+      "cast": "univ",
+      "in_s": 131.5,
+      "at": "30:father"
+    },
+    {
+      "id": "skeleton_fire",
+      "type": "footage",
+      "cast": "nara",
+      "in_s": 549.0,
+      "at": "31:Captain"
+    },
+    {
+      "id": "dawn_smoke",
+      "type": "footage",
+      "cast": "pathe",
+      "in_s": 284.0,
+      "at": "31:He"
+    },
+    {
+      "id": "inquiry",
+      "type": "footage",
+      "cast": "nara",
+      "in_s": 595.6,
+      "at": "32:Within"
+    },
+    {
+      "id": "debris",
+      "type": "footage",
+      "cast": "nara",
+      "in_s": 545.19,
+      "at": "33:So",
+      "speed": 0.95
+    },
+    {
+      "id": "clouds",
+      "type": "footage",
+      "cast": "pathe",
+      "in_s": 312.8,
+      "at": "33:static",
+      "speed": 0.8
+    },
+    {
+      "id": "static",
+      "type": "threejs",
+      "scene3d": "static",
+      "at": "33:Its",
+      "beats": [
+        "33:insulated",
+        "33:ropes",
+        "33:spark",
+        "33:hydrogen"
+      ]
+    },
+    {
+      "id": "rope_hang",
+      "type": "footage",
+      "cast": "nara",
+      "in_s": 164.0,
+      "at": "33:earthed"
+    },
+    {
+      "id": "static_b",
+      "type": "threejs",
+      "scene3d": "static",
+      "at": "33:A",
+      "beats": [
+        "33:insulated",
+        "33:ropes",
+        "33:spark",
+        "33:hydrogen"
+      ]
+    },
+    {
+      "id": "fabric",
+      "type": "footage",
+      "cast": "pathe",
+      "in_s": 103.45,
+      "at": "34:In",
+      "speed": 0.8
+    },
+    {
+      "id": "capacitor",
+      "type": "threejs",
+      "scene3d": "capacitor",
+      "at": "34:painted",
+      "beats": [
+        "34:painted",
+        "34:capacitor"
+      ]
+    },
+    {
+      "id": "spark_film",
+      "type": "footage",
+      "cast": "univ",
+      "in_s": 96.0,
+      "at": "34:until",
+      "ambience": "fire"
+    },
+    {
+      "id": "theories",
+      "type": "threejs",
+      "scene3d": "theories",
+      "at": "35:Others",
+      "beats": [
+        "35:sabotage",
+        "35:wire",
+        "35:paint",
+        "35:argued"
+      ]
+    },
+    {
+      "id": "fin_wreck",
+      "type": "footage",
+      "cast": "nara",
+      "in_s": 539.2,
+      "at": "35:still",
+      "speed": 0.95
+    },
+    {
+      "id": "dawn",
+      "type": "footage",
+      "cast": "pathe",
+      "in_s": 299.4,
+      "at": "36:What"
+    },
+    {
+      "id": "aerial",
+      "type": "footage",
+      "cast": "nara",
+      "in_s": 500.3,
+      "at": "36:newsreels"
+    },
+    {
+      "id": "ruin",
+      "type": "footage",
+      "cast": "rec36",
+      "in_s": 142.6,
+      "at": "36:After",
+      "ambience": "crowd"
+    },
+    {
+      "id": "field_end",
+      "type": "footage",
+      "cast": "nara",
+      "in_s": 170.0,
+      "at": "37:Four",
+      "speed": 0.75
+    },
+    {
+      "id": "cams_end",
+      "type": "threejs",
+      "scene3d": "cameras",
+      "at": "37:And"
+    }
+  ]
+}

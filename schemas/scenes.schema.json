@@ -1,0 +1,1014 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "title": "A blackfiles chapter's 3D shots (renderer 'blender', PLAN.md §10 2026-12-18)",
+  "type": "object",
+  "required": [
+    "world",
+    "cast",
+    "shots"
+  ],
+  "additionalProperties": false,
+  "definitions": {
+    "anchor": {
+      "type": "string",
+      "pattern": "^[0-9]+:[^\\s]+$",
+      "description": "<block id>:<word> of the narration; the shot starts on that word"
+    },
+    "camera": {
+      "type": "object",
+      "required": [
+        "move"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "move": {
+          "enum": [
+            "push",
+            "pull",
+            "orbit",
+            "truck",
+            "rise",
+            "hold",
+            "fly"
+          ]
+        },
+        "amount": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 3
+        }
+      }
+    },
+    "hud": {
+      "type": "object",
+      "required": [
+        "title"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "title": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 40
+        },
+        "sub": {
+          "type": "string",
+          "maxLength": 60
+        }
+      }
+    },
+    "hit": {
+      "type": "object",
+      "required": [
+        "at",
+        "kind"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "at": {
+          "$ref": "#/definitions/anchor"
+        },
+        "kind": {
+          "enum": [
+            "boom",
+            "whoosh",
+            "click"
+          ]
+        }
+      }
+    },
+    "box": {
+      "type": "object",
+      "required": [
+        "x",
+        "y",
+        "w",
+        "h"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "x": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 1
+        },
+        "y": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 1
+        },
+        "w": {
+          "type": "number",
+          "exclusiveMinimum": 0,
+          "maximum": 1
+        },
+        "h": {
+          "type": "number",
+          "exclusiveMinimum": 0,
+          "maximum": 1
+        },
+        "kind": {
+          "enum": [
+            "box",
+            "underline"
+          ]
+        }
+      }
+    }
+  },
+  "properties": {
+    "world": {
+      "enum": [
+        "blackfiles",
+        "newsreel"
+      ],
+      "description": "blackfiles: the Blender dossier world; newsreel: archive film only (footage shots)"
+    },
+    "cold_open": {
+      "type": "object",
+      "required": [
+        "place",
+        "date",
+        "stakes",
+        "withheld"
+      ],
+      "additionalProperties": false,
+      "description": "Profile of a cold open (prompts/cold_open.md): the first block names the place and the date and says what is at stake; the answer ('withheld') is not said.",
+      "properties": {
+        "place": {
+          "type": "string"
+        },
+        "date": {
+          "type": "string"
+        },
+        "stakes": {
+          "type": "string"
+        },
+        "withheld": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "minItems": 1
+        }
+      }
+    },
+    "cast": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "id",
+          "kind",
+          "source"
+        ],
+        "additionalProperties": false,
+        "properties": {
+          "id": {
+            "type": "string",
+            "pattern": "^[a-z0-9_]+$"
+          },
+          "kind": {
+            "enum": [
+              "print",
+              "cutout",
+              "model",
+              "footage"
+            ]
+          },
+          "source": {
+            "type": "object",
+            "required": [
+              "type",
+              "target"
+            ]
+          }
+        },
+        "description": "print/cutout: an archive picture (assets.fetch_cast). model: a 3D model, source {type: sketchfab|polyhaven, target: uid or asset id}; only CC0 or CC BY, author and link go to CREDITS; footage: an archive film (source archive_video), played by footage shots"
+      }
+    },
+    "shots": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "required": [
+          "id",
+          "type"
+        ],
+        "properties": {
+          "id": {
+            "type": "string",
+            "pattern": "^[a-z0-9_]+$"
+          },
+          "type": {
+            "enum": [
+              "map",
+              "document",
+              "hero",
+              "cutaway",
+              "parallax_scene",
+              "card",
+              "print_move",
+              "telegram",
+              "black",
+              "set",
+              "footage",
+              "profile",
+              "threejs"
+            ],
+            "description": "parallax_scene: an archive print in depth. People, ships and buildings come from prints, never from bpy primitives ('place' was removed). card: big lettering standing in the room (a case-title sting or one number the narration says), no picture. print_move: the cast picture full frame, in colour, reframed on words. telegram: a sourced message typed on paper tape (reconstruction). black: a beat of black and quiet. set: real 3D models (cast kind 'model') in the world's grey clay on the black floor, red only on what matters (accent / wire), a big place name standing in the scene, the camera always moving. footage: a stretch of a real archive film (cast kind 'footage') full frame, from in_s at speed, levelled to grey. threejs: a drawn 3D schematic (studio/threejs/scenes3.js) rendered in headless Chromium, its moves timed to the narration words in 'beats'."
+          },
+          "at": {
+            "$ref": "#/definitions/anchor"
+          },
+          "camera": {
+            "$ref": "#/definitions/camera"
+          },
+          "lens": {
+            "type": "number",
+            "minimum": 14,
+            "maximum": 135
+          },
+          "transition_in": {
+            "enum": [
+              "fade",
+              "wipe",
+              "cut",
+              "black",
+              "flash"
+            ],
+            "description": "black: dips through black, for a change of act; flash: a white flash of a few frames covers a change of place"
+          },
+          "hud": {
+            "$ref": "#/definitions/hud"
+          },
+          "ambience": {
+            "enum": [
+              "street_rain",
+              "tunnel",
+              "vault_hum",
+              "ocean",
+              "hall",
+              "telegraph",
+              "crowd",
+              "fire"
+            ]
+          },
+          "hits": {
+            "type": "array",
+            "items": {
+              "$ref": "#/definitions/hit"
+            }
+          },
+          "map": {
+            "type": "object",
+            "required": [
+              "places"
+            ],
+            "additionalProperties": false,
+            "properties": {
+              "places": {
+                "type": "array",
+                "minItems": 2,
+                "items": {
+                  "type": "object",
+                  "required": [
+                    "name",
+                    "lon",
+                    "lat"
+                  ],
+                  "additionalProperties": false,
+                  "properties": {
+                    "name": {
+                      "type": "string"
+                    },
+                    "lon": {
+                      "type": "number"
+                    },
+                    "lat": {
+                      "type": "number"
+                    },
+                    "target": {
+                      "type": "boolean"
+                    },
+                    "label_side": {
+                      "enum": [
+                        "above",
+                        "below"
+                      ]
+                    },
+                    "label_rot_deg": {
+                      "type": "number"
+                    },
+                    "label_offset": {
+                      "type": "array",
+                      "items": {
+                        "type": "number"
+                      },
+                      "minItems": 2,
+                      "maxItems": 2
+                    }
+                  }
+                }
+              },
+              "labels": {
+                "type": "array",
+                "description": "big names lying on the land (countries, seas); they do not widen the map",
+                "items": {
+                  "type": "object",
+                  "required": [
+                    "name",
+                    "lon",
+                    "lat"
+                  ],
+                  "additionalProperties": false,
+                  "properties": {
+                    "name": {
+                      "type": "string",
+                      "minLength": 1,
+                      "maxLength": 24
+                    },
+                    "lon": {
+                      "type": "number"
+                    },
+                    "lat": {
+                      "type": "number"
+                    },
+                    "size": {
+                      "type": "number",
+                      "exclusiveMinimum": 0,
+                      "maximum": 4
+                    },
+                    "rot_deg": {
+                      "type": "number"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "route_draw": {
+            "type": "array",
+            "items": {
+              "type": "number"
+            },
+            "minItems": 2,
+            "maxItems": 2
+          },
+          "map_turn_deg": {
+            "type": "number"
+          },
+          "cast": {
+            "type": "string"
+          },
+          "mark": {
+            "$ref": "#/definitions/box",
+            "description": "document/parallax_scene: the red box or underline, in 0..1 of the print"
+          },
+          "mark_at": {
+            "type": "number",
+            "minimum": 0,
+            "maximum": 1
+          },
+          "width_m": {
+            "type": "number"
+          },
+          "turn_deg": {
+            "type": "number"
+          },
+          "title": {
+            "type": "string",
+            "maxLength": 18
+          },
+          "title_size": {
+            "type": "number"
+          },
+          "height_m": {
+            "type": "number"
+          },
+          "accent": {
+            "enum": [
+              "plinth_edge",
+              "none"
+            ]
+          },
+          "layers": {
+            "type": "array",
+            "minItems": 2,
+            "items": {
+              "type": "object",
+              "required": [
+                "name",
+                "r"
+              ],
+              "additionalProperties": false,
+              "properties": {
+                "name": {
+                  "type": "string"
+                },
+                "r": {
+                  "type": "number",
+                  "exclusiveMinimum": 0
+                },
+                "accent": {
+                  "type": "boolean"
+                },
+                "label": {
+                  "type": "string"
+                },
+                "strands": {
+                  "type": "object",
+                  "required": [
+                    "count"
+                  ],
+                  "additionalProperties": false,
+                  "properties": {
+                    "count": {
+                      "type": "integer",
+                      "minimum": 1
+                    },
+                    "centre": {
+                      "type": "boolean"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "length_m": {
+            "type": "number"
+          },
+          "step_m": {
+            "type": "number"
+          },
+          "reveal": {
+            "type": "array",
+            "items": {
+              "type": "number"
+            },
+            "minItems": 2,
+            "maxItems": 2
+          },
+          "fstop": {
+            "type": "number",
+            "minimum": 0.8,
+            "maximum": 32,
+            "description": "depth of field; lower = blurrier background"
+          },
+          "rain": {
+            "type": "boolean",
+            "description": "rain streaks over the shot (graded in, not simulated)"
+          },
+          "haze": {
+            "type": "number",
+            "minimum": 0,
+            "maximum": 0.08,
+            "description": "parallax_scene: fog density between the planes"
+          },
+          "title_x": {
+            "type": "number",
+            "description": "hero/parallax_scene: horizontal place of the title (parallax_scene: 0..1 of the print)"
+          },
+          "rim": {
+            "type": "boolean",
+            "description": "hero cut-out: a cool back-light rim on its upper edge and a pool of light behind the plinth (default true)"
+          },
+          "bands": {
+            "type": "integer",
+            "minimum": 2,
+            "maximum": 4,
+            "description": "parallax_scene: depth bands of the print (far at the top), default 3"
+          },
+          "splits": {
+            "type": "array",
+            "items": {
+              "type": "number",
+              "exclusiveMinimum": 0,
+              "exclusiveMaximum": 1
+            },
+            "minItems": 1,
+            "maxItems": 3,
+            "description": "parallax_scene: where the cuts between bands are searched (0..1 of the height); the cut follows the quietest line near each"
+          },
+          "subject": {
+            "enum": [
+              "auto",
+              "none",
+              "required"
+            ],
+            "description": "parallax_scene: a nearest plane for the main shape (u2net); auto = only when the mask looks like a subject"
+          },
+          "subject_box": {
+            "type": "object",
+            "required": [
+              "x",
+              "y",
+              "w",
+              "h"
+            ],
+            "additionalProperties": false,
+            "properties": {
+              "x": {
+                "type": "number",
+                "minimum": 0,
+                "maximum": 1
+              },
+              "y": {
+                "type": "number",
+                "minimum": 0,
+                "maximum": 1
+              },
+              "w": {
+                "type": "number",
+                "minimum": 0,
+                "maximum": 1
+              },
+              "h": {
+                "type": "number",
+                "minimum": 0,
+                "maximum": 1
+              }
+            },
+            "description": "parallax_scene: where in the print to look for the subject"
+          },
+          "focus": {
+            "type": "object",
+            "required": [
+              "x",
+              "y"
+            ],
+            "additionalProperties": false,
+            "properties": {
+              "x": {
+                "type": "number",
+                "minimum": 0,
+                "maximum": 1
+              },
+              "y": {
+                "type": "number",
+                "minimum": 0,
+                "maximum": 1
+              }
+            },
+            "description": "parallax_scene: centre of the lamp's pool of light (default: the mark)"
+          },
+          "overlap": {
+            "type": "number",
+            "minimum": 0,
+            "maximum": 0.2,
+            "description": "parallax_scene: how far a plane reaches under the nearer one (0..1 of the height)"
+          },
+          "depth": {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "near": {
+                "type": "number",
+                "minimum": 3
+              },
+              "far": {
+                "type": "number",
+                "minimum": 5
+              }
+            },
+            "description": "parallax_scene: distance of the nearest and farthest band (m)"
+          },
+          "frame_y": {
+            "type": "number",
+            "minimum": 0,
+            "maximum": 1,
+            "description": "parallax_scene: the part of the print's height in the frame"
+          },
+          "title_y": {
+            "type": "number",
+            "minimum": 0,
+            "maximum": 1,
+            "description": "parallax_scene: height of the title in the print (0 = top)"
+          },
+          "title_width": {
+            "type": "number",
+            "minimum": 0.2,
+            "maximum": 1
+          },
+          "beam": {
+            "type": "boolean",
+            "description": "parallax_scene: a lamp beam through the fog (default true)"
+          },
+          "overscan": {
+            "type": "number",
+            "minimum": 1.05,
+            "maximum": 1.6
+          },
+          "kicker": {
+            "type": "string",
+            "maxLength": 40,
+            "description": "card: a small red line above the title (e.g. a case number)"
+          },
+          "sub": {
+            "type": "string",
+            "maxLength": 70,
+            "description": "card: a small grey line under the title"
+          },
+          "impact": {
+            "enum": [
+              "boom",
+              "click",
+              "whoosh"
+            ],
+            "description": "card: the hit when it lands (default click)"
+          },
+          "punches": {
+            "type": "array",
+            "maxItems": 4,
+            "description": "word-locked punch-ins: on the word, the picture (not the label) closes in fast and holds",
+            "items": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "at",
+                "zoom"
+              ],
+              "properties": {
+                "at": {
+                  "type": "string",
+                  "pattern": "^[0-9]+:.+$"
+                },
+                "zoom": {
+                  "type": "number",
+                  "minimum": 1.02,
+                  "maximum": 1.6
+                },
+                "x": {
+                  "type": "number",
+                  "minimum": 0,
+                  "maximum": 1
+                },
+                "y": {
+                  "type": "number",
+                  "minimum": 0,
+                  "maximum": 1
+                }
+              }
+            }
+          },
+          "keys": {
+            "type": "array",
+            "minItems": 1,
+            "maxItems": 6,
+            "items": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "x",
+                "y",
+                "w"
+              ],
+              "properties": {
+                "at": {
+                  "type": "string",
+                  "pattern": "^[0-9]+:.+$"
+                },
+                "x": {
+                  "type": "number",
+                  "minimum": 0,
+                  "maximum": 1
+                },
+                "y": {
+                  "type": "number",
+                  "minimum": 0,
+                  "maximum": 1
+                },
+                "w": {
+                  "type": "number",
+                  "exclusiveMinimum": 0,
+                  "maximum": 1
+                }
+              }
+            },
+            "description": "print_move framings: top left (x, y) and width w as fractions of the picture; the first at the shot's start, each next on a word"
+          },
+          "text": {
+            "type": "string",
+            "maxLength": 160,
+            "description": "telegram: the message, word for word as in a claim quote"
+          },
+          "cps": {
+            "type": "number",
+            "minimum": 2,
+            "maximum": 30
+          },
+          "drift": {
+            "type": "number",
+            "minimum": 0,
+            "maximum": 0.3
+          },
+          "hand": {
+            "type": "number",
+            "minimum": 0,
+            "maximum": 0.02
+          },
+          "models": {
+            "type": "array",
+            "minItems": 1,
+            "maxItems": 12,
+            "description": "set: the models on the floor. x, y in metres (y away from the camera's default side), rot_deg about the vertical; size by height_m or length_m (longest side on the floor); copies: a row of n copies spaced `gap_m` along x",
+            "items": {
+              "type": "object",
+              "required": [
+                "cast"
+              ],
+              "additionalProperties": false,
+              "properties": {
+                "cast": {
+                  "type": "string"
+                },
+                "x": {
+                  "type": "number"
+                },
+                "y": {
+                  "type": "number"
+                },
+                "z": {
+                  "type": "number"
+                },
+                "rot_deg": {
+                  "type": "number"
+                },
+                "height_m": {
+                  "type": "number",
+                  "exclusiveMinimum": 0
+                },
+                "length_m": {
+                  "type": "number",
+                  "exclusiveMinimum": 0
+                },
+                "accent": {
+                  "type": "boolean",
+                  "description": "the whole model in the red accent"
+                },
+                "accent_parts": {
+                  "type": "array",
+                  "items": {
+                    "type": "string",
+                    "minLength": 1
+                  },
+                  "description": "object or material names containing one of these go red"
+                },
+                "copies": {
+                  "type": "integer",
+                  "minimum": 1,
+                  "maximum": 12
+                },
+                "gap_m": {
+                  "type": "number",
+                  "exclusiveMinimum": 0
+                },
+                "keep_parts": {
+                  "type": "array",
+                  "items": {
+                    "type": "string",
+                    "minLength": 1
+                  },
+                  "description": "only the objects whose name contains one of these (a kit model shows one piece)"
+                }
+              }
+            }
+          },
+          "wire": {
+            "type": "object",
+            "required": [
+              "points"
+            ],
+            "additionalProperties": false,
+            "description": "set: the red cable, a tube through these points (metres); draw [from, to] of the shot (0..1) it grows over",
+            "properties": {
+              "points": {
+                "type": "array",
+                "minItems": 2,
+                "items": {
+                  "type": "array",
+                  "items": {
+                    "type": "number"
+                  },
+                  "minItems": 3,
+                  "maxItems": 3
+                }
+              },
+              "radius": {
+                "type": "number",
+                "exclusiveMinimum": 0
+              },
+              "draw": {
+                "type": "array",
+                "items": {
+                  "type": "number"
+                },
+                "minItems": 2,
+                "maxItems": 2
+              },
+              "dies_at": {
+                "type": "number",
+                "minimum": 0,
+                "maximum": 1,
+                "description": "the wire goes dead here (0..1 of the shot): its red drains away"
+              }
+            }
+          },
+          "view": {
+            "type": "object",
+            "additionalProperties": false,
+            "description": "set: where the camera stands, round the models (or round `look`): azimuth (0 = in front, from -y), elevation, distance in sizes of the group",
+            "properties": {
+              "azimuth_deg": {
+                "type": "number"
+              },
+              "elevation_deg": {
+                "type": "number",
+                "minimum": -5,
+                "maximum": 89
+              },
+              "distance": {
+                "type": "number",
+                "minimum": 0.3,
+                "maximum": 6
+              },
+              "look": {
+                "type": "string"
+              },
+              "height": {
+                "type": "number",
+                "minimum": 0,
+                "maximum": 1
+              }
+            }
+          },
+          "title_at": {
+            "type": "array",
+            "items": {
+              "type": "number"
+            },
+            "minItems": 3,
+            "maxItems": 3,
+            "description": "set: where the title stands (metres); default behind the models"
+          },
+          "hush": {
+            "type": "boolean",
+            "description": "the music drops out under this shot (as on a black beat)"
+          },
+          "in_s": {
+            "type": "number",
+            "minimum": 0,
+            "description": "footage: where in the film the shot starts (s)"
+          },
+          "speed": {
+            "type": "number",
+            "minimum": 0.25,
+            "maximum": 2,
+            "description": "footage: playback speed (1 = as filmed)"
+          },
+          "frame": {
+            "enum": [
+              "fill",
+              "pillar"
+            ],
+            "description": "footage: fill the 16:9 frame (crop) or keep the film's whole height (pillarbox)"
+          },
+          "focus_x": {
+            "type": "number",
+            "minimum": 0,
+            "maximum": 1,
+            "description": "footage: horizontal centre of the crop / push"
+          },
+          "focus_y": {
+            "type": "number",
+            "minimum": 0,
+            "maximum": 1,
+            "description": "footage: vertical centre of the crop / push"
+          },
+          "push": {
+            "type": "number",
+            "minimum": 1,
+            "maximum": 1.5,
+            "description": "footage: zoom at the end of the shot (a slow push in from 1)"
+          },
+          "through_cuts": {
+            "type": "boolean",
+            "description": "footage: the shot may run through cuts in the film (the newsreel's own montage); otherwise a cut inside the stretch is an error"
+          },
+          "film_sound_db": {
+            "type": "number",
+            "minimum": -30,
+            "maximum": 6,
+            "description": "footage: play the film's own sound for this shot (archive narrator, crowd, fire) at this gain; speed 1 only; the music drops out under it"
+          },
+          "show": {
+            "enum": [
+              "cells",
+              "fin"
+            ],
+            "description": "profile: the 16 hydrogen cells fill red ('cells'), or a red ring marks where the fabric fluttered ahead of the upper fin ('fin')"
+          },
+          "film_sound_until": {
+            "type": "number",
+            "minimum": 0,
+            "description": "footage: the film's sound fades out at this point of the film (seconds), so it ends on the archive line and not in the next word; the picture may run on"
+          },
+          "scene3d": {
+            "enum": [
+              "cells",
+              "fin",
+              "cameras",
+              "cameras_close",
+              "route",
+              "ropes",
+              "theories",
+              "scale",
+              "skeleton",
+              "decks",
+              "helium",
+              "atlantic1936",
+              "atlantic1937",
+              "pencil",
+              "clock",
+              "moor",
+              "sturn",
+              "trim",
+              "flutter",
+              "firespread",
+              "chimney",
+              "deckplan",
+              "spah",
+              "franz",
+              "static",
+              "capacitor",
+              "people",
+              "p_open",
+              "p_scale",
+              "p_skeleton",
+              "p_decks",
+              "p_helium",
+              "p_atl36",
+              "p_pencil",
+              "t_open",
+              "t_scale",
+              "t_skeleton",
+              "t_cells",
+              "t_decks",
+              "t_helium",
+              "t_atl36",
+              "t_pencil"
+            ],
+            "description": "threejs: which drawn scene (makeAnyScene in studio/threejs/scenes3.js; p_* are the flat presenter scenes in scenes4.js; t_* the toon-shaded ones in scenes5.js)"
+          },
+          "beats": {
+            "type": "array",
+            "items": {
+              "$ref": "#/definitions/anchor"
+            },
+            "description": "threejs: the words each step of the scene lands on, in order"
+          },
+          "corner": {
+            "type": "string",
+            "description": "threejs: small corner label, SCHEMATIC by default"
+          }
+        },
+        "additionalProperties": false
+      }
+    },
+    "intro_s": {
+      "type": "number",
+      "minimum": 0,
+      "maximum": 4,
+      "description": "seconds of picture before the first word (a sting at the head of a chapter)"
+    },
+    "outro_s": {
+      "type": "number",
+      "minimum": 0,
+      "maximum": 4,
+      "description": "seconds the film runs on after the last word (default 1.2); room for the last picture to land"
+    },
+    "pauses": {
+      "type": "array",
+      "description": "silence opened in the voice after a word (the film's own sound, or a beat of nothing, plays there); shots start on it with an 'N:word+' anchor",
+      "items": {
+        "type": "object",
+        "required": [
+          "after",
+          "s"
+        ],
+        "additionalProperties": false,
+        "properties": {
+          "after": {
+            "$ref": "#/definitions/anchor"
+          },
+          "s": {
+            "type": "number",
+            "minimum": 0.3,
+            "maximum": 15
+          }
+        }
+      }
+    }
+  }
+}

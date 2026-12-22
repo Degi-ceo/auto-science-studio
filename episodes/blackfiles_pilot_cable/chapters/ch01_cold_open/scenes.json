@@ -1,0 +1,532 @@
+{
+  "world": "blackfiles",
+  "cold_open": {
+    "place": "Valentia Island",
+    "date": "5 August 1858",
+    "stakes": "Europe and America can talk in minutes",
+    "withheld": [
+      "failed",
+      "fails",
+      "dead",
+      "September",
+      "Queen Victoria"
+    ]
+  },
+  "cast": [
+    {
+      "id": "cable",
+      "kind": "cutout",
+      "source": {
+        "type": "met_object",
+        "target": "7708",
+        "crop": {
+          "x": 0.1,
+          "y": 0.16,
+          "w": 0.85,
+          "h": 0.72
+        }
+      }
+    },
+    {
+      "id": "cliff",
+      "kind": "model",
+      "source": {
+        "type": "polyhaven",
+        "target": "coastal_cliff_01"
+      }
+    },
+    {
+      "id": "pier",
+      "kind": "model",
+      "source": {
+        "type": "polyhaven",
+        "target": "modular_wooden_pier"
+      }
+    },
+    {
+      "id": "lamp",
+      "kind": "model",
+      "source": {
+        "type": "polyhaven",
+        "target": "street_lamp_01"
+      }
+    },
+    {
+      "id": "barrel",
+      "kind": "model",
+      "source": {
+        "type": "polyhaven",
+        "target": "wine_barrel_01"
+      }
+    },
+    {
+      "id": "ship",
+      "kind": "model",
+      "source": {
+        "type": "sketchfab",
+        "target": "f6e963e357b14e7e935bf1aff81b81e3"
+      }
+    },
+    {
+      "id": "drum",
+      "kind": "model",
+      "source": {
+        "type": "sketchfab",
+        "target": "90120b2f0348407b8071577e85766827"
+      }
+    },
+    {
+      "id": "cliff_far",
+      "kind": "model",
+      "source": {
+        "type": "polyhaven",
+        "target": "coastal_cliff_02"
+      }
+    },
+    {
+      "id": "key",
+      "kind": "model",
+      "source": {
+        "type": "sketchfab",
+        "target": "a5b108e3132d46b696c36310c2314ed8"
+      }
+    },
+    {
+      "id": "relay",
+      "kind": "model",
+      "source": {
+        "type": "sketchfab",
+        "target": "1b464109b4df435a959fd2cae00da1e4"
+      }
+    }
+  ],
+  "shots": [
+    {
+      "id": "route",
+      "type": "map",
+      "camera": {
+        "move": "fly",
+        "amount": 1.0
+      },
+      "map": {
+        "places": [
+          {
+            "name": "VALENTIA",
+            "lon": -10.3,
+            "lat": 51.93,
+            "target": true,
+            "label_rot_deg": 28
+          },
+          {
+            "name": "NEWFOUNDLAND",
+            "lon": -53.6,
+            "lat": 47.9
+          }
+        ],
+        "labels": [
+          {
+            "name": "Ireland",
+            "lon": -7.4,
+            "lat": 53.9,
+            "size": 0.3,
+            "rot_deg": 20
+          },
+          {
+            "name": "Atlantic Ocean",
+            "lon": -13.4,
+            "lat": 49.3,
+            "size": 0.3,
+            "rot_deg": 0
+          }
+        ]
+      },
+      "hud": {
+        "title": "Valentia Island, Ireland",
+        "sub": "5 August 1858"
+      },
+      "ambience": "ocean",
+      "hits": [
+        {
+          "at": "1:Valentia",
+          "kind": "boom"
+        }
+      ],
+      "route_draw": [
+        0.05,
+        0.4
+      ]
+    },
+    {
+      "id": "valentia",
+      "type": "set",
+      "at": "1:5",
+      "transition_in": "flash",
+      "models": [
+        {
+          "cast": "cliff",
+          "length_m": 26
+        },
+        {
+          "cast": "lamp",
+          "height_m": 3.2,
+          "x": -4,
+          "y": -6
+        }
+      ],
+      "title": "Valentia",
+      "view": {
+        "azimuth_deg": -20,
+        "elevation_deg": 12,
+        "distance": 0.9
+      },
+      "camera": {
+        "move": "push",
+        "amount": 0.25
+      },
+      "ambience": "ocean"
+    },
+    {
+      "id": "knightstown",
+      "type": "set",
+      "at": "2:At",
+      "transition_in": "flash",
+      "models": [
+        {
+          "cast": "pier",
+          "length_m": 12,
+          "rot_deg": 90,
+          "keep_parts": [
+            "section"
+          ]
+        },
+        {
+          "cast": "lamp",
+          "height_m": 3.2,
+          "x": -2.5,
+          "y": -2.5
+        },
+        {
+          "cast": "barrel",
+          "height_m": 1.0,
+          "x": 2.0,
+          "y": -2.6,
+          "copies": 3,
+          "gap_m": 1.1
+        }
+      ],
+      "title": "Knightstown",
+      "view": {
+        "azimuth_deg": -30,
+        "elevation_deg": 14,
+        "distance": 0.9
+      },
+      "camera": {
+        "move": "truck",
+        "amount": 0.35
+      },
+      "ambience": "ocean",
+      "hud": {
+        "title": "Knightstown, Valentia",
+        "sub": "Where the cable came ashore"
+      }
+    },
+    {
+      "id": "agamemnon",
+      "type": "set",
+      "at": "2:Agamemnon",
+      "transition_in": "flash",
+      "models": [
+        {
+          "cast": "ship",
+          "length_m": 14
+        }
+      ],
+      "wire": {
+        "points": [
+          [
+            0,
+            -1.5,
+            1.2
+          ],
+          [
+            -1,
+            -3.5,
+            0.3
+          ],
+          [
+            -3,
+            -7,
+            0.05
+          ],
+          [
+            -8,
+            -14,
+            0.05
+          ]
+        ],
+        "draw": [
+          0.1,
+          0.7
+        ]
+      },
+      "view": {
+        "azimuth_deg": -40,
+        "elevation_deg": 10,
+        "distance": 0.9
+      },
+      "camera": {
+        "move": "orbit",
+        "amount": 0.35
+      },
+      "ambience": "ocean",
+      "hud": {
+        "title": "HMS Agamemnon, 1858",
+        "sub": "Stand-in model: a ship of the line · LakoGibibi"
+      }
+    },
+    {
+      "id": "paid_out",
+      "type": "set",
+      "at": "2:paid",
+      "transition_in": "flash",
+      "models": [
+        {
+          "cast": "drum",
+          "height_m": 2.2
+        },
+        {
+          "cast": "ship",
+          "length_m": 14,
+          "x": 5,
+          "y": 16
+        }
+      ],
+      "wire": {
+        "points": [
+          [
+            0.4,
+            -0.3,
+            1.1
+          ],
+          [
+            1.6,
+            -1.5,
+            0.2
+          ],
+          [
+            4,
+            -4,
+            0.05
+          ],
+          [
+            12,
+            -13,
+            0.05
+          ]
+        ],
+        "draw": [
+          0.0,
+          0.7
+        ]
+      },
+      "view": {
+        "azimuth_deg": 35,
+        "elevation_deg": 28,
+        "distance": 3.2,
+        "look": "drum"
+      },
+      "camera": {
+        "move": "push",
+        "amount": 0.3
+      },
+      "ambience": "ocean"
+    },
+    {
+      "id": "newfoundland",
+      "type": "set",
+      "at": "2:other",
+      "transition_in": "flash",
+      "models": [
+        {
+          "cast": "cliff_far",
+          "length_m": 22
+        }
+      ],
+      "wire": {
+        "points": [
+          [
+            -14,
+            -16,
+            0.05
+          ],
+          [
+            -4,
+            -6,
+            0.05
+          ],
+          [
+            0,
+            -2,
+            0.6
+          ]
+        ],
+        "draw": [
+          0.0,
+          0.6
+        ]
+      },
+      "title": "Newfoundland",
+      "view": {
+        "azimuth_deg": -25,
+        "elevation_deg": 14,
+        "distance": 0.8
+      },
+      "camera": {
+        "move": "rise",
+        "amount": 0.25
+      },
+      "ambience": "ocean"
+    },
+    {
+      "id": "core",
+      "type": "cutaway",
+      "at": "3:Inside",
+      "camera": {
+        "move": "orbit",
+        "amount": 0.45
+      },
+      "layers": [
+        {
+          "name": "copper core",
+          "r": 0.18,
+          "accent": true,
+          "strands": {
+            "count": 7,
+            "centre": true
+          }
+        },
+        {
+          "name": "gutta-percha 1",
+          "r": 0.225
+        },
+        {
+          "name": "gutta-percha 2",
+          "r": 0.27
+        },
+        {
+          "name": "gutta-percha 3",
+          "r": 0.315
+        },
+        {
+          "name": "gutta-percha 4",
+          "r": 0.36
+        },
+        {
+          "name": "tarred hemp",
+          "r": 0.48
+        },
+        {
+          "name": "steel wires",
+          "r": 0.64,
+          "strands": {
+            "count": 10
+          }
+        }
+      ],
+      "hud": {
+        "title": "The core",
+        "sub": "Seven copper strands, four coats of gutta-percha"
+      },
+      "ambience": "tunnel",
+      "step_m": 0.6,
+      "transition_in": "flash"
+    },
+    {
+      "id": "key",
+      "type": "set",
+      "at": "4:If",
+      "transition_in": "flash",
+      "models": [
+        {
+          "cast": "key",
+          "length_m": 4,
+          "rot_deg": -15
+        },
+        {
+          "cast": "relay",
+          "length_m": 3,
+          "x": 3.6,
+          "y": 1.6
+        }
+      ],
+      "wire": {
+        "points": [
+          [
+            -2.2,
+            0.2,
+            0.25
+          ],
+          [
+            0.5,
+            1.6,
+            0.05
+          ],
+          [
+            2.4,
+            1.6,
+            0.3
+          ]
+        ],
+        "draw": [
+          0.05,
+          0.5
+        ]
+      },
+      "view": {
+        "azimuth_deg": -30,
+        "elevation_deg": 24,
+        "distance": 1.0
+      },
+      "camera": {
+        "move": "truck",
+        "amount": 0.3
+      },
+      "ambience": "telegraph",
+      "hud": {
+        "title": "A telegraph key",
+        "sub": "Morse–Vail key · Smithsonian, open access"
+      }
+    },
+    {
+      "id": "specimen",
+      "type": "hero",
+      "at": "4:Will",
+      "cast": "cable",
+      "title": "Atlantic",
+      "camera": {
+        "move": "orbit",
+        "amount": 0.2
+      },
+      "hud": {
+        "title": "Specimen of the Atlantic cable",
+        "sub": "The Met · gift of Cyrus W. Field"
+      },
+      "ambience": "hall",
+      "hits": [
+        {
+          "at": "4:Will",
+          "kind": "boom"
+        }
+      ],
+      "punches": [
+        {
+          "at": "4:Will",
+          "zoom": 1.16,
+          "x": 0.5,
+          "y": 0.45
+        }
+      ],
+      "transition_in": "flash"
+    }
+  ]
+}

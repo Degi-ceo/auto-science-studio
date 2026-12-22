@@ -1,0 +1,728 @@
+{
+  "version": 1,
+  "world": {
+    "id": "modern_dossier",
+    "why": "A case file on a Victorian engineering gamble: dark desk, sharp type, real prints and objects."
+  },
+  "opening": {
+    "set": "dark",
+    "camera": {
+      "on": "table",
+      "fit": "whole"
+    }
+  },
+  "cast": [
+    {
+      "id": "card",
+      "kind": "title_card",
+      "title": "EIGHT WORDS A MINUTE"
+    },
+    {
+      "id": "landing",
+      "kind": "print",
+      "source": {
+        "type": "met_object",
+        "target": "436223"
+      },
+      "caption": "Landing the Shore End, 1866 · R. C. Dudley",
+      "layout": {
+        "zone": "center"
+      }
+    },
+    {
+      "id": "ge",
+      "kind": "print",
+      "source": {
+        "type": "commons_photo",
+        "target": "File:The steamship Great Eastern laying the first successful Atlantic cable RMG BHC3380.tiff"
+      },
+      "caption": "Great Eastern laying the cable · RMG BHC3380",
+      "layout": {
+        "zone": "center"
+      }
+    },
+    {
+      "id": "gooch",
+      "kind": "quote_card",
+      "source_id": "wiki_cable",
+      "layout": {
+        "zone": "center"
+      },
+      "quote": "Perfect communication established between England and America"
+    },
+    {
+      "id": "lost65",
+      "kind": "label",
+      "text": "the cable of 1865",
+      "style": "name",
+      "layout": {
+        "zone": "grid_2x1_a"
+      }
+    },
+    {
+      "id": "depth",
+      "kind": "label",
+      "text": "2.5 miles down",
+      "style": "name",
+      "layout": {
+        "zone": "grid_2x1_b"
+      }
+    },
+    {
+      "id": "ge2",
+      "kind": "print",
+      "source": {
+        "type": "commons_photo",
+        "target": "File:The steamship Great Eastern laying the first successful Atlantic cable RMG BHC3380.tiff"
+      },
+      "caption": "Great Eastern laying the cable · RMG BHC3380",
+      "layout": {
+        "zone": "grid_2x1_a"
+      }
+    },
+    {
+      "id": "hours",
+      "kind": "label",
+      "text": "26 hours",
+      "style": "name",
+      "layout": {
+        "zone": "grid_2x1_b"
+      }
+    },
+    {
+      "id": "cable2",
+      "kind": "cutout",
+      "source": {
+        "type": "met_object",
+        "target": "7708",
+        "crop": {
+          "x": 0.1,
+          "y": 0.16,
+          "w": 0.85,
+          "h": 0.72
+        }
+      },
+      "caption": "Specimen of the Atlantic Cable, 1856–65 · The Met",
+      "layout": {
+        "zone": "grid_2x1_a"
+      }
+    },
+    {
+      "id": "two",
+      "kind": "label",
+      "text": "two cables in service",
+      "style": "name",
+      "layout": {
+        "zone": "grid_2x1_b"
+      }
+    },
+    {
+      "id": "speed",
+      "kind": "chart",
+      "layout": {
+        "zone": "grid_2x1_a"
+      },
+      "chart": {
+        "type": "bar",
+        "unit": "words a minute",
+        "points": [
+          {
+            "label": "1858",
+            "value": 0.1
+          },
+          {
+            "label": "1866",
+            "value": 8
+          }
+        ]
+      }
+    },
+    {
+      "id": "ratio",
+      "kind": "label",
+      "text": "80 times faster",
+      "style": "name",
+      "layout": {
+        "zone": "grid_2x1_b"
+      }
+    },
+    {
+      "id": "later",
+      "kind": "label",
+      "text": "later: 120 a minute",
+      "style": "name",
+      "layout": {
+        "zone": "grid_2x1_b"
+      }
+    },
+    {
+      "id": "office",
+      "kind": "footage",
+      "source": {
+        "type": "archive_video",
+        "target": "Telephon1946"
+      },
+      "segments": [
+        {
+          "start": 118.0,
+          "end": 122.5
+        },
+        {
+          "start": 268.0,
+          "end": 273.0,
+          "at": "9:Telegraph"
+        }
+      ],
+      "caption": "Telegraph office, 1946 film · Prelinger Archives",
+      "layout": {
+        "zone": "center"
+      }
+    },
+    {
+      "id": "news",
+      "kind": "print",
+      "source": {
+        "type": "met_object",
+        "target": "383838"
+      },
+      "caption": "News Received Through the Atlantic Cable, 1866 · Dudley",
+      "layout": {
+        "zone": "center"
+      }
+    }
+  ],
+  "beats": [
+    {
+      "id": "title",
+      "at": "1:A",
+      "question": "Did they give up?",
+      "job": "identify",
+      "actions": [
+        {
+          "at": "1:A",
+          "do": "enter",
+          "why": "chapter card, built slowly under the first line",
+          "on": "card",
+          "dur": 2000
+        }
+      ]
+    },
+    {
+      "id": "landing",
+      "at": "1:Great",
+      "question": "How did it start?",
+      "job": "identify",
+      "cut": {
+        "why": "time_or_place_jumps",
+        "note": "the shore end"
+      },
+      "camera_drift": "glide",
+      "actions": [
+        {
+          "at": "1:Great",
+          "do": "exit",
+          "why": "to the shore",
+          "on": "card",
+          "dur": 0
+        },
+        {
+          "at": "1:Great",
+          "do": "enter",
+          "why": "the shore end coming ashore, painted in 1866",
+          "on": "landing",
+          "dur": 0
+        },
+        {
+          "at": "1:paying",
+          "do": "mark",
+          "why": "the ship the cable comes from",
+          "on": "landing",
+          "shape": "circle",
+          "point": {
+            "x": 0.882,
+            "y": 0.645
+          },
+          "size": 0.07
+        }
+      ]
+    },
+    {
+      "id": "arrive",
+      "at": "2:On",
+      "question": "Did it reach America?",
+      "job": "consequence",
+      "cut": {
+        "why": "time_or_place_jumps",
+        "note": "Newfoundland"
+      },
+      "camera_drift": "glide",
+      "actions": [
+        {
+          "at": "2:On",
+          "do": "exit",
+          "why": "to the ship",
+          "on": "landing",
+          "dur": 0
+        },
+        {
+          "at": "2:On",
+          "do": "enter",
+          "why": "the Great Eastern",
+          "on": "ge",
+          "dur": 0
+        },
+        {
+          "at": "2:Newfoundland",
+          "do": "push",
+          "why": "the ship at the end of the run",
+          "on": "ge",
+          "focus": {
+            "x": 0.5,
+            "y": 0.55
+          },
+          "zoom": 1.3,
+          "dur": 800
+        }
+      ]
+    },
+    {
+      "id": "gooch",
+      "at": "3:The",
+      "question": "What did they say?",
+      "job": "prove",
+      "cut": {
+        "why": "viewer_wants_to_see",
+        "note": "the message"
+      },
+      "actions": [
+        {
+          "at": "3:The",
+          "do": "exit",
+          "why": "to the words",
+          "on": "ge",
+          "dur": 0
+        },
+        {
+          "at": "3:The",
+          "do": "pull",
+          "why": "reset",
+          "dur": 0
+        },
+        {
+          "at": "3:The",
+          "do": "enter",
+          "why": "Gooch's own words",
+          "on": "gooch",
+          "dur": 0
+        },
+        {
+          "at": "3:Gooch",
+          "do": "push",
+          "why": "his message",
+          "on": "gooch",
+          "focus": {
+            "x": 0.5,
+            "y": 0.5
+          },
+          "zoom": 1.1,
+          "dur": 600
+        },
+        {
+          "at": "3:perfect",
+          "do": "push",
+          "why": "the words, as they are read",
+          "on": "gooch",
+          "focus": {
+            "x": 0.5,
+            "y": 0.5
+          },
+          "zoom": 1.2,
+          "dur": 800
+        },
+        {
+          "at": "3:England",
+          "do": "push",
+          "why": "England and America",
+          "on": "gooch",
+          "focus": {
+            "x": 0.5,
+            "y": 0.55
+          },
+          "zoom": 1.3,
+          "dur": 600
+        }
+      ]
+    },
+    {
+      "id": "depth",
+      "at": "4:Then",
+      "question": "And the lost cable?",
+      "job": "identify",
+      "cut": {
+        "why": "question_changes",
+        "note": "the lost cable"
+      },
+      "actions": [
+        {
+          "at": "4:Then",
+          "do": "exit",
+          "why": "to the lost cable",
+          "on": "gooch",
+          "dur": 0
+        },
+        {
+          "at": "4:Then",
+          "do": "pull",
+          "why": "reset",
+          "dur": 0
+        },
+        {
+          "at": "4:Then",
+          "do": "enter",
+          "why": "which cable",
+          "on": "lost65",
+          "dur": 0
+        },
+        {
+          "at": "4:back",
+          "do": "push",
+          "why": "the cable they had lost",
+          "on": "lost65",
+          "zoom": 1.08,
+          "dur": 600
+        },
+        {
+          "at": "4:1865",
+          "do": "pull",
+          "why": "room for the depth",
+          "dur": 500
+        },
+        {
+          "at": "4:lying",
+          "do": "enter",
+          "why": "how deep it lay",
+          "on": "depth"
+        }
+      ]
+    },
+    {
+      "id": "fish",
+      "at": "5:They",
+      "question": "How do you find it?",
+      "job": "prove",
+      "cut": {
+        "why": "viewer_wants_to_see",
+        "note": "the ship"
+      },
+      "actions": [
+        {
+          "at": "5:They",
+          "do": "exit",
+          "why": "how",
+          "on": "lost65",
+          "dur": 0
+        },
+        {
+          "at": "5:They",
+          "do": "exit",
+          "why": "how",
+          "on": "depth",
+          "dur": 0
+        },
+        {
+          "at": "5:They",
+          "do": "enter",
+          "why": "the ship that went back",
+          "on": "ge2",
+          "dur": 0
+        },
+        {
+          "at": "5:grappling",
+          "do": "label",
+          "why": "the tool",
+          "on": "ge2",
+          "text": "grappling hooks"
+        },
+        {
+          "at": "5:caught",
+          "do": "push",
+          "why": "the stern, where the cable came up",
+          "on": "ge2",
+          "focus": {
+            "x": 0.35,
+            "y": 0.6
+          },
+          "zoom": 1.3,
+          "dur": 700
+        },
+        {
+          "at": "5:26",
+          "do": "enter",
+          "why": "how long it took",
+          "on": "hours"
+        }
+      ]
+    },
+    {
+      "id": "two",
+      "at": "6:They",
+      "question": "What did they end up with?",
+      "job": "consequence",
+      "cut": {
+        "why": "question_changes",
+        "note": "the result"
+      },
+      "actions": [
+        {
+          "at": "6:They",
+          "do": "exit",
+          "why": "result",
+          "on": "ge2",
+          "dur": 0
+        },
+        {
+          "at": "6:They",
+          "do": "pull",
+          "why": "reset",
+          "dur": 0
+        },
+        {
+          "at": "6:They",
+          "do": "exit",
+          "why": "result",
+          "on": "hours",
+          "dur": 0
+        },
+        {
+          "at": "6:They",
+          "do": "enter",
+          "why": "the cable again",
+          "on": "cable2",
+          "dur": 0
+        },
+        {
+          "at": "6:two",
+          "do": "enter",
+          "why": "the result",
+          "on": "two"
+        }
+      ]
+    },
+    {
+      "id": "speed",
+      "at": "7:And",
+      "question": "How fast was it?",
+      "job": "prove",
+      "cut": {
+        "why": "question_changes",
+        "note": "speed"
+      },
+      "actions": [
+        {
+          "at": "7:And",
+          "do": "exit",
+          "why": "to the numbers",
+          "on": "two",
+          "dur": 0
+        },
+        {
+          "at": "7:And",
+          "do": "exit",
+          "why": "to the numbers",
+          "on": "cable2",
+          "dur": 0
+        },
+        {
+          "at": "7:And",
+          "do": "enter",
+          "why": "the two speeds",
+          "on": "speed",
+          "dur": 0
+        },
+        {
+          "at": "7:1858",
+          "do": "push",
+          "why": "the chart fills the frame for the numbers",
+          "on": "speed",
+          "focus": {
+            "x": 0.5,
+            "y": 0.4
+          },
+          "zoom": 1.0,
+          "dur": 900
+        },
+        {
+          "at": "7:single",
+          "do": "push",
+          "why": "lean in: one letter",
+          "on": "speed",
+          "focus": {
+            "x": 0.5,
+            "y": 0.42
+          },
+          "zoom": 1.05,
+          "dur": 600
+        },
+        {
+          "at": "7:about",
+          "do": "draw",
+          "why": "0.1 lands as it is said, then 1866 rises",
+          "on": "speed",
+          "dur": 3000
+        },
+        {
+          "at": "8:a",
+          "do": "pull",
+          "why": "room for the ratio",
+          "dur": 500
+        }
+      ]
+    },
+    {
+      "id": "faster",
+      "at": "8:That",
+      "question": "How much faster?",
+      "job": "prove",
+      "actions": [
+        {
+          "at": "8:80",
+          "do": "enter",
+          "why": "the ratio, as it is said",
+          "on": "ratio"
+        },
+        {
+          "at": "8:Even",
+          "do": "still",
+          "why": "hold the numbers",
+          "dur": 700
+        },
+        {
+          "at": "8:century",
+          "do": "exit",
+          "why": "the next number",
+          "on": "ratio",
+          "dur": 0
+        },
+        {
+          "at": "8:120",
+          "do": "enter",
+          "why": "the later speed",
+          "on": "later",
+          "dur": 0
+        },
+        {
+          "at": "8:per",
+          "do": "push",
+          "why": "the later speed",
+          "on": "later",
+          "zoom": 1.08,
+          "dur": 500
+        }
+      ]
+    },
+    {
+      "id": "office",
+      "at": "9:Since",
+      "question": "What did it lead to?",
+      "job": "consequence",
+      "cut": {
+        "why": "viewer_wants_to_see",
+        "note": "an office"
+      },
+      "actions": [
+        {
+          "at": "9:Since",
+          "do": "exit",
+          "why": "to real life",
+          "on": "speed",
+          "dur": 0
+        },
+        {
+          "at": "9:Since",
+          "do": "exit",
+          "why": "to real life",
+          "on": "later",
+          "dur": 0
+        },
+        {
+          "at": "9:Since",
+          "do": "enter",
+          "why": "a telegraph office on film",
+          "on": "office",
+          "dur": 0
+        }
+      ]
+    },
+    {
+      "id": "office2",
+      "at": "9:Telegraph",
+      "question": "Who used it?",
+      "job": "mood",
+      "actions": [
+        {
+          "at": "9:offices",
+          "do": "push",
+          "why": "into the room of operators",
+          "on": "office",
+          "focus": {
+            "x": 0.5,
+            "y": 0.5
+          },
+          "zoom": 1.25,
+          "dur": 1200
+        }
+      ]
+    },
+    {
+      "id": "news",
+      "at": "10:An",
+      "question": "How did people see it?",
+      "job": "consequence",
+      "cut": {
+        "why": "return_to_opening",
+        "note": "the verdict"
+      },
+      "camera_drift": "glide",
+      "actions": [
+        {
+          "at": "10:An",
+          "do": "exit",
+          "why": "to the print",
+          "on": "office",
+          "dur": 0
+        },
+        {
+          "at": "10:An",
+          "do": "pull",
+          "why": "reset",
+          "dur": 0
+        },
+        {
+          "at": "10:An",
+          "do": "enter",
+          "why": "the artist's verdict, 1866",
+          "on": "news",
+          "dur": 0
+        },
+        {
+          "at": "10:News",
+          "do": "push",
+          "why": "the title of the print",
+          "on": "news",
+          "focus": {
+            "x": 0.5,
+            "y": 0.4
+          },
+          "zoom": 1.3,
+          "dur": 900
+        },
+        {
+          "at": "10:Not",
+          "do": "pull",
+          "why": "the whole picture to end",
+          "dur": 900
+        }
+      ]
+    }
+  ]
+}

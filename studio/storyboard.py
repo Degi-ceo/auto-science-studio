@@ -14,7 +14,7 @@ from pathlib import Path
 
 from jsonschema import Draft7Validator
 
-from studio import config, geo, layout
+from studio import citation, config, geo, layout
 from studio.align import Word, norm, script_words
 from studio.captions import FILLER, caption_pages, on_a_stamp, speech_spans
 
@@ -31,8 +31,8 @@ VOCAB: dict[str, dict] = {
     "draw": {"means": "a journey, a span of time, a chain of reasoning or the data drawn out",
              "kinds": ["route", "chain", "map_route", "timeline_bar", "chart", "quote_card"], "sound": True},
     "stamp": {"means": "fixed fact: place and date", "kinds": ["print", "cutout"], "sound": True, "need": ["text"]},
-    "mark": {"means": "this mark is the evidence", "kinds": ["print", "footage", "drawing", "cutout"],
-             "need": ["shape", "point"]},
+    "mark": {"means": "this mark is the evidence (on a label: an underline, the word said again)",
+             "kinds": ["print", "footage", "drawing", "cutout", "label"], "need": ["shape", "point"]},
     "label": {"means": "a name, date or number", "kinds": ["print", "footage", "drawing", "tally", "cutout"],
               "need": ["text"]},
     "count": {"means": "a number to keep", "kinds": ["tally"], "sound": True, "need": ["to"]},
@@ -75,7 +75,17 @@ OVERLAY_KINDS = ("title_card",)               # over the whole safe frame, off t
 TITLE_WORDS = 6
 TEXT_KINDS = ("label", "route", "chain", "map_route", "timeline_bar", "quote_card", "chart")  # kinds that are on-screen text by themselves
 MAX_TEXTS = 2          # on-screen texts at once, besides captions and source strips
-MAX_STILL_MS = 4000    # longest stretch with nothing changing on screen
+MAX_STILL_MS = 4000    # longest stretch with nothing changing on screen while a picture is on the table (its drift moves it)
+# ... and while only texts and drawn data are (a dark table with a few words): strictly under what studio/watch.py
+# calls frozen, since no drift shows there (longform_test_atlantic_cable: 16 freezes of 2.5-11 s, PLAN §10 2026-12-18)
+MAX_BARE_STILL_MS = round(config.FROZEN_MIN_S * 1000) - 1
+# Anti-slop (PLAN §10, 2026-12-18): a beat may show nothing but words (labels, a route or chain of words, no
+# picture, no data) for at most this long in total; title and quote cards are their own kinds and exempt.
+# A beat's `text_only: {why}` is the explicit exception.
+TEXT_ONLY_MAX_MS = 3000
+BARE_TEXT_KINDS = ("label", "route", "chain")
+EXEMPT_TEXT_KINDS = ("title_card", "quote_card")
+MAX_ASSET_SHOWINGS = 2   # the same picture at most twice an episode, unless its cast element is a `motif`
 MAX_EMPTY_MS = 400     # longest stretch with nothing but the bare table (and captions) on screen
 MAX_SOUNDS = 5         # sound effects per film (accents; the world's foley does not count)
 FOLEY_DIR = config.SFX_DIR / "foley"
@@ -445,6 +455,8 @@ def check(sb: dict, script: dict) -> tuple[dict, list[str]]:
                     errors.append(f"{aw}: 'size' only applies to a mark")
                 if "freeze_frame" in a and not (a["do"] == "mark" and el["kind"] == "footage"):
                     errors.append(f"{aw}: freeze_frame only applies to a mark on footage")
+                if a["do"] == "mark" and el["kind"] == "label" and a.get("shape") != "underline":
+                    errors.append(f"{aw}: a label is only underlined (shape underline), never circled or crossed")
                 if a["do"] == "mark" and el["kind"] == "drawing" and not el.get("hero"):
                     errors.append(f"{aw}: evidence marks go on real material or on the hero only")
             if a["do"] == "stamp" and len(a.get("text", "")) > config.STAMP_MAX_CHARS:
@@ -545,6 +557,57 @@ def _camera(cam: dict, rects: dict, geo: layout.Geometry, zoom: float = 1.0, fra
     if fit != "cover":  # keep what we look at clear of the caption band
         y += (H / 2 - PICTURE_Y) / s
     return {"x": round(x, 1), "y": round(y, 1), "scale": round(s, 4)}
+
+
+# The text area of a quote card inside its box, as Stage.tsx pads it (QuoteCard: padding h*0.1, w*0.08).
+CARD_TEXT_W, CARD_TEXT_H = 0.84, 0.8
+
+
+def card_text_off_safe(rect: tuple, cam: dict, geo: layout.Geometry) -> tuple[str, float] | None:
+    """(edge, largest camera scale that keeps it in) when a camera at `cam` puts a quote card's text outside the safe
+    frame, else None. A push on a card must never cut its words (longform_test_atlantic_cable: the Gooch card
+    at zoom 1.3 lost the start of every line at the left edge)."""
+    W, H = geo.width, geo.height
+    l, t, r, b = geo.safe
+    x, y, w, h = rect
+    s = cam["scale"]
+    tw, th = w * CARD_TEXT_W / 2, h * CARD_TEXT_H / 2
+    edges = {"left": (x - tw - cam["x"]) * s + W / 2 - l, "right": r - ((x + tw - cam["x"]) * s + W / 2),
+             "top": (y - th - cam["y"]) * s + H / 2 - t, "bottom": b - ((y + th - cam["y"]) * s + H / 2)}
+    edge = min(edges, key=edges.get)
+    if edges[edge] >= -0.5:
+        return None
+    # the largest scale at which the text fits the safe frame, centred on the card: what the author can ask for
+    fit = min((r - l) / (2 * tw), (b - t) / (2 * th))
+    return edge, fit
+
+
+LEAN_KINDS = ("label",)  # a push on these leans in on the table (zoom relative to the frame), it does not fill it
+LEAN_MARGIN = 0.0        # share of the frame every element box keeps clear of its edge during a lean-in
+                         # (a label's box is its zone width: the words sit well inside it)
+
+
+def _lean_in(cam: dict, rect: tuple, zoom: float, shown: list[tuple], geo: layout.Geometry) -> tuple[dict, bool]:
+    """Camera `zoom` times closer than `cam`, its centre moved as far towards `rect` as keeps every rect in
+    `shown` inside the frame (at most half way). Returns (camera, whether something still leaves the frame).
+    (longform_test_atlantic_cable: a push on a 2-up label filled the frame with one name and cut the other.)"""
+    W, H = geo.width, geo.height
+    s = round(cam["scale"] * zoom, 4)
+    mx, my = W * LEAN_MARGIN, H * LEAN_MARGIN
+
+    def inside(cx: float, cy: float) -> bool:
+        for x, y, w, h in shown:
+            l, r = (x - w / 2 - cx) * s + W / 2, (x + w / 2 - cx) * s + W / 2
+            t, b = (y - h / 2 - cy) * s + H / 2, (y + h / 2 - cy) * s + H / 2
+            if l < mx or r > W - mx or t < my or b > H - my:
+                return False
+        return True
+
+    for k in (0.5, 0.4, 0.3, 0.2, 0.1, 0.0):
+        cx, cy = cam["x"] + k * (rect[0] - cam["x"]), cam["y"] + k * (rect[1] - cam["y"])
+        if inside(cx, cy):
+            return {"x": round(cx, 1), "y": round(cy, 1), "scale": s}, False
+    return {"x": cam["x"], "y": cam["y"], "scale": s}, True
 
 
 def _subject_spans(events: list[dict], cast: dict, home_rects: dict, looks: dict, border: dict,
@@ -687,8 +750,12 @@ def drift_at(keys: list[dict], beats: list[dict], drops: list[list[int]], ms: in
 
 
 def camera_at(keys: list[dict], ms: int, easing: str = "smooth_cubic") -> tuple[float, float, float]:
-    """The camera at `ms`, as state.ts cameraAt computes it (without the small drift)."""
+    """The camera at `ms`, as state.ts cameraAt computes it (without the small drift). A move starts from
+    wherever the camera is when it begins; those starts are worked out once, in order (linear, not a
+    recursion per move: a word-locked edit has dozens of moves)."""
     ease = EASINGS[easing]
+    starts: list[tuple[float, float, float]] = []
+
     def at(t: int, upto: int) -> tuple[float, float, float]:
         v = (keys[0]["x"], keys[0]["y"], keys[0]["scale"])
         for i in range(1, upto):
@@ -698,11 +765,13 @@ def camera_at(keys: list[dict], ms: int, easing: str = "smooth_cubic") -> tuple[
             if k["cut"] or k["dur_ms"] <= 0:
                 v = (k["x"], k["y"], k["scale"])
                 continue
-            x0, y0, s0 = at(k["at_ms"], i)
+            x0, y0, s0 = starts[i]
             p = ease(min(1.0, max(0.0, (t - k["at_ms"]) / k["dur_ms"])))
             v = (x0 + (k["x"] - x0) * p, y0 + (k["y"] - y0) * p,
                  math.exp(math.log(s0) + (math.log(k["scale"]) - math.log(s0)) * p))
         return v
+    for i, k in enumerate(keys):
+        starts.append(at(k["at_ms"], i) if i else (k["x"], k["y"], k["scale"]))
     return at(ms, len(keys))
 
 
@@ -868,6 +937,7 @@ def place_captions(pages: list[dict], camera: list[dict], spans: dict, geo: layo
 
 
 STAMP_TOP = 0.12   # Stage.tsx draws an element's stamp at the middle of its width, this far down its height
+STAMP_DEFAULT = {"x": 0.5, "y": STAMP_TOP, "w": 0.62}   # unless the world says where (world.stamp_place)
 
 
 def _rect_at(parts: list[tuple], ms: int, easing: str) -> tuple | None:
@@ -878,8 +948,92 @@ def _rect_at(parts: list[tuple], ms: int, easing: str) -> tuple | None:
     return None
 
 
+STAMP_SCREEN_MAX = 110  # Stage.tsx StampMark: a stamp is never more than this many px tall on screen
+
+
+def stamp_corners(x: float, y: float, w: float, h: float, text: str, scale: float,
+                  place: dict | None = None) -> dict:
+    """The corners of a stamp drawn on an element at (x, y, w, h) in table px, as Stage.tsx StampMark sizes it
+    (upright box; its -7 degree tilt is inside the 6% slack)."""
+    p = place or STAMP_DEFAULT
+    n = max(1, len(text))
+    size = min(120, (w * p["w"]) / (0.62 * n + 0.7), STAMP_SCREEN_MAX / scale)
+    bw, bh = size * (0.62 * n + 0.7) * 1.06, size * 1.4
+    top, mid = y - h / 2 + h * p["y"], x - w / 2 + w * p["x"]
+    return {"top left": (mid - bw / 2, top), "top right": (mid + bw / 2, top),
+            "bottom left": (mid - bw / 2, top + bh), "bottom right": (mid + bw / 2, top + bh)}
+
+
+MAP_NAME_EM = 1 / 24      # Stage.tsx MapRoute: names are w/24 px tall
+MAP_NAME_CHAR = 0.56      # width of a letter in em (body font)
+
+
+def map_name_boxes(fig: dict, rect: tuple) -> list[tuple[str, tuple[float, float, float, float]]]:
+    """(place, box in table px) for each stop name of a map_route figure at `rect`, as Stage.tsx places it."""
+    x0, y0, w, h = rect[0] - rect[2] / 2, rect[1] - rect[3] / 2, rect[2], rect[3]
+    size = w * MAP_NAME_EM
+    gap = size * 0.6
+    vh = 1000 * (h / w)
+    out = []
+    for st in fig["stops"]:
+        sx, sy = x0 + st["x"] / 1000 * w, y0 + st["y"] / vh * h
+        tw = len(st["place"]) * size * MAP_NAME_CHAR
+        side = st.get("side", "right")
+        if side == "above":
+            box = (sx - tw / 2, sy - gap - size * 1.2, sx + tw / 2, sy - gap)
+        elif side == "below":
+            box = (sx - tw / 2, sy + gap, sx + tw / 2, sy + gap + size * 1.2)
+        elif side == "right":
+            box = (sx + gap, sy - size * 0.6, sx + gap + tw, sy + size * 0.6)
+        else:
+            box = (sx - gap - tw, sy - size * 0.6, sx - gap, sy + size * 0.6)
+        out.append((st["place"], box))
+    return out
+
+
+def map_names_off_frame(events: list[dict], camera: list[dict], maps: dict, duration_ms: int,
+                        geo: layout.Geometry, easing: str = "smooth_cubic") -> list[str]:
+    """A map's stop name is never sliced by the frame edge while the map is on the table (wholly in or wholly out): checked at the end of every
+    camera move and when each name is written (`maps`: id -> (figure, rect))."""
+    W, H = geo.width, geo.height
+    errors = []
+    for on, a, z in shown_spans(events, duration_ms):
+        if on not in maps:
+            continue
+        fig, rect = maps[on]
+        names = map_name_boxes(fig, rect)
+        n = len(names)
+        draws = [e for e in events if e["do"] == "draw" and e.get("on") == on]
+
+        def drawn(t: int) -> float:
+            p = 0.0
+            for d in draws:
+                if t >= d["at_ms"]:
+                    p = max(p, min(1.0, (t - d["at_ms"]) / max(1, d["dur_ms"])))
+            return p
+
+        times = {k["at_ms"] + k.get("dur_ms", 0) for k in camera if a <= k["at_ms"] + k.get("dur_ms", 0) < z}
+        times |= {d["at_ms"] + d["dur_ms"] for d in draws if a <= d["at_ms"] + d["dur_ms"] < z}
+        times.add(a)
+        seen = set()
+        for t in sorted(times):
+            cx, cy, s = camera_at(camera, t, easing)
+            p = drawn(t)
+            for i, (place, (l, tp, r, b)) in enumerate(names):
+                if place in seen or not (i == 0 or p * (n - 1) > i - 1):
+                    continue
+                fl, ft = (l - cx) * s + W / 2, (tp - cy) * s + H / 2
+                fr, fb = (r - cx) * s + W / 2, (b - cy) * s + H / 2
+                outside = fr <= 0 or fb <= 0 or fl >= W or ft >= H   # wholly off: a push chose not to show it
+                if not outside and (fl < 0 or ft < 0 or fr > W or fb > H):
+                    seen.add(place)
+                    errors.append(f"map '{on}': the name '{place}' is cut by the frame edge at {t / 1000:.2f}s "
+                                  "(the camera is too close or off to one side); push less, or on another stop")
+    return errors
+
+
 def texts_off_frame(events: list[dict], camera: list[dict], spans: dict, looks: dict, geo: layout.Geometry,
-                    easing: str = "smooth_cubic") -> list[str]:
+                    easing: str = "smooth_cubic", stamp_place: dict | None = None) -> list[str]:
     """A label or stamp written where the camera is not looking: under an element that fills the frame, or on
     the part of a print that a push has left. It would be drawn and never seen; say so instead."""
     W, H = geo.width, geo.height
@@ -893,7 +1047,17 @@ def texts_off_frame(events: list[dict], camera: list[dict], spans: dict, looks: 
             continue
         x, y, w, h = rect
         if ev["do"] == "stamp":
-            tx, ty = x, y - h / 2 + h * STAMP_TOP
+            p = stamp_place or STAMP_DEFAULT
+            tx, ty = x - w / 2 + w * p["x"], y - h / 2 + h * p["y"]
+            # the whole stamp, not only its anchor: a stamp half off the frame reads as a mistake
+            cx, cy, s = camera_at(camera, t, easing)
+            for edge, (bx, by) in stamp_corners(x, y, w, h, ev["text"], s, stamp_place).items():
+                fx, fy = (bx - cx) * s + W / 2, (by - cy) * s + H / 2
+                if not (0 <= fx <= W and 0 <= fy <= H):
+                    errors.append(f"beat '{ev['beat']}': stamp '{ev['text']}' on '{ev['on']}' at "
+                                  f"{ev['at_ms'] / 1000:.2f}s runs off the frame at its {edge} corner; "
+                                  "the camera is too close: pull back or stamp before the push")
+                    break
         else:
             box = layout.boxes({"x": x / W, "y": y / H, "w": w / W}, looks[ev["on"]], ev["text"], geo)[-1]
             # the label is the last line of the text block under the element: its middle
@@ -920,6 +1084,64 @@ def empty_stretches(events: list[dict], duration_ms: int, limit: int = MAX_EMPTY
             spans.append((shown.pop(on), ev["at_ms"] + ev["dur_ms"]))
     spans += [(a, duration_ms) for a in shown.values()]
     return _gaps(spans, duration_ms, limit)
+
+
+PICTURE_KINDS = ("print", "footage", "cutout", "drawing")   # what a 'subtle' drift is made for
+
+
+def shown_spans(events: list[dict], duration_ms: int) -> list[tuple[str, int, int]]:
+    """(element, from, to) for every stay on the table."""
+    shown: list[tuple[str, int, int]] = []
+    since: dict[str, int] = {}
+    for e in events:
+        if e["do"] == "enter":
+            since[e["on"]] = e["at_ms"]
+        elif e["do"] == "exit" and e["on"] in since:
+            shown.append((e["on"], since.pop(e["on"]), e["at_ms"]))
+    return shown + [(on, t, duration_ms) for on, t in since.items()]
+
+
+def glide_text_beats(beats: list[dict], board_beats: list[dict], events: list[dict], cast: dict,
+                     duration_ms: int) -> None:
+    """On a wide frame a beat with only texts and drawn data on the table (labels, a map, a chart, a title card)
+    glides instead of the settling 'subtle' drift, unless the storyboard chose its drift: a dark table with a
+    few words on it stood still for 2.5-11 s in longform_test_atlantic_cable (PLAN §10, 2026-12-18)."""
+    shown = shown_spans(events, duration_ms)
+    for b, src in zip(beats, board_beats):
+        if "camera_drift" in src:
+            continue
+        on_table = {on for on, a, z in shown if a < b["end_ms"] and z > b["start_ms"]}
+        if not any(cast[on]["kind"] in PICTURE_KINDS for on in on_table):
+            b["camera_drift"] = "glide"
+
+
+def text_only_time(shown: list[tuple[str, int, int]], cast: dict, a: int, z: int) -> int:
+    """Milliseconds of [a, z) when the table holds something, all of it bare words (BARE_TEXT_KINDS), and no
+    title or quote card is up."""
+    cuts = sorted({a, z} | {t for _, f, e in shown for t in (f, e) if a < t < z})
+    total = 0
+    for p, q in zip(cuts, cuts[1:]):
+        kinds = {cast[on]["kind"] for on, f, e in shown if f <= p and e >= q}
+        if kinds and kinds <= set(BARE_TEXT_KINDS):
+            total += q - p
+    return total
+
+
+def asset_repeats(boards: dict[str, dict]) -> list[str]:
+    """The same picture (source type and target) entering more than MAX_ASSET_SHOWINGS times across an
+    episode's chapters, unless one of its cast elements says `motif: true`."""
+    count: dict[tuple, list[str]] = {}
+    motif: set[tuple] = set()
+    for cid, board in boards.items():
+        keys = {el["id"]: (el["source"]["type"], el["source"]["target"]) for el in board["cast"] if "source" in el}
+        motif |= {keys[el["id"]] for el in board["cast"] if el.get("motif") and el["id"] in keys}
+        for beat in board["beats"]:
+            for act in beat["actions"]:
+                if act["do"] == "enter" and act.get("on") in keys:
+                    count.setdefault(keys[act["on"]], []).append(f"{cid}/{beat['id']}")
+    return [f"{t} '{target}' is shown {len(where)} times ({', '.join(where)}); at most {MAX_ASSET_SHOWINGS} "
+            "an episode: find another picture of the subject (studio/cast_pool.py), or mark it motif: true"
+            for (t, target), where in count.items() if len(where) > MAX_ASSET_SHOWINGS and (t, target) not in motif]
 
 
 def _gaps(spans: list[tuple[int, int]], end: int, limit: int) -> list[tuple[int, int]]:
@@ -996,7 +1218,7 @@ def _figure(el: dict, aspect: float, script: dict) -> dict:
         return {"dates": [{**d, "at": a} for d, a in zip(el["dates"], date_positions([d["year"] for d in el["dates"]]))]}
     if k == "quote_card":
         src = next(s for s in script["sources"] if s["id"] == el["source_id"])
-        return {"citation": src.get("citation") or el["source_id"]}
+        return {"citation": citation.display_source(src) or el["source_id"]}  # on screen: the clean credit
     if k == "chart":
         top = max(p["value"] for p in el["chart"]["points"]) or 1
         return {"chart": {**el["chart"], "points": [{**p, "share": round(p["value"] / top, 4)}
@@ -1077,7 +1299,9 @@ def title_card_exits(timed: list["Timed"], cast: dict, world: dict, geo: layout.
 
 def compile_timeline(sb: dict, world: dict, script: dict, words: list[Word], records: dict, duration_ms: int,
                      voice: str | None, draft: bool, fmt: str | None = None,
-                     empty_limit_ms: int | None = MAX_EMPTY_MS) -> tuple[dict, list[str]]:
+                     empty_limit_ms: int | None = MAX_EMPTY_MS,
+                     bare_still_ms: int | None = MAX_BARE_STILL_MS,
+                     text_only_ms: int | None = TEXT_ONLY_MAX_MS) -> tuple[dict, list[str]]:
     """Storyboard + timed words -> timeline v5 for one frame format (default: the script's).
 
     `voice` is the recording's path inside the render's public folder (the episode folder), or None.
@@ -1146,6 +1370,10 @@ def compile_timeline(sb: dict, world: dict, script: dict, words: list[Word], rec
                           key=lambda kv: "beside" in layout.for_orientation(kv[1].get("layout", {}), geo.orientation)):
         homes[cid] = (dict(overlay_place) if el["kind"] in OVERLAY_KINDS
                       else layout.resolve(el.get("home") or el["layout"], looks[cid], geo, homes))
+    for cid, el in cast.items():
+        if el["kind"] in layout.PICTURE_KINDS and "layout" in el and "home" not in el:
+            if why := layout.too_small(el["layout"], homes[cid], looks[cid], geo):
+                errors.append(f"cast '{cid}' ({el['kind']}) {why}")
     rects = {cid: _rect(homes[cid], looks[cid].aspect, geo, border[cid]) for cid in cast}
     home_rects = dict(rects)
     places = dict(homes)  # where each element is now, as the film goes
@@ -1155,6 +1383,10 @@ def compile_timeline(sb: dict, world: dict, script: dict, words: list[Word], rec
     open_text: dict[str, tuple[int, str]] = {}  # element id or label key -> (since, what)
     stamps: list[tuple[int, int, set[str]]] = []
     camera = [{"at_ms": 0, "dur_ms": 0, "cut": True, **_camera(sb["opening"]["camera"], rects, geo, frame=frame)}]
+    # what the camera is framing (None: the table); a push stays where it is until a pull or a cut moves it,
+    # so once its subject has left, the next cut goes back to the table (longform_test_atlantic_cable: a map
+    # entered under a 2x push on a print that had gone, and showed one coast of the ocean)
+    shot = {"on": None if sb["opening"]["camera"]["on"] == "table" else sb["opening"]["camera"]["on"], "left": None}
     sets = [{"at_ms": 0, "set": sb["opening"].get("set", "light")}]
     events, sfx, drops, hushes, changes = [], [], [], [], []
     still_until = -1
@@ -1179,6 +1411,10 @@ def compile_timeline(sb: dict, world: dict, script: dict, words: list[Word], rec
                 errors.append(f"beat '{b['id']}': the cut frames '{cam['on']}', which is not on the table then")
             else:
                 camera.append({"at_ms": b["start_ms"], "dur_ms": 0, "cut": True, **_camera(cam, rects, geo, frame=frame)})
+                shot.update(on=None if cam["on"] == "table" else cam["on"], left=None)
+        elif shot["on"] is not None and shot["on"] not in visible:
+            camera.append({"at_ms": b["start_ms"], "dur_ms": 0, "cut": True, **_camera({"on": "table"}, rects, geo)})
+            shot.update(on=None, left=None)
         changes.append((b["start_ms"], b["start_ms"] + 1))
 
     for x in timed:
@@ -1200,6 +1436,11 @@ def compile_timeline(sb: dict, world: dict, script: dict, words: list[Word], rec
         if do == "enter":
             if on in visible:
                 errors.append(f"{where}: already on the table")
+            cut_now = bool(pending_cuts) and beats[pending_cuts[0]]["start_ms"] == t  # it reframes at this instant
+            if shot["left"] is not None and not cut_now:
+                errors.append(f"{where}: the camera is still pushed in on '{shot['on']}', which left the table at "
+                              f"{shot['left'] / 1000:.2f}s, so '{on}' would be seen through that close-up; "
+                              f"pull to the table or cut first")
             visible.add(on)
             entered_at.setdefault(on, t)
             el = cast[on]
@@ -1214,6 +1455,8 @@ def compile_timeline(sb: dict, world: dict, script: dict, words: list[Word], rec
             errors.append(f"{where}: '{on}' is not on the table (enter it first)")
         if do == "exit":
             visible.discard(on)
+            if on == shot["on"]:
+                shot["left"] = t
             for key in [k for k in open_text if k == on or k.startswith(on + "/")]:
                 close_text(key, t)
         elif do == "move":
@@ -1236,32 +1479,50 @@ def compile_timeline(sb: dict, world: dict, script: dict, words: list[Word], rec
                 s0 = camera[-1]["scale"] * zoom
                 target = {"x": target["x"], "y": round(target["y"] - (H / 2 - PICTURE_Y) / target["scale"]
                                                       + (H / 2 - PICTURE_Y) / s0, 1), "scale": round(s0, 4)}
+            elif cast[on]["kind"] in LEAN_KINDS:  # a text: lean in on the table, never fill the frame with it
+                target, cut_off = _lean_in(camera[-1], rects[on], zoom,
+                                           [rects[v] for v in visible | {on} if cast[v]["kind"] not in OVERLAY_KINDS], geo)
+                if cut_off:
+                    errors.append(f"beat '{beats[x.beat]['id']}': push on '{on}' at {t / 1000:.2f}s (zoom {zoom:g}) "
+                                  f"takes part of the table off the frame; use a smaller zoom")
             else:  # closer than where the camera already is, never further away
                 target = _camera({"on": on, "fit": "whole", "focus": a.get("focus")}, rects, geo, zoom)
                 if camera[-1]["scale"] * zoom > target["scale"]:
                     target = _camera({"on": on, "fit": "cover", "focus": a.get("focus")}, rects, geo, frame=frame)
                     target["scale"] = round(camera[-1]["scale"] * zoom, 4)
+                if cast[on]["kind"] == "quote_card" and (off := card_text_off_safe(rects[on], target, geo)):
+                    errors.append(f"beat '{beats[x.beat]['id']}': push on quote card '{on}' at {t / 1000:.2f}s "
+                                  f"(zoom {zoom:g}) cuts its text at the {off[0]} edge of the safe frame; "
+                                  f"zoom {zoom * off[1] / target['scale']:.2f} at most, or push on another element")
             camera.append({"at_ms": t, "dur_ms": x.dur, "cut": False, **target})
+            shot.update(on=on, left=None)
         elif do == "pull":
             camera.append({"at_ms": t, "dur_ms": x.dur, "cut": False,
                            **_camera({"on": on or "table", "fit": "whole"}, rects, geo)})
+            shot.update(on=None if on in (None, "table") else on, left=None)
         if a.get("sound"):
             sfx.append({"at_ms": t, "src": f"audio/sfx/{a['sound']}.wav"})
         elif on in cast and do not in CAMERA_ACTIONS and (name := foley(do, cast[on]["kind"])):
             sfx.append({"at_ms": t, "src": f"audio/sfx/foley/{name}.wav", "gain_db": foley_db, "foley": True})
         events.append(ev)
-        changes.append((t, t + max(x.dur, 1)))
+        # a still holds the picture: studio/watch.py sees it as frozen, so only its start is a change
+        changes.append((t, t + (1 if do == "still" else max(x.dur, 1))))
     for i in pending_cuts:
         do_cut(i)
+    if geo.orientation == "landscape":
+        glide_text_beats(beats, sb["beats"], events, cast, duration_ms)
     for key in list(open_text):
         close_text(key, duration_ms)
 
     easing = world["motion"]["easing"]
     captions = [p for p in caption_pages(words) if not on_a_stamp(p, stamps)]
     spans = _subject_spans(events, cast, home_rects, looks, border, geo, duration_ms, easing)
-    off = texts_off_frame(events, camera, spans, looks, geo, easing)
-    if off:
-        raise StoryboardError(off)
+    off = texts_off_frame(events, camera, spans, looks, geo, easing, world.get("stamp_place"))
+    maps = {cid: (_figure(el, looks[cid].aspect, script), rects[cid]) for cid, el in cast.items()
+            if el["kind"] == "map_route"}
+    off += map_names_off_frame(events, camera, maps, duration_ms, geo, easing)
+    if off:   # with the errors found so far: one run lists every problem, not the first kind of them
+        raise StoryboardError(errors + off)
     if geo.captions == "burned":
         ends = {b["id"]: b["end_ms"] for b in beats}
         captions = place_captions(captions, camera, spans, geo, caption_metrics(world["captions"]), easing,
@@ -1312,9 +1573,23 @@ def compile_timeline(sb: dict, world: dict, script: dict, words: list[Word], rec
     for a0, b0 in (empty_stretches(events, duration_ms, empty_limit_ms) if empty_limit_ms is not None else []):
         errors.append(f"{a0 / 1000:.2f}-{b0 / 1000:.2f}s: the table is empty for {(b0 - a0) / 1000:.1f}s "
                       f"(limit {MAX_EMPTY_MS / 1000:.1f}s); let the next element enter on the word of the cut")
-    for a0, b0 in _gaps(changes, duration_ms, MAX_STILL_MS):
-        errors.append(f"{a0 / 1000:.1f}-{b0 / 1000:.1f}s: nothing changes on screen for {(b0 - a0) / 1000:.1f}s "
-                      f"(limit {MAX_STILL_MS / 1000:.0f}s); add an action or a still")
+    shown = shown_spans(events, duration_ms)
+    # None only for draft_storyboard's own compile: it lists the bare stretches instead (PLAN §10, 2026-12-18)
+    bare = MAX_STILL_MS if bare_still_ms is None else bare_still_ms
+    for a0, b0 in _gaps(changes, duration_ms, min(bare, MAX_STILL_MS)):
+        pictured = any(cast[on]["kind"] in PICTURE_KINDS and a <= a0 and z >= b0 for on, a, z in shown)
+        limit = MAX_STILL_MS if pictured else bare
+        if b0 - a0 > limit:
+            errors.append(f"{a0 / 1000:.1f}-{b0 / 1000:.1f}s: nothing changes on screen for {(b0 - a0) / 1000:.1f}s "
+                          f"(limit {(limit + 1) / 1000:.1f}s" + ("" if pictured else " with only texts on the table, "
+                          "as studio/watch.py") + "); add an action or a still")
+    if text_only_ms is not None:
+        for b, src in zip(beats, sb["beats"]):
+            ms = text_only_time(shown, cast, b["start_ms"], b["end_ms"])
+            if ms > text_only_ms and "text_only" not in src:
+                errors.append(f"beat '{b['id']}': {ms / 1000:.1f}s with only words on the table (labels, no picture, "
+                              f"no data; limit {text_only_ms / 1000:.1f}s a beat); show the thing the words name, "
+                              "or give the beat text_only: {why}")
     for t0 in sorted({a0 for a0, _, _ in texts}):
         now = [w for a0, b0, w in texts if a0 <= t0 < b0]
         if len(now) > MAX_TEXTS:
@@ -1355,6 +1630,8 @@ def prepare_audio(tl: dict, ep_dir: Path) -> None:
 
     sfx_dir = ep_dir / "audio" / "sfx"
     sfx_dir.mkdir(parents=True, exist_ok=True)
-    for rel in {Path(e["src"]).relative_to("audio/sfx") for e in tl["sfx"]}:
+    for rel in {Path(e["src"]).relative_to("audio/sfx") for e in tl["sfx"]} - {None}:
+        if rel.parts[0] == "library":   # the channel's library: studio/library.py copied it already
+            continue
         (sfx_dir / rel).parent.mkdir(parents=True, exist_ok=True)
         shutil.copyfile(config.SFX_DIR / rel, sfx_dir / rel)

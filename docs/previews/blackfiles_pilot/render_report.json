@@ -1,0 +1,141 @@
+{
+  "film": "episodes/blackfiles_pilot_cable/chapters/ch01_cold_open/output/film_draft.mp4",
+  "plan": {
+    "fps": 24,
+    "duration_s": 19.0,
+    "shots": [
+      {
+        "id": "route",
+        "type": "map",
+        "start_s": 0.0,
+        "end_s": 4.87,
+        "transition_in": "cut",
+        "overlap_s": 0.4,
+        "frames": 127,
+        "ambience": "ocean"
+      },
+      {
+        "id": "shore",
+        "type": "parallax_scene",
+        "start_s": 4.87,
+        "end_s": 7.45,
+        "transition_in": "fade",
+        "overlap_s": 0.4,
+        "frames": 72,
+        "ambience": "ocean"
+      },
+      {
+        "id": "print",
+        "type": "document",
+        "start_s": 7.45,
+        "end_s": 11.62,
+        "transition_in": "fade",
+        "overlap_s": 0.4,
+        "frames": 110,
+        "ambience": "vault_hum"
+      },
+      {
+        "id": "core",
+        "type": "cutaway",
+        "start_s": 11.62,
+        "end_s": 13.94,
+        "transition_in": "fade",
+        "overlap_s": 0.4,
+        "frames": 66,
+        "ambience": "tunnel"
+      },
+      {
+        "id": "specimen",
+        "type": "hero",
+        "start_s": 13.94,
+        "end_s": 19.0,
+        "transition_in": "fade",
+        "overlap_s": 0.0,
+        "frames": 122,
+        "ambience": "hall"
+      }
+    ],
+    "hits": [
+      {
+        "at_s": 0.0,
+        "kind": "boom",
+        "why": "route: 1:Valentia"
+      },
+      {
+        "at_s": 2.108,
+        "kind": "click",
+        "why": "route: target"
+      },
+      {
+        "at_s": 4.62,
+        "kind": "whoosh",
+        "why": "shore: cut"
+      },
+      {
+        "at_s": 4.92,
+        "kind": "whoosh",
+        "why": "shore: arrival"
+      },
+      {
+        "at_s": 6.211,
+        "kind": "click",
+        "why": "shore: mark"
+      },
+      {
+        "at_s": 7.2,
+        "kind": "whoosh",
+        "why": "print: cut"
+      },
+      {
+        "at_s": 9.05,
+        "kind": "click",
+        "why": "print: mark"
+      },
+      {
+        "at_s": 11.37,
+        "kind": "whoosh",
+        "why": "core: cut"
+      },
+      {
+        "at_s": 11.892,
+        "kind": "whoosh",
+        "why": "core: reveal"
+      },
+      {
+        "at_s": 13.69,
+        "kind": "whoosh",
+        "why": "specimen: cut"
+      },
+      {
+        "at_s": 13.99,
+        "kind": "boom",
+        "why": "specimen: reveal"
+      },
+      {
+        "at_s": 17.43,
+        "kind": "boom",
+        "why": "specimen: 4:Will"
+      }
+    ]
+  },
+  "levels": {
+    "premix": {
+      "i": -15.3,
+      "tp": -2.6
+    },
+    "final": {
+      "i": -14.1,
+      "tp": -2.0
+    },
+    "gain_db": 1.3,
+    "normalized": true
+  },
+  "seconds_per_frame": 1.13,
+  "engine": "BLENDER_EEVEE",
+  "size": [
+    1280,
+    720
+  ],
+  "draft_voice": true,
+  "conflicts": 0
+}

@@ -52,7 +52,8 @@ BOARD = {
         {"id": "said", "at": "3:As", "question": "Who says so?", "job": "prove", "actions": [
             {"at": "3:As", "do": "exit", "on": "count"},
             {"at": "3:As", "do": "enter", "on": "quote"},
-            {"at": "3:axolotls", "do": "draw", "on": "quote", "dur": 2000}]},
+            {"at": "3:axolotls", "do": "draw", "on": "quote", "dur": 2000},
+            {"at": "3:eggs", "do": "push", "on": "quote", "zoom": 1.1}]},
     ],
 }
 for _a in (x for b in BOARD["beats"] for x in b["actions"]):
@@ -152,3 +153,62 @@ def test_a_map_name_stays_inside_the_map_rather_than_avoid_the_route():
     for s, side in zip(stops, geo.place_labels(stops, 600)):
         x0, y0, x1, y1 = geo._label_box(s["x"], s["y"], s["place"], side)
         assert x0 >= 0 and x1 <= geo.BOX_W and y0 >= 0 and y1 <= 600, (s["place"], side)
+
+
+# --- long_16x9 framing (longform_test_atlantic_cable, PLAN §10 2026-12-17) ------------------------------------
+ATLANTIC = [{"place": "Valentia", "lon": -10.3, "lat": 51.9}, {"place": "Trinity Bay", "lon": -53.5, "lat": 47.8}]
+
+
+def test_a_wide_map_shows_the_whole_route_and_both_names_with_room_around_them():
+    aspect = storyboard.KIND_ASPECT["map_route"]
+    fig = geo.map_figure(ATLANTIC, aspect)
+    h = geo.BOX_W * aspect
+    for s in fig["stops"]:
+        x0, y0, x1, y1 = geo._label_box(s["x"], s["y"], s["place"], s["side"])
+        assert x0 >= 0 and x1 <= geo.BOX_W and y0 >= 0 and y1 <= h, (s["place"], s["side"])
+        assert 0.15 * geo.BOX_W <= s["x"] <= 0.85 * geo.BOX_W, s   # a margin, not a stop at the edge
+    for x, y in geo._route_samples(fig["stops"]):
+        assert 0 <= x <= geo.BOX_W and 0 <= y <= h
+
+
+def _pushed_on_the_map(cut: bool) -> dict:
+    board = copy.deepcopy(BOARD)
+    board["beats"][0]["actions"].append({"at": "1:Veracruz", "do": "push", "on": "map", "zoom": 1.3, "why": "the port"})
+    if not cut:
+        del board["beats"][1]["cut"]
+    return board
+
+
+def test_a_cut_after_the_pushed_element_left_brings_the_camera_back_to_the_table():
+    tl = _compile(_pushed_on_the_map(cut=True), fmt="long_16x9")
+    years_in = next(e["at_ms"] for e in tl["events"] if e["do"] == "enter" and e["on"] == "years")
+    x, y, s = storyboard.camera_at(tl["camera"], years_in + 1)
+    assert s == pytest.approx(1.0) and x == pytest.approx(tl["width"] / 2) and y == pytest.approx(tl["height"] / 2)
+
+
+def test_an_element_entering_under_a_close_up_of_one_that_left_is_an_error():
+    board = _pushed_on_the_map(cut=False)
+    world, errors = storyboard.check(board, SCRIPT)
+    assert errors == []
+    words = align.script_words(SCRIPT)
+    with pytest.raises(StoryboardError, match="still pushed in on 'map'.*pull to the table or cut first"):
+        storyboard.compile_timeline(board, world, SCRIPT, words, {}, align.estimate_words(words), None, True,
+                                    "long_16x9")
+
+
+def test_a_timeline_bar_in_the_center_zone_is_centred_on_a_wide_frame():
+    tl = _compile(fmt="long_16x9")
+    years = next(el for el in tl["cast"] if el["id"] == "years")
+    l, t, r, b = tl["safe"]
+    assert years["home"]["x"] * tl["width"] == pytest.approx((l + r) / 2, abs=1)
+    assert years["home"]["y"] * tl["height"] == pytest.approx((t + b) / 2, abs=1)
+
+
+def test_beats_with_only_texts_and_data_glide_on_a_wide_frame_unless_the_board_says_otherwise():
+    wide = _compile(fmt="long_16x9")
+    assert {b["camera_drift"] for b in wide["beats"]} == {"glide"}       # map, timeline, chart, quote: no picture
+    tall = _compile(fmt="short_9x16")
+    assert {b["camera_drift"] for b in tall["beats"]} == {"subtle"}
+    board = copy.deepcopy(BOARD)
+    board["beats"][0]["camera_drift"] = "none"
+    assert _compile(board, fmt="long_16x9")["beats"][0]["camera_drift"] == "none"

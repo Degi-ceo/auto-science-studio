@@ -1,0 +1,688 @@
+{
+ "blocks": [
+  {
+   "id": 1,
+   "chapter": "Cold open",
+   "narration": "Four cameras were pointed at this airship. And not one of them caught the moment it began.",
+   "claims": [
+    {
+     "text": "No footage or photographs are known of the moment the fire started, though four newsreel teams were filming the landing.",
+     "source_id": "wiki_disaster",
+     "quote": "Although the landing was being filmed by cameramen from four newsreel teams and at least one spectator, with numerous photographers also being at the scene, no footage or photographs are known to exist of the moment the fire started."
+    }
+   ]
+  },
+  {
+   "id": 2,
+   "chapter": "The ship",
+   "narration": "Lakehurst, New Jersey. The sixth of May, 1937. Four newsreel crews are waiting on an airfield, cameras pointed at the sky.",
+   "claims": [
+    {
+     "text": "The Hindenburg disaster happened on May 6, 1937, in Manchester Township, New Jersey.",
+     "source_id": "wiki_disaster",
+     "quote": "The Hindenburg disaster was an airship accident that occurred on May 6, 1937, in Manchester Township, New Jersey, United States."
+    },
+    {
+     "text": "The airship was trying to dock at Naval Air Station Lakehurst.",
+     "source_id": "wiki_disaster",
+     "quote": "Filled with hydrogen, it caught fire and was destroyed during its attempt to dock with its mooring mast at Naval Air Station Lakehurst."
+    },
+    {
+     "text": "Cameramen from four newsreel teams were filming the landing.",
+     "source_id": "wiki_disaster",
+     "quote": "Although the landing was being filmed by cameramen from four newsreel teams and at least one spectator, with numerous photographers also being at the scene, no footage or photographs are known to exist of the moment the fire started."
+    },
+    {
+     "text": "The four newsreel teams were Pathé News, Movietone News, Hearst News of the Day and Paramount News.",
+     "source_id": "wiki_disaster",
+     "quote": "The newsreel footage was shot by four newsreel camera teams: Pathé News, Movietone News, Hearst News of the Day, and Paramount News."
+    }
+   ]
+  },
+  {
+   "id": 3,
+   "chapter": "The ship",
+   "narration": "They're waiting for the longest machine that has ever flown. The Hindenburg. Two hundred and forty-five metres, nose to tail.",
+   "claims": [
+    {
+     "text": "The Hindenburg was the lead ship of the longest class of flying machine.",
+     "source_id": "wiki_disaster",
+     "quote": "the lead ship of the Hindenburg class, the longest class of flying machine and the largest airship by envelope volume"
+    },
+    {
+     "text": "Its length was 245 m.",
+     "source_id": "wiki_lz129",
+     "quote": "Length: 245 m (803 ft 10 in)"
+    }
+   ]
+  },
+  {
+   "id": 4,
+   "chapter": "The ship",
+   "narration": "Inside, a frame of metal rings. Between them, sixteen gas bags. Over all of it, a skin of cotton.",
+   "claims": [
+    {
+     "text": "A duralumin structure with 15 main ring bulkheads and 16 cotton gas bags between them.",
+     "source_id": "wiki_lz129",
+     "quote": "Hindenburg had a duralumin structure, incorporating 15 Ferris wheel-like main ring bulkheads along its length, with 16 cotton gas bags fitted between them."
+    },
+    {
+     "text": "The outer skin was of doped cotton.",
+     "source_id": "wiki_lz129",
+     "quote": "The airship's outer skin was of cotton doped with a mixture of reflective materials"
+    }
+   ]
+  },
+  {
+   "id": 5,
+   "chapter": "The ship",
+   "narration": "Up front, two decks for passengers. Cabins, a dining room, a lounge. And a smoking room, kept under pressure, so leaking gas could never get in.",
+   "claims": [
+    {
+     "text": "The upper A deck had 25 cabins, a dining room and a lounge.",
+     "source_id": "wiki_lz129",
+     "quote": "The upper \"A\" Deck contained 25 small two-passenger cabins in the middle flanked by large public rooms: a dining room to port and a lounge and writing room to starboard."
+    },
+    {
+     "text": "The smoking room was pressurized to keep out leaking hydrogen.",
+     "source_id": "wiki_lz129",
+     "quote": "The only entrance to the smoking room, which was pressurized to prevent the admission of any leaking hydrogen"
+    }
+   ]
+  },
+  {
+   "id": 6,
+   "chapter": "The ship",
+   "narration": "Because what filled those bags was hydrogen. And it was never meant to be. The ship was designed for helium, which doesn't burn. But America had the helium, and America wouldn't sell it. So the Germans rebuilt it for hydrogen.",
+   "claims": [
+    {
+     "text": "Helium was first chosen because it is not flammable.",
+     "source_id": "wiki_lz129",
+     "quote": "Helium was initially selected for the lifting gas because it was the safest to use in airships, as it is not flammable."
+    },
+    {
+     "text": "The US would not lift its helium export ban, so the ship was re-engineered for hydrogen.",
+     "source_id": "wiki_lz129",
+     "quote": "When the designers learned that the National Munitions Control Board refused to lift the export ban, they were forced to re-engineer Hindenburg to use flammable hydrogen gas"
+    }
+   ]
+  },
+  {
+   "id": 7,
+   "chapter": "The ship",
+   "narration": "For a year, it didn't matter. In 1936 it crossed the Atlantic seventeen times. Ten of those trips went to the United States, without a single incident.",
+   "claims": [
+    {
+     "text": "In 1936 it made 17 round trips across the Atlantic, ten to the United States and seven to Brazil.",
+     "source_id": "wiki_lz129",
+     "quote": "Hindenburg made 17 round trips across the Atlantic in 1936—its first and only full year of service—with ten trips to the United States and seven to Brazil."
+    },
+    {
+     "text": "It made ten trips to the United States without incident.",
+     "source_id": "wiki_disaster",
+     "quote": "After her maiden flight on March 4, 1936 the Hindenburg had made ten trips to the United States without any incidents."
+    }
+   ]
+  },
+  {
+   "id": 8,
+   "chapter": "The ship",
+   "narration": "It flew so smoothly, they said you could stand a pencil on end on a table, and it wouldn't fall.",
+   "claims": [
+    {
+     "text": "It was said to be so stable a pen or pencil could be balanced on end atop a table.",
+     "source_id": "wiki_lz129",
+     "quote": "The airship was said to be so stable a pen or pencil could be balanced on end atop a table without falling."
+    }
+   ]
+  },
+  {
+   "id": 9,
+   "chapter": "The ship",
+   "narration": "It was also a flying advertisement for the Nazi state. It crossed low over the Berlin Olympics on opening day, and over the party rally in Nuremberg. The man who built it, Hugo Eckener, objected. So the regime banned his name from the papers.",
+   "claims": [
+    {
+     "text": "It flew over the Olympic Stadium in Berlin during the opening of the 1936 Games.",
+     "source_id": "wiki_lz129",
+     "quote": "Hindenburg was used again for propaganda when it flew over the Olympic Stadium in Berlin on August 1 during the opening ceremonies of the 1936 Summer Olympic Games."
+    },
+    {
+     "text": "It flew over the Nuremberg Rally.",
+     "source_id": "wiki_lz129",
+     "quote": "On September 14, the ship flew over the annual Nuremberg Rally."
+    },
+    {
+     "text": "Eckener disapproved of its propaganda use.",
+     "source_id": "wiki_lz129",
+     "quote": "The Zeppelin Company chairman, Dr. Hugo Eckener, disapproved of this propaganda use of his craft."
+    },
+    {
+     "text": "Goebbels decreed that Eckener's name would no longer be mentioned in German newspapers.",
+     "source_id": "wiki_lz129",
+     "quote": "Goebbels had also followed through on his month-old threat to decree that Eckener's name would \"no longer be mentioned in German newspapers and periodicals\""
+    }
+   ]
+  },
+  {
+   "id": 10,
+   "chapter": "The last flight",
+   "narration": "On the evening of the third of May, 1937, it leaves Frankfurt for New Jersey. It's only half full. Thirty-six passengers, sixty-one crew.",
+   "claims": [
+    {
+     "text": "It departed Frankfurt on the evening of May 3.",
+     "source_id": "wiki_disaster",
+     "quote": "the Hindenburg departed from Frankfurt, Germany, on the evening of May 3"
+    },
+    {
+     "text": "It carried 36 of 70 passengers and 61 crew.",
+     "source_id": "wiki_disaster",
+     "quote": "Although carrying only half its full capacity of passengers (36 of 70) and crewmen (61, including 21 crewman trainees)"
+    }
+   ]
+  },
+  {
+   "id": 11,
+   "chapter": "The last flight",
+   "narration": "Headwinds slow it down. By the morning of the sixth, it's over Boston, hours late.",
+   "claims": [
+    {
+     "text": "Strong headwinds slowed the crossing.",
+     "source_id": "wiki_disaster",
+     "quote": "Except for strong headwinds that slowed its progress"
+    },
+    {
+     "text": "It was hours behind schedule over Boston on the morning of May 6.",
+     "source_id": "wiki_disaster",
+     "quote": "The airship was hours behind schedule when it passed over Boston on the morning of May 6"
+    }
+   ]
+  },
+  {
+   "id": 12,
+   "chapter": "The last flight",
+   "narration": "And there are storms over Lakehurst. So the captain, Max Pruss, takes it over Manhattan instead, and people pour into the streets to look up.",
+   "claims": [
+    {
+     "text": "Thunderstorms were expected to delay the landing at Lakehurst.",
+     "source_id": "wiki_disaster",
+     "quote": "The airship was hours behind schedule when it passed over Boston on the morning of May 6, and its landing at Lakehurst was expected to be further delayed because of afternoon thunderstorms."
+    },
+    {
+     "text": "Captain Max Pruss took the airship over Manhattan and people rushed into the streets to see it.",
+     "source_id": "wiki_disaster",
+     "quote": "Advised of the poor weather conditions at Lakehurst, Captain Max Pruss charted a course over Manhattan Island, causing a public spectacle as people rushed out into the streets to catch sight of the airship."
+    },
+    {
+     "text": "It landed almost half a day late.",
+     "source_id": "wiki_disaster",
+     "quote": "that the storms had passed, Pruss directed the airship back to Lakehurst to make its landing almost half a day late."
+    },
+    {
+     "text": "The Pathé newsreel shows the airship over New York on May 6, 1937 (intertitle: 'May 6th, 1937. The giant mistress of the skies arrives in New York City').",
+     "source_id": "film_pathe",
+     "quote": "May 6th, 1937 The giant mistress of the skies arrives in New York City."
+    }
+   ]
+  },
+  {
+   "id": 13,
+   "chapter": "The last flight",
+   "narration": "At four, it passes over the field and heads off along the Jersey shore to wait. At six twenty-two, word comes: the storms have passed.",
+   "claims": [
+    {
+     "text": "It passed over the field at 4:00 p.m. and toured the New Jersey seashore.",
+     "source_id": "wiki_disaster",
+     "quote": "After passing over the field at 4:00 p.m. EDT (20:00 UTC), Pruss took passengers on a tour over the seashore of New Jersey while waiting for the weather to clear."
+    },
+    {
+     "text": "At 6:22 p.m. he was told the storms had passed.",
+     "source_id": "wiki_disaster",
+     "quote": "After being notified at 6:22 p.m. that the storms had passed"
+    }
+   ]
+  },
+  {
+   "id": 14,
+   "chapter": "The last flight",
+   "narration": "Around seven, it comes in at six hundred and fifty feet, for what's called a flying moor. Drop the ropes from high up, and let the men below winch the ship down to the mast.",
+   "claims": [
+    {
+     "text": "Around 7:00 p.m., at 650 feet, it made its final approach for a flying moor: ropes dropped high, then winched down to the mast.",
+     "source_id": "wiki_disaster",
+     "quote": "Around 7:00 p.m. EDT (23:00 UTC), at an altitude of 650 feet (200 m), the Hindenburg made its final approach to the Lakehurst Naval Air Station. This was to be a high landing, known as a flying moor because the airship would drop its landing ropes and mooring cable at a high altitude, and then be winched down to the mooring mast."
+    }
+   ]
+  },
+  {
+   "id": 15,
+   "chapter": "The last flight",
+   "narration": "But the ground crew isn't ready. At seven-oh-nine, it swings hard left around the field. At seven-eleven, it turns back. At seven-seventeen, the wind shifts, and Pruss turns hard again. An S-bend toward the mast.",
+   "claims": [
+    {
+     "text": "At 7:09 p.m. a sharp full-speed left turn because the ground crew was not ready.",
+     "source_id": "wiki_disaster",
+     "quote": "At 7:09 p.m., the airship made a sharp full-speed left turn to the west around the landing field because the ground crew was not ready."
+    },
+    {
+     "text": "At 7:11 p.m. it turned back toward the field.",
+     "source_id": "wiki_disaster",
+     "quote": "At 7:11 p.m., it turned back toward the landing field and valved gas."
+    },
+    {
+     "text": "At 7:17 p.m. the wind shifted and Pruss ordered a second sharp turn, an s-shaped path toward the mast.",
+     "source_id": "wiki_disaster",
+     "quote": "At 7:17 p.m., the wind shifted direction from east to southwest, and Captain Pruss ordered a second sharp turn starboard, making an s-shaped flightpath toward the mooring mast."
+    }
+   ]
+  },
+  {
+   "id": 16,
+   "chapter": "The last flight",
+   "narration": "The tail is too heavy. They dump water ballast, three times. It doesn't fix it. So six men are sent forward, into the nose, to weigh it down. Three of them won't survive the night.",
+   "claims": [
+    {
+     "text": "Water ballast was released in three drops because the ship was stern-heavy.",
+     "source_id": "wiki_disaster",
+     "quote": "Pruss ordered 660, 660, and 1100 lb (300, 300, and 500 kg) of water ballast released in successive drops because the airship was stern-heavy."
+    },
+    {
+     "text": "Six men were sent to the bow; three of them were killed.",
+     "source_id": "wiki_disaster",
+     "quote": "As these measures failed to bring the ship in trim, six men (three of whom were killed in the accident) were then sent to the bow to trim the airship."
+    }
+   ]
+  },
+  {
+   "id": 17,
+   "chapter": "The last flight",
+   "narration": "Seven twenty-one. The ship hangs two hundred and ninety-five feet up. The landing ropes drop from the nose, and the men below grab them. A light rain starts to fall.",
+   "claims": [
+    {
+     "text": "At 7:21 p.m. the mooring lines were dropped from the bow.",
+     "source_id": "wiki_disaster",
+     "quote": "At 7:21 p.m., while the Hindenburg was at an altitude of 295 ft (90 m), the mooring lines were dropped from the bow; the starboard line was dropped first, followed by the port line."
+    },
+    {
+     "text": "Men on the field took hold of the ropes (Herbert Morrison's report).",
+     "source_id": "wiki_disaster",
+     "quote": "It's practically standing still now they've dropped ropes out of the nose of the ship; and (uh) they've been taken ahold of down on the field by a number of men."
+    },
+    {
+     "text": "A light rain began as the ground crew grabbed the lines.",
+     "source_id": "wiki_disaster",
+     "quote": "A light rain began to fall as the ground crew grabbed the mooring lines."
+    }
+   ]
+  },
+  {
+   "id": 18,
+   "chapter": "The last flight",
+   "narration": "Four minutes later, a few people watching see the fabric near the top fin flutter, as if gas were leaking. One man sees a dim blue light, flickering along the top of the ship.",
+   "claims": [
+    {
+     "text": "At 7:25 p.m. a few witnesses saw the fabric ahead of the upper fin flutter as if gas was leaking.",
+     "source_id": "wiki_disaster",
+     "quote": "At 7:25 p.m., a few witnesses saw the fabric ahead of the upper fin flutter as if gas was leaking."
+    },
+    {
+     "text": "Professor Mark Heald saw a dim blue flame flickering along the backbone before the fire.",
+     "source_id": "wiki_disaster",
+     "quote": "he first noticed a dim \"blue flame\" flickering along the backbone girder about one-quarter the length abaft the bow to the tail"
+    }
+   ]
+  },
+  {
+   "id": 19,
+   "chapter": "Fire",
+   "narration": "And this is the part I can't get past. Four cameras were rolling. Not one of them caught the start.",
+   "claims": [
+    {
+     "text": "Although four newsreel teams filmed the landing, no footage or photographs are known of the moment the fire started.",
+     "source_id": "wiki_disaster",
+     "quote": "Although the landing was being filmed by cameramen from four newsreel teams and at least one spectator, with numerous photographers also being at the scene, no footage or photographs are known to exist of the moment the fire started."
+    },
+    {
+     "text": "None of the newsreel cameras was filming the airship when the fire started.",
+     "source_id": "wiki_disaster",
+     "quote": "Since none of the newsreel cameras were filming the airship when the fire first started, the time of the start can only be estimated from various eyewitness accounts and the duration of the longest footage of the crash."
+    }
+   ]
+  },
+  {
+   "id": 20,
+   "chapter": "Fire",
+   "narration": "On the field, a radio reporter, Herbert Morrison, was recording.",
+   "claims": [
+    {
+     "text": "Herbert Morrison recorded an eyewitness report from the landing field for radio station WLS.",
+     "source_id": "wiki_disaster",
+     "quote": "Thus many news crews were on-site at the time of the airship exploding, and so there was a significant amount of newsreel coverage and photographs, as well as Herbert Morrison's eyewitness report for radio station WLS in Chicago, a report that was broadcast the next day."
+    },
+    {
+     "text": "Morrison said: 'It's burst into flames!'",
+     "source_id": "wiki_disaster",
+     "quote": "It's burst into flames!"
+    },
+    {
+     "text": "Morrison said: 'Oh, the humanity'",
+     "source_id": "wiki_disaster",
+     "quote": "Oh, the humanity, and all the passengers screaming around here!"
+    }
+   ]
+  },
+  {
+   "id": 21,
+   "chapter": "Fire",
+   "narration": "It starts at the back. Gas cell after gas cell goes, from the tail forward. The back loses its lift, the tail drops, and the nose swings up into the air.",
+   "claims": [
+    {
+     "text": "The flames spread forward, consuming cells one to nine; the stern lost buoyancy and the bow lurched upward.",
+     "source_id": "wiki_disaster",
+     "quote": "The flames quickly spread forward, first consuming cells one to nine, as the rear end of the structure imploded."
+    },
+    {
+     "text": "Buoyancy was lost at the stern and the bow lurched upward.",
+     "source_id": "wiki_disaster",
+     "quote": "Buoyancy was lost on the stern of the ship, and the bow lurched upward while the ship's back broke"
+    }
+   ]
+  },
+  {
+   "id": 22,
+   "chapter": "Fire",
+   "narration": "The long walkway through the middle of the ship works like a chimney. Fire shoots along it and out through the nose. Of the twelve men in the bow, nine are killed.",
+   "claims": [
+    {
+     "text": "The axial gangway acted as a chimney and the fire burst out of the nose.",
+     "source_id": "wiki_disaster",
+     "quote": "the primary mode for the fire to spread was along the axial gangway which acted as a chimney, conducting fire which burst out the nose"
+    },
+    {
+     "text": "A burst of flame from the nose killed 9 of the 12 crew members in the bow.",
+     "source_id": "wiki_disaster",
+     "quote": "a burst of flame came out of the nose, killing 9 of the 12 crew members in the bow"
+    }
+   ]
+  },
+  {
+   "id": 23,
+   "chapter": "Fire",
+   "narration": "From the first flame to the nose hitting the ground: thirty-two, thirty-four, or thirty-seven seconds. The accounts don't agree.",
+   "claims": [
+    {
+     "text": "The time from the first signs of disaster to the bow hitting the ground is reported as 32, 34 or 37 seconds.",
+     "source_id": "wiki_disaster",
+     "quote": "The time that it took, from the first signs of disaster to the bow crashing to the ground, is reported as 32, 34, or 37 seconds."
+    }
+   ]
+  },
+  {
+   "id": 24,
+   "chapter": "Fire",
+   "narration": "The hydrogen is gone in about a minute and a half. The diesel fuel burns for hours.",
+   "claims": [
+    {
+     "text": "The hydrogen burned out within about ninety seconds.",
+     "source_id": "wiki_disaster",
+     "quote": "The hydrogen in the Hindenburg burned out within about ninety seconds."
+    },
+    {
+     "text": "The diesel fuel burned for several more hours.",
+     "source_id": "wiki_disaster",
+     "quote": "the Hindenburg's diesel fuel burned for several more hours"
+    }
+   ]
+  },
+  {
+   "id": 25,
+   "chapter": "People",
+   "narration": "Ninety-seven people were on board. Look at that fire. How many do you think came out alive?",
+   "claims": [
+    {
+     "text": "97 people were on board.",
+     "source_id": "wiki_disaster",
+     "quote": "The accident caused 35 fatalities (13 passengers and 22 crewmen) among the 97 people on board (36 passengers and 61 crewmen), and an additional fatality on the ground."
+    }
+   ]
+  },
+  {
+   "id": 26,
+   "chapter": "People",
+   "narration": "Sixty-two. Thirty-five died on the ship, and one man on the ground.",
+   "claims": [
+    {
+     "text": "Of the 97 on board, 35 died, so 62 survived; one more person died on the ground.",
+     "source_id": "wiki_disaster",
+     "quote": "The accident caused 35 fatalities (13 passengers and 22 crewmen) among the 97 people on board (36 passengers and 61 crewmen), and an additional fatality on the ground."
+    }
+   ]
+  },
+  {
+   "id": 27,
+   "chapter": "People",
+   "narration": "The passengers who were killed were mostly on the right-hand side. The wind pushed the fire that way, the ship rolled that way as it came down, and a sliding door jammed shut. On the left, almost everyone got out.",
+   "claims": [
+    {
+     "text": "Most passengers who died were trapped on the starboard side.",
+     "source_id": "wiki_disaster",
+     "quote": "Most of the passengers who died were trapped in the starboard side of the passenger deck."
+    },
+    {
+     "text": "The wind blew the fire to starboard and the ship rolled to starboard.",
+     "source_id": "wiki_disaster",
+     "quote": "Not only was the wind blowing the fire toward the starboard side, but the ship also rolled slightly to starboard as it settled to the ground"
+    },
+    {
+     "text": "The sliding door from the starboard passenger area jammed shut.",
+     "source_id": "wiki_disaster",
+     "quote": "jammed shut during the crash, further trapping those passengers on the starboard side"
+    },
+    {
+     "text": "All but a few passengers on the port side survived.",
+     "source_id": "wiki_disaster",
+     "quote": "By contrast, all but a few of the passengers on the port side of the ship survived the fire"
+    }
+   ]
+  },
+  {
+   "id": 28,
+   "chapter": "People",
+   "narration": "One passenger, an acrobat called Joseph Späh, smashed a window with his movie camera, hung from the ledge, and let go at about twenty feet. A ground crewman tucked him under one arm and ran.",
+   "claims": [
+    {
+     "text": "Joseph Späh, a vaudeville acrobat, smashed a window with his movie camera.",
+     "source_id": "wiki_disaster",
+     "quote": "When passenger Joseph Späh, a vaudeville comic acrobat billed as Ben Dova, saw the first sign of trouble he smashed the window with his movie camera"
+    },
+    {
+     "text": "He hung from the ledge and let go at perhaps 20 feet.",
+     "source_id": "wiki_disaster",
+     "quote": "he lowered himself out the window and hung onto the window ledge, letting go when the ship was perhaps 20 feet (6.1 m) above the ground"
+    },
+    {
+     "text": "A ground crewman carried him clear under one arm.",
+     "source_id": "wiki_disaster",
+     "quote": "slung the diminutive Späh under one arm, and ran him clear of the fire"
+    }
+   ]
+  },
+  {
+   "id": 29,
+   "chapter": "People",
+   "narration": "Werner Franz, the fourteen-year-old cabin boy, was standing in the flames when the tank of water over his head split and drowned the fire around him. He dropped through a hatch, ran, then turned back, because the wind was pushing the fire that way. He walked away unhurt.",
+   "claims": [
+    {
+     "text": "Werner Franz, the 14-year-old cabin boy, was saved when a water tank above him burst open and put out the fire around him.",
+     "source_id": "wiki_disaster",
+     "quote": "Werner Franz, the 14-year-old cabin boy, was initially dazed on realizing the ship was on fire but when a water tank above him burst open, putting out the fire around him, he was spurred to action."
+    },
+    {
+     "text": "He escaped without injury.",
+     "source_id": "wiki_disaster",
+     "quote": "He escaped without injury and was the last surviving crew member when he died in 2014."
+    },
+    {
+     "text": "The Universal Newsreel reel shows the surviving crew at the Naval Station and names the cabin boy Werner Franz as the youngest survivor.",
+     "source_id": "film_nara",
+     "quote": "Members of the crew not seriously injured were housed in the officer's mess at the Naval Station."
+    },
+    {
+     "text": "He dropped through a hatch, ran toward starboard, then turned back because the wind pushed the flames that way.",
+     "source_id": "wiki_disaster",
+     "quote": "He began to run toward the starboard side, but stopped and turned around and ran the other way because wind was pushing the flames in that direction."
+    }
+   ]
+  },
+  {
+   "id": 30,
+   "chapter": "People",
+   "narration": "And Werner Doehner, just eight. His mother pushed both her boys out of the burning ship, and jumped after them. His father and his sister didn't make it.",
+   "claims": [
+    {
+     "text": "Werner Doehner was eight years old.",
+     "source_id": "wiki_disaster",
+     "quote": "At the time of the disaster, Doehner was eight years old and vacationing with family."
+    },
+    {
+     "text": "His mother threw him and his brother out of the ship and jumped after them; his father and sister were killed.",
+     "source_id": "wiki_disaster",
+     "quote": "He recalled later that his mother threw him and his brother out of the ship and jumped after them; they survived but Doehner's father and sister were killed."
+    }
+   ]
+  },
+  {
+   "id": 31,
+   "chapter": "People",
+   "narration": "Captain Ernst Lehmann walked out of the fire with burns across his back. He died the next day.",
+   "claims": [
+    {
+     "text": "Lehmann escaped with severe burns across his back and died the next day.",
+     "source_id": "wiki_disaster",
+     "quote": "Captain Ernst Lehmann escaped the crash with burns to his head and arms and severe burns across most of his back. He died at a nearby hospital the next day."
+    }
+   ]
+  },
+  {
+   "id": 32,
+   "chapter": "Why",
+   "narration": "Within days, an inquiry sits at Lakehurst. Eckener comes over to lead the German side.",
+   "claims": [
+    {
+     "text": "A board of inquiry was set up at Lakehurst; Eckener led the German commission.",
+     "source_id": "wiki_disaster",
+     "quote": "In the days after the disaster, a board of inquiry was set up at Lakehurst to investigate the cause of the fire."
+    },
+    {
+     "text": "Hugo Eckener led the German commission.",
+     "source_id": "wiki_disaster",
+     "quote": "while Hugo Eckener led the German commission"
+    }
+   ]
+  },
+  {
+   "id": 33,
+   "chapter": "Why",
+   "narration": "So what lit it? The answer most often given is static electricity. The ship had flown through stormy, charged air. Its skin was insulated from its metal frame. When the ropes touched the ground, the frame was earthed. The skin wasn't. A spark jumps the gap, into hydrogen leaking near the tail.",
+   "claims": [
+    {
+     "text": "Static spark ignition is the most widely accepted theory.",
+     "source_id": "wiki_disaster",
+     "quote": "The theory that hydrogen was ignited by a static spark is the most widely accepted theory as determined by the official crash investigations."
+    },
+    {
+     "text": "The ship passed through a weather front of high electrical charge.",
+     "source_id": "wiki_disaster",
+     "quote": "the Hindenburg passed through a weather front of high humidity and high electrical charge"
+    },
+    {
+     "text": "The skin was separated from the frame by non-conductive cords.",
+     "source_id": "wiki_disaster",
+     "quote": "The skin was separated from the duralumin frame by non-conductive ramie cords"
+    },
+    {
+     "text": "Grounded ropes earthed the frame but not the skin, and a spark could jump from skin to frame and ignite leaking hydrogen.",
+     "source_id": "wiki_disaster",
+     "quote": "the spark would have jumped from the skin onto the metal framework, igniting the leaking hydrogen"
+    },
+    {
+     "text": "There was likely a hydrogen leak at the stern.",
+     "source_id": "wiki_disaster",
+     "quote": "there likely was a leak of hydrogen gas at the Hindenburg's stern"
+    }
+   ]
+  },
+  {
+   "id": 34,
+   "chapter": "Why",
+   "narration": "In 2021, a lab experiment even explained the four-minute wait. The painted skin kept storing up charge, like a capacitor, until it couldn't.",
+   "claims": [
+    {
+     "text": "Giapis found the doped skin acted like a capacitor's dielectric, explaining the delay of slightly under four minutes.",
+     "source_id": "wiki_disaster",
+     "quote": "the Cellon dope painted on the fabric skin acted like a capacitor's dielectric, increasing the skin's ability to hold charge beyond what it held before the airship became grounded"
+    },
+    {
+     "text": "The fire broke out about four minutes after the ropes were dropped.",
+     "source_id": "wiki_disaster",
+     "quote": "Yet, significantly, the fire didn't erupt until four minutes later, raising the question of what could account for such a delay."
+    }
+   ]
+  },
+  {
+   "id": 35,
+   "chapter": "Why",
+   "narration": "Others blamed sabotage, a snapped wire, the paint on the skin. It's still argued about today.",
+   "claims": [
+    {
+     "text": "Theories include sabotage, a snapped bracing wire tearing a gas cell, and the doped fabric skin.",
+     "source_id": "wiki_disaster",
+     "quote": "A variety of theories have been put forward for both the cause of ignition and the initial fuel for the ensuing fire."
+    },
+    {
+     "text": "Eckener believed a snapped bracing wire had torn a gas cell open.",
+     "source_id": "wiki_disaster",
+     "quote": "Eckener believed a snapped bracing wire had torn a gas cell open (see below), while others suggest that a maneuvering or automatic gas valve was stuck open and gas from cell 4 leaked through."
+    },
+    {
+     "text": "The incendiary paint hypothesis was proposed in 1996.",
+     "source_id": "wiki_disaster",
+     "quote": "The incendiary paint theory (IPT) was proposed in 1996 by retired NASA scientist Addison Bain, stating that the doping compound of the airship was the cause of the fire, and that the Hindenburg would have burned even if it were filled with helium."
+    },
+    {
+     "text": "A 2021 documentary still tested the static spark hypothesis.",
+     "source_id": "wiki_disaster",
+     "quote": "An episode of the PBS series Nova titled Hindenburg: The New Evidence, which first aired in April 2021 on SBS in Australia, focuses on the static electricity hypothesis."
+    }
+   ]
+  },
+  {
+   "id": 36,
+   "chapter": "End",
+   "narration": "What isn't argued is what the film did. The newsreels, the photographs, Morrison's voice. After this, nobody trusted the giant airships again.",
+   "claims": [
+    {
+     "text": "The newsreels, photographs and Morrison's report shattered faith in airships and ended the era of giant passenger airships.",
+     "source_id": "wiki_disaster",
+     "quote": "The newsreels and photographs, along with Morrison's passionate reporting, shattered public and industry faith in airships and marked the end of the giant passenger-carrying airships."
+    },
+    {
+     "text": "It marked the abrupt end of the airship era.",
+     "source_id": "wiki_disaster",
+     "quote": "The publicity shattered public confidence in the giant passenger-carrying rigid airship and marked the abrupt end of the airship era."
+    }
+   ]
+  },
+  {
+   "id": 37,
+   "chapter": "End",
+   "narration": "Four cameras on one field. And the one second that would settle it all is the one second nobody filmed.",
+   "claims": [
+    {
+     "text": "Four newsreel teams filmed the landing, but not the moment the fire started.",
+     "source_id": "wiki_disaster",
+     "quote": "Although the landing was being filmed by cameramen from four newsreel teams and at least one spectator, with numerous photographers also being at the scene, no footage or photographs are known to exist of the moment the fire started."
+    }
+   ]
+  }
+ ]
+}

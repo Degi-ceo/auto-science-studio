@@ -11,7 +11,7 @@ import re
 
 from jsonschema import Draft7Validator
 
-from studio import config, domain as domains
+from studio import citation, config, domain as domains
 
 TODO = "TODO"
 _NUM_RX = re.compile(r"\d[\d,]*(?:\.\d+)?")
@@ -235,6 +235,7 @@ def check_sources(sources: list[dict], domain: dict) -> list[str]:
                               f"{domain['id']} domain; cite the paper, book or archive it rests on")
             if s.get("tier") == domains.PRIMARY:
                 errors.append(f"source {s['id']}: Wikipedia cannot be a primary source (tier)")
+        errors += citation.display_problems(s["id"], s)
     return errors
 
 

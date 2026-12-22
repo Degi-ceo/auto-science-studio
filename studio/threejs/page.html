@@ -1,0 +1,34 @@
+<!doctype html><html><head><meta charset="utf-8"><style>
+@font-face{font-family:IB;src:url(Inter-Bold.otf)} @font-face{font-family:IR;src:url(Inter-Regular.otf)}
+html,body{margin:0;overflow:hidden;background:#E7DDC8}
+#c{position:absolute;left:0;top:0}
+#hud{position:absolute;left:0;top:0;width:100%;height:100%;pointer-events:none;font-family:IB}
+.badge{position:absolute;background:#2A251F;color:#F4ECDD;padding:.28em .6em .3em;border-radius:.35em;white-space:nowrap;letter-spacing:.02em;box-shadow:0 .12em 0 rgba(42,37,31,.25)}
+.badge b{color:#F2B33D;font-weight:700}
+.badge:after{content:'';position:absolute;left:50%;bottom:-.42em;margin-left:-.45em;border:.45em solid transparent;border-bottom:0;border-top-color:#2A251F}
+.badge.flat:after{display:none}
+.badge.big{font-size:1.6em}
+#corner{position:absolute;right:60px;bottom:38px;font:15px IB;color:#B9AE98;letter-spacing:.3px}
+</style></head><body><canvas id="c"></canvas><div id="hud"></div><div id="corner"></div>
+<script type="importmap">{"imports":{"three":"./node_modules/three/build/three.module.js"}}</script>
+<script type="module">
+import * as THREE from 'three';
+import { RoundedBoxGeometry } from './node_modules/three/examples/jsm/geometries/RoundedBoxGeometry.js';
+window.RoundedBoxGeometry = RoundedBoxGeometry;
+const load = src => new Promise((ok, no) => { const e = document.createElement('script'); e.src = src; e.onload = ok; e.onerror = () => no(new Error('cannot load ' + src)); document.head.appendChild(e); });
+(async () => {
+  await document.fonts.load('64px IB'); await document.fonts.load('64px IR');
+  for (const f of ['scene.js', 'scenes2.js', 'scenes3.js', 'presenter.js', 'scenes4.js', 'toon.js', 'scenes5.js']) await load(f);
+  let render = null;
+  window.setup = job => {
+    const c = document.getElementById('c'); c.width = job.w; c.height = job.h;
+    c.style.width = job.w + 'px'; c.style.height = job.h + 'px';
+    document.getElementById('corner').textContent = job.corner || '';
+    const hud = document.getElementById('hud'); hud.innerHTML = ''; hud.style.fontSize = (job.h / 720 * 26) + 'px';
+    const opts = { dur: job.dur, beats: job.beats || [], coast: job.coast, land: job.land };
+    render = makeAnyScene(THREE, c, job.w, job.h, job.scene, opts);
+  };
+  window.frame = t => { render(t); return true; };
+  window.ready = true;
+})();
+</script></body></html>

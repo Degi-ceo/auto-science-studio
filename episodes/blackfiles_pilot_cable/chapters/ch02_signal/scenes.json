@@ -1,0 +1,651 @@
+{
+  "world": "blackfiles",
+  "intro_s": 2.6,
+  "cast": [
+    {
+      "id": "cityhall",
+      "kind": "print",
+      "source": {
+        "type": "met_object",
+        "target": "655617",
+        "crop": {
+          "x": 0.087,
+          "y": 0.104,
+          "w": 0.833,
+          "h": 0.735
+        }
+      }
+    },
+    {
+      "id": "specimen_photo",
+      "kind": "print",
+      "source": {
+        "type": "met_object",
+        "target": "7706",
+        "crop": {
+          "x": 0.5,
+          "y": 0.1,
+          "w": 0.48,
+          "h": 0.83
+        }
+      }
+    },
+    {
+      "id": "galvanometer",
+      "kind": "model",
+      "source": {
+        "type": "sketchfab",
+        "target": "b6242865defa4163b5124cf71abbc7fc"
+      }
+    },
+    {
+      "id": "relay",
+      "kind": "model",
+      "source": {
+        "type": "sketchfab",
+        "target": "1b464109b4df435a959fd2cae00da1e4"
+      }
+    },
+    {
+      "id": "key",
+      "kind": "model",
+      "source": {
+        "type": "sketchfab",
+        "target": "a5b108e3132d46b696c36310c2314ed8"
+      }
+    },
+    {
+      "id": "houses",
+      "kind": "model",
+      "source": {
+        "type": "sketchfab",
+        "target": "e828daf744724cf58fcdad36583cb501"
+      }
+    },
+    {
+      "id": "cannon",
+      "kind": "model",
+      "source": {
+        "type": "polyhaven",
+        "target": "cannon_01"
+      }
+    },
+    {
+      "id": "great_eastern",
+      "kind": "model",
+      "source": {
+        "type": "sketchfab",
+        "target": "3ab6bb66ea66454e8e8065fc92cc3f24"
+      }
+    },
+    {
+      "id": "drum",
+      "kind": "model",
+      "source": {
+        "type": "sketchfab",
+        "target": "90120b2f0348407b8071577e85766827"
+      }
+    },
+    {
+      "id": "cliff_far",
+      "kind": "model",
+      "source": {
+        "type": "polyhaven",
+        "target": "coastal_cliff_02"
+      }
+    },
+    {
+      "id": "pier",
+      "kind": "model",
+      "source": {
+        "type": "polyhaven",
+        "target": "modular_wooden_pier"
+      }
+    },
+    {
+      "id": "lamp",
+      "kind": "model",
+      "source": {
+        "type": "polyhaven",
+        "target": "street_lamp_01"
+      }
+    }
+  ],
+  "shots": [
+    {
+      "id": "desk",
+      "type": "set",
+      "models": [
+        {
+          "cast": "galvanometer",
+          "height_m": 3.0,
+          "x": -3.2,
+          "y": 0.6
+        },
+        {
+          "cast": "relay",
+          "length_m": 2.6,
+          "x": 0.2,
+          "y": 0.6
+        },
+        {
+          "cast": "key",
+          "length_m": 3.0,
+          "x": 3.2,
+          "y": -0.6,
+          "rot_deg": 10
+        }
+      ],
+      "wire": {
+        "points": [
+          [
+            2.0,
+            -0.4,
+            0.2
+          ],
+          [
+            0.8,
+            0.0,
+            0.05
+          ],
+          [
+            -1.2,
+            0.6,
+            0.05
+          ],
+          [
+            -3.0,
+            0.4,
+            0.6
+          ]
+        ],
+        "draw": [
+          0.2,
+          0.8
+        ]
+      },
+      "view": {
+        "azimuth_deg": -15,
+        "elevation_deg": 24,
+        "distance": 1.4
+      },
+      "camera": {
+        "move": "push",
+        "amount": 0.3
+      },
+      "ambience": "telegraph"
+    },
+    {
+      "id": "tape",
+      "type": "telegram",
+      "text": "Europe and America are united by telegraph.",
+      "hud": {
+        "title": "First official message, 16 August",
+        "sub": "Reconstruction · text as recorded"
+      },
+      "ambience": "telegraph",
+      "at": "1:The",
+      "transition_in": "cut"
+    },
+    {
+      "id": "new_york",
+      "type": "set",
+      "at": "2:New",
+      "transition_in": "flash",
+      "models": [
+        {
+          "cast": "houses",
+          "length_m": 16
+        }
+      ],
+      "title": "New York",
+      "view": {
+        "azimuth_deg": -25,
+        "elevation_deg": 10,
+        "distance": 0.8
+      },
+      "camera": {
+        "move": "truck",
+        "amount": 0.3
+      },
+      "ambience": "crowd"
+    },
+    {
+      "id": "guns",
+      "type": "set",
+      "at": "2:hundred",
+      "transition_in": "flash",
+      "models": [
+        {
+          "cast": "cannon",
+          "length_m": 2.4,
+          "x": -6,
+          "copies": 6,
+          "gap_m": 2.4,
+          "accent_parts": [
+            "barrel"
+          ]
+        }
+      ],
+      "view": {
+        "azimuth_deg": -55,
+        "elevation_deg": 12,
+        "distance": 0.6
+      },
+      "camera": {
+        "move": "orbit",
+        "amount": 0.3
+      },
+      "ambience": "crowd",
+      "hits": [
+        {
+          "at": "2:guns",
+          "kind": "boom"
+        }
+      ]
+    },
+    {
+      "id": "cityhall",
+      "type": "document",
+      "at": "2:Then",
+      "transition_in": "flash",
+      "cast": "cityhall",
+      "camera": {
+        "move": "push",
+        "amount": 0.15
+      },
+      "ambience": "fire",
+      "hud": {
+        "title": "City Hall, New York",
+        "sub": "Currier & Ives · The Met"
+      }
+    },
+    {
+      "id": "crawl_tape",
+      "type": "telegram",
+      "at": "3:But",
+      "transition_in": "cut",
+      "text": "Europe and America are united by telegraph.",
+      "cps": 2,
+      "hud": {
+        "title": "The 1858 signal",
+        "sub": "Reconstruction · not to time"
+      },
+      "ambience": "telegraph"
+    },
+    {
+      "id": "crawl",
+      "type": "card",
+      "at": "3:Two",
+      "transition_in": "cut",
+      "kicker": "One letter",
+      "title": "2 minutes",
+      "sub": "Speed of the 1858 cable",
+      "camera": {
+        "move": "hold",
+        "amount": 0
+      },
+      "ambience": "vault_hum"
+    },
+    {
+      "id": "whitehouse",
+      "type": "set",
+      "at": "4:Wildman",
+      "transition_in": "flash",
+      "models": [
+        {
+          "cast": "galvanometer",
+          "height_m": 4.0
+        }
+      ],
+      "wire": {
+        "points": [
+          [
+            6,
+            -8,
+            0.05
+          ],
+          [
+            2,
+            -3,
+            0.05
+          ],
+          [
+            0.6,
+            -0.6,
+            0.4
+          ]
+        ],
+        "draw": [
+          0.0,
+          0.5
+        ]
+      },
+      "view": {
+        "azimuth_deg": 25,
+        "elevation_deg": 14,
+        "distance": 1.9
+      },
+      "camera": {
+        "move": "push",
+        "amount": 0.3
+      },
+      "ambience": "vault_hum",
+      "hud": {
+        "title": "Testing the line",
+        "sub": "Tangent galvanometer · Jagiellonian University Museum"
+      }
+    },
+    {
+      "id": "specimen",
+      "type": "document",
+      "at": "4:two",
+      "transition_in": "flash",
+      "cast": "specimen_photo",
+      "camera": {
+        "move": "pull",
+        "amount": 0.15
+      },
+      "ambience": "vault_hum",
+      "hud": {
+        "title": "Specimen of the Atlantic cable",
+        "sub": "Mounted section · The Met"
+      }
+    },
+    {
+      "id": "gives_way",
+      "type": "set",
+      "at": "5:The",
+      "transition_in": "flash",
+      "models": [
+        {
+          "cast": "key",
+          "length_m": 4.5,
+          "rot_deg": 25
+        }
+      ],
+      "wire": {
+        "points": [
+          [
+            -2.4,
+            0.6,
+            0.25
+          ],
+          [
+            -5,
+            2,
+            0.05
+          ],
+          [
+            -9,
+            3,
+            0.05
+          ]
+        ],
+        "draw": [
+          0.0,
+          0.35
+        ]
+      },
+      "view": {
+        "azimuth_deg": 40,
+        "elevation_deg": 18,
+        "distance": 1.0
+      },
+      "camera": {
+        "move": "orbit",
+        "amount": 0.3
+      },
+      "ambience": "vault_hum"
+    },
+    {
+      "id": "september",
+      "type": "set",
+      "at": "5:In",
+      "transition_in": "flash",
+      "models": [
+        {
+          "cast": "relay",
+          "length_m": 3.2,
+          "rot_deg": -10
+        }
+      ],
+      "wire": {
+        "points": [
+          [
+            -6,
+            -2,
+            0.05
+          ],
+          [
+            -2.5,
+            -0.4,
+            0.05
+          ],
+          [
+            -1.2,
+            0,
+            0.3
+          ]
+        ],
+        "draw": [
+          0.0,
+          0.4
+        ]
+      },
+      "view": {
+        "azimuth_deg": -50,
+        "elevation_deg": 20,
+        "distance": 1.1
+      },
+      "camera": {
+        "move": "push",
+        "amount": 0.3
+      },
+      "ambience": "vault_hum"
+    },
+    {
+      "id": "dead",
+      "type": "set",
+      "at": "5:goes",
+      "transition_in": "cut",
+      "hush": true,
+      "models": [
+        {
+          "cast": "galvanometer",
+          "height_m": 3.6
+        }
+      ],
+      "wire": {
+        "points": [
+          [
+            7,
+            -9,
+            0.05
+          ],
+          [
+            2,
+            -3,
+            0.05
+          ],
+          [
+            0.5,
+            -0.5,
+            0.4
+          ]
+        ],
+        "draw": [
+          0.0,
+          0.01
+        ],
+        "dies_at": 0.2
+      },
+      "view": {
+        "azimuth_deg": -140,
+        "elevation_deg": 12,
+        "distance": 1.6
+      },
+      "camera": {
+        "move": "pull",
+        "amount": 0.25
+      }
+    },
+    {
+      "id": "great_eastern",
+      "type": "set",
+      "at": "6:In",
+      "transition_in": "flash",
+      "models": [
+        {
+          "cast": "great_eastern",
+          "length_m": 18
+        }
+      ],
+      "title": "Great Eastern",
+      "view": {
+        "azimuth_deg": -35,
+        "elevation_deg": 12,
+        "distance": 0.8
+      },
+      "camera": {
+        "move": "push",
+        "amount": 0.25
+      },
+      "ambience": "ocean",
+      "hud": {
+        "title": "Great Eastern",
+        "sub": "Model: mixmamo.studio"
+      }
+    },
+    {
+      "id": "lays",
+      "type": "set",
+      "at": "6:lays",
+      "transition_in": "flash",
+      "models": [
+        {
+          "cast": "drum",
+          "height_m": 2.2
+        },
+        {
+          "cast": "great_eastern",
+          "length_m": 18,
+          "x": 5,
+          "y": 18,
+          "rot_deg": 20
+        }
+      ],
+      "wire": {
+        "points": [
+          [
+            0.4,
+            -0.3,
+            1.1
+          ],
+          [
+            1.6,
+            -1.5,
+            0.2
+          ],
+          [
+            4,
+            -4,
+            0.05
+          ],
+          [
+            12,
+            -13,
+            0.05
+          ]
+        ],
+        "draw": [
+          0.0,
+          0.7
+        ]
+      },
+      "view": {
+        "azimuth_deg": -35,
+        "elevation_deg": 28,
+        "distance": 3.2,
+        "look": "drum"
+      },
+      "camera": {
+        "move": "truck",
+        "amount": 0.3
+      },
+      "ambience": "ocean"
+    },
+    {
+      "id": "hearts_content",
+      "type": "set",
+      "at": "6:This",
+      "transition_in": "flash",
+      "models": [
+        {
+          "cast": "cliff_far",
+          "length_m": 22,
+          "y": 4
+        },
+        {
+          "cast": "pier",
+          "length_m": 10,
+          "keep_parts": [
+            "section"
+          ],
+          "x": 0,
+          "y": -4
+        },
+        {
+          "cast": "lamp",
+          "height_m": 3.2,
+          "x": -2.5,
+          "y": -5
+        }
+      ],
+      "wire": {
+        "points": [
+          [
+            0,
+            -20,
+            0.05
+          ],
+          [
+            0,
+            -10,
+            0.05
+          ],
+          [
+            0,
+            -6,
+            1.0
+          ],
+          [
+            0,
+            2,
+            1.2
+          ]
+        ],
+        "draw": [
+          0.0,
+          0.5
+        ]
+      },
+      "title": "Heart's Content",
+      "view": {
+        "azimuth_deg": -30,
+        "elevation_deg": 16,
+        "distance": 0.9
+      },
+      "camera": {
+        "move": "rise",
+        "amount": 0.25
+      },
+      "ambience": "ocean",
+      "hud": {
+        "title": "Heart's Content, 1866",
+        "sub": "The cable comes ashore"
+      }
+    }
+  ],
+  "outro_s": 2.6
+}

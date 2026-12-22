@@ -1,0 +1,619 @@
+{
+  "version": 1,
+  "world": {
+    "id": "modern_dossier",
+    "why": "A case file on a Victorian engineering gamble: dark desk, sharp type, real prints and objects."
+  },
+  "opening": {
+    "set": "dark",
+    "camera": {
+      "on": "table",
+      "fit": "whole"
+    }
+  },
+  "cast": [
+    {
+      "id": "card",
+      "kind": "title_card",
+      "title": "THE CABLE GOES DEAD"
+    },
+    {
+      "id": "thomson",
+      "kind": "label",
+      "text": "William Thomson",
+      "style": "name",
+      "layout": {
+        "zone": "grid_2x1_a"
+      }
+    },
+    {
+      "id": "white",
+      "kind": "label",
+      "text": "Wildman Whitehouse",
+      "style": "name",
+      "layout": {
+        "zone": "grid_2x1_b"
+      }
+    },
+    {
+      "id": "detector",
+      "kind": "label",
+      "text": "mirror galvanometer",
+      "style": "name",
+      "layout": {
+        "zone": "grid_2x1_b"
+      }
+    },
+    {
+      "id": "volts",
+      "kind": "label",
+      "text": "2,000 volts",
+      "style": "name",
+      "layout": {
+        "zone": "grid_2x1_a"
+      }
+    },
+    {
+      "id": "signs",
+      "kind": "label",
+      "text": "warning signs",
+      "style": "name",
+      "layout": {
+        "zone": "grid_2x1_a"
+      }
+    },
+    {
+      "id": "qmsg",
+      "kind": "label",
+      "text": "confirmation copy",
+      "style": "name",
+      "layout": {
+        "zone": "grid_2x1_a"
+      }
+    },
+    {
+      "id": "hours",
+      "kind": "label",
+      "text": "16 hours to reply",
+      "style": "name",
+      "layout": {
+        "zone": "grid_2x1_b"
+      }
+    },
+    {
+      "id": "cable",
+      "kind": "cutout",
+      "source": {
+        "type": "met_object",
+        "target": "7708",
+        "crop": {
+          "x": 0.1,
+          "y": 0.16,
+          "w": 0.85,
+          "h": 0.72
+        }
+      },
+      "caption": "Specimen of the Atlantic Cable, 1856–65 · The Met",
+      "layout": {
+        "zone": "center"
+      }
+    },
+    {
+      "id": "years",
+      "kind": "timeline_bar",
+      "layout": {
+        "zone": "center"
+      },
+      "dates": [
+        {
+          "year": 1857,
+          "text": "cable lost"
+        },
+        {
+          "year": 1858,
+          "text": "cable dead"
+        },
+        {
+          "year": 1865,
+          "text": "Great Eastern"
+        }
+      ]
+    },
+    {
+      "id": "ge",
+      "kind": "print",
+      "source": {
+        "type": "commons_photo",
+        "target": "File:The steamship Great Eastern laying the first successful Atlantic cable RMG BHC3380.tiff"
+      },
+      "caption": "Great Eastern laying the cable · RMG BHC3380",
+      "layout": {
+        "zone": "center"
+      }
+    }
+  ],
+  "beats": [
+    {
+      "id": "title",
+      "at": "1:The",
+      "question": "What went wrong?",
+      "job": "identify",
+      "actions": [
+        {
+          "at": "1:The",
+          "do": "enter",
+          "why": "chapter card, built slowly under the first line",
+          "on": "card",
+          "dur": 2000
+        }
+      ]
+    },
+    {
+      "id": "men",
+      "at": "1:William",
+      "question": "Who were they?",
+      "job": "identify",
+      "cut": {
+        "why": "question_changes",
+        "note": "two names"
+      },
+      "actions": [
+        {
+          "at": "1:William",
+          "do": "exit",
+          "why": "to the two men",
+          "on": "card",
+          "dur": 0
+        },
+        {
+          "at": "1:William",
+          "do": "enter",
+          "why": "the physicist",
+          "on": "thomson",
+          "dur": 0
+        },
+        {
+          "at": "1:Thomson",
+          "do": "push",
+          "why": "the careful one",
+          "on": "thomson",
+          "zoom": 1.08,
+          "dur": 600
+        },
+        {
+          "at": "1:physicist",
+          "do": "pull",
+          "why": "room for the other man",
+          "dur": 600
+        },
+        {
+          "at": "1:Wildman",
+          "do": "enter",
+          "why": "the electrician",
+          "on": "white"
+        },
+        {
+          "at": "1:electrician",
+          "do": "push",
+          "why": "the man in charge",
+          "on": "white",
+          "zoom": 1.08,
+          "dur": 600
+        }
+      ]
+    },
+    {
+      "id": "thomson",
+      "at": "2:Thomson",
+      "question": "What did Thomson do?",
+      "job": "prove",
+      "actions": [
+        {
+          "at": "2:Thomson",
+          "do": "pull",
+          "why": "back to Thomson",
+          "dur": 300
+        },
+        {
+          "at": "2:better",
+          "do": "exit",
+          "why": "Thomson's turn",
+          "on": "white",
+          "dur": 0
+        },
+        {
+          "at": "2:better",
+          "do": "enter",
+          "why": "his instrument",
+          "on": "detector"
+        },
+        {
+          "at": "2:signal",
+          "do": "push",
+          "why": "the weak signal he wanted to read",
+          "on": "detector",
+          "zoom": 1.08,
+          "dur": 600
+        },
+        {
+          "at": "2:mirror",
+          "do": "pull",
+          "why": "the name of the device",
+          "dur": 600
+        }
+      ]
+    },
+    {
+      "id": "white",
+      "at": "3:Whitehouse",
+      "question": "And Whitehouse?",
+      "job": "prove",
+      "actions": [
+        {
+          "at": "3:Whitehouse",
+          "do": "exit",
+          "why": "now the other man",
+          "on": "thomson",
+          "dur": 0
+        },
+        {
+          "at": "3:Whitehouse",
+          "do": "exit",
+          "why": "now the other man",
+          "on": "detector",
+          "dur": 0
+        },
+        {
+          "at": "3:Whitehouse",
+          "do": "enter",
+          "why": "Whitehouse",
+          "on": "white",
+          "dur": 0
+        },
+        {
+          "at": "3:drive",
+          "do": "enter",
+          "why": "what he pushed through it",
+          "on": "volts"
+        },
+        {
+          "at": "3:volts",
+          "do": "push",
+          "why": "the number",
+          "on": "volts",
+          "zoom": 1.08,
+          "dur": 600
+        }
+      ]
+    },
+    {
+      "id": "signs",
+      "at": "4:The",
+      "question": "Were there warnings?",
+      "job": "prove",
+      "cut": {
+        "why": "question_changes",
+        "note": "the warning"
+      },
+      "actions": [
+        {
+          "at": "4:The",
+          "do": "exit",
+          "why": "from the men to the signal",
+          "on": "white",
+          "dur": 0
+        },
+        {
+          "at": "4:The",
+          "do": "exit",
+          "why": "from the men to the signal",
+          "on": "volts",
+          "dur": 0
+        },
+        {
+          "at": "4:The",
+          "do": "enter",
+          "why": "the warning",
+          "on": "signs",
+          "dur": 0
+        },
+        {
+          "at": "4:confirmation",
+          "do": "exit",
+          "why": "which warning",
+          "on": "signs",
+          "dur": 0
+        },
+        {
+          "at": "4:confirmation",
+          "do": "enter",
+          "why": "the reply copy",
+          "on": "qmsg",
+          "dur": 0
+        },
+        {
+          "at": "4:16",
+          "do": "enter",
+          "why": "how slow",
+          "on": "hours"
+        },
+        {
+          "at": "4:Valentia",
+          "do": "push",
+          "why": "sixteen hours",
+          "on": "hours",
+          "zoom": 1.08,
+          "dur": 600
+        }
+      ]
+    },
+    {
+      "id": "weak",
+      "at": "5:The",
+      "question": "Where did it break?",
+      "job": "identify",
+      "cut": {
+        "why": "viewer_wants_to_see",
+        "note": "the cable"
+      },
+      "camera_drift": "glide",
+      "actions": [
+        {
+          "at": "5:The",
+          "do": "exit",
+          "why": "to the cable",
+          "on": "hours",
+          "dur": 0
+        },
+        {
+          "at": "5:The",
+          "do": "exit",
+          "why": "to the cable",
+          "on": "qmsg",
+          "dur": 0
+        },
+        {
+          "at": "5:The",
+          "do": "enter",
+          "why": "the cable itself",
+          "on": "cable",
+          "dur": 0
+        },
+        {
+          "at": "5:1857",
+          "do": "label",
+          "why": "the weak part",
+          "on": "cable",
+          "text": "old 1857 cable"
+        },
+        {
+          "at": "5:spliced",
+          "do": "push",
+          "why": "where the old cable was spliced in",
+          "on": "cable",
+          "focus": {
+            "x": 0.5,
+            "y": 0.5
+          },
+          "zoom": 1.2,
+          "dur": 800
+        }
+      ]
+    },
+    {
+      "id": "dead",
+      "at": "6:In",
+      "question": "What happened?",
+      "job": "consequence",
+      "actions": [
+        {
+          "at": "6:insulation",
+          "do": "push",
+          "why": "the insulation, under the armour",
+          "on": "cable",
+          "focus": {
+            "x": 0.5,
+            "y": 0.5
+          },
+          "zoom": 1.6,
+          "dur": 900
+        },
+        {
+          "at": "6:way",
+          "do": "pull",
+          "why": "the whole cable for the verdict",
+          "dur": 500
+        },
+        {
+          "at": "6:dead",
+          "do": "stamp",
+          "why": "the verdict",
+          "on": "cable",
+          "text": "DEAD"
+        },
+        {
+          "at": "6:dead",
+          "do": "hush",
+          "why": "the music stops when the cable dies",
+          "dur": 1600
+        }
+      ]
+    },
+    {
+      "id": "count",
+      "at": "7:In",
+      "question": "How much did it carry?",
+      "job": "prove",
+      "actions": [
+        {
+          "at": "7:732",
+          "do": "label",
+          "why": "the whole life of the cable, under it",
+          "on": "cable",
+          "text": "732 messages"
+        },
+        {
+          "at": "7:passed",
+          "do": "push",
+          "why": "closer, as the line falls quiet",
+          "on": "cable",
+          "focus": {
+            "x": 0.5,
+            "y": 0.45
+          },
+          "zoom": 1.15,
+          "dur": 1200
+        },
+        {
+          "at": "7:Then",
+          "do": "still",
+          "why": "silence",
+          "dur": 1000
+        }
+      ]
+    },
+    {
+      "id": "years",
+      "at": "8:The",
+      "question": "When did they try again?",
+      "job": "identify",
+      "cut": {
+        "why": "time_or_place_jumps",
+        "note": "the years"
+      },
+      "actions": [
+        {
+          "at": "8:The",
+          "do": "exit",
+          "why": "time line",
+          "on": "cable",
+          "dur": 0
+        },
+        {
+          "at": "8:The",
+          "do": "enter",
+          "why": "the years so far",
+          "on": "years",
+          "dur": 0
+        },
+        {
+          "at": "8:1865",
+          "do": "draw",
+          "why": "the line reaches 1865",
+          "on": "years",
+          "dur": 3000
+        }
+      ]
+    },
+    {
+      "id": "ship",
+      "at": "8:Great",
+      "question": "What ship?",
+      "job": "identify",
+      "cut": {
+        "why": "viewer_wants_to_see",
+        "note": "the ship"
+      },
+      "camera_drift": "glide",
+      "actions": [
+        {
+          "at": "8:Great",
+          "do": "exit",
+          "why": "the ship",
+          "on": "years",
+          "dur": 0
+        },
+        {
+          "at": "8:Great",
+          "do": "enter",
+          "why": "the Great Eastern",
+          "on": "ge",
+          "dur": 0
+        }
+      ]
+    },
+    {
+      "id": "tanks",
+      "at": "9:Her",
+      "question": "How much could she carry?",
+      "job": "prove",
+      "actions": [
+        {
+          "at": "9:tanks",
+          "do": "push",
+          "why": "the hull",
+          "on": "ge",
+          "focus": {
+            "x": 0.45,
+            "y": 0.55
+          },
+          "zoom": 1.4,
+          "dur": 900
+        },
+        {
+          "at": "9:cable",
+          "do": "pull",
+          "why": "the whole ship for the date",
+          "dur": 400
+        },
+        {
+          "at": "9:July",
+          "do": "stamp",
+          "why": "sailing date",
+          "on": "ge",
+          "text": "15 JULY 1865"
+        },
+        {
+          "at": "9:sailed",
+          "do": "push",
+          "why": "she sails",
+          "on": "ge",
+          "focus": {
+            "x": 0.55,
+            "y": 0.5
+          },
+          "zoom": 1.15,
+          "dur": 800
+        }
+      ]
+    },
+    {
+      "id": "snap",
+      "at": "10:On",
+      "question": "Did it work?",
+      "job": "consequence",
+      "actions": [
+        {
+          "at": "10:after",
+          "do": "push",
+          "why": "the stern",
+          "on": "ge",
+          "focus": {
+            "x": 0.35,
+            "y": 0.6
+          },
+          "zoom": 1.2,
+          "dur": 600
+        },
+        {
+          "at": "10:snapped",
+          "do": "push",
+          "why": "the stern, where it snapped",
+          "on": "ge",
+          "focus": {
+            "x": 0.3,
+            "y": 0.6
+          },
+          "zoom": 1.8,
+          "dur": 700
+        },
+        {
+          "at": "10:lost",
+          "do": "pull",
+          "why": "the sea took it",
+          "dur": 900
+        }
+      ]
+    }
+  ]
+}

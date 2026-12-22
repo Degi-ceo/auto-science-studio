@@ -18,7 +18,7 @@ import re
 from pathlib import Path
 from urllib.parse import urlparse
 
-from studio import domain as domains
+from studio import citation, domain as domains
 from studio import facts
 from studio.script import numbers
 from studio.sources import crossref, europepmc, openalex, wikipedia
@@ -305,7 +305,8 @@ def check_cell(row: dict) -> str:
     return f"{row['check']} ({row['why']})" if row.get("why") else row["check"]
 
 
-def write_review(rows: list[dict], lint: list[str], problems: list[str], ep_dir: Path) -> Path:
+def write_review(rows: list[dict], lint: list[str], problems: list[str], ep_dir: Path,
+                 sources: list[dict] | None = None) -> Path:
     cell = _cell
     out = ep_dir / "review.md"
     kept = previous_verdicts(out)
@@ -323,6 +324,10 @@ def write_review(rows: list[dict], lint: list[str], problems: list[str], ep_dir:
         key = (str(r["block"]), cell(r["narration"]), cell(r["claim"]), cell(r["quote"]))
         lines.append(f"| {key[0]} | {key[1]} | {key[2]} | {key[3]} "
                      f"| {r['source']} | {cell(check_cell(r))} | {kept.get(key, '')} |")
+    if sources:
+        # the full citation is for checking; the screen shows only the clean credit (studio/citation.py)
+        lines += ["", "## Sources", "", "| Source | Full citation (checking) | On screen |", "|---|---|---|"]
+        lines += [f"| {s['id']} | {cell(s['citation'])} | {cell(citation.display_source(s))} |" for s in sources]
     lines += ["", "## Automatic problems", ""]
     lines += [f"- {p}" for p in lint + problems] or ["- none"]
     out.write_text("\n".join(lines) + "\n", encoding="utf-8")

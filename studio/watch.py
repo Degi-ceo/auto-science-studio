@@ -18,11 +18,15 @@ from pathlib import Path
 import numpy as np
 from PIL import Image, ImageChops, ImageDraw, ImageFont
 
+from studio import config, reaction
+
 COLS, ROWS, THUMB_W = 6, 3, 300
 FROZEN_DIFF = 0.6     # mean pixel change (0-255) under which two samples count as identical
-FROZEN_MIN_S = 2.5
+FROZEN_MIN_S = config.FROZEN_MIN_S   # the storyboard compiler keeps every gap between changes under this
 QUIET_DB = -45.0
 CUT_SCENE = 0.30      # ffmpeg scene score above which a frame change counts as a cut
+SPIKE_SCENE = 0.18    # ...or above this as a lone spike: a hard cut between two similar grey film shots
+SPIKE_QUIET = 0.09    # the frames on both sides of a spike stay under this (film grain and pans stay near 0.05)
 MAX_SHOT_S = 6.0      # gate: no single shot (cut to cut) longer than this
 TARGET_LUFS = -14.0   # YouTube/TikTok playback target
 LUFS_TOLERANCE = 1.0
@@ -61,13 +65,31 @@ def _loudness(video: Path) -> list[float]:
 def _cuts(video: Path) -> list[float]:
     """Times (s) where the picture changes hard enough to count as a cut."""
     run = subprocess.run(["ffmpeg", "-hide_banner", "-i", str(video), "-vf",
-                          f"select='gt(scene,{CUT_SCENE})',showinfo", "-an", "-f", "null", "-"],
+                          "select='gte(scene,0)',metadata=print:key=lavfi.scene_score", "-an", "-f", "null", "-"],
                          capture_output=True, text=True)
-    return parse_cuts(run.stderr)
+    return cuts_from_scores(parse_scores(run.stderr))
 
 
-def parse_cuts(log: str) -> list[float]:
-    return [float(m) for m in re.findall(r"showinfo.*?pts_time:\s*([0-9.]+)", log)]
+def parse_scores(log: str) -> list[tuple[float, float]]:
+    """(time, scene score) for every frame of an ffmpeg metadata=print log."""
+    times = [float(m) for m in re.findall(r"pts_time:\s*([0-9.]+)", log)]
+    scores = [float(m) for m in re.findall(r"lavfi\.scene_score=([0-9.]+)", log)]
+    return list(zip(times, scores))
+
+
+def cuts_from_scores(scores: list[tuple[float, float]]) -> list[float]:
+    """A cut is a frame scoring over CUT_SCENE, or a lone spike over SPIKE_SCENE with quiet frames on both sides.
+
+    Two grey, grainy newsreel shots can differ by only 0.2-0.3 (PLAN §10, hindenburg_1937 round 2); a pan or a
+    flicker raises several frames in a row instead.
+    """
+    out = []
+    for i, (t, s) in enumerate(scores):
+        before = scores[i - 1][1] if i else 0.0
+        after = scores[i + 1][1] if i + 1 < len(scores) else 0.0
+        if s > CUT_SCENE or (s > SPIKE_SCENE and before < SPIKE_QUIET and after < SPIKE_QUIET):
+            out.append(t)
+    return out
 
 
 def shot_lengths(cuts: list[float], duration: float) -> list[tuple[float, float]]:
@@ -115,6 +137,16 @@ def silent_draft(video: Path) -> bool:
     if not video.stem.endswith("_draft") or not side.is_file():
         return False
     return json.loads(side.read_text(encoding="utf-8")).get("normalized") is False
+
+
+def reaction_rows(video: Path) -> dict[str, dict]:
+    """reaction.json of the chapters in this video: every chapter for a film in <episode>/output/,
+    the one chapter for a render in <episode>/chapters/<id>/output/."""
+    own = video.parent / "reaction.json"
+    if own.is_file():
+        return {video.parent.parent.name: json.loads(own.read_text(encoding="utf-8"))}
+    found = sorted((video.parent.parent / "chapters").glob("*/output/reaction.json"))
+    return {p.parent.parent.name: json.loads(p.read_text(encoding="utf-8")) for p in found}
 
 
 def watch(video: Path, fps: float = 2.0, continuous: bool = False) -> tuple[Path, list[str]]:
@@ -180,7 +212,7 @@ def watch(video: Path, fps: float = 2.0, continuous: bool = False) -> tuple[Path
     lines += [f"- {a:.1f}-{b:.1f} s ({b - a:.1f} s)" for a, b in frozen] or ["- none"]
     lines += ["", "## Cuts and shots", ""]
     lines.append(f"- {len(shots)} shots, mean {np.mean(lengths):.1f} s, longest {max(lengths):.1f} s "
-                 f"(cuts detected at scene score > {CUT_SCENE:g}; punch-ins and overlays are not cuts)")
+                 f"(cuts at scene score > {CUT_SCENE:g}, or a lone spike > {SPIKE_SCENE:g}; punch-ins and overlays are not cuts)")
     lines += [f"- {a:5.1f}-{b:5.1f} s  {b - a:4.1f} s" for a, b in shots]
     lines += ["", "## Audio", ""]
     if loud:
@@ -193,6 +225,10 @@ def watch(video: Path, fps: float = 2.0, continuous: bool = False) -> tuple[Path
         lines.append("- no audio track")
     if no_voice:
         lines.append("- silent draft (no voiceover, not normalized): loudness and silence checks skipped")
+    rows = reaction_rows(video)
+    if rows:   # measured by build_video at the timeline stage (chapters/<id>/output/reaction.json)
+        lines += ["", "## Picture against voice (studio/reaction.py)", "", reaction.table(rows)]
+        failures += [f"{cid}: {p}" for cid, m in rows.items() for p in reaction.problems(m)]
     lines += ["", "## Gate", ""]
     lines += [f"- FAIL: {f}" for f in failures] or ["- pass"]
     report = out_dir / "report.md"
