@@ -683,7 +683,7 @@ def test_a_push_on_a_label_leans_in_on_the_table_instead_of_filling_the_frame():
     assert errors == []
     words = align.script_words(SCRIPT)
     tl = storyboard.compile_timeline(board, world, SCRIPT, words, {"photo": PHOTO}, align.estimate_words(words),
-                                     None, True, None, bare_still_ms=None)[0]
+                                     None, True, None, bare_still_ms=None, text_only_ms=None)[0]
     push = [c for c in tl["camera"] if not c["cut"]][0]
     assert push["scale"] == pytest.approx(1.08)
     assert any("push on 'photo'" in e and "off the frame" in e for e in _compile_or_errors(_label_push(4)))

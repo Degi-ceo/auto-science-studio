@@ -111,6 +111,24 @@ export interface World {
     /** How every change on the table and every camera move eases (state.ts, storyboard.camera_at). smooth_cubic: eases in and out; editorial_snap: leaves at once and settles quickly. */
     easing: 'smooth_cubic' | 'editorial_snap';
   };
+  /** Depth under every print and cutout, by default: a pool of lamp light on the desk under the object (pool: its opacity, pool_color: the light) and a tight contact shadow where it touches (CSS box-shadow). On a dark desk a plain drop shadow does not show; the light pool does. */
+  lift?: {
+    pool: number;
+    pool_color: string;
+    contact: string;
+  };
+  /** Discreet case-file metadata in a corner of the frame: the chapter's number and title (timeline `slate`) and the number of the exhibit on the table. */
+  slate?: {
+    corner: 'top_left' | 'top_right' | 'bottom_left';
+    size: number;
+    opacity: number;
+  };
+  /** Where a stamp lands on its element, as shares of the element: x the stamp's centre, y its top, w the widest it may be. Default {x: 0.5, y: 0.12, w: 0.62}: the middle of the top. A dossier stamps the corner, off the object's central detail. */
+  stamp_place?: {
+    x: number;
+    y: number;
+    w: number;
+  };
 }
 
 /** Centre and width as fractions of the frame width and height (resolved by studio/layout.py). */
@@ -286,4 +304,6 @@ export interface StageTimeline {
   captions: CaptionPage[];
   /** SHA256 of everything this chapter's render depends on (studio/episode.py input_hash); the render is reused while it matches. */
   input_hash?: string;
+  /** The chapter's number and title for the world's slate (build_video.py), e.g. '03 · The line goes dead'. */
+  slate?: string;
 }

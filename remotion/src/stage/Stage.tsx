@@ -54,10 +54,14 @@ const labelSize = (text: string, w: number, h: number, ctx: Ctx) =>
 
 const STAMP_SCREEN_MAX = 110;
 
+// where a stamp lands on its element (world.stamp_place; studio/storyboard.py stamp_place mirrors it)
+const STAMP_DEFAULT = {x: 0.5, y: 0.12, w: 0.62};
+
 const StampMark: React.FC<{text: string; sinceMs: number; ctx: Ctx; w: number}> = ({text, sinceMs, ctx, w}) => {
   const f = (sinceMs / 1000) * ctx.fps;
+  const share = (ctx.world.stamp_place ?? STAMP_DEFAULT).w;
   // in the element's units; on screen never over STAMP_SCREEN_MAX px, however deep the camera has pushed
-  const size = Math.min(120, (w * 0.62) / (0.62 * text.length + 0.7), STAMP_SCREEN_MAX / ctx.scale);
+  const size = Math.min(120, (w * share) / (0.62 * text.length + 0.7), STAMP_SCREEN_MAX / ctx.scale);
   const land = interpolate(f, [0, 4], [1.6, 1], clamp);
   return (
     <div
@@ -506,6 +510,29 @@ const Figure: React.FC<{el: CastMember; st: ElState; ctx: Ctx}> = ({el, st, ctx}
   return null;
 };
 
+const alphaHex = (a: number) => Math.round(Math.max(0, Math.min(1, a)) * 255).toString(16).padStart(2, '0');
+
+// Discreet case-file metadata in a corner (world.slate): the chapter's number and title and the exhibit on the
+// table, counted from the real material (prints, cutouts, footage) that has entered so far.
+const Slate: React.FC<{tl: StageTimeline; ms: number; set: WorldSet}> = ({tl, ms, set}) => {
+  const style = tl.world.slate;
+  if (!style || !tl.slate) return null;
+  const real = new Set(tl.cast.filter((c) => c.kind === 'print' || c.kind === 'cutout' || c.kind === 'footage').map((c) => c.id));
+  const seen = new Set(tl.events.filter((e) => e.do === 'enter' && e.at_ms <= ms && real.has(e.on ?? '')).map((e) => e.on));
+  const text = seen.size ? `${tl.slate}  ·  Exhibit ${String(seen.size).padStart(2, '0')}` : tl.slate;
+  const [l, t, r, b] = tl.safe;
+  const pos: React.CSSProperties = style.corner === 'top_left' ? {left: l, top: t * 0.5}
+    : style.corner === 'top_right' ? {right: tl.width - r, top: t * 0.5} : {left: l, bottom: (tl.height - b) * 0.5};
+  return (
+    <div style={{position: 'absolute', ...pos, fontFamily: font.body, fontWeight: 600, fontSize: style.size, letterSpacing: 3,
+      textTransform: 'uppercase', color: set.ink_soft, opacity: style.opacity, whiteSpace: 'nowrap',
+      // stays legible over a light quote card that fills the frame: difference turns it dark on paper
+      mixBlendMode: 'difference'}}>
+      {text}
+    </div>
+  );
+};
+
 const Element: React.FC<{el: CastMember; st: ElState; ctx: Ctx}> = ({el, st, ctx}) => {
   const {W, H, safe} = ctx;
   const w = st.place.w * W;
@@ -541,12 +568,19 @@ const Element: React.FC<{el: CastMember; st: ElState; ctx: Ctx}> = ({el, st, ctx
   const besideW = Math.max(1, Math.min(700, onRight ? cx - w / 2 - 24 - safe[0] : safe[2] - (cx + w / 2 + 24)));
   const stripW = Math.min(w + 300, safe[2] - safe[0]);
   const stripLeft = Math.min(Math.max(cx - stripW / 2, safe[0]), safe[2] - stripW) - (cx - w / 2);
+  const lift = ctx.world.lift;
   return (
     <div style={{position: 'absolute', left: cx - w / 2 + dx, top: cy - h / 2 + dy + 40 * st.leave, width: w, height: h, opacity: opacity * faded, ...depth}}>
+      {lift && (el.kind === 'print' || el.kind === 'cutout') && (
+        // depth on a dark desk: a pool of lamp light under the object (a drop shadow alone does not show)
+        <div style={{position: 'absolute', left: -w * 0.32, top: -h * 0.22 + h * 0.06, width: w * 1.64, height: h * 1.5, pointerEvents: 'none',
+          background: `radial-gradient(ellipse closest-side, ${lift.pool_color}${alphaHex(lift.pool)} 0%, ${lift.pool_color}${alphaHex(lift.pool * 0.45)} 55%, ${lift.pool_color}00 100%)`}} />
+      )}
       <div
         style={{
           position: 'absolute', inset: 0, rotate: `${el.rotate ?? 0}deg`,
-          ...(real ? {background: ctx.world.print.border_color, padding: b, boxShadow: ctx.world.print.shadow, boxSizing: 'border-box'} : {}),
+          ...(real ? {background: ctx.world.print.border_color, padding: b, boxSizing: 'border-box',
+            boxShadow: lift && el.kind === 'print' ? `${lift.contact}, ${ctx.world.print.shadow}` : ctx.world.print.shadow} : {}),
         }}
       >
         <div style={{position: 'relative', width: '100%', height: '100%', overflow: real ? 'hidden' : 'visible'}}>
@@ -570,7 +604,7 @@ const Element: React.FC<{el: CastMember; st: ElState; ctx: Ctx}> = ({el, st, ctx
         </div>
         <Marks st={st} w={w} h={h} ctx={ctx} />
         {st.stamp && (
-          <div style={{position: 'absolute', left: w * 0.5, top: h * 0.12, translate: '-50% 0'}}>
+          <div style={{position: 'absolute', left: w * (ctx.world.stamp_place ?? STAMP_DEFAULT).x, top: h * (ctx.world.stamp_place ?? STAMP_DEFAULT).y, translate: '-50% 0'}}>
             <StampMark text={st.stamp.text} sinceMs={st.stamp.sinceMs} ctx={ctx} w={w} />
           </div>
         )}
@@ -654,6 +688,7 @@ export const Stage: React.FC<{timeline: StageTimeline}> = ({timeline}) => {
         return st.visible ? <TitleCard key={el.id} el={el} st={st} ctx={ctx} /> : null;
       })}
       <Texture grain={set.grain} texture={tl.world.texture} />
+      <Slate tl={tl} ms={ms} set={set} />
       {tl.captions_mode === 'burned' && <Captions pages={tl.captions} style={tl.world.captions} set={set} />}
       {tl.draft && (
         <div style={{position: 'absolute', top: 40, right: 40, fontFamily: font.body, fontSize: 26, color: set.ink_soft, opacity: 0.6}}>

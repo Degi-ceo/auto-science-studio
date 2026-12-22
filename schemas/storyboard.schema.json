@@ -494,6 +494,10 @@
             "minLength": 1,
             "maxLength": 40,
             "description": "title_card: at most 6 words (a break in rhythm or a chapter card); numbers need a claim"
+          },
+          "motif": {
+            "type": "boolean",
+            "description": "A deliberate recurring image (a portrait the story keeps coming back to). Without it the same picture may be shown at most twice in an episode (studio/storyboard.py asset_repeats)."
           }
         }
       }
@@ -663,6 +667,20 @@
                   "type": "boolean",
                   "description": "mark on footage: hold the frame while the mark is drawn and 300 ms after (default true for footage)"
                 }
+              }
+            }
+          },
+          "text_only": {
+            "type": "object",
+            "required": [
+              "why"
+            ],
+            "additionalProperties": false,
+            "description": "An explicit exception: this beat may hold only labels (no picture, no data) for longer than TEXT_ONLY_MAX_MS. Say why the words alone carry it.",
+            "properties": {
+              "why": {
+                "type": "string",
+                "minLength": 8
               }
             }
           }

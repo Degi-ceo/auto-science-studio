@@ -19,8 +19,8 @@ import subprocess
 import sys
 from pathlib import Path
 
-from studio import (align, animatic, assemble, assets, audio, config, credits, domain, episode, lint, mix,
-                    shotplan, storyboard, verify)
+from studio import (align, animatic, assemble, assets, audio, cast_pool, config, credits, domain, episode,
+                    library, lint, mix, reaction, shotplan, storyboard, verify)
 
 ANIMATIC_WORKERS = 4  # Remotion stills rendered at once
 STAGES = ["validate", "assets", "align", "timeline", "render"]
@@ -122,7 +122,7 @@ def main() -> None:
         lint_problems = lint.lint_blocks(ch.view)
         rows, problems = verify.verify_script(ch.view, ep.domain, offline=args.offline, ep_dir=ep_dir,
                                               review=ch.dir / "review.md")
-        review = verify.write_review(rows, lint_problems, problems, ch.dir)
+        review = verify.write_review(rows, lint_problems, problems, ch.dir, ep.sources())
         unverified = sum(r["check"] == verify.NEEDS_HUMAN for r in rows)
         print(f"[validate] {ch.id}: {len(ch.view['blocks'])} blocks, {len(rows)} claims, "
               f"{len(rows) - unverified} {verify.AUTO_OK}, {unverified} {verify.NEEDS_HUMAN} -> {rel(review)}")
@@ -130,6 +130,8 @@ def main() -> None:
         if not args.draft:
             gate += [f"{ch.id}: {p}" for p in verify.rows_not_ok(review)]
     gate += lint.lint_voice(ep.all_blocks())
+    for w in lint.voice_warnings(ep.all_blocks()):
+        print(f"[warn] {w}")
     print(f"[validate] domain {ep.domain['id']} ({ep.domain['verification']['mode']}), "
           f"{len(ep.chapters)} chapters, format {fmt}")
     if args.draft:
@@ -153,11 +155,15 @@ def main() -> None:
         except storyboard.StoryboardError as e:
             problems += [f"{ch.id}: {x}" for x in e.errors]
     problems += same_cast_sources(boards)
+    problems += storyboard.asset_repeats(boards)
     for cid, b in boards.items():   # pictures only from the domain's providers; stock only where allowed
         problems += [f"{cid}: {x}" for x in domain.check_visual_sources(b["cast"], ep.domain)]
         problems += [f"{cid}: {x}" for x in assets.required_keys(b["cast"])]
     if problems:
         fail("a storyboard breaks the plan rules", problems)
+    for ch in chosen:   # someone the story keeps naming and never shows (a warning: not everyone has a portrait)
+        for w in cast_pool.unshown(ch.view["blocks"], boards[ch.id], cast_pool.named_people(ch)):
+            print(f"[warn] {ch.id}: {w}")
     for ch in chosen:
         b = boards[ch.id]
         print(f"[validate] {ch.id} storyboard: {len(b['beats'])} beats, {len(b['cast'])} elements, "
@@ -186,6 +192,7 @@ def main() -> None:
     # each chapter: align, timeline, render --------------------------------------
     code = episode.code_hash()
     timelines: dict[str, dict] = {}
+    sfx_needs: dict[str, list[str]] = {}   # library event -> chapters that had no sound for it
     for ch in chosen:
         paths = chapter_paths(ch, fmt, ep.format, args.draft)
         board = boards[ch.id]
@@ -229,7 +236,19 @@ def main() -> None:
                 str((ch.dir / "audio" / "voice.wav").relative_to(ep_dir)) if voice else None, args.draft, fmt)
         except storyboard.StoryboardError as e:
             fail(f"{ch.id}: the storyboard does not fit the recorded timing", e.errors)
+        # does the picture answer the voice? (studio/reaction.py; measured on recorded or estimated timing)
+        react = reaction.measure(tl, words, cast_pool.named_people(ch))
+        (ch.dir / "output").mkdir(parents=True, exist_ok=True)
+        (ch.dir / "output" / "reaction.json").write_text(json.dumps(react, indent=2, ensure_ascii=False), encoding="utf-8")
+        print(f"[{ch.id}] reaction: {react['rate']:.0%} of key words answered, {react['events_per_10s']} changes / 10 s, "
+              f"longest gap {react['max_gap_s']:.1f}s")
+        if reaction.problems(react):
+            fail(f"{ch.id}: the picture does not follow the voice", reaction.problems(react))
+        for event in library.add_event_sfx(tl, ep_dir, f"{ep.meta['slug']}/{ch.id}"):
+            sfx_needs.setdefault(event, []).append(ch.id)
         tl["input_hash"] = h
+        if tl["world"].get("slate"):   # case-file metadata in the corner: the chapter's number and title
+            tl["slate"] = f"{ep.chapters.index(ch) + 1:02d} · {ch.title}"
         storyboard.prepare_audio(tl, ep_dir)
         plan = shotplan.write(tl, words, f"{ep.meta['title']} — {ch.title}", ch.dir / "output")
         print(f"[{ch.id}] shot plan: {rel(plan)}")
@@ -252,6 +271,12 @@ def main() -> None:
         silent.unlink()
         hash_file.write_text(h)
         print(f"[{ch.id}] render: {rel(paths['video'])}")
+    if ep.music_needs or sfx_needs:   # the build goes on without them; the owner fills the library
+        needs = ep_dir / "output" / "library_needs.md"
+        needs.parent.mkdir(parents=True, exist_ok=True)
+        needs.write_text(library.needs_report(ep.music_needs, sfx_needs), encoding="utf-8")
+        print(f"[audio] sound library: {len(ep.music_needs)} mood folders and {len(sfx_needs)} effect folders "
+              f"empty -> {rel(needs)}")
     if args.stage in ("align", "timeline"):
         return
 

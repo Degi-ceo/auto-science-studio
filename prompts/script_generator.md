@@ -36,6 +36,14 @@ Write one short (110–230 words of narration, 5–12 blocks) from the fact shee
 - At most 3 `sfx` cues. `on_screen_text` is a number, a name or a date, at most 6 words.
 - Cue `anchor` is copied literally from that block's narration.
 - `shots[].anchor` is copied literally from the narration, and shots are listed in spoken order.
+- No stock narration lines (studio/lint.py CLICHES; the build rejects them): "Remember his name",
+  "What could go wrong?", "America went wild", "The trouble had a name", "Not bad for…", a one-word
+  set-up question like "And the speed?", "Little did they know", "Here's the thing", "Plot twist",
+  "It changed everything", "The rest is history", "Fast forward to", "But there was one problem".
+  Say the specific thing instead: who did what, when, and the number.
+- Every person the script names, and every object it builds a block around, goes into the chapter's
+  people/objects lists the cast pool reads (studio/cast_pool.py), so their pictures are found before
+  the storyboard is planned.
 
 ## Editing guidance
 - The picture shows exactly what the sentence is about. If nothing real can be shown, use a
@@ -44,6 +52,8 @@ Write one short (110–230 words of narration, 5–12 blocks) from the fact shee
   an `annotate`, a `reveal` or a `show_text`. Prefer a new shot; the build warns otherwise.
 - Put cues on the word where the thing should appear.
 - Use at least one `annotate` cue with a short hand-written label.
+- Vary sentence length: a run of five sentences of about the same length is flagged
+  (studio/lint.py voice_warnings). Mix a three-word sentence with a twenty-word one.
 - Vary block length. Three-second blocks next to eight-second ones read as edited; equal
   blocks read as slides.
 

@@ -48,3 +48,9 @@ moreover, furthermore…), "it's not X, it's Y" used as a reveal, "whether you'r
 movie-trailer openings, an unnamed authority, a citation spoken as a sentence, narration that
 repeats its own source quote almost word for word, and a script with no question, no "you" and no
 first person.
+
+Stock narration lines that read as a template (all rejected): "Remember his name", "What could go
+wrong?", "X went wild", "The trouble had a name", "Not bad for…", "And the X?" as a one-word set-up,
+"Little did they know", "Here's the thing", "Plot twist", "It changed everything", "The rest is
+history", "Fast forward to", "But there was one problem". A warning (not an error) when sentence
+lengths hardly vary across the episode, or five sentences in a row are within three words of each other.

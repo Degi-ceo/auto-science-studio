@@ -1687,6 +1687,39 @@ Plan v5 zamknięty. Dalej punkty z §12/§13, które nie wymagają kredytów ani
   całe pierścienie lądu (Natural Earth) dla wypełnionej mapy w `t_atl36`. Klatki oglądane w rundach stills przed
   renderem (5 rund). Demo `docs/previews/hindenburg_1937/presenter_toon_demo.mp4` (0–71 s, ten sam lektor).
   Napis HINDENBURG na kadłubie to osobna zakrzywiona naklejka (tekstura na lathe wychodziła lustrzanie).
+- **2026-12-18 — Faza 1: bramki jakości w silniku (gałąź `feat/engine-quality-gates`, na PR #6).** Zasada:
+  poprawki w kodzie, schematach, motywach, skillach i promptach; żadnej ręcznej edycji storyboardów odcinka.
+  - Zmiany kontraktów:
+    - `episode.json`: źródło ma opcjonalne `display_source` (2–80 znaków, bez rewizji, dat dostępu, DOI itd.);
+      rozdział ma opcjonalne `mood` (tension, wonder, triumph, melancholy, investigation, calm).
+    - `chapters/<id>/script.json`: opcjonalne listy `people` i `objects` (`{name, years?, query?}`) dla puli obsady.
+    - `storyboard.json`: beat może mieć `text_only {why}` (świadomy wyjątek od limitu samych słów),
+      element obsady `motif: true` (świadomie powracający obraz).
+    - `worlds/*.json` i `timeline.json` (v5): świat ma opcjonalne `lift` (plama światła i cień pod odbitką
+      i wycinanką), `slate` (metadane rozdziału w rogu), `stamp_place` (miejsce i szerokość stempli);
+      timeline ma opcjonalne `slate` (tekst „NN · tytuł rozdziału”). Typy TS wygenerowane ponownie.
+  - Render i napisy: `quote_card` pokazuje `citation.display_source` (czysty podpis), pełna metryka weryfikacyjna
+    zostaje w `review.md` (nowa tabela „Sources”). Kompilator odrzuca `push` na karcie cytatu, który tnie tekst
+    na krawędzi bezpiecznego kadru (podaje największy dopuszczalny zoom), stempel wychodzący poza kadr w każdym
+    z 4 rogów i nazwę na `map_route` przeciętą krawędzią kadru. Wszystkie błędy storyboardu zgłaszane naraz.
+    SRT: słowa skryptu zgubione przez strony napisów są odzyskiwane, cue < 250 ms są scalane
+    (atlantic: 287 cue, min 270 ms, 684/684 słów skryptu w SRT).
+  - Motyw `modern_dossier`: ciepła biel #F1ECE1, stonowany akcent #6FA3BF, ziarno i winieta, plama światła
+    pod odbitkami, slate „NN · TYTUŁ · EXHIBIT NN” w lewym górnym rogu (czytelny także na jasnej karcie cytatu),
+    stemple w prawym górnym rogu zamiast na środku obrazu.
+  - Bramki anti-slop: beat z samymi słowami > 3 s = błąd (chyba że `text_only`); ten sam obraz > 2× w odcinku
+    = błąd (chyba że `motif`); lint klisz (16 wzorców) = błąd; monotonia długości zdań = ostrzeżenie;
+    `cast_pool.unshown`: osoba nazwana ≥ 2 razy (pełne imię lub nazwisko) albo pokazana tylko jako napis,
+    bez portretu = ostrzeżenie. Reguły dopisane do `prompts/script_generator.md` i `voice_profile.md`.
+  - Dźwięk bez kredytów: `library/music/<mood>/` i `library/sfx/<zdarzenie>/` (`studio/library.py`); pusta
+    biblioteka nie zatrzymuje buildu, tylko pisze `output/library_needs.md` (świadomy wyjątek od zasady
+    „brak assetu = błąd”, na prośbę użytkownika).
+  - `studio/cast_pool.py`: osoby i obiekty skryptu → kandydaci z Met / Commons / Archive przed storyboardem;
+    skill `plan-storyboard` zaczyna od puli.
+  - Raport bramek na NIEZMIENIONYM `longform_test_atlantic_cable`: 6 klisz, brak „you” i 1. osoby; obraz Met 7708
+    pokazany 4×, obraz Great Eastern RMG BHC3380 3×; 6 osób tylko jako napis (Pierce, Thomson ×2, Buchanan,
+    Victoria, Whitehouse); 7 beatów z samymi słowami 5,7–7,7 s; 4 najazdy na karty cytatów tnące tekst
+    (ch02 „bond”, ch04 „gooch”); nazwa „mid-ocean” ucięta w ch02. Stempli poza kadrem: 0.
 
 ## 11. Kiedy wrócić do mocniejszego modelu
 

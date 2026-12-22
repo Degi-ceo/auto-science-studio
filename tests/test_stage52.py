@@ -95,7 +95,10 @@ def test_every_world_fits_the_world_schema(world):
 def test_the_dossier_is_a_different_look_not_a_recolour():
     nat, dos = (storyboard.load_world(w) for w in WORLDS)
     assert dos["sets"]["light"]["surface"] == "#14171C" and dos["sets"]["dark"]["surface"] == "#0B0D10"
-    assert (dos["accent"], dos["stamp"]) == ("#38BDF8", "#F43F5E")
+    assert (dos["accent"], dos["stamp"]) == ("#6FA3BF", "#F43F5E")   # an editorial accent, not neon cyan
+    assert dos["print"]["border_color"] == dos["cutout"]["outline_color"] == "#F1ECE1"   # warm paper
+    assert dos["lift"]["pool"] > 0 and "lift" not in nat     # depth under prints and cutouts on the dark desk
+    assert dos["stamp_place"]["x"] > 0.6                       # stamps the corner, not the object's centre
     assert dos["label"]["font"] == "display" and nat["label"]["font"] == "serif"
     assert (nat["motion"]["easing"], dos["motion"]["easing"]) == ("smooth_cubic", "editorial_snap")
     assert dos["motion"]["dur_ms"]["enter"] < nat["motion"]["dur_ms"]["enter"]

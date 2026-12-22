@@ -53,7 +53,7 @@ BOARD = {
             {"at": "3:As", "do": "exit", "on": "count"},
             {"at": "3:As", "do": "enter", "on": "quote"},
             {"at": "3:axolotls", "do": "draw", "on": "quote", "dur": 2000},
-            {"at": "3:eggs", "do": "push", "on": "quote", "zoom": 1.2}]},
+            {"at": "3:eggs", "do": "push", "on": "quote", "zoom": 1.1}]},
     ],
 }
 for _a in (x for b in BOARD["beats"] for x in b["actions"]):
@@ -173,7 +173,7 @@ def test_a_wide_map_shows_the_whole_route_and_both_names_with_room_around_them()
 
 def _pushed_on_the_map(cut: bool) -> dict:
     board = copy.deepcopy(BOARD)
-    board["beats"][0]["actions"].append({"at": "1:Veracruz", "do": "push", "on": "map", "zoom": 2.0, "why": "the port"})
+    board["beats"][0]["actions"].append({"at": "1:Veracruz", "do": "push", "on": "map", "zoom": 1.3, "why": "the port"})
     if not cut:
         del board["beats"][1]["cut"]
     return board
