@@ -119,7 +119,8 @@ def _length(v) -> float:
 
 def pick_file(files: list[dict]) -> dict:
     """The best video derivative: no larger than MAX_BYTES; 720-1080 px high first, then below 720, then above
-    1080; inside each band MP4 before WebM before Ogg, then the larger (the smaller above 1080). Raises
+    1080; between 720 and 1080 MP4 before WebM before Ogg, then the larger; below 720 the larger first (an old
+    newsreel is often a 320 px MP4 next to a 400 px Ogg), then the container; above 1080 the smaller. Raises
     FetchError when none fits."""
     videos = [f for f in files
               if (f.get("name") or "").lower().endswith(VIDEO_SUFFIXES) and not (f.get("name") or "").startswith("__")]
@@ -135,6 +136,8 @@ def pick_file(files: list[dict]) -> dict:
         h = _int(f.get("height"))
         band = 0 if lo <= h <= hi else 1 if h < lo else 2
         suffix = VIDEO_SUFFIXES.index(Path(f["name"].lower()).suffix)
+        if band == 1:
+            return (band, -h, suffix, _int(f.get("size")))
         return (band, suffix, -h if band < 2 else h, _int(f.get("size")))
     return min(small, key=rank)
 

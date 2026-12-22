@@ -1,0 +1,81 @@
+{
+  "version": 5,
+  "meta": {
+    "slug": "hindenburg_1937",
+    "title": "Four cameras: the Hindenburg, 6 May 1937",
+    "format": "long_16x9",
+    "domain": "history",
+    "language": "en",
+    "reviewed": false,
+    "renderer": "blender",
+    "world": "newsreel"
+  },
+  "audio": {
+    "target_lufs": -14.0,
+    "music_tracks": {}
+  },
+  "sources": {
+    "wiki_disaster": {
+      "citation": "Hindenburg disaster, English Wikipedia (revision 1392237709, 18 December 2026), a secondary source",
+      "url": "https://en.wikipedia.org/wiki/Hindenburg_disaster",
+      "type": "wikipedia",
+      "tier": "secondary"
+    },
+    "wiki_lz129": {
+      "citation": "LZ 129 Hindenburg, English Wikipedia (revision 1389627152, 4 December 2026), a secondary source",
+      "url": "https://en.wikipedia.org/wiki/LZ_129_Hindenburg",
+      "type": "wikipedia",
+      "tier": "secondary"
+    },
+    "film_pathe": {
+      "citation": "Hindenburg Explodes! (Pathegrams, edited by Eugene W. Castle, 1937), Prelinger Archives, Internet Archive item hindenberg_explodes; intertitles quoted from the film",
+      "url": "https://archive.org/details/hindenberg_explodes",
+      "type": "url"
+    },
+    "film_univ": {
+      "citation": "Special Release - Zeppelin Explodes Scores Dead, 1937/05/10 (Universal Newsreel), Internet Archive item 1937-05-10_Special_Release_Zeppelin_Explodes; title and narration quoted from the item and its sound track",
+      "url": "https://archive.org/details/1937-05-10_Special_Release_Zeppelin_Explodes",
+      "type": "url"
+    },
+    "film_nara": {
+      "citation": "HINDENBURG CRASH, 05/06/1937 (Disc 2), National Archives and Records Administration (ARC 64668), Internet Archive item gov.archives.arc.64668.2; narration quoted from the Universal Newsreel reel on its sound track",
+      "url": "https://archive.org/details/gov.archives.arc.64668.2",
+      "type": "url"
+    }
+  },
+  "chapters": [
+    {
+      "id": "ch01_four_cameras",
+      "title": "Four cameras",
+      "transition_in": "none"
+    }
+  ],
+  "publish": {
+    "summary": "On 6 May 1937 four newsreel crews filmed the Hindenburg landing at Lakehurst, New Jersey, and not one of them caught the moment the fire started. The airship burned in about half a minute; 62 of the 97 people on board survived. Every moving picture here is real 1936–37 newsreel film from the Internet Archive (public domain).",
+    "tags": [
+      "Hindenburg",
+      "Hindenburg disaster",
+      "1937",
+      "Lakehurst",
+      "airship",
+      "zeppelin",
+      "newsreel",
+      "history"
+    ],
+    "synthetic": [
+      {
+        "what": "narration voice (ElevenLabs, voice Adrian, eleven_v4)",
+        "tool": "ElevenLabs"
+      },
+      {
+        "what": "low music bed, crowd and fire ambience",
+        "tool": "numpy (studio/sound_gen.py)"
+      }
+    ],
+    "altered_content": false,
+    "before_public": [
+      "Synthetic narration voice (ElevenLabs); label it as AI voice where the platform asks.",
+      "Some shots of the airship in flight, at the mast and of its passengers are from its 1936 season (labelled on screen); the fire is the 6 May 1937 newsreel footage."
+    ]
+  }
+}

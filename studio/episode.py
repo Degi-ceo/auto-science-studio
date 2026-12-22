@@ -164,7 +164,14 @@ def load_episode(ep_dir: Path, draft: bool = False) -> Episode:
                 needs.setdefault(entry["mood"], []).append(cid)
         chapters.append(Chapter(cid, entry["title"], ch_dir, music, entry.get("transition_in", "none"), view))
     if not errors:
-        errors += script.check_length([b for ch in chapters for b in ch.view["blocks"]], dom, data["meta"]["format"])
+        length = script.check_length([b for ch in chapters for b in ch.view["blocks"]], dom, data["meta"]["format"])
+        if data["meta"].get("test_clip"):
+            # an engine test (e.g. a 15 s pilot): shorter than any episode, and never a release
+            warnings += [f"test_clip: {x}" for x in length]
+            if not draft:
+                errors.append("meta.test_clip is true: a test clip is built only with --draft")
+        else:
+            errors += length
     if errors:
         raise EpisodeError(errors)
     return Episode(ep_dir, data, dom, chapters, warnings, needs)

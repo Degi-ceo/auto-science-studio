@@ -245,11 +245,23 @@ Z czasem (`storyboard.compile_timeline`):
 ### Dźwięk
 | Plik | Co robi |
 |---|---|
+| `depth_layers.py` | Rycina archiwalna → plany w głębi dla `parallax_scene`: ton noir (`noir`), szwy pasów (`seam`: `edge` po horyzoncie, `calm` przez spokojne fragmenty), plan pierwszy z u2net (`subject_mask`), wypełnianie dziur (`fill`), `split` (cache), `layer_at` (który plan pokazuje punkt). |
+| `tts_text.py` | Tekst dla lokalnego lektora: `spoken` (lata parami, daty, dekady), słownik wymowy odcinka `pronunciation.json` (`load_lexicon`, `with_lexicon` — słowa jako IPA w fonemach, `unused_entries`). |
 | `library.py` | Biblioteka bez kredytów: `library/music/<mood>/` (muzyka rozdziału z `mood`) i `library/sfx/<zdarzenie>/` (`document_enter`, `title_card`, `stamp`, `chart`; `add_event_sfx` zastępuje foley w tej samej chwili). Wybór pliku deterministyczny (sha256). Pusta biblioteka: build idzie dalej, `output/library_needs.md` listuje brakujące pliki. |
 | `audio.py` | Nagranie głosu rozdziału, dwuprzebiegowe `loudnorm` głosu i muzyki do wspólnego poziomu, skracanie pauz > 320 ms do 180 ms przed wyrównaniem gdy format ma `tighten_pauses` (9:16), długość pliku, `synth_sfx` i `synth_foley` (efekty generowane w kodzie, pliki w repo). |
 | `mix.py` | `chapter_graph`/`chapter_sound`: głos rozdziału + efekty w czasach z `sfx`; `music_graph`: muzyka przez cały film z przenikaniem przy zmianie utworu, spadkiem w `still` (−12 dB), ciszą w `hush` i przyciszaniem pod dialogiem (`sidechaincompress`, ratio 2, muzyka −5 dB); `finish`: jedno wzmocnienie do −14 LUFS (bez wzmocnienia, gdy film nie ma głosu: niemy draft), limiter, złożenie z obrazem bez ponownego kodowania, pomiary. |
 | `sfx/hit.wav`, `pop.wav`, `whoosh.wav` | Akcenty dźwiękowe (synteza w kodzie). |
 | `sfx/foley/*.wav` | Foley stołu: `paper_slide_1/2`, `pencil_1/2`, `stamp`, `tick`; dobierany przez świat, nie liczy się do limitu efektów. |
+
+### Backend 3D (`studio/blender/`, świat `blackfiles`)
+| Plik | Co robi |
+|---|---|
+| `blender/scene_builder.py` | Uruchamiany w Blenderze (`blender --background --python … -- job.json`): podłoga z siatką, światło, glina, akcent; typy ujęć `map` (ciemny ląd z jasną linią brzegu na ukośnej siatce, nazwy krajów na lądzie, świecąca trasa, koncentryczne pierścienie na celu, przelot kamery `fly` z planu ogólnego na cel), `document` (odbitka z archiwum w świetle punktowym, czerwone podkreślenie/ramka), `hero` (wycinanka na cokole, wielki tytuł za nią, cień), `cutaway` (przekrój warstw, jedna czerwona), `card` (duży napis w pokoju: plansza sprawy, liczba z narracji), `parallax_scene` (plany ryciny z `depth_layers.py` w odległościach, mgła, snop światła, tytuł między planami, czerwony znak na właściwym planie; ludzi, statków i budynków nie modelujemy). Głębia ostrości EEVEE, rim light wycinanki w `hero`. Ruch liczony per klatka w Pythonie; ciąg klatek renderowany jednym `render(animation=True)`. |
+| `blender/geom.py` | Bez bpy: wygładzanie, pozycje kamery, obrót „patrz na”, rzut mapy na płytę, łuk trasy, przycinanie lądu do płyty. |
+| `blender/pipeline.py` | `build` dla `meta.renderer: blender`: sprawdzenie `scenes.json` i profilu cold open, zasoby, audyt, głos (lub lokalny Kokoro w `--draft`), plan ujęć z czasów słów (doskoki `punches` na słowach, `intro_s` pod planszę), arkusz stillsów, klipy, `xfade` (też przez czerń), 4 warstwy dźwięku, 4 miniatury, `render_report.json`. |
+| `blender/flat.py` | Ujęcia bez Blendera (Pillow/numpy): `print_move` (kamera nad ryciną w kolorze, kadry na słowach, dryf, drżenie ręki), `telegram` (taśma z dosłownym tekstem depeszy), `black` (cisza). Klatka = funkcja czasu. |
+| `blender/audit_scene.py` | Przed renderem: każdy zasób ma źródło, licencję i link; każda liczba na ekranie ma twierdzenie; `CREDITS.md` + `credits_manifest.json`; `number_conflicts` → „Sources disagree” w `review.md`. `python -m studio.blender.audit_scene --episode <slug>`. |
+| `sound_gen.py` | Dźwięk z kodu (numpy/scipy, ziarno stałe): `music` (dron + puls), `ambience` (street_rain, tunnel, vault_hum, ocean, hall), `hit` (boom, whoosh, click), `layers_for_film`; cache `.cache/sfx/`. |
 
 ### Sklejanie, kontrola, publikacja
 | Plik | Co robi |
@@ -272,6 +284,7 @@ Z czasem (`storyboard.compile_timeline`):
 | `storyboard.schema.json` | `storyboard.json`: świat, opening, obsada (wszystkie rodzaje, layout, źródła, segmenty), beaty, akcje, `camera_drift` (subtle/glide/none), `freeze_frame`. |
 | `world.schema.json` | Plik świata: plany, kolory, odbitka, etykiety, pasek źródła, foley, `motion.dur_ms` (wymagane). |
 | `domain.schema.json` | Profil domeny: weryfikacja, licencje, polityka obrazu, limity per kadr, profil głosu. |
+| `scenes.schema.json` | `scenes.json` rozdziału Blendera: świat `blackfiles`, obsada, ujęcia (5 typów, kotwica `at`, kamera, `hud`, ambient, trafienia), profil `cold_open`. |
 | `timeline.v5.schema.json` | Kontrakt Python ↔ Remotion (z niego `types.ts`). Strona napisów ma opcjonalne `y`. |
 
 ## B4. `domains/` i `worlds/`
@@ -283,6 +296,7 @@ Z czasem (`storyboard.compile_timeline`):
 | `domains/essay.json` | `editorial`: blok może być opinią bez twierdzeń. Obraz: + The Met, Internet Archive (filmy) i Pexels (`allow_stock_broll: true`, licencja „Pexels”). |
 | (wszystkie) | PD/CC0/CC BY; CC BY-SA na zgodę odcinka; 9:16: 110–230 słów, 5–12 bloków; 16:9: 300–2500 słów, 6–150 bloków. |
 | `worlds/naturalist_table.json` | Świat domyślny: stół papieru (`light`) i plan „dziś” (`dark`), akcent `#D9901A`, pieczątka `#B8321E`, odbitka z ramką 14 px i przechyłem ≤ 3°, etykiety szeryfowe 46 px, pasek źródła 30 px, foley (−24 dB), domyślne czasy akcji (enter 500 ms, push/pull 1400 ms, still 1800 ms…).; od PR 2 też `motion.easing` smooth_cubic, `texture`, `captions` (podkreślenie), `cutout` (poszarpana krawędź, boil 7 kl./s), `depth`, `title_card`. |
+| `worlds/blackfiles.json` | Świat Blendera (`renderer: blender`): podłoga #141619 z siatką ukośną 45°, zimne światło, glina #A4A9B0, manekiny #E4E6E9, głębia ostrości, deszcz w gradingu, akcent #E53935 (emisja), grain/winieta, Inter, etykieta dossier, EEVEE 24 kl./s (szkic 1280×720, final 1920×1080), przejście fade 400 ms, poziomy 4 warstw dźwięku, głos szkicu Kokoro `am_michael`. |
 | `worlds/modern_dossier.json` | Drugi świat (PR 2): ciemne biurko #14171C / #0B0D10, akcent #38BDF8, pieczątka #F43F5E, Inter Tight, `editorial_snap`, napisy z pigułką, cutout bez boil. Ten sam storyboard kompiluje się w obu światach. |
 
 ## B5. `remotion/` — render obrazu
@@ -355,6 +369,7 @@ Z czasem (`storyboard.compile_timeline`):
 |---|---|---|---|---|
 | `episodes/axolotl` | 9:16 (kompiluje się też na 16:9) | science | `ch01_paris` (Paryż 1865, „larwy” się rozmnożyły), `ch02_metamorphosis` (przeobrażenie, hormon tarczycy) | draft 65,0 s, −14,1 LUFS, `watch` pass; głos i muzyka ElevenLabs; zdjęcie CC BY-SA za zgodą odcinka |
 | `episodes/south_sea_1720` | 9:16 (kompiluje się też na 16:9) | essay | `ch01_monument` (krach South Sea 1720: ryciny Hogartha i moneta Jerzego I z Met, sala dywidend South Sea House z Commons, wykresy kursu, karty tytułowe) | odcinek testowy PR 3: szkic bez głosu (`--draft`, bez kredytów), liczby do ręcznej kontroli |
+| `episodes/blackfiles_pilot_cable` | 16:9, Blender | history | `ch01_cold_open` (Valentia, 5 sierpnia 1858: mapa trasy z przelotem, Knightstown z manekinami ciągnącymi kabel, odbitka RMG z podkreśleniem „Agamemnon”, przekrój kabla, okaz z Met) | `test_clip`: pilot ok. 20 s, głos Kokoro (szkic, lokalnie, 0 kredytów), arkusz stillsów, 4 miniatury |
 | `episodes/tulips` | 16:9 | history | `ch01_bulb` (żeglarz i cebulka, Clusius, ceny), `ch02_archives` (co mówią archiwa) | draft 163,1 s, −14,0 LUFS, `watch` pass, `.srt`, rozdziały YouTube, `upload.md` |
 
 W każdym rozdziale w repo: `script.json`, `storyboard.json`, `timeline.json`, `review.md`. Poza repo: nagranie,

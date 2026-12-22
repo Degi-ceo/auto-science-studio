@@ -1,15 +1,28 @@
 import pytest
 
 from studio import watch
-from studio.watch import parse_cuts, parse_ebur128, shot_lengths
+from studio.watch import cuts_from_scores, parse_ebur128, parse_scores, shot_lengths
 
 
-def test_parse_cuts_and_shots():
-    log = ("[Parsed_showinfo_1 @ 0x1] n:   0 pts:  210 pts_time:7.0 duration:1\n"
-           "[Parsed_showinfo_1 @ 0x1] n:   1 pts:  450 pts_time:15.25 duration:1\n")
-    cuts = parse_cuts(log)
-    assert cuts == [7.0, 15.25]
+def test_parse_scores_and_shots():
+    log = ("[Parsed_metadata_1 @ 0x1] frame:0    pts:0       pts_time:0\n"
+           "[Parsed_metadata_1 @ 0x1] lavfi.scene_score=0.000000\n"
+           "[Parsed_metadata_1 @ 0x1] frame:1    pts:210     pts_time:7.0\n"
+           "[Parsed_metadata_1 @ 0x1] lavfi.scene_score=0.512000\n")
+    assert parse_scores(log) == [(0.0, 0.0), (7.0, 0.512)]
+    cuts = [7.0, 15.25]
     assert shot_lengths(cuts, 20.0) == [(0.0, 7.0), (7.0, 15.25), (15.25, 20.0)]
+
+
+def test_a_lone_spike_between_similar_grey_shots_is_a_cut():
+    # hindenburg_1937: mast -> Empire State scored 0.252, the frames around it 0.03 and 0.055
+    assert cuts_from_scores([(1.0, 0.03), (1.04, 0.252), (1.08, 0.055)]) == [1.04]
+    assert cuts_from_scores([(1.0, 0.03), (1.04, 0.62), (1.08, 0.2)]) == [1.04]      # a hard cut always counts
+
+
+def test_a_pan_or_flicker_raising_several_frames_is_not_a_cut():
+    assert cuts_from_scores([(1.0, 0.12), (1.04, 0.25), (1.08, 0.11)]) == []
+    assert cuts_from_scores([(1.0, 0.02), (1.04, 0.15), (1.08, 0.02)]) == []         # under the spike level
 
 
 def test_parse_ebur128_summary():
