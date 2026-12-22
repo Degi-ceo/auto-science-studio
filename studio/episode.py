@@ -20,7 +20,7 @@ from pathlib import Path
 
 from jsonschema import Draft7Validator
 
-from studio import config, domain as domains, script
+from studio import config, domain as domains, library, script
 
 VOICE_EXTENSIONS = ("wav", "mp3", "m4a", "ogg", "flac")
 
@@ -60,6 +60,7 @@ class Episode:
     domain: dict
     chapters: list[Chapter]
     warnings: list[str] = field(default_factory=list)
+    music_needs: dict[str, list[str]] = field(default_factory=dict)   # mood -> chapters with no track for it
 
     @property
     def meta(self) -> dict:
@@ -131,6 +132,7 @@ def load_episode(ep_dir: Path, draft: bool = False) -> Episode:
             errors.append(f"audio.music_tracks.{name}: {path} is not in the episode folder")
 
     warnings: list[str] = []
+    needs: dict[str, list[str]] = {}
     chapters: list[Chapter] = []
     seen: set[str] = set()
     for entry in data["chapters"]:
@@ -147,17 +149,25 @@ def load_episode(ep_dir: Path, draft: bool = False) -> Episode:
             continue
         view = {"meta": data["meta"], "sources": sources, "blocks": doc.get("blocks")}
         e, w = script.check_script(view, draft=draft, domain=dom)
-        if not isinstance(doc, dict) or set(doc) - {"blocks"}:
-            e.append("schema: (root): a chapter script holds only blocks; meta and sources are in episode.json")
+        if not isinstance(doc, dict) or set(doc) - {"blocks", "people", "objects"}:
+            e.append("schema: (root): a chapter script holds blocks (and people/objects for the cast pool); "
+                     "meta and sources are in episode.json")
         errors += [f"chapter {cid}: {x}" for x in e]
         warnings += [f"chapter {cid}: {x}" for x in w]
-        chapters.append(Chapter(cid, entry["title"], ch_dir, entry.get("music"),
-                                entry.get("transition_in", "none"), view))
+        music = entry.get("music")
+        if not music and entry.get("mood"):   # music by mood from the channel's library (studio/library.py)
+            track = library.music_for_mood(entry["mood"], f"{data['meta']['slug']}/{cid}")
+            if track is not None:
+                music = f"mood_{entry['mood']}"
+                data.setdefault("audio", {}).setdefault("music_tracks", {})[music] = str(track)
+            else:
+                needs.setdefault(entry["mood"], []).append(cid)
+        chapters.append(Chapter(cid, entry["title"], ch_dir, music, entry.get("transition_in", "none"), view))
     if not errors:
         errors += script.check_length([b for ch in chapters for b in ch.view["blocks"]], dom, data["meta"]["format"])
     if errors:
         raise EpisodeError(errors)
-    return Episode(ep_dir, data, dom, chapters, warnings)
+    return Episode(ep_dir, data, dom, chapters, warnings, needs)
 
 
 # --- reuse of a chapter's render -------------------------------------------------------------------
@@ -170,7 +180,8 @@ def _hash_files(h: "hashlib._Hash", paths: list[Path]) -> None:
 
 # The studio modules a chapter's frames depend on. Tools around the render (watch, package, lint, find_assets...)
 # are left out, so editing them does not throw away every rendered chapter.
-RENDER_MODULES = ("storyboard.py", "layout.py", "geo.py", "captions.py", "config.py", "episode.py", "domain.py")
+RENDER_MODULES = ("storyboard.py", "layout.py", "geo.py", "captions.py", "config.py", "episode.py", "domain.py",
+                  "citation.py", "reaction.py")
 
 
 def code_hash() -> str:
@@ -192,4 +203,5 @@ def input_hash(ep: Episode, ch: Chapter, world_path: Path, asset_paths: list[Pat
         files.append(voice)
     _hash_files(h, [p for p in files if p.exists()])
     h.update(code.encode())
+    h.update(library.manifest().encode())   # a new sound in the library changes the chapter
     return h.hexdigest()

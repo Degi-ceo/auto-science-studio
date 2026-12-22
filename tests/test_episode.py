@@ -79,7 +79,11 @@ def test_a_chapter_script_holds_only_blocks(ep_dir):
     doc = json.loads(p.read_text())
     doc["sources"] = []
     p.write_text(json.dumps(doc))
-    assert any("only blocks" in e for e in _errors(ep_dir))
+    assert any("a chapter script holds blocks" in e for e in _errors(ep_dir))
+    del doc["sources"]
+    doc["people"] = [{"name": "Cyrus Field"}]      # the cast pool's lists are allowed (studio/cast_pool.py)
+    p.write_text(json.dumps(doc))
+    assert episode.load_episode(ep_dir, draft=True).chapters
 
 
 def test_claims_point_at_the_episode_sources(ep_dir):
@@ -350,9 +354,40 @@ def test_subtitles_do_not_overlap_at_a_crossfade():
 
 def test_subtitles_do_not_overlap_inside_a_chapter():
     """ch04 of the Atlantic test: Whisper gave 'perfect' an end 20 ms after 'communication' starts."""
-    tl = {"audio": {}, "captions": [{"start_ms": 15020, "end_ms": 15300, "words": [{"text": "perfect"}]},
+    tl = {"audio": {}, "captions": [{"start_ms": 14900, "end_ms": 15300, "words": [{"text": "perfect"}]},
                                     {"start_ms": 15280, "end_ms": 15900, "words": [{"text": "communication"}]}]}
     parts = [_part(_ch("a"), 20.0, tl)]
     assemble.place(parts)
     cues = assemble.srt_cues(parts)
     assert cues[0][1] == 15280 - assemble.SRT_GAP_MS and cues[1][0] == 15280
+
+
+def _ch_with_script(cid, narration, xf=0):
+    view = {"meta": {}, "sources": [], "blocks": [{"id": 1, "narration": narration, "claims": []}]}
+    return Chapter(cid, cid, None, "main", f"crossfade_{xf}ms" if xf else "none", view)
+
+
+def test_a_word_left_out_for_a_stamp_is_back_in_the_subtitles():
+    """longform_test_atlantic_cable ch01: the page 'tons.' was left out under the stamp '1.1 TONS' and the
+    .srt read 'weighed nearly 1.1' with nothing after it."""
+    tl = {"audio": {}, "captions": [
+        {"start_ms": 47340, "end_ms": 49040, "words": [{"text": "weighed"}, {"text": "nearly"}, {"text": "1.1"}]},
+        {"start_ms": 50480, "end_ms": 51090, "words": [{"text": "The"}, {"text": "plan"}, {"text": "needed"}]}]}
+    parts = [_part(_ch_with_script("a", "weighed nearly 1.1 tons. The plan needed"), 60.0, tl)]
+    assemble.place(parts)
+    cues = assemble.srt_cues(parts)
+    assert cues[0][2] == "weighed nearly 1.1 tons." and cues[0][1] > 49040
+    assert cues[0][1] <= cues[1][0] - assemble.SRT_GAP_MS
+
+
+def test_no_cue_is_shorter_than_the_minimum():
+    """The last word of ch01 under a crossfade lasted 23 ms ('wrong?'); it joins the cue before it."""
+    tl1 = {"audio": {}, "captions": [{"start_ms": 65500, "end_ms": 66050, "words": [{"text": "What could go"}]},
+                                     {"start_ms": 66080, "end_ms": 66620, "words": [{"text": "wrong?"}]}]}
+    tl2 = {"audio": {}, "captions": [{"start_ms": 0, "end_ms": 1000, "words": [{"text": "The first try,"}]}]}
+    parts = [_part(_ch("a"), 66.72, tl1), _part(_ch("b", xf=600), 60.0, tl2)]
+    assemble.place(parts)
+    cues = assemble.srt_cues(parts)
+    assert all(b - a >= assemble.MIN_CUE_MS for a, b, _ in cues)
+    assert cues[0][2] == "What could go wrong?"
+    assert all(cues[i][1] <= cues[i + 1][0] for i in range(len(cues) - 1))

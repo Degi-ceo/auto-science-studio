@@ -10,6 +10,23 @@ decisions are made in Python and end up in `timeline.json`; the compiler
 (`studio/storyboard.py: check()` + `compile_timeline()`) is the judge. Work in this order and do not
 skip a step.
 
+## 0. Start from the cast pool (`studio.cast_pool`)
+
+Before choosing any picture, list who and what the chapter is about and let the machine look for them:
+
+```
+.venv/bin/python -m studio.cast_pool --episode <slug> --chapter <id>          # writes chapters/<id>/cast_pool.json
+```
+
+- It reads the script's `people` and `objects` (add them to script.json if missing; without them it
+  guesses names from the narration and says so) and searches the domain's providers (Met, Commons,
+  Archive) for each one.
+- Every person named twice or more in a chapter gets a portrait on screen (a label with the name is not one), or the build warns
+  ("named N times and never shown"). Pick from the pool's `source` blocks; for an entity with no
+  candidate, widen its `query`, then use `find_assets` below.
+- The same picture at most twice an episode: when a chapter needs the person again, take another
+  candidate from the pool, or mark the cast element `motif: true` if the return is the point.
+
 ## 1. Find real material (`studio.find_assets`)
 
 The script says what the film is about; the material shows it. Look for every person, place,

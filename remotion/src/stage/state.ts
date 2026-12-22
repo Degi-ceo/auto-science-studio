@@ -61,9 +61,13 @@ export const driftAt = (keys: CameraKey[], beats: Beat[], drops: [number, number
 };
 
 // The camera at `ms`: each move starts from wherever the camera was when the move began.
+// where each move starts (the camera at its at_ms, from the keys before it), worked out once per key list:
+// a recursion per move would grow as 2^moves and a word-locked edit has dozens of them
+const moveStarts = new WeakMap<CameraKey[], Cam[]>();
+
 export const cameraAt = (keys: CameraKey[], ms: number, easing: EasingName = 'smooth_cubic'): Cam => {
   const ease = EASE[easing].move;
-  const at = (t: number, upto: number): Cam => {
+  const at = (t: number, upto: number, starts: Cam[]): Cam => {
     let v: Cam = keys[0];
     for (let i = 1; i < upto; i++) {
       const k = keys[i];
@@ -72,7 +76,7 @@ export const cameraAt = (keys: CameraKey[], ms: number, easing: EasingName = 'sm
         v = k;
         continue;
       }
-      const start = at(k.at_ms, i);
+      const start = starts[i];
       const p = ease(progress(t, k.at_ms, k.dur_ms));
       v = {
         x: lerp(start.x, k.x, p),
@@ -82,7 +86,13 @@ export const cameraAt = (keys: CameraKey[], ms: number, easing: EasingName = 'sm
     }
     return v;
   };
-  return at(ms, keys.length);
+  let starts = moveStarts.get(keys);
+  if (!starts) {
+    starts = [];
+    for (let i = 0; i < keys.length; i++) starts.push(i ? at(keys[i].at_ms, i, starts) : keys[0]);
+    moveStarts.set(keys, starts);
+  }
+  return at(ms, keys.length, starts);
 };
 
 export const beatAt = (beats: Beat[], ms: number): Beat =>

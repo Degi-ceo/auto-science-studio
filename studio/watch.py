@@ -18,7 +18,7 @@ from pathlib import Path
 import numpy as np
 from PIL import Image, ImageChops, ImageDraw, ImageFont
 
-from studio import config
+from studio import config, reaction
 
 COLS, ROWS, THUMB_W = 6, 3, 300
 FROZEN_DIFF = 0.6     # mean pixel change (0-255) under which two samples count as identical
@@ -119,6 +119,16 @@ def silent_draft(video: Path) -> bool:
     return json.loads(side.read_text(encoding="utf-8")).get("normalized") is False
 
 
+def reaction_rows(video: Path) -> dict[str, dict]:
+    """reaction.json of the chapters in this video: every chapter for a film in <episode>/output/,
+    the one chapter for a render in <episode>/chapters/<id>/output/."""
+    own = video.parent / "reaction.json"
+    if own.is_file():
+        return {video.parent.parent.name: json.loads(own.read_text(encoding="utf-8"))}
+    found = sorted((video.parent.parent / "chapters").glob("*/output/reaction.json"))
+    return {p.parent.parent.name: json.loads(p.read_text(encoding="utf-8")) for p in found}
+
+
 def watch(video: Path, fps: float = 2.0, continuous: bool = False) -> tuple[Path, list[str]]:
     out_dir = video.parent / "watch"
     out_dir.mkdir(exist_ok=True)
@@ -195,6 +205,10 @@ def watch(video: Path, fps: float = 2.0, continuous: bool = False) -> tuple[Path
         lines.append("- no audio track")
     if no_voice:
         lines.append("- silent draft (no voiceover, not normalized): loudness and silence checks skipped")
+    rows = reaction_rows(video)
+    if rows:   # measured by build_video at the timeline stage (chapters/<id>/output/reaction.json)
+        lines += ["", "## Picture against voice (studio/reaction.py)", "", reaction.table(rows)]
+        failures += [f"{cid}: {p}" for cid, m in rows.items() for p in reaction.problems(m)]
     lines += ["", "## Gate", ""]
     lines += [f"- FAIL: {f}" for f in failures] or ["- pass"]
     report = out_dir / "report.md"
