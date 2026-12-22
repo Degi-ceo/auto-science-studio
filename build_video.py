@@ -17,7 +17,7 @@ import sys
 from pathlib import Path
 
 from studio import (align, animatic, assemble, assets, audio, cast_pool, config, credits, domain, episode,
-                    library, lint, mix, shotplan, storyboard, verify)
+                    library, lint, mix, reaction, shotplan, storyboard, verify)
 
 ANIMATIC_WORKERS = 4  # Remotion stills rendered at once
 STAGES = ["validate", "assets", "align", "timeline", "render"]
@@ -218,6 +218,14 @@ def main() -> None:
                 str((ch.dir / "audio" / "voice.wav").relative_to(ep_dir)) if voice else None, args.draft, fmt)
         except storyboard.StoryboardError as e:
             fail(f"{ch.id}: the storyboard does not fit the recorded timing", e.errors)
+        # does the picture answer the voice? (studio/reaction.py; measured on recorded or estimated timing)
+        react = reaction.measure(tl, words, cast_pool.named_people(ch))
+        (ch.dir / "output").mkdir(parents=True, exist_ok=True)
+        (ch.dir / "output" / "reaction.json").write_text(json.dumps(react, indent=2, ensure_ascii=False), encoding="utf-8")
+        print(f"[{ch.id}] reaction: {react['rate']:.0%} of key words answered, {react['events_per_10s']} changes / 10 s, "
+              f"longest gap {react['max_gap_s']:.1f}s")
+        if reaction.problems(react):
+            fail(f"{ch.id}: the picture does not follow the voice", reaction.problems(react))
         for event in library.add_event_sfx(tl, ep_dir, f"{ep.meta['slug']}/{ch.id}"):
             sfx_needs.setdefault(event, []).append(ch.id)
         tl["input_hash"] = h

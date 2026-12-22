@@ -4,7 +4,9 @@
 
 1. Entities: the chapter script's `people` and `objects` lists (schemas/chapter_script.schema.json). Without
    them, names are taken from the narration: runs of two or more capitalised words not at a sentence start
-   ("Cyrus Field", "Great Eastern"). Those are marked `guessed`: put the real list in the script.
+   ("Cyrus Field", "Great Eastern"). Those are marked `guessed`: put the real list in the script. One-word
+   names the voice says (places, ships: "Ireland") are searched with the episode's title as context
+   (kind `place`), so that the edit can cut to them (studio/word_lock.py).
 2. Each entity is searched in the providers the episode's domain allows (visual_policy.providers): The Met
    (CC0 objects), Wikimedia Commons (free licences only) and the Internet Archive (films, curated collections).
 3. Output: chapters/<id>/cast_pool.json (entity -> candidate `source` blocks ready for a cast element) and a
@@ -56,7 +58,30 @@ def guess_names(blocks: list[dict]) -> list[str]:
     return sorted(seen, key=lambda n: (-seen[n], n))
 
 
-def entities(doc: dict) -> list[Entity]:
+CALENDAR = set("""january february march april may june july august september october november december
+monday tuesday wednesday thursday friday saturday sunday""".split())
+
+
+def single_names(blocks: list[dict], taken: list[str]) -> list[str]:
+    """One-word proper names the narration says (places, ships, institutions: "Ireland", "Newfoundland") that
+    no longer name already covers, from the same key-word rule as the reaction gate (studio/reaction.py)."""
+    from studio import reaction
+
+    words = [w for b in blocks for w in b["narration"].split()]
+    covered = {t.lower() for n in taken for t in n.split()}
+    seen: dict[str, int] = {}
+    for w, f in zip(words, reaction.key_flags(words, taken)):
+        bare = re.sub(r"[^\w-]", "", w).removesuffix("s") if w.endswith("'s") else re.sub(r"[^\w-]", "", w)
+        if (f == "name" and bare[:1].isupper() and bare.lower() not in covered and len(bare) >= 4
+                and bare.lower() not in CALENDAR):
+            seen[bare] = seen.get(bare, 0) + 1
+    return sorted(seen, key=lambda n: (-seen[n], n))
+
+
+def entities(doc: dict, context: str = "") -> list[Entity]:
+    """People and objects of the script, or names guessed from the narration; with `context` (the episode's
+    subject, e.g. "Atlantic telegraph cable") one-word names too, searched together with the context
+    ("Ireland Atlantic telegraph cable"), so that a place said on the voice can be cut to."""
     out = []
     for kind, key in (("person", "people"), ("object", "objects")):
         for e in doc.get(key, []):
@@ -64,6 +89,9 @@ def entities(doc: dict) -> list[Entity]:
             out.append(Entity(e["name"], kind, q))
     if not out:
         out = [Entity(n, "name", n, guessed=True) for n in guess_names(doc.get("blocks", []))]
+    if context:
+        out += [Entity(n, "place", f"{n} {context}", guessed=True)
+                for n in single_names(doc.get("blocks", []), [e.name for e in out])]
     return out
 
 
@@ -95,7 +123,7 @@ def search(ents: list[Entity], providers: list[str], limit: int, offline: bool) 
         for name in providers:
             if name not in SEARCHERS or offline:
                 continue
-            if name == "archive" and ent.kind == "person":
+            if name == "archive" and ent.kind in ("person", "place"):
                 continue          # films are for events and machines, not portraits
             try:
                 ent.candidates += SEARCHERS[name](ent.query, limit)
@@ -135,11 +163,65 @@ def named_people(ch: episode.Chapter) -> list[str] | None:
     return [p["name"] for p in doc["people"]] if "people" in doc else None
 
 
+HONORIFICS = {"sir", "lord", "lady", "dr", "dr.", "professor", "prof", "prof.", "captain", "capt", "general",
+              "president", "queen", "king", "mr", "mr.", "mrs", "mrs.", "miss", "rev", "rev.", "saint", "st"}
+
+
+def names_person(title: str, name: str) -> bool:
+    """Does a picture's title name this person and no one else of the same name? All the words of the name,
+    in order, and not straight after another given name ("Robert William Thomson" is not "William Thomson");
+    a title or honorific before it is fine ("Sir William Thomson, Baron Kelvin")."""
+    toks = re.findall(r"[\w'’.-]+", title.replace("File:", "").replace("_", " "))
+    want = [t.lower() for t in name.split() if t.lower() not in HONORIFICS]
+    low = [t.lower().strip(".") for t in toks]
+    for i in range(len(low) - len(want) + 1):
+        if low[i:i + len(want)] == want:
+            before = toks[i - 1] if i else ""
+            if before[:1].isupper() and before.lower().strip(".") not in HONORIFICS and before.lower() != "of":
+                continue
+            return True
+    return False
+
+
+def names_thing(title: str, name: str) -> bool:
+    """Does a picture's title name this place or thing (all its words, whole words)?"""
+    low = title.lower()
+    return all(re.search(rf"\b{re.escape(t.lower())}\b", low) for t in name.split() if len(t) >= 3)
+
+
+def pictures_of(pool: dict, name: str) -> list[dict]:
+    """Picture candidates (no footage) anywhere in the pool whose title names this place or thing."""
+    seen, out = set(), []
+    for e in pool.get("entities", []):
+        for c in e.get("candidates", []):
+            key = (c["source"]["type"], c["source"]["target"])
+            if c["source"]["type"] != "archive_video" and key not in seen and names_thing(c.get("title", ""), name):
+                seen.add(key)
+                out.append(c)
+    return out
+
+
+def portraits(pool: dict, name: str) -> list[dict]:
+    """Picture candidates (no footage) in a chapter's cast_pool.json whose title names this person."""
+    out = []
+    for e in pool.get("entities", []):
+        for c in e.get("candidates", []):
+            if c["source"]["type"] != "archive_video" and names_person(c.get("title", ""), name):
+                out.append(c)
+    return out
+
+
 def write(ch: episode.Chapter, ents: list[Entity], errors: list[str]) -> Path:
     out = ch.dir / "cast_pool.json"
     out.write_text(json.dumps({"entities": [e.__dict__ for e in ents], "lookup_errors": errors},
                               indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
     return out
+
+
+def subject(ep: episode.Episode) -> str:
+    """What the episode is about, in search words: its first publish tag, else its title."""
+    tags = json.loads((ep.dir / "episode.json").read_text(encoding="utf-8")).get("publish", {}).get("tags", [])
+    return tags[0] if tags else ep.meta.get("title", "")
 
 
 def main() -> None:
@@ -148,6 +230,7 @@ def main() -> None:
     ap.add_argument("--chapter", action="append")
     ap.add_argument("--limit", type=int, default=4, help="candidates per entity and provider")
     ap.add_argument("--offline", action="store_true", help="list the entities and queries, search nothing")
+    ap.add_argument("--context", help="words searched with one-word names (default: the first publish tag, else the title; '' = none)")
     a = ap.parse_args()
     ep = episode.load_episode(config.ROOT_DIR / "episodes" / a.episode, draft=True)
     providers = ep.domain["visual_policy"]["providers"]
@@ -156,7 +239,7 @@ def main() -> None:
         if a.chapter and ch.id not in a.chapter:
             continue
         doc = json.loads((ch.dir / "script.json").read_text(encoding="utf-8"))
-        ents = entities(doc)
+        ents = entities(doc, a.context if a.context is not None else subject(ep))
         errors = search(ents, providers, a.limit, a.offline)
         path = write(ch, ents, errors)
         print(f"[cast_pool] {ch.id}: {len(ents)} entities -> {path.relative_to(config.ROOT_DIR)}")

@@ -31,8 +31,8 @@ VOCAB: dict[str, dict] = {
     "draw": {"means": "a journey, a span of time, a chain of reasoning or the data drawn out",
              "kinds": ["route", "chain", "map_route", "timeline_bar", "chart", "quote_card"], "sound": True},
     "stamp": {"means": "fixed fact: place and date", "kinds": ["print", "cutout"], "sound": True, "need": ["text"]},
-    "mark": {"means": "this mark is the evidence", "kinds": ["print", "footage", "drawing", "cutout"],
-             "need": ["shape", "point"]},
+    "mark": {"means": "this mark is the evidence (on a label: an underline, the word said again)",
+             "kinds": ["print", "footage", "drawing", "cutout", "label"], "need": ["shape", "point"]},
     "label": {"means": "a name, date or number", "kinds": ["print", "footage", "drawing", "tally", "cutout"],
               "need": ["text"]},
     "count": {"means": "a number to keep", "kinds": ["tally"], "sound": True, "need": ["to"]},
@@ -455,6 +455,8 @@ def check(sb: dict, script: dict) -> tuple[dict, list[str]]:
                     errors.append(f"{aw}: 'size' only applies to a mark")
                 if "freeze_frame" in a and not (a["do"] == "mark" and el["kind"] == "footage"):
                     errors.append(f"{aw}: freeze_frame only applies to a mark on footage")
+                if a["do"] == "mark" and el["kind"] == "label" and a.get("shape") != "underline":
+                    errors.append(f"{aw}: a label is only underlined (shape underline), never circled or crossed")
                 if a["do"] == "mark" and el["kind"] == "drawing" and not el.get("hero"):
                     errors.append(f"{aw}: evidence marks go on real material or on the hero only")
             if a["do"] == "stamp" and len(a.get("text", "")) > config.STAMP_MAX_CHARS:
@@ -748,8 +750,12 @@ def drift_at(keys: list[dict], beats: list[dict], drops: list[list[int]], ms: in
 
 
 def camera_at(keys: list[dict], ms: int, easing: str = "smooth_cubic") -> tuple[float, float, float]:
-    """The camera at `ms`, as state.ts cameraAt computes it (without the small drift)."""
+    """The camera at `ms`, as state.ts cameraAt computes it (without the small drift). A move starts from
+    wherever the camera is when it begins; those starts are worked out once, in order (linear, not a
+    recursion per move: a word-locked edit has dozens of moves)."""
     ease = EASINGS[easing]
+    starts: list[tuple[float, float, float]] = []
+
     def at(t: int, upto: int) -> tuple[float, float, float]:
         v = (keys[0]["x"], keys[0]["y"], keys[0]["scale"])
         for i in range(1, upto):
@@ -759,11 +765,13 @@ def camera_at(keys: list[dict], ms: int, easing: str = "smooth_cubic") -> tuple[
             if k["cut"] or k["dur_ms"] <= 0:
                 v = (k["x"], k["y"], k["scale"])
                 continue
-            x0, y0, s0 = at(k["at_ms"], i)
+            x0, y0, s0 = starts[i]
             p = ease(min(1.0, max(0.0, (t - k["at_ms"]) / k["dur_ms"])))
             v = (x0 + (k["x"] - x0) * p, y0 + (k["y"] - y0) * p,
                  math.exp(math.log(s0) + (math.log(k["scale"]) - math.log(s0)) * p))
         return v
+    for i, k in enumerate(keys):
+        starts.append(at(k["at_ms"], i) if i else (k["x"], k["y"], k["scale"]))
     return at(ms, len(keys))
 
 
